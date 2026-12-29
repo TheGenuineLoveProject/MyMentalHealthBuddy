@@ -3,15 +3,9 @@ import { db } from "../db/connection.mjs";
 import { journals, moods, gratitudeEntries, userAchievements, users } from "../../shared/schema.mjs";
 import { eq, sql, and, gte, desc, count } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
 
 const router = express.Router();
-
-function requireAuth(req, res, next) {
-  if (!req.dbUserId) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  next();
-}
 
 router.get("/stats", requireAuth, async (req, res) => {
   try {

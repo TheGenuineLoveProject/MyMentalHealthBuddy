@@ -4,17 +4,11 @@ import { db } from "../db/connection.mjs";
 import { journals, moods } from "../../shared/schema.mjs";
 import { eq, and, gte, desc, count } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
 
 const router = Router();
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-function requireAuth(req, res, next) {
-  if (!req.dbUserId) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  next();
-}
 
 function getMoodByDayOfWeek(moodLogs) {
   const dayStats = {};

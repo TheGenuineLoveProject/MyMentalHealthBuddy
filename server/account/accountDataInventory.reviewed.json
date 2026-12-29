@@ -1,12 +1,12 @@
 {
   "version": 1,
   "reviewKind": "source-pins-and-explicit-projections",
-  "reviewedAt": "2026-11-14T06:20:00Z",
+  "reviewedAt": "2026-12-29T22:30:00Z",
   "scope": "Bounded source inventory. No live schema, ownership, or export behavior proof.",
   "sources": [
     {
       "path": "shared/schema.mjs",
-      "sha256": "bcd740ef7e5ffcb76d41c375ad8018a1d620c9854a995e86cd3ee2236607efa9"
+      "sha256": "3631ea37803bdefccdc756485afd306f4879e60dbdac25cddff8148dc21ef83b"
     },
     {
       "path": "server/db/schema/refreshTokens.js",
@@ -18,7 +18,7 @@
     },
     {
       "path": "server/db/schema.canonical.sql",
-      "sha256": "e92e18c4d6bbfdf6faef7760e1116aa786b7b9dddc266db37c2f03998913e712"
+      "sha256": "c1139b22e463f0733f8eceaf34ab1d7a7ee75e4f53180c7cedffe5963786cf2b"
     },
     {
       "path": "migrations/manual/20261008_revocable_sessions.sql",
@@ -43,6 +43,14 @@
     {
       "path": "migrations/manual/20261114_account_lifecycle.sql",
       "sha256": "79334be5074d84afef960b8e002d3222f8234f107688f9b88abfe9156b06174c"
+    },
+    {
+      "path": "migrations/manual/20261117_mfa_totp_replay.sql",
+      "sha256": "09435e84adff53eb1cbf7da8168cdb6f26b5bb4927e462518e4eb1de54929d20"
+    },
+    {
+      "path": "migrations/manual/20261229_contact_messages.sql",
+      "sha256": "d075909084f4945dd639a80d5db759c41a0026f6ac21f05892bb936284f0442b"
     }
   ],
   "schemaDirectories": [
@@ -61,12 +69,14 @@
     "drizzle"
   ],
   "migrationSources": [
-    "migrations/manual/20261008_revocable_sessions.sql",
-    "server/db/migrations/private-history-additive.sql",
     "migrations/007_metrics_log.sql",
+    "migrations/manual/20261008_revocable_sessions.sql",
+    "migrations/manual/20261114_account_lifecycle.sql",
+    "migrations/manual/20261117_mfa_totp_replay.sql",
+    "migrations/manual/20261229_contact_messages.sql",
+    "server/db/migrations/private-history-additive.sql",
     "server/migrations/20260429034917_add_lumi_theme.sql",
-    "drizzle/0000_useful_warbound.sql",
-    "migrations/manual/20261114_account_lifecycle.sql"
+    "drizzle/0000_useful_warbound.sql"
   ],
   "additiveSources": [
     "migrations/manual/20261008_revocable_sessions.sql",
@@ -94,7 +104,8 @@
         "github_id": "text",
         "replit_id": "text",
         "profile_image_url": "text",
-        "timezone": "varchar"
+        "timezone": "varchar",
+        "terms_accepted_at": "timestamp"
       },
       "owners": [
         {
@@ -1537,6 +1548,23 @@
         }
       ],
       "disposition": "hold-security-records; safe metadata may be separately approved"
+    },
+    "contact_messages": {
+      "fields": {
+        "id": "uuid",
+        "name": "varchar",
+        "email": "varchar",
+        "message": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "email",
+          "type": "varchar",
+          "kind": "email-associated-unverified"
+        }
+      ],
+      "disposition": "hold-unverified-email-ownership"
     }
   },
   "additiveTables": {

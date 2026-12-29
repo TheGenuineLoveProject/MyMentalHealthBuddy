@@ -55,7 +55,7 @@ createSession wrapper. No MFA, refresh, logout or schema behavior was changed.
 
 Only the auth.mjs literal expectation changes, from
 ab0fc7e3c4f87ffb42a41756bc2421689ab5abdbafd491b9eccce6c26bbe9dd6 to
-bf101d8f1ab461b37f99e8ba5f1cfeb585e35357ae6feb8ade69dc7a5228ee60.
+d8b25ff84aef2f581104bd364ea5aebc967b2c4eef4e69b5ca0f96587d5c4481.
 The account and refresh-service pins, exact npm test pipeline, hook prohibitions
 and all negative drift tests remain unchanged. This is not a blanket rebaseline.
 

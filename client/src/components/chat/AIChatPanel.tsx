@@ -47,12 +47,16 @@ export default function AIChatPanel() {
     try {
       const data = await sendAIMessage(text);
 
-      const reply =
+      const crisis = data?.response?.isCrisis === true;
+      const replyBase =
         data?.response?.reply ||
         data?.reply ||
         data?.message ||
         data?.error ||
         "I'm here, but I couldn't form a reply just now. Please try again, or visit /crisis if you need immediate support.";
+      const reply = crisis && !String(replyBase).includes("/crisis")
+        ? `${replyBase}\n\nMore resources: /crisis`
+        : replyBase;
 
       setMessages((prev) => [
         ...prev,

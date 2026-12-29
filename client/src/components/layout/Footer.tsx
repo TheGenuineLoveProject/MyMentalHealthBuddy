@@ -12,6 +12,7 @@
 import { Link } from "wouter";
 import { Heart, Mail, Shield, FileText, HelpCircle, BookOpen, LifeBuoy, Newspaper, Library, Wind, Sparkles, Anchor, Brain } from "lucide-react";
 import { BRAND } from "@shared/brand";
+import { SUPPORT_EMAIL } from "@/config/supportEmail";
 import { OfficialLumi } from "@/lumi-registry";
 
 export function Footer() {
@@ -167,7 +168,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href={`mailto:support@${BRAND.name.toLowerCase().replace(/\s+/g, '')}.com`} className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors" data-testid="link-footer-contact">
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors" data-testid="link-footer-contact">
                   <Mail className="h-4 w-4" />
                   Contact Us
                 </a>

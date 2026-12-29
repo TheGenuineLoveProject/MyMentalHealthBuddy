@@ -45,7 +45,7 @@ export default function SafetyFooter({
           <span className="font-medium">Need support?</span>
           <a 
             href="tel:988" 
-            className="text-[var(--glp-gold)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded"
+            className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
             data-testid="crisis-988"
           >
             Call or text 988
@@ -53,7 +53,7 @@ export default function SafetyFooter({
           <span className="text-[var(--glp-text-muted)]">|</span>
           <a 
             href="sms:741741&body=HOME" 
-            className="text-[var(--glp-gold)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded"
+            className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
             data-testid="crisis-741741"
           >
             Text HOME to 741741
@@ -62,23 +62,23 @@ export default function SafetyFooter({
       )}
       
       <div className={`safety-footer__secondary mt-3 text-xs flex flex-wrap items-center gap-2 ${variant === "compact" ? "justify-center" : ""}`}>
-        <Link href="/blog" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded" data-testid="link-footer-blog">
+        <Link href="/blog" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded" data-testid="link-footer-blog">
           Blog
         </Link>
         <span className="safety-footer__secondary-sep" aria-hidden="true">·</span>
-        <Link href="/newsletter" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded" data-testid="link-footer-newsletter">
+        <Link href="/newsletter" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded" data-testid="link-footer-newsletter">
           Newsletter
         </Link>
         <span className="safety-footer__secondary-sep" aria-hidden="true">·</span>
-        <Link href="/disclaimer" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded">
+        <Link href="/disclaimer" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded">
           Disclaimer
         </Link>
         <span className="safety-footer__secondary-sep" aria-hidden="true">·</span>
-        <Link href="/privacy" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded">
+        <Link href="/privacy" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded">
           Privacy
         </Link>
         <span className="safety-footer__secondary-sep" aria-hidden="true">·</span>
-        <Link href="/crisis" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] rounded">
+        <Link href="/crisis" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded">
           Crisis Resources
         </Link>
       </div>

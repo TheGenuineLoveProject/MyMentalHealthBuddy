@@ -13,6 +13,7 @@ import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
+import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED } from "@/config/launchFlags";
 import "@/styles/glp-pane.css";
 
 const freeTier = {
@@ -227,6 +228,12 @@ export default function Pricing() {
               Compare the available tools and plans below. Review the amount, billing interval,
               and cancellation terms at checkout before subscribing. These tools are not clinical care.
             </p>
+            {SHOW_YEARLY_BILLING ? (
+              <p className="mt-4 text-sm" data-testid="pricing-yearly-toggle">Yearly billing is not offered at checkout yet.</p>
+            ) : null}
+            {STARTER_PURCHASE_ENABLED ? (
+              <p className="mt-2 text-sm" data-testid="pricing-starter-offer">Starter is not listed until checkout can fulfill it.</p>
+            ) : null}
 
             {/* V30 — Social proof stat */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6" data-testid="row-social-proof">

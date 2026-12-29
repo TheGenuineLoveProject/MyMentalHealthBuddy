@@ -219,9 +219,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 @media (pointer: coarse) {
   button,
   a,
-  input,
   select,
-  textarea {
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
     min-height: 44px;
   }
 }

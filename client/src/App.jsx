@@ -29,6 +29,7 @@ const AutopilotPage = lazy(() =>
   }))
 );
 import AgeConsentGate from "./components/AgeConsentGate.jsx";
+import TermsAcceptanceGate from "./components/TermsAcceptanceGate.jsx";
 import AdminGuard from "./components/AdminGuard.jsx";
 import { routeKeyFromRoute } from "./utils/routeKey.js";
 // v5.8.35 perf: defer heavy global widgets — none are needed for first paint.
@@ -372,13 +373,13 @@ function LoadingFallback() {
 }
 
 function ProtectedRoute({ children }) {
-  return <RouteGuard>{children}</RouteGuard>;
+  return <RouteGuard><TermsAcceptanceGate>{children}</TermsAcceptanceGate></RouteGuard>;
 }
 
 function WellnessRoute({ children }) {
   return (
     <AgeConsentGate>
-      <RouteGuard>{children}</RouteGuard>
+      <RouteGuard><TermsAcceptanceGate>{children}</TermsAcceptanceGate></RouteGuard>
     </AgeConsentGate>
   );
 }
@@ -1253,6 +1254,10 @@ export default function App() {
               <Route path="/refund" component={RefundHelp} />
               <Route path="/refund-policy">{() => <Redirect to="/refund" />}</Route>
               <Route path="/privacy-policy">{() => <Redirect to="/privacy" />}</Route>
+              <Route path="/legal/terms">{() => <Redirect to="/terms" />}</Route>
+              <Route path="/legal/privacy">{() => <Redirect to="/privacy" />}</Route>
+              <Route path="/legal/refunds">{() => <Redirect to="/refund" />}</Route>
+              <Route path="/legal/refund">{() => <Redirect to="/refund" />}</Route>
               <Route path="/wellness-library">{() => <Redirect to="/wellness-hub" />}</Route>
 
               {/* Gamification Routes */}

@@ -1,6 +1,7 @@
 // server/utils/email.mjs
 import { Resend } from "resend";
 import { logger } from "./logger.mjs";
+import { resolveSupportEmail } from "../../shared/supportEmail.mjs";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "no-reply@example.com";
@@ -40,7 +41,7 @@ export async function notifyContact({ name, email, message }) {
   }
   const result = await resend.emails.send({
     from: RESEND_FROM_EMAIL,
-    to: process.env.CONTACT_NOTIFY_EMAIL?.trim() || "positivetalkspace@gmail.com",
+    to: process.env.CONTACT_NOTIFY_EMAIL?.trim() || resolveSupportEmail(process.env.SUPPORT_EMAIL),
     replyTo: email,
     subject: "New MyMentalHealthBuddy contact message",
     text: `From: ${name}\nEmail: ${email}\n\n${message}`,

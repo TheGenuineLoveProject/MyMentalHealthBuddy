@@ -2,6 +2,7 @@ import { Heart, Mail } from 'lucide-react';
 import { SiX, SiInstagram, SiYoutube, SiFacebook } from 'react-icons/si';
 import { FaLinkedin as SiLinkedin } from 'react-icons/fa';
 import { Link } from 'wouter';
+import { SUPPORT_EMAIL } from '@/config/supportEmail';
 
 /**
  * Canonical site footer.
@@ -68,8 +69,8 @@ export function Footer({ className = '' }) {
             ))}
             <li>
               <a
-                href="mailto:support@thegenuineloveproject.com"
-                aria-label="Email support@thegenuineloveproject.com"
+                href={`mailto:${SUPPORT_EMAIL}`}
+                aria-label={`Email ${SUPPORT_EMAIL}`}
                 title="Email"
                 data-testid="footer-social-email"
                 className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-[var(--glp-gold)] hover:text-[var(--glp-sage-deep)] focus:outline-none focus:ring-2 focus:ring-[var(--glp-gold)] focus:ring-offset-2 focus:ring-offset-[var(--glp-sage-deep)] transition-colors"

@@ -858,6 +858,7 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"replit_id" text,
 	"profile_image_url" text,
 	"timezone" varchar(100) DEFAULT 'UTC' NOT NULL,
+	"terms_accepted_at" timestamp,
 	CONSTRAINT "users_email_unique" UNIQUE("email"),
 	CONSTRAINT "users_replit_id_unique" UNIQUE("replit_id")
 );
@@ -975,3 +976,15 @@ ALTER TABLE "journals" ADD COLUMN IF NOT EXISTS "mood" varchar(50) DEFAULT 'neut
 ALTER TABLE "user_preferences" ADD COLUMN IF NOT EXISTS "preferences" jsonb;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "timezone" varchar(100) DEFAULT 'UTC' NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "terms_accepted_at" timestamp;
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "contact_messages" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" varchar(100) NOT NULL,
+	"email" varchar(254) NOT NULL,
+	"message" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "contact_messages_created_id_idx" ON "contact_messages" USING btree ("created_at","id");

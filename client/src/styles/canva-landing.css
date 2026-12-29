@@ -2598,10 +2598,17 @@
   gap: 0.25rem 0.5rem;
   line-height: 1.7;
 }
-.safety-footer__secondary-link {
-  display: inline-block;
-  padding: 0 0.35rem;
+.safety-footer__secondary-link,
+.safety-footer__crisis-link {
+  display: inline;
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
   white-space: nowrap;
+  color: inherit;
 }
 .safety-footer__secondary-sep {
   display: inline-block;

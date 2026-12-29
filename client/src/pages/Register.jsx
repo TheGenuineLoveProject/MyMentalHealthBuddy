@@ -11,7 +11,7 @@ export default function Register() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { login } = useAuth();
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", acceptedAgeAndTerms: false });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,6 +28,7 @@ export default function Register() {
     if (!form.email || !/^\S+@\S+\.\S+$/.test(form.email)) e.email = "Please enter a valid email address.";
     if (!form.password || form.password.length < 8) e.password = "Password must be at least 8 characters.";
     if (form.password !== form.confirmPassword) e.confirmPassword = "Passwords do not match.";
+    if (!form.acceptedAgeAndTerms) e.acceptedAgeAndTerms = "Confirm that you are 18 or older and agree to the Terms and Privacy Policy.";
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -42,6 +43,7 @@ export default function Register() {
         email: form.email.trim().toLowerCase(),
         password: form.password,
         confirmPassword: form.confirmPassword,
+        acceptedAgeAndTerms: form.acceptedAgeAndTerms === true,
       });
       if (!data || data?.ok === false) {
         const msg = data?.error || data?.message || "Could not create account. Please try again.";
@@ -218,6 +220,25 @@ export default function Register() {
                 {errors.confirmPassword && <p id="err-confirm" className="text-xs" style={{ color: '#b13c3c', marginTop: '0.25rem' }} data-testid="error-confirm-password">{errors.confirmPassword}</p>}
               </label>
             </div>
+
+            <label className="flex items-start gap-2 text-sm" style={{ color: 'var(--glp-sage-deep)', marginTop: '1rem' }}>
+              <input
+                type="checkbox"
+                checked={form.acceptedAgeAndTerms}
+                onChange={(e) => set("acceptedAgeAndTerms", e.target.checked)}
+                data-testid="checkbox-age-terms"
+                aria-invalid={!!errors.acceptedAgeAndTerms}
+                aria-describedby={errors.acceptedAgeAndTerms ? "err-age-terms" : undefined}
+                style={{ marginTop: '0.2rem', width: '1.15rem', height: '1.15rem', minHeight: '1.15rem', flexShrink: 0 }}
+              />
+              <span>
+                I am 18 or older and agree to the{" "}
+                <Link href="/terms" className="underline">Terms</Link>
+                {" "}and{" "}
+                <Link href="/privacy" className="underline">Privacy Policy</Link>
+              </span>
+            </label>
+            {errors.acceptedAgeAndTerms && <p id="err-age-terms" className="text-xs" style={{ color: '#b13c3c', marginTop: '0.25rem' }} data-testid="error-age-terms">{errors.acceptedAgeAndTerms}</p>}
 
             <button
               type="submit"

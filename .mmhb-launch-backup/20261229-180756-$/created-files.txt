@@ -1,4 +1,0 @@
-client/src/config/launchFlags.ts
-client/src/legal/AutoRenewDisclosure.tsx
-client/src/legal/LegalDocument.tsx
-client/src/legal/legalContent.ts

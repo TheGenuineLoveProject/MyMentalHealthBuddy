@@ -6,12 +6,14 @@ export const CRISIS_RESPONSE = {
     "If you are in immediate danger, call 911.\n\n" +
     "Call or text 988 (Suicide & Crisis Lifeline, US) — Veterans: dial 988 then press 1, or text 838255.\n" +
     "Crisis Text Line: text HOME to 741741.\n\n" +
+    "More resources: /crisis\n\n" +
     "Outside the US, use your local emergency number or crisis line. If you can, reach out to someone you trust who can stay with you.",
   resources: [
     { name: "Emergency services (US)", contact: "911" },
     { name: "988 Suicide & Crisis Lifeline (US/Canada)", contact: "988" },
     { name: "Veterans Crisis Line (US)", contact: "Dial 988 then press 1, or text 838255" },
     { name: "Crisis Text Line (US)", contact: "Text HOME to 741741" },
+    { name: "Crisis resources", contact: "/crisis" },
   ],
 };
 

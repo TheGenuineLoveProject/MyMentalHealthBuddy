@@ -53,13 +53,19 @@ async function ensureUsersTable() {
         github_id text,
         replit_id text UNIQUE,
         profile_image_url text,
-        timezone varchar(100) NOT NULL DEFAULT 'UTC'
+        timezone varchar(100) NOT NULL DEFAULT 'UTC',
+        terms_accepted_at timestamp
       )
     `);
 
     await db.execute(sql`
       ALTER TABLE users
       ADD COLUMN IF NOT EXISTS timezone varchar(100) NOT NULL DEFAULT 'UTC'
+    `);
+
+    await db.execute(sql`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS terms_accepted_at timestamp
     `);
 
     await db.execute(sql`
@@ -103,6 +109,7 @@ function toPublicUser(user) {
     subscriptionStatus: user.subscription_status || "free",
     profileImageUrl: user.profile_image_url || null,
     timezone: user.timezone || "UTC",
+    termsAcceptedAt: user.terms_accepted_at || null,
   };
 }
 
@@ -116,7 +123,8 @@ async function findHydratedUserById(userId) {
       created_at,
       subscription_status,
       profile_image_url,
-      timezone
+      timezone,
+      terms_accepted_at
     FROM users
     WHERE id = ${userId}
     LIMIT 1
@@ -155,6 +163,10 @@ router.post("/register", authRateLimit, async (req, res) => {
       return res.status(400).json({ error: "Password must be at least 8 characters" });
     }
 
+    if (req.body?.acceptedAgeAndTerms !== true) {
+      return res.status(400).json({ error: "Confirm that you are 18 or older and agree to the Terms and Privacy Policy." });
+    }
+
     const existing = await db.execute(sql`
       SELECT id, email, role
       FROM users
@@ -171,8 +183,8 @@ router.post("/register", authRateLimit, async (req, res) => {
 
     const { user, token, refreshToken } = await db.transaction(async tx => {
     const created = await tx.execute(sql`
-      INSERT INTO users (email, password_hash, name, role)
-      VALUES (${email}, ${passwordHash}, ${name}, 'user')
+      INSERT INTO users (email, password_hash, name, role, terms_accepted_at)
+      VALUES (${email}, ${passwordHash}, ${name}, 'user', NOW())
       RETURNING
         id,
         email,
@@ -181,7 +193,8 @@ router.post("/register", authRateLimit, async (req, res) => {
         created_at,
         subscription_status,
         profile_image_url,
-        timezone
+        timezone,
+        terms_accepted_at
     `);
 
     const user = created.rows[0];
@@ -232,7 +245,8 @@ router.post("/login", loginRateLimit, async (req, res) => {
         created_at,
         subscription_status,
         profile_image_url,
-        timezone
+        timezone,
+        terms_accepted_at
       FROM users
       WHERE email = ${email}
       LIMIT 1
@@ -449,6 +463,36 @@ router.post("/mfa/verify", authRateLimit, async (req, res) => {
       error:
         "MFA verification failed",
     });
+  }
+});
+
+router.post("/accept-terms", requireAuth, async (req, res) => {
+  try {
+    await ensureUsersTable();
+    if (req.body?.acceptedAgeAndTerms !== true) {
+      return res.status(400).json({ error: "Confirm that you are 18 or older and agree to the Terms and Privacy Policy." });
+    }
+    const updated = await db.execute(sql`
+      UPDATE users
+      SET terms_accepted_at = COALESCE(terms_accepted_at, NOW()), updated_at = NOW()
+      WHERE id = ${req.dbUserId}
+      RETURNING
+        id,
+        email,
+        name,
+        role,
+        created_at,
+        subscription_status,
+        profile_image_url,
+        timezone,
+        terms_accepted_at
+    `);
+    const user = updated.rows?.[0];
+    if (!user) return res.status(404).json({ error: "User not found" });
+    return res.json({ ok: true, user: toPublicUser(user) });
+  } catch (err) {
+    console.error("accept terms error:", { category: "accept_terms_failed" });
+    return res.status(500).json({ error: "Unable to save acceptance" });
   }
 });
 
