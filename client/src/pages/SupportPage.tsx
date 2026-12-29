@@ -3,10 +3,11 @@ import { Link } from "wouter";
 import { ArrowLeft, Mail, Copy, Check, Heart, Shield, Sparkles } from 'lucide-react';
 import EthicsSafetyBlock from "@/components/legal/EthicsSafetyBlock";
 import { SEO } from "@/components/SEO";
+import { SUPPORT_EMAIL } from "@/config/supportEmail";
 
 export default function SupportPage() {
   const [copied, setCopied] = useState(false);
-  const supportEmail = "support@thegenuineloveproject.com";
+  const supportEmail = SUPPORT_EMAIL;
 
   const copyEmail = async () => {
     await navigator.clipboard.writeText(supportEmail);

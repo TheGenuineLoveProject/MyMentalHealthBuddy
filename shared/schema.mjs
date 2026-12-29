@@ -28,6 +28,7 @@ export const users = pgTable("users", {
   replitId: text("replit_id").unique(),
   profileImageUrl: text("profile_image_url"),
   timezone: varchar("timezone", { length: 100 }).default("UTC").notNull(),
+  termsAcceptedAt: timestamp("terms_accepted_at"),
 });
 
 /* ================= JOURNALS ================= */

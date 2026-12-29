@@ -1,9 +1,12 @@
 // Legal page content for /terms, /refund (and /help/billing), and /privacy.
 // Source drafts: legal/terms.md, legal/refund.md, legal/privacy.md (keep them in sync).
 // Inline syntax rendered by LegalDocument.tsx: **bold**, [label](/path), and {{CONTACT_EMAIL}}.
-// Have a lawyer review this text.
+// Have a lawyer review this text before relying on it in production.
+// Lawyer review is recommended. This comment is not shown on the public pages.
 
-export const CONTACT_EMAIL = "positivetalkspace@gmail.com";
+import { SUPPORT_EMAIL } from "@/config/supportEmail";
+
+export const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export type LegalSection = { id: string; heading: string; paragraphs?: string[]; bullets?: string[]; after?: string[] };
 export type LegalDoc = { key: string; title: string; seoTitle: string; seoDescription: string; updated: string; summaryTitle: string; summary: string[]; sections: LegalSection[] };

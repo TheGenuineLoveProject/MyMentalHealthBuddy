@@ -23,7 +23,7 @@ export function ConsentStrip({
           <p className="text-muted-foreground">
             {SAFETY_DISCLAIMER_SHORT}{" "}
             <a
-              className="text-primary hover:underline inline-flex items-center gap-1"
+              className="underline font-medium inline-flex items-center gap-1"
               href={CRISIS_PATH}
               data-testid="link-crisis-consent"
             >

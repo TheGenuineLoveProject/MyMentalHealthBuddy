@@ -6082,6 +6082,13 @@ a, a:visited {
   input[type="submit"],
   input[type="button"] {
     min-height: 44px;
+  }
+
+  button,
+  [role="button"],
+  .btn,
+  input[type="submit"],
+  input[type="button"] {
     min-width: 44px;
   }
   
@@ -6094,11 +6101,20 @@ a, a:visited {
   }
   
   /* Better spacing for mobile forms */
-  input, 
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), 
   textarea, 
   select {
     font-size: 16px; /* Prevents iOS zoom on focus */
     padding: 12px 16px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    min-width: 1.15rem;
+    min-height: 1.15rem;
+    padding: 0;
   }
   
   /* Smoother scrolling on iOS */
@@ -7656,6 +7672,26 @@ main,
 section,
 article {
   overflow-wrap: anywhere;
+}
+
+table,
+th,
+td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.safety-footer__secondary-link,
+.safety-footer__crisis-link {
+  display: inline !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit;
+  text-decoration: underline;
 }
 
 img,

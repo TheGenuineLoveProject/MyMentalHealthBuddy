@@ -3,8 +3,10 @@ import { db } from "../db.mjs";
 import { badges, moods, journals } from "../../shared/schema.mjs";
 import { eq, and, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
 
 const router = express.Router();
+router.use(requireAuth);
 
 const BADGE_TRIGGERS = {
   "first-entry": (stats) => stats.totalEntries >= 1,

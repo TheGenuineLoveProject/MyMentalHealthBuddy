@@ -36,12 +36,13 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
       return data.response ?? data;
     },
     onSuccess: (data) => {
-      if (data.reply) {
+      const reply = typeof data.reply === "string" ? data.reply : "";
+      if (reply) {
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
-            content: data.reply,
+            content: reply,
             timestamp: new Date(),
           },
         ]);

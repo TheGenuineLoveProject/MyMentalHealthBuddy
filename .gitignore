@@ -319,3 +319,8 @@ tmp/governance/registry-semantic-audit.json
 # Ephemeral governance discovery outputs
 # Generated evidence only; not authoritative production source.
 /tmp/governance/
+
+# Local patch/rollback snapshots from Replit repair sessions. Not used by the app.
+.mmhb-patch*-backup/
+.mmhb-launch-backup/
+

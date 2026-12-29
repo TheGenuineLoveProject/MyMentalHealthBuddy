@@ -6,6 +6,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 import NewsletterSignup from "../components/NewsletterSignup";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED } from "@/config/launchFlags";
 
 const PLANS = [
   {
@@ -98,6 +99,12 @@ const FAQ = [
 export default function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState("monthly");
   const [expandedFaq, setExpandedFaq] = useState(null);
+  const visiblePlans = PLANS.filter((plan) => {
+    if (plan.id === "starter" && !STARTER_PURCHASE_ENABLED) return false;
+    if (plan.id === "elite") return false;
+    return true;
+  });
+  const period = SHOW_YEARLY_BILLING ? billingPeriod : "monthly";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background">
@@ -116,13 +123,12 @@ export default function PricingPage() {
             Choose What Feels <span className="text-primary">Right</span>
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Core tools are free, always. Step up at your own pace — from a one-time Starter unlock
-            to unlimited Pro or the full Elite experience. Cancel anytime.
+            Core tools are free, always. Pro is available when you want unlimited companion messages. Cancel anytime.
           </p>
         </header>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto mb-20">
-          {PLANS.map(plan => (
+          {visiblePlans.map(plan => (
             <Card 
               key={plan.id}
               className={`relative ${plan.popular ? "border-primary shadow-lg" : ""}`}
@@ -154,7 +160,7 @@ export default function PricingPage() {
                   ))}
                 </ul>
 
-                <a href={plan.id === "free" ? "/login" : `/account/billing?plan=${plan.id}&period=${billingPeriod}`}>
+                <a href={plan.id === "free" ? "/login" : `/account/billing?plan=${plan.id}&period=${period}`}>
                   <Button 
                     className="w-full min-h-[48px] px-6 py-3 text-base font-semibold rounded-lg" 
                     variant={plan.popular ? "default" : "outline"}

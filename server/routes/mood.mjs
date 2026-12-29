@@ -4,7 +4,7 @@ import express from "express";
 import { randomUUID } from "crypto";
 import { db } from "../db/connection.mjs";
 import { moods } from "../../shared/schema.mjs";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and } from "drizzle-orm";
 import { success, badRequest } from "../utils/response.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { createMoodSchema, updateMoodSchema, validateBody } from "../validation/schemas.mjs";
@@ -184,7 +184,7 @@ router.put("/:id", validateBody(updateMoodSchema), async (req, res) => {
     const [updated] = await db
       .update(moods)
       .set(updates)
-      .where(eq(moods.id, id))
+      .where(and(eq(moods.id, id), eq(moods.userId, userId)))
       .returning();
 
     return success(res, updated, "Mood entry updated.");
@@ -216,7 +216,7 @@ router.delete("/:id", async (req, res) => {
       return badRequest(res, "Mood entry not found or access denied.");
     }
 
-    await db.delete(moods).where(eq(moods.id, id));
+    await db.delete(moods).where(and(eq(moods.id, id), eq(moods.userId, userId)));
 
     return success(res, { id }, "Mood entry deleted.");
   } catch (err) {

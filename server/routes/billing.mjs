@@ -129,6 +129,9 @@ router.post("/checkout", async (req, res) => {
       return badRequest(res, "Elite is coming soon and can't be purchased yet.");
     }
     const isElite = plan === "elite" && ELITE_CHECKOUT_ENABLED;
+    if (plan === "starter" && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
+      return badRequest(res, "Starter is not available for purchase.");
+    }
     if (interval !== "monthly" || (plan !== "pro" && !isElite)) {
       return badRequest(res, "Only monthly Pro subscriptions are available.");
     }

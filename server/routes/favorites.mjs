@@ -3,8 +3,10 @@ import { db } from "../db/client.mjs";
 import { userFavorites } from "../../shared/schema.mjs";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
 
 const router = express.Router();
+router.use(requireAuth);
 
 router.get("/", async (req, res) => {
   if (!req.dbUserId) {
