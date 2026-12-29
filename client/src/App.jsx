@@ -179,6 +179,11 @@ import {
   LearnArticles,
   LearnGuideDetail,
   LearnArticleDetail,
+  LearnLibraryIndex,
+  LearnTopicPage,
+  LearnConceptPage,
+  LearnDownloads,
+  BooksPage,
   ThoughtworkHubPage,
   LifePurposeHubPage,
   CommunicationHubPage,
@@ -1560,6 +1565,11 @@ export default function App() {
               <Route path="/learn/guides/:slug" component={LearnGuideDetail} />
               <Route path="/learn/articles" component={LearnArticles} />
               <Route path="/learn/articles/:slug" component={LearnArticleDetail} />
+              <Route path="/learn/library" component={LearnLibraryIndex} />
+              <Route path="/learn/library/:topic" component={LearnTopicPage} />
+              <Route path="/learn/library/:topic/:concept" component={LearnConceptPage} />
+              <Route path="/learn/downloads" component={LearnDownloads} />
+              <Route path="/books" component={BooksPage} />
               <Route path="/guides" component={LearnGuides} />
               <Route path="/articles" component={LearnArticles} />
               <Route path="/tutorials" component={LearnGuides} />

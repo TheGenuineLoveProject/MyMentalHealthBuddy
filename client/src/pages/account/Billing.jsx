@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "wouter";
+import { STARTER_FEATURE, STARTER_PRICE_LABEL } from "@shared/starter.mjs";
+import { useEffect } from "react";
+import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { CreditCard, ArrowLeft, Check, Crown, Zap, Star, Download, Calendar, Shield, Sparkles, Loader2, ExternalLink } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -7,11 +8,12 @@ import { useSEO } from "@/hooks/useSEO";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/context/AuthContext";
 import { getProFeatures, getFreeFeatures } from "@/config/featureAccess";
 import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
+import { STARTER_PURCHASE_ENABLED } from "@/config/launchFlags";
 
 const PRO_PLAN = {
   id: "pro",
@@ -67,21 +69,26 @@ export default function Billing() {
   
   const { toast } = useToast();
   const { subscriptionStatus, isPro, isLoading: authLoading } = useAuth();
-  const [location] = useLocation();
-  const [upgrading, setUpgrading] = useState(false);
+  const starterReturn = new URLSearchParams(window.location.search).get("starter") === "return";
   // 0 unless the server offers the opt-in Pro free period (PRO_TRIAL_DAYS 90-180).
   const proTrialDays = useProTrialDays();
 
   const { data: subscriptionData, isLoading: subLoading } = useQuery({
     queryKey: ["/api/billing/subscription-status"],
+    refetchOnMount: "always",
+    // Checkout redirects can arrive before the webhook. Only the server confirms access.
+    refetchInterval: query => starterReturn && query.state.data?.plan === "free" &&
+      query.state.dataUpdateCount < 6 ? 2500 : false,
   });
 
   const { data: invoicesData, isLoading: invoicesLoading } = useQuery({
     queryKey: ["/api/billing/invoices"],
   });
 
-  const currentPlan = subscriptionStatus || subscriptionData?.plan || "free";
+  const currentPlan = subscriptionData?.plan || subscriptionStatus || "free";
   const isActive = isPro || subscriptionData?.status === "active" || subscriptionData?.status === "trialing";
+  const hasSubscription = currentPlan !== "free" && currentPlan !== "starter" && isActive;
+  const awaitingStarter = starterReturn && currentPlan === "free";
   const invoices = invoicesData?.invoices || [];
 
   useEffect(() => {
@@ -96,7 +103,12 @@ export default function Billing() {
   }, []);
 
   const checkoutMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/billing/checkout", { plan: "pro", interval: "monthly" }),
+    mutationFn: async plan => {
+      const data = await apiRequest("POST", "/api/billing/checkout",
+        plan === "starter" ? { plan: "starter" } : { plan: "pro", interval: "monthly" });
+      if (!data?.url) throw new Error(data?.error || data?.message || "Checkout unavailable. Please try again.");
+      return data;
+    },
     onSuccess: (data) => {
       if (data.url) {
         window.location.href = data.url;
@@ -108,7 +120,6 @@ export default function Billing() {
         description: error.message || "Please try again later.",
         variant: "destructive",
       });
-      setUpgrading(false);
     },
   });
 
@@ -128,11 +139,8 @@ export default function Billing() {
     },
   });
 
-  const handleUpgrade = () => {
-    if (checkoutMutation.isPending) return;
-    setUpgrading(true);
-    checkoutMutation.mutate();
-  };
+  const upgrading = checkoutMutation.isPending && checkoutMutation.variables === "pro";
+  const handleUpgrade = () => checkoutMutation.mutate("pro");
 
   const handleOpenPortal = () => {
     if (portalMutation.isPending) return;
@@ -187,7 +195,17 @@ export default function Billing() {
               <div className="card-bordered flex items-center justify-center p-12">
                 <Loader2 className="h-8 w-8 animate-spin text-[var(--sage-500)]" />
               </div>
-            ) : currentPlan !== "free" && isActive ? (
+            ) : currentPlan === "starter" && isActive ? (
+              <section className="card-bordered" data-testid="section-current-plan">
+                <h2 className="text-heading-lg text-teal">Starter Plan</h2>
+                <p>One-time purchase · {STARTER_FEATURE}. No recurring charges.</p>
+              </section>
+            ) : awaitingStarter ? (
+              <section className="card-bordered" role="status">
+                <h2 className="text-heading-lg text-teal">Waiting for payment confirmation</h2>
+                <p>Starter has not been confirmed yet. Refresh this page in a moment. Please don’t pay again.</p>
+              </section>
+            ) : hasSubscription ? (
               <section className="card-bordered bg-gradient-to-r from-[var(--sage-50)] to-[var(--gold-50)]" data-testid="section-current-plan">
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div className="flex items-center gap-4">
@@ -238,7 +256,7 @@ export default function Billing() {
               </h2>
 
 
-              <div className="grid md:grid-cols-2 gap-6">
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))", gap: "1.5rem" }}>
 
                 <div className={`card-bordered relative transition-all ${currentPlan === "free" ? 'ring-2 ring-[var(--sage-400)]' : ''}`} data-testid="plan-free">
                   <div className="text-center mb-4 pt-2">
@@ -264,9 +282,26 @@ export default function Billing() {
                   )}
                 </div>
 
-                <div className={`card-bordered relative transition-all ${currentPlan !== "free" && isActive ? 'ring-2 ring-[var(--teal-500)] bg-[var(--sage-50)]' : 'hover:border-[var(--teal-400)]'}`} data-testid="plan-pro">
+                {(STARTER_PURCHASE_ENABLED || currentPlan === "starter") && (
+                <div className="card-bordered text-center" data-testid="plan-starter">
+                  <h3 className="text-heading-sm text-teal">Starter</h3>
+                  <p className="text-display-md text-teal">{STARTER_PRICE_LABEL}</p>
+                  <p className="text-caption">One-time payment · No subscription</p>
+                  <p className="my-4">Everything in Free, plus {STARTER_FEATURE}.</p>
+                  {STARTER_PURCHASE_ENABLED && currentPlan === "free" ? (
+                    <Button className="w-full" data-testid="button-buy-starter"
+                      disabled={subLoading || awaitingStarter || checkoutMutation.isPending}
+                      onClick={() => checkoutMutation.mutate("starter")}>
+                      {awaitingStarter ? "Awaiting confirmation" : checkoutMutation.isPending && !upgrading
+                        ? "Redirecting…" : `Buy Starter — ${STARTER_PRICE_LABEL}`}
+                    </Button>
+                  ) : <p>{currentPlan === "starter" ? "Your Plan" : "You already have a higher plan"}</p>}
+                </div>
+                )}
+
+                <div className={`card-bordered relative transition-all ${hasSubscription ? 'ring-2 ring-[var(--teal-500)] bg-[var(--sage-50)]' : 'hover:border-[var(--teal-400)]'}`} data-testid="plan-pro">
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-[var(--gold-500)] to-[var(--gold-400)] text-white text-caption font-medium">
-                    {currentPlan !== "free" && isActive ? "Your Plan" : "Recommended"}
+                    {hasSubscription ? "Your Plan" : "Recommended"}
                   </span>
                   <div className="text-center mb-4 pt-4">
                     <div className="icon-container icon-lg mx-auto mb-3 icon-soft-gold">
@@ -288,19 +323,20 @@ export default function Billing() {
                       </li>
                     ))}
                   </ul>
-                  {!(currentPlan !== "free" && isActive) && (
+                  {!hasSubscription && (
                     <AutoRenewDisclosure
                       planName={PRO_PLAN.name}
                       price={PRO_PLAN.price}
                       period="month"
-                      trialDays={currentPlan === "free" ? proTrialDays : 0}
+                      trialDays={currentPlan === "free" || currentPlan === "starter" ? proTrialDays : 0}
                       className="mb-4"
                     />
                   )}
-                  {currentPlan === "free" ? (
+                  {currentPlan === "free" || currentPlan === "starter" ? (
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
+                      disabled={checkoutMutation.isPending || awaitingStarter}
                       onClick={handleUpgrade}
                       data-testid="button-upgrade-pro"
                     >
@@ -328,6 +364,7 @@ export default function Billing() {
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
+                      disabled={checkoutMutation.isPending || awaitingStarter}
                       onClick={handleUpgrade}
                       data-testid="button-resubscribe"
                     >

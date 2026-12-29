@@ -1,4 +1,5 @@
 // PHASE116K_PRICING_VISUAL_CONVERSION_POLISH_PATCH
+import { STARTER_DAILY_MESSAGES, STARTER_FEATURE, STARTER_PRICE_LABEL } from "@shared/starter.mjs";
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useLocation } from "wouter";
@@ -35,6 +36,17 @@ const freeTier = {
   popular: false,
 };
 
+const starterTier = {
+  name: "Starter",
+  cta: "Buy Starter",
+  price: STARTER_PRICE_LABEL,
+  period: "one-time",
+  description: "A one-time payment for more daily messages. No subscription or renewals.",
+  features: ["Everything in Free", STARTER_FEATURE],
+  planId: "starter",
+  icon: Star,
+};
+
 const proMonthly = {
   name: "Pro",
   cta: "Subscribe to Pro",
@@ -46,14 +58,13 @@ const proMonthly = {
   popular: true,
 };
 
-// Only list what a paying member really gets. Pro's difference today is the
-// AI companion limit (server: activePro in server/routes/ai.mjs + chatQuota).
+// Pro removes the daily companion limit.
 const proFeatures = [
   "Everything in Free",
   "Unlimited AI companion messages (Free includes 3 a day)",
   "Cancel anytime; Pro stays on until the end of the period you paid for"
 ];
-// Elite is "Coming soon" (same as Starter was): no price and no checkout until it is ready.
+// Elite is "Coming soon": no price and no checkout until it is ready.
 const eliteComingSoon = {
   name: "Elite",
   price: "Coming soon",
@@ -132,14 +143,14 @@ export default function Pricing() {
     };
   }, []);
 
-  const tiers = [freeTier, { ...proMonthly, features: proFeatures }, eliteComingSoon];
-  const startCheckout = async () => {
+  const tiers = [freeTier, ...(STARTER_PURCHASE_ENABLED ? [starterTier] : []), { ...proMonthly, features: proFeatures }, eliteComingSoon];
+  const startCheckout = async (plan) => {
     if (!user) {
       setLocation("/login");
       return;
     }
 
-    setCheckingOut(true);
+    setCheckingOut(plan);
     try {
       const checkoutToken = getAuthToken();
       const res = await fetch("/api/billing/checkout", {
@@ -149,7 +160,7 @@ export default function Pricing() {
           ...(checkoutToken ? { Authorization: `Bearer ${checkoutToken}` } : {}),
         },
         credentials: "include",
-        body: JSON.stringify({ plan: "pro", interval: "monthly" }),
+        body: JSON.stringify(plan === "starter" ? { plan: "starter" } : { plan: "pro", interval: "monthly" }),
       });
 
       const data = await res.json();
@@ -204,7 +215,9 @@ export default function Pricing() {
       <div className="hxos-vnext relative" style={{ background: 'var(--glp-paper, #F7F1E8)' }}>
       <SEO
         title="Pricing - MyMentalHealthBuddy"
-        description="Compare Free and Pro. Pro is $12.99/month for unlimited AI companion messages. Cancel anytime."
+        description={STARTER_PURCHASE_ENABLED
+          ? "Compare Free, one-time Starter and monthly Pro. Pro is $12.99/month for unlimited AI companion messages. Cancel anytime."
+          : "Compare Free and Pro. Pro is $12.99/month for unlimited AI companion messages. Cancel anytime."}
       />
 
         <div className="relative z-10 py-12 md:py-16 px-4 md:px-6">
@@ -231,9 +244,7 @@ export default function Pricing() {
             {SHOW_YEARLY_BILLING ? (
               <p className="mt-4 text-sm" data-testid="pricing-yearly-toggle">Yearly billing is not offered at checkout yet.</p>
             ) : null}
-            {STARTER_PURCHASE_ENABLED ? (
-              <p className="mt-2 text-sm" data-testid="pricing-starter-offer">Starter is not listed until checkout can fulfill it.</p>
-            ) : null}
+            {STARTER_PURCHASE_ENABLED ? null : null}
 
             {/* V30 — Social proof stat */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6" data-testid="row-social-proof">
@@ -254,7 +265,7 @@ export default function Pricing() {
           </div>
 
           {/* Tier cards — V28: white cards, circle icons, sage gradient buttons */}
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 19rem), 1fr))', maxWidth: '48rem', margin: '0 auto' }} data-testid="grid-pricing-tiers">
+          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 17rem), 1fr))', maxWidth: '68rem', margin: '0 auto' }} data-testid="grid-pricing-tiers">
             {tiers.map((tier, index) => {
               const Icon = tier.icon;
               return (
@@ -264,7 +275,7 @@ export default function Pricing() {
                   style={{
                     animationDelay: `${index * 100}ms`,
                     position: 'relative',
-                    padding: tier.comingSoon ? '1.5rem' : '2rem',
+                    padding: '1.5rem',
                     ...(tier.comingSoon ? { gridColumn: '1 / -1' } : {}),
                     background: 'linear-gradient(180deg, var(--glp-paper, #FAF9F7), color-mix(in srgb, var(--glp-sage) 7%, white))',
                     border: tier.popular ? '2px solid var(--glp-gold)' : '1px solid var(--glp-sage-20)',
@@ -328,7 +339,7 @@ export default function Pricing() {
                     ))}
                   </ul>
 
-                  {tier.planId && (
+                  {tier.planId === "pro" && (
                     <AutoRenewDisclosure
                       planName={tier.name}
                       price={tier.price}
@@ -349,11 +360,13 @@ export default function Pricing() {
                     >
                       Coming soon
                     </button>
+                  ) : tier.planId === "starter" && ["starter", "pro", "elite"].includes(user?.subscriptionStatus) ? (
+                    <p className="font-semibold">{user.subscriptionStatus === "starter" ? "Your plan" : "You already have a higher plan"}</p>
                   ) : tier.planId ? (
                     <button
-                      onClick={startCheckout}
-                      disabled={checkingOut}
-className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut ? 'opacity-70 cursor-not-allowed' : ''}`}
+                      onClick={() => startCheckout(tier.planId)}
+                      disabled={Boolean(checkingOut)}
+                      className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut ? 'opacity-70 cursor-not-allowed' : ''}`}
                       style={{
                         background: tier.popular
                           ? 'linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))'
@@ -364,13 +377,13 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                       }}
                       data-testid={`button-choose-${tier.name.toLowerCase()}`}
                     >
-                      {checkingOut ? (
+                      {checkingOut === tier.planId ? (
                         <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Redirecting…</span>
                       ) : (
                         <span className="flex flex-col items-center gap-0.5">
                           <span>{tier.planId === "pro" && proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free` : tier.cta}</span>
                           <span className="text-xs font-medium text-white">
-                            {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.period}`}
+                            {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.planId === "starter" ? " " : ""}${tier.period}`}
                           </span>
                         </span>
                       )}
@@ -412,7 +425,9 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                 What changes when you upgrade
               </h2>
               <p className="text-base" style={{ color: 'var(--glp-sage)' }}>
-                Pro removes the daily AI message limit. Everything else stays free.
+                {STARTER_PURCHASE_ENABLED
+                  ? "Starter increases your daily AI message limit. Pro removes it."
+                  : "Pro removes the daily AI message limit. Everything else stays free."}
               </p>
             </div>
             <div className="overflow-x-auto">
@@ -421,6 +436,9 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                   <tr style={{ borderBottom: '2px solid var(--glp-sage-20)' }}>
                     <th className="text-left py-3 px-2 font-semibold" style={{ color: 'var(--glp-sage-deep)' }}>Feature</th>
                     <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-sage-deep)' }}>Free</th>
+                    {STARTER_PURCHASE_ENABLED ? (
+                      <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-sage-deep)' }}>Starter</th>
+                    ) : null}
                     <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-gold-dark)' }}>Pro</th>
                   </tr>
                 </thead>
@@ -437,6 +455,11 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                           <span className="text-xs font-medium" style={{ color: 'var(--glp-sage-deep)' }}>{row.free}</span>
                         )}
                       </td>
+                      {STARTER_PURCHASE_ENABLED ? (
+                        <td className="py-3 px-2 text-center">
+                          {row.free === true ? <span aria-label="Included">✓</span> : `${STARTER_DAILY_MESSAGES} per day`}
+                        </td>
+                      ) : null}
                       <td className="py-3 px-2 text-center">
                         {row.paid === true ? (
                           <span className="inline-flex w-6 h-6 rounded-full items-center justify-center" style={{ background: 'var(--glp-gold-30)', color: 'var(--glp-gold-dark)' }} aria-label="Included"><Check className="w-3 h-3" /></span>

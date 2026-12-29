@@ -23,9 +23,7 @@ const PLANS = {
   elite: { name: "Elite", priceId: process.env.STRIPE_PRICE_ELITE, mode: "subscription", features: ["unlimited_ai_chat", "advanced_insights", "healing_journeys", "content_studio", "progress_analytics", "priority_support", "voice_affirmations", "early_access", "elite_community"] },
 };
 
-// To reopen Starter/Elite or yearly checkout later, restore their interval
-// price mappings and fulfillment checks before extending this public catalog.
-const PUBLIC_PLANS = { free: PLANS.free, pro: PLANS.pro };
+const PUBLIC_PLANS = { free: PLANS.free, starter: PLANS.starter, pro: PLANS.pro };
 
 // ELITE IS "COMING SOON": live Stripe Elite is $19.99/month but the site used to show $29.99,
 // so new Elite checkout stays closed. It opens only when the ELITE_CHECKOUT_ENABLED secret is
@@ -96,7 +94,9 @@ async function getOrCreateStripeCustomer(userId, email) {
 
 router.get("/plans", async (req, res) => {
   return ok(res, {
-    plans: Object.entries(PUBLIC_PLANS).map(([key, plan]) => ({
+    plans: Object.entries(PUBLIC_PLANS)
+      .filter(([key]) => key !== "starter" || process.env.STARTER_CHECKOUT_ENABLED === "true")
+      .map(([key, plan]) => ({
       id: key,
       name: plan.name,
       features: plan.features,
@@ -121,7 +121,8 @@ router.use(requireAuth);
 router.post("/checkout", async (req, res) => {
   try {
     if (!req.dbUserId) return unauthorized(res);
-    const { plan = "pro", interval = "monthly", priceId } = req.body ?? {};
+    const { plan = "pro", interval = plan === "starter" ? "one_time" : "monthly", priceId } = req.body ?? {};
+    const isStarter = plan === "starter";
     const hasClientPrice = priceId != null && priceId !== "";
     const isEliteRequest = plan === "elite" || (hasClientPrice && ELITE_PRICE_IDS.has(priceId));
     if (isEliteRequest && !ELITE_CHECKOUT_ENABLED) {
@@ -129,22 +130,29 @@ router.post("/checkout", async (req, res) => {
       return badRequest(res, "Elite is coming soon and can't be purchased yet.");
     }
     const isElite = plan === "elite" && ELITE_CHECKOUT_ENABLED;
-    if (plan === "starter" && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
+    // Launch flag: Starter stays closed until STARTER_CHECKOUT_ENABLED is exactly "true".
+    if (isStarter && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
       return badRequest(res, "Starter is not available for purchase.");
     }
-    if (interval !== "monthly" || (plan !== "pro" && !isElite)) {
-      return badRequest(res, "Only monthly Pro subscriptions are available.");
+    if (isStarter ? interval !== "one_time" : interval !== "monthly" || (plan !== "pro" && !isElite)) {
+      return badRequest(res, "Invalid plan or billing interval.");
     }
-    // Never let a client-supplied price override the server's monthly price.
-    const resolvedPriceId = isElite ? ELITE_MONTHLY_PRICE_ID : PUBLIC_PLANS.pro.priceId;
-    if (hasClientPrice && priceId !== resolvedPriceId) {
+    const resolvedPriceId = isElite ? ELITE_MONTHLY_PRICE_ID : PUBLIC_PLANS[plan].priceId;
+    if (hasClientPrice && (isStarter || priceId !== resolvedPriceId)) {
       return badRequest(res, "Invalid priceId");
     }
     if (!stripe) return serverError(res, new Error("Stripe not configured"));
-    if (!resolvedPriceId) return badRequest(res, `No price configured for monthly ${isElite ? "Elite" : "Pro"}`);
-    const checkoutMode = "subscription";
+    if (!resolvedPriceId) return badRequest(res, `No price configured for ${plan}`);
+    const checkoutMode = isStarter ? "payment" : "subscription";
 
     const dbUserId = req.dbUserId;
+    if (isStarter) {
+      // Do not accept a second payment or sell a downgrade.
+      const { rows } = await db.execute(sql`SELECT subscription_status FROM users WHERE id = ${dbUserId}`);
+      if (!rows[0] || ["starter", "pro", "elite"].includes(rows[0].subscription_status)) {
+        return badRequest(res, "Starter is not available for this account.");
+      }
+    }
     const customerId = await getOrCreateStripeCustomer(dbUserId, req.user?.email || req.user?.claims?.email);
     let trialDays = 0;
     if (plan === "pro" && interval === "monthly" && checkoutMode === "subscription") {
@@ -176,7 +184,7 @@ router.post("/checkout", async (req, res) => {
       customer: customerId,
       client_reference_id: dbUserId,
       line_items: [{ price: resolvedPriceId, quantity: 1 }],
-      success_url: `${baseUrl}/dashboard?billing=success`,
+      success_url: isStarter ? `${baseUrl}/account/billing?starter=return` : `${baseUrl}/dashboard?billing=success`,
       cancel_url: `${baseUrl}/account/billing?canceled=true`,
       metadata: { userId: dbUserId, plan, interval, trialDays: String(trialDays) },
       ...(trialDays > 0
