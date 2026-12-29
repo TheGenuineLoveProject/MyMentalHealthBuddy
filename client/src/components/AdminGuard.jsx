@@ -36,8 +36,12 @@ export default function AdminGuard({ children }) {
             const res = await fetch("/api/admin/verify-session", {
               headers: { Authorization: `Bearer ${sessionToken}` },
             });
-            if (!cancelled && res.ok) {
+            // An obsolete verification must not clear the active tab's session.
+            // Route/auth rerenders can cancel this effect while fetch completes.
+            if (cancelled || sessionStorage.getItem("adminSessionToken") !== sessionToken) return;
+            if (res.ok) {
               const data = await res.json().catch(() => ({}));
+              if (cancelled || sessionStorage.getItem("adminSessionToken") !== sessionToken) return;
               if (data.valid) {
                 setStatus("allowed");
                 return;

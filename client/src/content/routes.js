@@ -1036,8 +1036,8 @@ const rawRoutes = [
         subtitle: 'This space was created by people who understand what it means to need a safe place.',
         variant: 'glow',
         cards: [
-          { icon: 'Lock', title: 'Completely Private', text: 'Your reflections and progress are yours alone. We never share your data.' },
-          { icon: 'Shield', title: 'Trauma-Informed', text: 'Every feature is designed to feel safe and never overwhelming.' },
+          { icon: 'Lock', title: 'Informed Privacy Choices', text: 'Review the privacy policy before entering personal information. Shared text can identify you even when your name is omitted.' },
+          { icon: 'Shield', title: 'Choose What Fits', text: 'These educational activities are optional, not treatment. Pause or stop if an activity feels uncomfortable.' },
           { icon: 'Clock', title: 'Your Timeline', text: 'There is no rush here. Move at whatever pace feels right for you.' }
         ]
       }
@@ -1278,8 +1278,7 @@ const rawRoutes = [
         subtitle: 'A clear breakdown so you can decide what\'s right for you.',
         bulletPoints: [
           'Free: Journaling, mood tracking, breathing exercises, grounding tools',
-          'Premium: Unlimited AI companion, deeper healing journeys, advanced analytics',
-          'Lifetime option: One-time payment for forever access',
+          'Pro ($12.99/month): expanded AI companion chat, guided reflections, progress analytics',
           'Your one next step: Start with free and see how it feels'
         ]
       },
@@ -1304,8 +1303,7 @@ const rawRoutes = [
     },
     modules: [
       { icon: 'Heart', title: 'Begin with free tools', description: 'Journaling, mood tracking, and grounding—yours to keep.' },
-      { icon: 'Star', title: 'Expand when ready', description: 'Unlock unlimited AI companion and deeper healing journeys.' },
-      { icon: 'Sparkles', title: 'One-time option available', description: 'Lifetime access with a single payment, if that feels better.' }
+      { icon: 'Star', title: 'Pro · $12.99/month', description: 'Expanded AI companion chat and guided reflections. Cancel anytime.' }
     ],
     sections: [
       {
@@ -1512,7 +1510,7 @@ const rawRoutes = [
         title: 'Sesupport Access to Your Sanctuary',
         subtitle: 'Privacy-first authentication for your peace of mind.',
         bulletPoints: [
-          'End-to-end encrypted sessions protect your data',
+          'Review the privacy policy before sharing personal information',
           'OAuth options available for passwordless convenience',
           'Session management lets you control access across devices',
           'Your one next step: Choose your preferred sign-in method'
@@ -1592,7 +1590,7 @@ const rawRoutes = [
     category: 'auth',
     pageLabel: 'Create Account',
     title: 'Create Account — The Genuine Love Project',
-    description: 'Join thousands on their healing journey. Create your free account today.',
+    description: 'Start your healing journey. Create your free account today.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
     reassurance: 'Take your time. There\'s no rush here.',
@@ -1630,10 +1628,10 @@ const rawRoutes = [
         title: 'Join a Trauma-Informed Community',
         subtitle: 'Evidence-based tools with privacy at the core.',
         bulletPoints: [
-          'All data encrypted and stored sesupportly—never shared or sold',
+          'AI features may send content to third-party providers; review the privacy policy',
           'Built on attachment theory, IFS, and polyvagal principles',
           'Upgrade path available when you\'re ready for deeper work',
-          'Your one next step: Create your account to join thousands on their healing path'
+          'Your one next step: Create your free account and start your healing path'
         ]
       }
     },

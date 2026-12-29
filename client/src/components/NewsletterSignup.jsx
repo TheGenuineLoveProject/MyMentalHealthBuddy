@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Mail, Check, AlertCircle } from "lucide-react";
 import { trackEvent } from "../hooks/useAnalytics.mjs";
+import { trackProjectEvent } from "../lib/projectAnalytics.js";
 
 function getStoredUtmParams() {
   try {
@@ -47,6 +48,7 @@ export default function NewsletterSignup({ variant = "footer", source = "newslet
     }
 
     setStatus("loading");
+    trackProjectEvent("newsletter_submitted");
     trackEvent("newsletter_signup_attempt", "newsletter", { source });
     
     const utm = getStoredUtmParams();
@@ -71,16 +73,19 @@ export default function NewsletterSignup({ variant = "footer", source = "newslet
       const data = await response.json();
       
       if (response.ok) {
+        trackProjectEvent("newsletter_subscription_confirmed");
         setStatus("success");
         setMessage(data.message || "Thank you for subscribing!");
         setEmail("");
         setConsent(false);
         trackEvent("newsletter_signup_success", "newsletter", { source });
       } else {
+        trackProjectEvent("newsletter_submission_failed");
         setStatus("error");
         setMessage(data.message || "Something went wrong. Please try again.");
       }
     } catch {
+      trackProjectEvent("newsletter_submission_failed");
       setStatus("error");
       setMessage("Connection error. Please try again.");
     }

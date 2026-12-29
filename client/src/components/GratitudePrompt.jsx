@@ -1,7 +1,10 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Heart, Sparkles, Send, RefreshCw, Lightbulb } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
+import { isCurrentToolFields } from "../lib/fieldSnapshot";
 
 // Routes where a "What are you grateful for?" widget would feel intrusive
 // or off-tone. The user reported it appearing on the Crisis page next to
@@ -63,6 +66,7 @@ const GRATITUDE_PROMPTS = [
 ];
 
 export default function GratitudePrompt({ onSave }) {
+  const useState = usePrivateFormState("GratitudePrompt", ["currentPrompt","response",null,null,null,null]);
   const { isAuthenticated, isLoading } = useAuth();
   const [pathname] = useLocation();
   const [currentPrompt, setCurrentPrompt] = useState(
@@ -72,6 +76,9 @@ export default function GratitudePrompt({ onSave }) {
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const history = usePrivateHistory("gratitude:prompt:history", []);
+  useUnsavedPrivateWarning(Boolean(response) && !isSaved);
 
   const getNewPrompt = () => {
     setSaveError("");
@@ -88,27 +95,32 @@ export default function GratitudePrompt({ onSave }) {
     }, 200);
   };
 
-  const handleSave = () => {
-    if (!response.trim() || isSaved || isAnimating) return;
+  const handleSave = async () => {
+    if (!response.trim() || isSaved || isAnimating || saving) return;
     setSaveError("");
     const entry = {
       prompt: currentPrompt,
-      response: response.trim(),
+      id: crypto.randomUUID(),
+      response,
       timestamp: new Date().toISOString(),
     };
     try {
-      const raw = localStorage.getItem("gratitudeEntries");
-      const existing = raw === null ? [] : JSON.parse(raw);
+      setSaving(true);
+      const existing = history.value;
       if (!Array.isArray(existing)) throw new Error("INVALID_SAVED_REFLECTIONS");
-      localStorage.setItem("gratitudeEntries", JSON.stringify([entry, ...existing].slice(0, 100)));
-    } catch {
-      setSaveError("Could not save on this device. Your text is still here. Copy it somewhere safe, or select Save Reflection to try again. Existing saved reflections have not been replaced.");
+      await history.save([entry, ...existing]);
+    } catch (err) {
+      setSaveError(err.message || "Account save was not confirmed. Your editable text is still here; retry safely.");
       return;
-    }
+    } finally { setSaving(false); }
+    if (!isCurrentToolFields("GratitudePrompt", {
+      currentPrompt: entry.prompt,
+      response: entry.response,
+    })) return;
     setIsSaved(true);
     // This optional notification is separate from the completed local save.
     if (onSave) {
-      const notificationFailed = () => setSaveError("Saved on this device, but the additional save action did not complete.");
+      const notificationFailed = () => setSaveError("Saved to your account, but the additional save action did not complete.");
       try { Promise.resolve(onSave(entry)).catch(notificationFailed); }
       catch { notificationFailed(); }
     }
@@ -171,13 +183,13 @@ export default function GratitudePrompt({ onSave }) {
           {isSaved ? (
             <div role="status" data-testid="gratitude-save-success" className="flex items-center gap-2 px-5 py-3 rounded-xl" style={{ color: "#293329", backgroundColor: "#EAF0E6" }}>
               <Sparkles className="w-5 h-5" aria-hidden="true" />
-              <span className="font-medium">Saved on this device</span>
+              <span className="font-medium">Saved to your account</span>
             </div>
           ) : (
             <button
               type="button"
               onClick={handleSave}
-              disabled={!response.trim() || isAnimating}
+              disabled={!response.trim() || isAnimating || saving}
               className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold transition-all ${
                 response.trim()
                   ? "btn-gradient shadow-lg hover:shadow-xl"
@@ -192,7 +204,7 @@ export default function GratitudePrompt({ onSave }) {
         </div>
 
         <p className="mt-4 text-sm" style={{ color: "#293329", backgroundColor: "#FFFDF8", padding: "12px", borderRadius: "8px" }}>
-          Saved in this browser only, separately from your journal. Reflections do not sync across devices. People using this browser may be able to access them. Clearing browser data can remove them.
+          Only confirmed account saves count as saved history. Unconfirmed work remains editable. Shared legacy browser entries are not read or imported.
         </p>
         {saveError && (
           <p role="alert" data-testid="gratitude-save-error" style={{ color: "#293329", backgroundColor: "#FFFDF8", padding: "12px", border: "1px solid #3F6249", borderRadius: "8px" }}>
@@ -201,7 +213,7 @@ export default function GratitudePrompt({ onSave }) {
         )}
         <div className="mt-6 pt-6 border-t border-[var(--border)]">
           <p className="text-sm text-[var(--text-muted)] text-center">
-            💡 Regular gratitude practice can boost happiness and reduce stress
+            Take time to notice what matters to you.
           </p>
         </div>
       </div>

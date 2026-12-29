@@ -8,14 +8,23 @@ import {
 
 export default function ExportPanel() {
   const [preview, setPreview] = useState<string | null>(null);
-  const count = getReflectionCount();
+  const [error, setError] = useState("");
+  let count = 0;
+  let unavailable = "";
+  try { count = getReflectionCount(); }
+  catch (err) { unavailable = (err as Error).message; }
+  const run = (action: () => void) => {
+    try { action(); setError(""); }
+    catch (err) { setError((err as Error).message); }
+  };
 
   return (
     <div className="space-y-6">
+      {(error || unavailable) && <p role="alert">{error || unavailable}</p>}
       <div>
         <h2 className="text-xl font-semibold">Export Your Reflections</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Your data belongs to you. Export everything anytime.
+          Export confirmed account reflections. Legacy shared-browser records are not read or imported.
         </p>
       </div>
 
@@ -24,7 +33,7 @@ export default function ExportPanel() {
           <div>
             <div className="font-medium">{count} Reflections Saved</div>
             <div className="text-sm text-muted-foreground">
-              All stored locally in your browser
+              Confirmed in your signed-in account
             </div>
           </div>
         </div>
@@ -32,7 +41,7 @@ export default function ExportPanel() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <button
-          onClick={downloadMarkdown}
+          onClick={() => run(downloadMarkdown)}
           disabled={count === 0}
           className="rounded-xl border p-4 text-left hover:bg-muted disabled:opacity-50"
           data-testid="button-export-markdown"
@@ -44,7 +53,7 @@ export default function ExportPanel() {
         </button>
 
         <button
-          onClick={downloadJSON}
+          onClick={() => run(downloadJSON)}
           disabled={count === 0}
           className="rounded-xl border p-4 text-left hover:bg-muted disabled:opacity-50"
           data-testid="button-export-json"
@@ -57,7 +66,7 @@ export default function ExportPanel() {
       </div>
 
       <button
-        onClick={() => setPreview(preview ? null : exportToMarkdown())}
+        onClick={() => run(() => setPreview(preview ? null : exportToMarkdown()))}
         disabled={count === 0}
         className="text-sm underline underline-offset-4 disabled:opacity-50"
         data-testid="button-preview-export"

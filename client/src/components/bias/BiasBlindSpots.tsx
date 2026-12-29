@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import {
   COGNITIVE_BIASES,
   BIAS_CATEGORIES,
   createBiasIncident,
   createBiasAwarenessProfile,
-  saveBiasAwarenessProfile,
   getBiasAwarenessProfile,
   getBiasById,
   getRandomDebiasingPrompt,
@@ -15,7 +17,8 @@ import {
 import { Eye, RefreshCw, AlertTriangle } from "lucide-react";
 
 export default function BiasBlindSpots() {
-  const [profile, setProfile] = useState<BiasAwarenessProfile | null>(null);
+  const useState = usePrivateFormState("BiasBlindSpots", ["activeTab","selectedCategory","selectedBias","incidentSituation","incidentNotice","debiasingPrompt"]);
+  const [profile, setProfile, draft] = useAccountDraft<BiasAwarenessProfile>("glp_bias_profile", () => getBiasAwarenessProfile() || createBiasAwarenessProfile());
   const [activeTab, setActiveTab] = useState<"learn" | "track" | "reflect">("learn");
   const [selectedCategory, setSelectedCategory] = useState<CognitiveBias["category"] | null>(null);
   const [selectedBias, setSelectedBias] = useState<CognitiveBias | null>(null);
@@ -23,10 +26,6 @@ export default function BiasBlindSpots() {
   const [incidentNotice, setIncidentNotice] = useState("");
   const [debiasingPrompt, setDebiasingPrompt] = useState(() => getRandomDebiasingPrompt());
 
-  useEffect(() => {
-    const stored = getBiasAwarenessProfile();
-    setProfile(stored || createBiasAwarenessProfile());
-  }, []);
 
   function handleRecordIncident() {
     if (!profile || !selectedBias || !incidentSituation.trim() || !incidentNotice.trim()) return;
@@ -35,7 +34,6 @@ export default function BiasBlindSpots() {
       ...profile,
       incidents: [incident, ...profile.incidents]
     };
-    saveBiasAwarenessProfile(updated);
     setProfile(updated);
     setIncidentSituation("");
     setIncidentNotice("");
@@ -45,7 +43,6 @@ export default function BiasBlindSpots() {
   function handleUpdateReflection(notes: string) {
     if (!profile) return;
     const updated = { ...profile, reflectionNotes: notes };
-    saveBiasAwarenessProfile(updated);
     setProfile(updated);
   }
 
@@ -57,8 +54,9 @@ export default function BiasBlindSpots() {
 
   const frequentBiases = getMostFrequentBiases(profile.incidents);
 
-  return (
+  return (<> <ToolDraftStatus scope="BiasBlindSpots" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-2">
         <Eye className="h-5 w-5 text-rose-400" />
         <h2 className="text-xl font-semibold">Bias Blind Spots</h2>
@@ -235,5 +233,5 @@ export default function BiasBlindSpots() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

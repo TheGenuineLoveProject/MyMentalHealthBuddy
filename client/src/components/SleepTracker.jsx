@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEntryIdentity } from "@/hooks/useEntryIdentity";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Moon, Sun, Clock, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
 
 const SLEEP_FACTORS = [
@@ -19,6 +22,8 @@ const QUALITY_LABELS = [
 ];
 
 export default function SleepTracker() {
+  const identity = useEntryIdentity("SleepTracker");
+  const useState = usePrivateFormState("SleepTracker", ["sleepData",null,"showDetails",null]);
   const [sleepData, setSleepData] = useState({
     bedtime: "22:00",
     wakeTime: "06:00",
@@ -27,16 +32,13 @@ export default function SleepTracker() {
     dreams: "",
     notes: "",
   });
-  const [history, setHistory] = useState([]);
+  const account = usePrivateHistory("sleep:history", []);
+  const history = account.value;
+  const [error, setError] = useState("");
   const [showDetails, setShowDetails] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    const savedHistory = localStorage.getItem("sleep_history");
-    if (savedHistory) {
-      setHistory(JSON.parse(savedHistory));
-    }
-  }, []);
+  useUnsavedPrivateWarning(Boolean(sleepData.notes || sleepData.dreams) && !saved);
 
   const calculateDuration = () => {
     const [bedH, bedM] = sleepData.bedtime.split(":").map(Number);
@@ -84,18 +86,20 @@ export default function SleepTracker() {
     return Math.max(0, Math.min(100, score));
   };
 
-  const saveSleepEntry = () => {
+  const saveSleepEntry = async () => {
     const entry = {
+      id: identity.id,
       ...sleepData,
       date: new Date().toISOString().split("T")[0],
       duration: calculateDuration(),
       score: getSleepScore(),
     };
     
-    const updatedHistory = [entry, ...history].slice(0, 30);
-    setHistory(updatedHistory);
-    try { localStorage.setItem("sleep_history", JSON.stringify(updatedHistory)); } catch (err) { console.warn("[storage-safe-write]", err); }
-    setSaved(true);
+    const updatedHistory = [entry, ...history];
+    try { await account.save(updatedHistory); setError(""); }
+    catch (err) { setError(err.message); return; }
+    if (!identity.isCurrent({sleepData})) return;
+    identity.renew(); setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
 
@@ -106,11 +110,12 @@ export default function SleepTracker() {
     ? Math.round(history.reduce((sum, h) => sum + h.score, 0) / history.length)
     : 0;
 
-  return (
+  return (<> <ToolDraftStatus scope="SleepTracker" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="sleep-tracker">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-indigo-400/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center shadow-lg">
@@ -292,5 +297,5 @@ export default function SleepTracker() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

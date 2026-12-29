@@ -74,13 +74,10 @@ export default function Security() {
     try {
       await logout();
     } catch {
-      /*
-       * The canonical owner is responsible for local credential erasure.
-       * Navigation remains mandatory even if its server logout request fails.
-       */
-    } finally {
-      window.location.assign("/login");
+      window.alert("Sign-out could not be confirmed. Please retry signing out.");
+      return;
     }
+    window.location.assign("/login");
   };
 
   const [mfaSetupPending, setMfaSetupPending] = useState(false);

@@ -19,7 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 const QUICK_ACTIONS = [
   { label: "Daily Reflection", icon: Sunrise, href: "/reflect", color: "gold" },
   { label: "Start Journal", icon: BookOpen, href: "/journal", color: "sage" },
-  { label: "Chat Therapy", icon: MessageSquare, href: "/chat", color: "blush" },
+  { label: "AI wellness companion", icon: MessageSquare, href: "/chat", color: "blush" },
   { label: "Mood Check", icon: Heart, href: "/state-tracker", color: "teal" },
   { label: "Daily Wisdom", icon: Lightbulb, href: "/wisdom", color: "sage" }
 ];
@@ -407,7 +407,7 @@ export default function DashboardOverview() {
                     Want more? Pro adds unlimited AI sessions and deeper insights.
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--glp-ink-50, #7a8a7a)" }}>
-                    $12/month — cancel anytime, no questions asked.
+                    $12.99/month — cancel anytime in Account → Billing.
                   </p>
                 </div>
               </div>

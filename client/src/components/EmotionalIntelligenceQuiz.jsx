@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Brain, ChevronRight, RotateCcw, Trophy, Target, Lightbulb, Heart, Users, Zap } from "lucide-react";
 
 const EQ_DIMENSIONS = {
@@ -46,6 +50,7 @@ const ANSWERS = [
 const STORAGE_KEY = "eq-quiz-results";
 
 export default function EmotionalIntelligenceQuiz() {
+  const useState = usePrivateFormState("EmotionalIntelligenceQuiz", ["currentQuestion","answers","showResults","results","previousResults"]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState({});
   const [showResults, setShowResults] = useState(false);
@@ -53,24 +58,24 @@ export default function EmotionalIntelligenceQuiz() {
   const [previousResults, setPreviousResults] = useState([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) {
       setPreviousResults(JSON.parse(saved));
     }
   }, []);
 
-  const handleAnswer = (value) => {
+  const handleAnswer = async (value) => {
     const newAnswers = { ...answers, [currentQuestion]: value };
     setAnswers(newAnswers);
     
     if (currentQuestion < QUESTIONS.length - 1) {
       setTimeout(() => setCurrentQuestion(currentQuestion + 1), 300);
     } else {
-      calculateResults(newAnswers);
+      await calculateResults(newAnswers);
     }
   };
 
-  const calculateResults = (finalAnswers) => {
+  const calculateResults = async (finalAnswers) => {
     const dimensionScores = {};
     const dimensionCounts = {};
     
@@ -105,8 +110,8 @@ export default function EmotionalIntelligenceQuiz() {
       dimensions: dimensionPercentages,
     };
     
-    const updatedResults = [result, ...previousResults].slice(0, 10);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedResults)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    const updatedResults = [result, ...previousResults];
+    await writeAccountText(STORAGE_KEY, JSON.stringify(updatedResults));
     setPreviousResults(updatedResults);
     
     setResults(result);
@@ -140,7 +145,7 @@ export default function EmotionalIntelligenceQuiz() {
   const question = QUESTIONS[currentQuestion];
   const DimensionIcon = question ? EQ_DIMENSIONS[question.dimension].icon : Brain;
 
-  return (
+  return (<> <ToolDraftStatus scope="EmotionalIntelligenceQuiz" /> {(
     <div 
       className="min-h-[500px] bg-gradient-to-br from-violet-50 via-indigo-50 to-blue-50 dark:from-violet-950/30 dark:via-indigo-950/30 dark:to-blue-950/30 rounded-3xl p-6 relative overflow-hidden"
       data-testid="emotional-intelligence-quiz"
@@ -190,7 +195,7 @@ export default function EmotionalIntelligenceQuiz() {
               {ANSWERS.map((answer) => (
                 <button
                   key={answer.value}
-                  onClick={() => handleAnswer(answer.value)}
+                  onClick={accountAction(() => handleAnswer(answer.value))}
                   className={`p-4 rounded-xl font-medium transition-all ${
                     answers[currentQuestion] === answer.value
                       ? "bg-gradient-to-r from-violet-500 to-indigo-600 text-white shadow-lg transform scale-105"
@@ -309,5 +314,5 @@ export default function EmotionalIntelligenceQuiz() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

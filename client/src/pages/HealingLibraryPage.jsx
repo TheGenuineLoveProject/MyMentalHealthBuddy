@@ -23,10 +23,11 @@ const HEALING_MODALITIES = [
     name: "Somatic Healing",
     category: "body",
     icon: Activity,
-    description: "Trauma is stored in the body. Somatic practices help release tension, complete stress responses, and restore felt safety.",
+    description: "Stress and trauma can show up in the body. Somatic practices focus on body awareness, grounding, and calming the stress response.",
     benefits: ["Releases stored tension", "Regulates nervous system", "Improves body awareness", "Reduces chronic pain"],
     practices: ["Body scanning", "Grounding exercises", "Breathwork", "Shaking/tremoring", "Progressive relaxation"],
-    research: "Studies show somatic interventions reduce PTSD symptoms by 30-50% in clinical trials.",
+    research: "Body-based practices like grounding, slow breathing, and relaxation can help some people feel calmer. For PTSD, the strongest evidence is for trauma-focused talk therapies with a trained clinician; research on somatic approaches is still growing.",
+    sources: [{ label: "NIMH: PTSD", url: "https://www.nimh.nih.gov/health/topics/post-traumatic-stress-disorder-ptsd" }, { label: "APA PTSD treatment guideline", url: "https://www.apa.org/ptsd-guideline" }],
     toolLink: "/wellness"
   },
   {
@@ -37,7 +38,8 @@ const HEALING_MODALITIES = [
     description: "Learn to shift from fight-flight-freeze states to calm, connected presence through polyvagal-informed practices.",
     benefits: ["Reduces anxiety", "Improves stress resilience", "Enhances emotional regulation", "Supports sleep"],
     practices: ["Vagal toning", "Cold exposure", "Humming/singing", "Safe social engagement", "Co-regulation"],
-    research: "Polyvagal theory informs trauma treatment worldwide with proven effectiveness.",
+    research: "Polyvagal theory is a popular way to describe stress and safety responses, but parts of it are debated by scientists and it is not itself a proven treatment. Slow breathing and other relaxation practices may help some people feel calmer.",
+    sources: [{ label: "NCCIH: Relaxation techniques", url: "https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know" }],
     toolLink: "/wellness"
   },
   {
@@ -48,7 +50,8 @@ const HEALING_MODALITIES = [
     description: "Train attention and awareness to reduce reactivity, increase presence, and cultivate inner peace.",
     benefits: ["Reduces rumination", "Increases focus", "Lowers cortisol", "Enhances emotional intelligence"],
     practices: ["Breath meditation", "Body scan", "Loving-kindness", "Mindful walking", "Open awareness"],
-    research: "8 weeks of mindfulness practice physically changes brain structure in areas related to emotion regulation.",
+    research: "Mindfulness programs may help reduce stress, anxiety, and depression symptoms for some people. Brain-imaging findings are interesting but still early and mixed.",
+    sources: [{ label: "NCCIH: Meditation and mindfulness", url: "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety" }],
     toolLink: "/tools"
   },
   {
@@ -59,7 +62,8 @@ const HEALING_MODALITIES = [
     description: "Challenge and transform unhelpful thought patterns through evidence-based cognitive behavioral techniques.",
     benefits: ["Reduces negative thinking", "Builds cognitive flexibility", "Improves problem-solving", "Increases optimism"],
     practices: ["Thought records", "Cognitive defusion", "Reattribution", "Decatastrophizing", "Evidence examination"],
-    research: "CBT is one of the most researched and effective treatments for depression and anxiety.",
+    research: "Cognitive behavioral therapy (CBT), delivered by a trained therapist, is one of the most studied talk therapies for depression and anxiety. Self-guided reframing exercises borrow from CBT but are not the same as therapy.",
+    sources: [{ label: "NIMH: Psychotherapies", url: "https://www.nimh.nih.gov/health/topics/psychotherapies" }],
     toolLink: "/tools"
   },
   {
@@ -70,7 +74,8 @@ const HEALING_MODALITIES = [
     description: "Rewrite your story. How we narrate our experiences shapes meaning, identity, and possibilities for growth.",
     benefits: ["Creates meaning from difficulty", "Strengthens identity", "Processes emotions", "Builds resilience"],
     practices: ["Life story work", "Expressive writing", "Story reframing", "Hero's journey mapping", "Legacy letters"],
-    research: "Pennebaker's research shows expressive writing improves physical and mental health outcomes.",
+    research: "Research on expressive writing, led by James Pennebaker, suggests writing about emotional experiences can bring small benefits for some people. Effects vary from person to person.",
+    sources: [{ label: "Pennebaker (2018), Perspectives on Psychological Science (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/28992443/" }],
     toolLink: "/journal"
   },
   {
@@ -81,7 +86,8 @@ const HEALING_MODALITIES = [
     description: "Treat yourself with the same kindness you would offer a good friend. Self-compassion is the foundation of healing.",
     benefits: ["Reduces self-criticism", "Increases motivation", "Improves relationships", "Builds resilience"],
     practices: ["Self-compassion break", "Compassionate letter writing", "Common humanity reflection", "Mindful self-kindness"],
-    research: "Kristin Neff's research shows self-compassion is more effective than self-esteem for wellbeing.",
+    research: "Research, including work by Kristin Neff, links higher self-compassion with lower anxiety and depression. Most of these studies show an association, not proof of cause.",
+    sources: [{ label: "MacBeth & Gumley (2012) meta-analysis (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/22796446/" }],
     toolLink: "/tools"
   },
   {
@@ -92,7 +98,8 @@ const HEALING_MODALITIES = [
     description: "Discover what truly matters. Finding purpose and meaning provides direction and resilience in difficult times.",
     benefits: ["Increases life satisfaction", "Provides direction", "Builds motivation", "Reduces existential anxiety"],
     practices: ["Values clarification", "Purpose exploration", "Legacy visioning", "Contribution mapping", "Ikigai work"],
-    research: "Viktor Frankl's logotherapy and modern research show meaning is central to psychological health.",
+    research: "Viktor Frankl's logotherapy and later research link a sense of meaning and purpose with wellbeing. Much of this research is correlational, so it shows a link rather than proof.",
+    sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }],
     toolLink: "/wisdom"
   },
   {
@@ -103,7 +110,7 @@ const HEALING_MODALITIES = [
     description: "Connect with something larger than yourself, whether nature, community, art, or transcendent experience.",
     benefits: ["Reduces isolation", "Provides comfort", "Enhances awe", "Supports surrender"],
     practices: ["Nature immersion", "Gratitude practice", "Awe walks", "Sacred rituals", "Contemplative prayer"],
-    research: "Spiritual practices correlate with lower depression, better coping, and increased life satisfaction.",
+    research: "Some studies find spiritual or religious practices are associated with better coping and wellbeing for some people. Results vary, and these studies show associations, not proof.",
     toolLink: "/wisdom"
   },
   {
@@ -114,7 +121,7 @@ const HEALING_MODALITIES = [
     description: "Understand and integrate different parts of yourself. Honor protective strategies while healing wounded aspects.",
     benefits: ["Reduces internal conflict", "Heals old wounds", "Increases self-understanding", "Builds wholeness"],
     practices: ["Parts mapping", "Self-dialogue", "Inner child work", "Protector appreciation", "Exile healing"],
-    research: "Internal Family Systems (IFS) is now an evidence-based practice for trauma and other conditions.",
+    research: "Internal Family Systems (IFS) is a therapy approach with early, promising research, but the studies so far are small. Parts work is best explored with a trained therapist.",
     toolLink: "/advanced"
   },
   {
@@ -125,7 +132,8 @@ const HEALING_MODALITIES = [
     description: "True healing integrates body, mind, and spirit. Create coherence across all dimensions of your being.",
     benefits: ["Creates wholeness", "Sustains growth", "Prevents relapse", "Builds authentic self"],
     practices: ["Daily rituals", "Mind-body practices", "Reflective journaling", "Community connection", "Nature bonding"],
-    research: "Integrated approaches show better long-term outcomes than single-modality treatments.",
+    research: "Many people combine approaches, such as therapy, movement, sleep, and social support. Research comparing combinations is limited, so a licensed professional can help you choose what fits.",
+    sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }],
     toolLink: "/wellness"
   }
 ];
@@ -177,7 +185,7 @@ export default function HealingLibraryPage() {
           </h1>
         </div>
         <p className="text-gray-600 dark:text-gray-300 mb-8 max-w-2xl">
-          Explore proven modalities for healing mind, body, and soul. Each approach is grounded in research and adapted for compassionate self-application.
+          Explore well-known approaches for mind, body, and soul. Some are well studied and others are still emerging; each note below says what the research shows. These are educational tools, not therapy.
         </p>
         
         <StartHerePathways />
@@ -284,6 +292,17 @@ export default function HealingLibraryPage() {
                             <p className="text-sm text-blue-700 dark:text-blue-300">
                               {modality.research}
                             </p>
+                            {modality.sources?.length > 0 && (
+                              <p className="mt-2 text-xs text-blue-700 dark:text-blue-300" data-testid={`text-sources-${modality.id}`}>
+                                Sources:{" "}
+                                {modality.sources.map((s, i) => (
+                                  <span key={s.url}>
+                                    {i > 0 ? " · " : ""}
+                                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>
+                                  </span>
+                                ))}
+                              </p>
+                            )}
                           </div>
 
                           <Link

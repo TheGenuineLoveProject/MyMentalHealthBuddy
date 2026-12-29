@@ -4,20 +4,20 @@
 // unlike /api/journal which wraps entries in { ok, data }. Both read the same DB
 // `journals` table, so the two views stay consistent.
 import { Router } from "express";
-import jwt from "jsonwebtoken";
+import { verifySessionToken, sessionError } from "../services/sessionBoundary.mjs";
 import { getUserJournals, mapJournalEntry } from "../db/helpers.mjs";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
 
 const router = Router();
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   try {
     const header = req.headers.authorization || "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : null;
     if (!token) return res.status(401).json({ ok: false, message: "Unauthorized." });
 
-    const payload = jwt.verify(token, ACCESS_SECRET);
+    const payload = await verifySessionToken(token);
     if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
         !Object.hasOwn(payload, "id") || typeof payload.id !== "string" ||
         payload.id.trim().length === 0) {
@@ -27,8 +27,7 @@ function requireAuth(req, res, next) {
     req.dbUserId = payload.id;
     return next();
   } catch (authErr) {
-    logger.warn("Journals auth token verification failed", { error: authErr?.message || authErr });
-    return res.status(401).json({ ok: false, message: "Unauthorized." });
+    return sessionError(res, authErr);
   }
 }
 

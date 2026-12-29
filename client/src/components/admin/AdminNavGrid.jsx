@@ -33,8 +33,9 @@ export default function AdminNavGrid() {
       ]
     },
     {
-      title: "Management & Security (9)",
+      title: "Management & Security (10)",
       items: [
+        { label: "Contact Messages", icon: Mail, href: "/admin/contact-messages", desc: "Read messages from the contact form" },
         { label: "Newsletter Admin", icon: Mail, href: "/admin/newsletter", desc: "Subscriber & send management" },
         { label: "Roles & Permissions", icon: Users, href: "/admin/roles", desc: "User access control" },
         { label: "Security Dashboard", icon: ShieldCheck, href: "/admin/security", desc: "Security & rate limit monitoring" },

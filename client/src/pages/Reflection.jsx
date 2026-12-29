@@ -1,7 +1,10 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { isCurrentToolFields } from "@/lib/fieldSnapshot";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "../lib/queryClient.js";
 import { Flame, Sparkles, Wand2 } from "lucide-react";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 
 const PROMPTS = [
   "What's on your mind today?",
@@ -94,29 +97,35 @@ function getStreakMessage(streak, reflectedToday) {
   return "No pressure. Begin whenever feels right.";
 }
 
-function mirrorToLocalStorage(entries) {
-  try {
-    const local = entries.slice(0, 50).map((e) => ({ text: e.text, date: e.date }));
-    localStorage.setItem("glp_reflections", JSON.stringify(local));
-  } catch {}
-}
-
-function getLocalEntries() {
-  try {
-    return ((()=>{try{return JSON.parse(localStorage.getItem("glp_reflections") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  } catch { return []; }
-}
-
 export default function Reflection() {
-  const [text, setText] = useState("");
+  const useState = usePrivateFormState("Reflection", ["text",null,"addToJournal",null,null,null,"saveId",null,"aiPrompt",null]);
+  const draft = usePrivateHistory("draft:reflection");
+  const restored = draft.pending?.body?.payload || draft.value;
+  const [text, setText] = useState(restored && !restored.completed ? restored.text || "" : "");
   const [saved, setSaved] = useState(false);
-  const [addToJournal, setAddToJournal] = useState(false);
+  const [addToJournal, setAddToJournal] = useState(restored?.addToJournal || false);
   const [journalStatus, setJournalStatus] = useState(null);
   const [xpAwarded, setXpAwarded] = useState(null);
-  const [totalXp, setTotalXp] = useState(() => parseInt(localStorage.getItem("glp_reflection_xp") || "0", 10));
+  const [totalXp, setTotalXp] = useState(0);
+  const [saveId, setSaveId] = useState(() => restored && !restored.completed ? restored.saveId || crypto.randomUUID() : crypto.randomUUID());
+  const [saveError, setSaveError] = useState("");
   const [aiPrompt, setAiPrompt] = useState(null);
   const [aiPromptLoading, setAiPromptLoading] = useState(false);
-  const [localFallbackEntries, setLocalFallbackEntries] = useState(null);
+  const steps = useRef(restored?.completed ? {} : restored?.steps || {});
+  const workflow = useRef(restored?.completed ? null : restored?.workflow || null);
+  const draftSaveRef = useRef(draft.save);
+  draftSaveRef.current = draft.save;
+  const submitting = useRef(false);
+  useUnsavedPrivateWarning(Boolean(text));
+  useEffect(() => {
+    if (!text || submitting.current) return;
+    const timer = setTimeout(() => {
+      if (submitting.current) return;
+      draftSaveRef.current({ text, saveId, addToJournal, steps: steps.current, workflow: workflow.current, completed: false })
+        .catch(err => setSaveError(`Draft not confirmed: ${err.message}`));
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [text, saveId, addToJournal]);
   const textareaRef = useRef(null);
 
   const { data: backendData, isLoading: entriesLoading } = useQuery({
@@ -132,31 +141,26 @@ export default function Reflection() {
   const backendAvailable = backendData?.ok === true;
   const allEntries = useMemo(() => {
     if (backendAvailable && backendData.entries) {
-      mirrorToLocalStorage(backendData.entries);
       return backendData.entries;
     }
-    return localFallbackEntries || getLocalEntries();
-  }, [backendAvailable, backendData, localFallbackEntries]);
+    return [];
+  }, [backendAvailable, backendData]);
 
   const streak = useMemo(() => calcStreak(allEntries), [allEntries]);
 
   useEffect(() => {
-    const draft = localStorage.getItem("glp_reflection_draft");
-    if (draft) setText(draft);
+    // Legacy unowned drafts are preserved in storage but never auto-disclosed.
     if (textareaRef.current) textareaRef.current.focus();
   }, []);
 
-  useEffect(() => {
-    if (text) {
-      try { localStorage.setItem("glp_reflection_draft", text); } catch (err) { console.warn("[storage-safe-write]", err); }
-    } else {
-      localStorage.removeItem("glp_reflection_draft");
-    }
-  }, [text]);
 
   const saveMutation = useMutation({
     mutationFn: async (reflectionText) => {
-      return apiRequest("POST", "/api/reflection/entries", { text: reflectionText });
+      const result = await apiRequest("POST", "/api/reflection/entries", { id: saveId, text: reflectionText });
+      if (result?.ok !== true || result?.entry?.id !== saveId || result.entry.text !== reflectionText) {
+        throw new Error("The account save was not confirmed.");
+      }
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/reflection/entries"] });
@@ -164,55 +168,66 @@ export default function Reflection() {
   });
 
   async function handleSave() {
-    if (!text.trim()) return;
-    const trimmed = text.trim();
-    const wc = trimmed.split(/\s+/).length;
-
-    try { localStorage.removeItem("glp_reflection_draft"); } catch (err) { console.warn("[storage-safe-write]", err); }
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
-
-    const localEntries = getLocalEntries();
-    localEntries.unshift({ text: trimmed, date: new Date().toISOString() });
-    if (localEntries.length > 50) localEntries.length = 50;
-    try { localStorage.setItem("glp_reflections", JSON.stringify(localEntries)); } catch (err) { console.warn("[storage-safe-write]", err); }
-    setLocalFallbackEntries([...localEntries]);
-
+    if (!text.trim() || saveMutation.isPending) return;
+    setSaved(false);
+    setSaveError("");
+    submitting.current = true;
+    const snapshot = () => ({ text, saveId, addToJournal, steps: { ...steps.current }, workflow: workflow.current, completed: false });
     try {
-      await saveMutation.mutateAsync(trimmed);
-    } catch {}
-
-    const newStreak = calcStreak(localEntries);
-    const xp = calcXpEarned(newStreak.current, wc);
-    setXpAwarded(xp);
-    setTimeout(() => setXpAwarded(null), 3500);
-    const newTotal = totalXp + xp;
-    setTotalXp(newTotal);
-    try { localStorage.setItem("glp_reflection_xp", String(newTotal)); } catch (err) { console.warn("[storage-safe-write]", err); }
-
-    if (addToJournal) {
-      await syncToJournal(trimmed);
-    }
-
-    setText("");
+      if (workflow.current && (workflow.current.text !== text || workflow.current.addToJournal !== addToJournal)) {
+        throw new Error("This retry belongs to the original reflection text and journal-copy choice. Restore that text from account draft history and complete it before submitting a different reflection.");
+      }
+      workflow.current ||= { text, saveId, addToJournal, journalTitle: `Reflection \u2014 ${todayLabel()}` };
+      await draft.save(snapshot());
+      if (!steps.current.reflection) {
+        await saveMutation.mutateAsync(text);
+        steps.current.reflection = true;
+        await draft.save(snapshot());
+      }
+      if (addToJournal && !steps.current.journal) {
+        if (!(await syncToJournal(text))) {
+          setSaveError("Reflection saved, but the journal copy was not confirmed. Your text is retained; retry safely.");
+          return;
+        }
+        steps.current.journal = true;
+        await draft.save(snapshot());
+      }
+      await draft.save({ ...snapshot(), completed: true });
+      const currentSubmission = isCurrentToolFields("Reflection", { text, addToJournal, saveId });
+      steps.current = {};
+      workflow.current = null;
+      setSaveId(crypto.randomUUID());
+      if (!currentSubmission) {
+        setSaved(false);
+        return;
+      }
+      setSaved(true);
+      setText("");
+    } catch (err) {
+      setSaved(false);
+      setSaveError(err.message || "Could not confirm an account save. Your editable text is retained here. Check your connection and retry; do not close this page.");
+    } finally { submitting.current = false; }
   }
 
   async function syncToJournal(content) {
     try {
       setJournalStatus("saving");
-      await apiRequest("POST", "/api/journal", {
-        title: `Reflection \u2014 ${todayLabel()}`,
+      const result = await apiRequest("POST", "/api/journal", {
+        id: saveId,
+        title: workflow.current?.journalTitle || `Reflection \u2014 ${todayLabel()}`,
         content,
         mood: "neutral",
       });
+      if (result?.ok !== true || result?.data?.id !== saveId || result.data.content !== content) throw new Error("Journal save unconfirmed");
       queryClient.invalidateQueries({ queryKey: ["/api/journal"] });
       queryClient.invalidateQueries({ queryKey: ["/api/journals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
       setJournalStatus("saved");
       setTimeout(() => setJournalStatus(null), 3000);
+      return true;
     } catch {
       setJournalStatus("error");
-      setTimeout(() => setJournalStatus(null), 4000);
+      return false;
     }
   }
 
@@ -249,6 +264,8 @@ export default function Reflection() {
       style={{ background: "linear-gradient(135deg, var(--glp-paper), var(--glp-teal-50))" }}
     >
       <div className="max-w-3xl mx-auto px-6 py-10">
+        {saveError && <p role="alert">{saveError}</p>}
+        <p role="status">Only confirmed account saves appear in history. Legacy device-only drafts are preserved but hidden because their owner cannot be verified.</p>
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
           <div>
             <h1

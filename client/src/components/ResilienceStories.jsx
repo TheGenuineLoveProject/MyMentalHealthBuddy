@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEntryIdentity } from "@/hooks/useEntryIdentity";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { BookOpen, Heart, Plus, Trash2, Star, Calendar, ChevronDown, ChevronUp, Sparkles, Edit3, Save, X } from "lucide-react";
 
 const STORY_PROMPTS = [
@@ -21,10 +24,11 @@ const REFLECTION_QUESTIONS = [
 ];
 
 export default function ResilienceStories({ onXpEarned }) {
-  const [stories, setStories] = useState(() => {
-    const saved = localStorage.getItem("resilienceStories");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const identity = useEntryIdentity("ResilienceStories");
+  const useState = usePrivateFormState("ResilienceStories", [null,"isWriting","currentStory","expandedStory","editingId","currentPrompt"]);
+  const history = usePrivateHistory("resilience:stories", []);
+  const stories = history.value;
+  const [error, setError] = useState("");
   const [isWriting, setIsWriting] = useState(false);
   const [currentStory, setCurrentStory] = useState({
     title: "",
@@ -38,9 +42,7 @@ export default function ResilienceStories({ onXpEarned }) {
     STORY_PROMPTS[Math.floor(Math.random() * STORY_PROMPTS.length)]
   );
 
-  useEffect(() => {
-    try { localStorage.setItem("resilienceStories", JSON.stringify(stories)); } catch (err) { console.warn("[storage-safe-write]", err); }
-  }, [stories]);
+  useUnsavedPrivateWarning(isWriting && Boolean(currentStory.content || currentStory.title));
 
   const startNewStory = () => {
     setCurrentStory({ title: "", content: "", strength: "", reflection: "" });
@@ -48,25 +50,24 @@ export default function ResilienceStories({ onXpEarned }) {
     setCurrentPrompt(STORY_PROMPTS[Math.floor(Math.random() * STORY_PROMPTS.length)]);
   };
 
-  const saveStory = () => {
+  const saveStory = async () => {
     if (!currentStory.content.trim()) return;
 
     const story = {
-      id: editingId || Date.now().toString(),
+      id: editingId || identity.id,
       ...currentStory,
       title: currentStory.title || "My Resilience Story",
       date: new Date().toISOString(),
       isFavorite: false,
     };
 
-    if (editingId) {
-      setStories(stories.map(s => s.id === editingId ? story : s));
-    } else {
-      setStories([story, ...stories]);
-      if (onXpEarned) onXpEarned("Resilience Story", 180);
-    }
+    try {
+      await history.save(editingId ? stories.map(s => s.id === editingId ? story : s) : [story, ...stories]);
+      setError("");
+    } catch (err) { setError(err.message); return; }
 
-    setIsWriting(false);
+    if (!identity.isCurrent({currentStory})) return;
+    identity.renew(); setIsWriting(false);
     setEditingId(null);
     setCurrentStory({ title: "", content: "", strength: "", reflection: "" });
   };
@@ -82,16 +83,18 @@ export default function ResilienceStories({ onXpEarned }) {
     setIsWriting(true);
   };
 
-  const deleteStory = (id) => {
+  const deleteStory = async (id) => {
     if (window.confirm("Are you sure you want to delete this story?")) {
-      setStories(stories.filter(s => s.id !== id));
+      try { await history.save(stories.filter(s => s.id !== id)); setExpandedStory(null); setError(""); }
+      catch (err) { setError(err.message); }
     }
   };
 
-  const toggleFavorite = (id) => {
-    setStories(stories.map(s => 
-      s.id === id ? { ...s, isFavorite: !s.isFavorite } : s
-    ));
+  const toggleFavorite = async (id) => {
+    try {
+      await history.save(stories.map(s => s.id === id ? { ...s, isFavorite: !s.isFavorite } : s));
+      setError("");
+    } catch (err) { setError(err.message); }
   };
 
   const formatDate = (dateString) => {
@@ -103,11 +106,12 @@ export default function ResilienceStories({ onXpEarned }) {
   };
 
   if (isWriting) {
-    return (
+    return (<> <ToolDraftStatus scope="ResilienceStories" /> {(
       <div 
         className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50"
         data-testid="resilience-story-editor"
       >
+        {error && <p role="alert" className="p-4">{error}</p>}
         <div className="p-6 border-b border-slate-700/50">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -210,14 +214,15 @@ export default function ResilienceStories({ onXpEarned }) {
           </div>
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="ResilienceStories" /> {(
     <div 
       className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50"
       data-testid="resilience-stories"
     >
+      {error && <p role="alert" className="p-4">{error}</p>}
       <div className="p-6 border-b border-slate-700/50">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -374,5 +379,5 @@ export default function ResilienceStories({ onXpEarned }) {
         </p>
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -1,0 +1,45 @@
+import { DAILY_THRESHOLD } from '../ai/paywallPolicy.mjs';
+
+const pacific = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+export const chatDay = (now = new Date()) => pacific.format(now);
+
+function configuredLimit(raw, fallback) {
+  const n = Number(raw);
+  return /^\d+$/.test(raw?.trim() || '') && Number.isSafeInteger(n) ? n : fallback;
+}
+
+// No database chat-usage table exists. Per-process only: a restart clears
+// reservations and separate replicas do not share them. Never store messages.
+export function createChatQuota(env = process.env) {
+  const guestLimit = configuredLimit(env.GUEST_DAILY_MESSAGE_LIMIT, 5);
+  const freeLimit = configuredLimit(env.FREE_DAILY_MESSAGE_LIMIT, DAILY_THRESHOLD);
+  const counts = new Map();
+  let day;
+  return function reserve({ userId, ip, sessionId }, now) {
+    const today = chatDay(now);
+    if (day !== today) {
+      counts.clear();
+      day = today;
+    }
+    const limit = userId ? freeLimit : guestLimit;
+    const keys = userId ? [`user:${userId}`] : [`ip:${ip}`];
+    // Retain an IP ceiling too: a client can discard or change x-guest-id.
+    if (!userId && sessionId) keys.push(JSON.stringify([ip, String(sessionId).slice(0, 128)]));
+    // Check and reserve synchronously, with no await between them.
+    if (keys.some(key => (counts.get(key) || 0) >= limit)) {
+      return userId ? {
+        ok: false, error: 'free_limit',
+        reply: "You've reached today's free limit. Upgrade to Pro for unlimited chats.",
+        upgradeUrl: '/pricing',
+      } : {
+        ok: false, error: 'guest_limit',
+        reply: "You've reached today's free guest limit. Create a free account to keep chatting.",
+        limit,
+      };
+    }
+    for (const key of keys) counts.set(key, (counts.get(key) || 0) + 1);
+    return null;
+  };
+}

@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface LearningInquiry {
   id: string;
   question: string;
@@ -130,9 +133,10 @@ export function createAutodidactPlan(identityStatement: string): AutodidactPlan 
   };
 }
 
-export function saveAutodidactPlan(plan: AutodidactPlan): void {
+export async function saveAutodidactPlan(plan: AutodidactPlan) {
   const key = "glp_autodidact_plans";
-  const existing: AutodidactPlan[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  plan = retainAccountEntry(key, plan);
+  const existing: AutodidactPlan[] = readAccountDocument(key, []);
   const idx = existing.findIndex(p => p.id === plan.id);
   const updated = { ...plan, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -140,17 +144,17 @@ export function saveAutodidactPlan(plan: AutodidactPlan): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 10))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(plan, await writeAccountDocument(key, existing));
 }
 
 export function getAutodidactPlans(): AutodidactPlan[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_autodidact_plans") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_autodidact_plans", []);
 }
 
-export function deleteAutodidactPlan(id: string): void {
+export async function deleteAutodidactPlan(id: string) {
   const key = "glp_autodidact_plans";
-  const existing: AutodidactPlan[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(p => p.id !== id)));
+  const existing: AutodidactPlan[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(p => p.id !== id));
 }
 
 export function getRandomInquiryPrompt(): string {

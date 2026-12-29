@@ -68,7 +68,7 @@ function EnvCheckItem({ name, isSet }) {
       <span className="text-sm text-[var(--glp-deep-teal)] dark:text-[var(--glp-sage)]">{name}</span>
       <span className={`inline-flex items-center gap-1 text-sm ${isSet ? 'text-[var(--glp-deep-teal)]' : 'text-[var(--glp-charcoal)]'}`}>
         {isSet ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-        {isSet ? "Set" : "Missing"}
+        {isSet === true ? "Set" : isSet === false ? "Missing" : "Unknown"}
       </span>
     </div>
   );
@@ -289,14 +289,14 @@ export default function HealthDashboard() {
           <MetricCard
             title="System Status"
             value={health?.status || "Unknown"}
-            subtitle={`Build: ${health?.buildVersion || "dev"}`}
+            subtitle={`Build: ${health?.buildVersion || "Unknown"}`}
             icon={Server}
-            status={health?.ok ? "healthy" : "error"}
+            status={health?.status === "healthy" ? "healthy" : health?.status === "degraded" ? "warning" : "unknown"}
           />
           <MetricCard
             title="Uptime"
             value={health?.uptime || "N/A"}
-            subtitle={`${health?.uptimeSeconds || 0} seconds`}
+            subtitle={Number.isFinite(health?.uptimeSeconds) ? `${health.uptimeSeconds} seconds` : "Uptime not reported"}
             icon={Clock}
           />
           <MetricCard
@@ -309,7 +309,7 @@ export default function HealthDashboard() {
           <MetricCard
             title="Node Version"
             value={systemInfo?.nodeVersion || "N/A"}
-            subtitle={systemInfo?.platform || "linux"}
+            subtitle={systemInfo?.platform || "Unknown platform"}
             icon={Zap}
           />
         </div>
@@ -321,7 +321,7 @@ export default function HealthDashboard() {
               <h2 className="text-lg font-semibold text-[var(--glp-charcoal)] dark:text-[var(--glp-ivory)]" data-testid="heading-environment">Environment Configuration</h2>
             </div>
             <div className="space-y-1">
-              <EnvCheckItem name="NODE_ENV" isSet={!!envConfig.NODE_ENV} />
+              <EnvCheckItem name="NODE_ENV" isSet={envConfig.NODE_ENV} />
               <EnvCheckItem name="DATABASE_URL" isSet={envConfig.DATABASE_URL} />
               <EnvCheckItem name="JWT_SECRET" isSet={envConfig.JWT_SECRET} />
               <EnvCheckItem name="OPENAI_API_KEY" isSet={envConfig.OPENAI_API_KEY} />
@@ -339,9 +339,6 @@ export default function HealthDashboard() {
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-[var(--glp-deep-teal)] dark:text-[var(--glp-sage)]">Heap Used</span>
                   <span className="font-medium text-[var(--glp-charcoal)] dark:text-[var(--glp-ivory)]">{memoryInfo.heapUsed || health?.system?.heapUsed || "N/A"}</span>
-                </div>
-                <div className="h-2 bg-[rgba(143,191,159,0.20)] dark:bg-[rgba(143,191,159,0.14)] rounded-full overflow-hidden">
-                  <div className="h-full bg-sage-500 rounded-full" style={{ width: "45%" }} />
                 </div>
               </div>
               <div data-testid="metric-heap-total">

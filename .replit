@@ -48,6 +48,10 @@ localPort = 5998
 [[ports]]
 localPort = 5999
 
+[[ports]]
+localPort = 23636
+externalPort = 3000
+
 [agent]
 expertMode = true
 

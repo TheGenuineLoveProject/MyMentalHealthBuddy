@@ -1,16 +1,24 @@
 import { useState } from "react";
 import { addWin, getStreak } from "../../content/progress/progressStore";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../../hooks/usePrivateHistory";
 
 export function TinyStepPanel({ routeKey }) {
   const [tiny, setTiny] = useState("");
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  usePrivateHistory("content:progress:v1");
+  useUnsavedPrivateWarning(Boolean(tiny));
 
-  function save() {
-    const note = tiny.trim();
-    addWin(routeKey, note || undefined);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1200);
-    setTiny("");
+  async function save() {
+    setSaving(true); setError("");
+    try {
+      await addWin(routeKey, tiny || undefined);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1200);
+      setTiny("");
+    } catch (err) { setError(err.message); }
+    finally { setSaving(false); }
   }
 
   const streak = (() => {
@@ -43,12 +51,13 @@ export function TinyStepPanel({ routeKey }) {
 
       <button
         onClick={save}
-        disabled={!tiny.trim()}
+        disabled={!tiny.trim() || saving}
         className="mt-3 rounded-xl border border-sage-300 dark:border-white/10 bg-sage-100 dark:bg-white/10 px-4 py-2 text-sm font-medium hover:bg-sage-200 dark:hover:bg-white/15 transition min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
         data-testid="button-save-win"
       >
         {saved ? "Saved ✓" : "Save as a win"}
       </button>
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }

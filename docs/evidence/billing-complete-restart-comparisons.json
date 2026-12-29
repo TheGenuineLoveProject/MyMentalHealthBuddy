@@ -1,0 +1,29 @@
+[
+  {
+    "method": "account",
+    "resource": "overview",
+    "complete_response_equal_except_overview_timestamp": true,
+    "timestamps": [
+      "2026-10-09T14:39:23.068Z",
+      "2026-10-09T14:47:46.083Z"
+    ]
+  },
+  {
+    "method": "account",
+    "resource": "subscriptions",
+    "complete_response_equal_except_overview_timestamp": false,
+    "qualification": "INCONCLUSIVE: retained evidence uses Unicode ellipsis before restart and three ASCII dots after restart for masked userId. Other fields match. This is not evidence of changed database identity; exact raw-response comparison needs a fresh capture without report-time reformatting.",
+    "timestamps": null
+  },
+  {
+    "method": "account",
+    "resource": "plan-distribution",
+    "complete_response_equal_except_overview_timestamp": true,
+    "timestamps": null
+  },
+  {
+    "method": "exchange",
+    "status": "UNRUN exact pre/post restart body comparison",
+    "reason": "Pre-restart result retained as narrative, not complete raw response bodies; 200 and same seed values reported. Complete before/after lock-recovery bodies retained separately."
+  }
+]

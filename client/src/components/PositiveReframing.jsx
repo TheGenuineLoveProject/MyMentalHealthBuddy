@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEntryIdentity } from "@/hooks/useEntryIdentity";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Lightbulb, ArrowRight, RefreshCw, Save, History, Sparkles, ChevronDown, Check } from "lucide-react";
 
 const REFRAMING_EXAMPLES = [
@@ -47,45 +50,44 @@ const REFRAMING_PROMPTS = [
 ];
 
 export default function PositiveReframing() {
+  const identity = useEntryIdentity("PositiveReframing");
+  const useState = usePrivateFormState("PositiveReframing", ["negativeThought","reframedThought","currentPrompt",null,"showHistory","showExample",null]);
   const [negativeThought, setNegativeThought] = useState("");
   const [reframedThought, setReframedThought] = useState("");
   const [currentPrompt, setCurrentPrompt] = useState(REFRAMING_PROMPTS[0]);
-  const [history, setHistory] = useState([]);
+  const account = usePrivateHistory("reframing:history", []);
+  const history = account.value;
+  const [error, setError] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const [showExample, setShowExample] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    const savedHistory = localStorage.getItem("reframing_history");
-    if (savedHistory) {
-      setHistory(JSON.parse(savedHistory));
-    }
-  }, []);
+  useUnsavedPrivateWarning(Boolean(negativeThought || reframedThought) && !saved);
 
   const getNewPrompt = () => {
     const available = REFRAMING_PROMPTS.filter(p => p !== currentPrompt);
     setCurrentPrompt(available[Math.floor(Math.random() * available.length)]);
   };
 
-  const saveReframe = () => {
+  const saveReframe = async () => {
     if (!negativeThought.trim() || !reframedThought.trim()) return;
     
     const entry = {
       negative: negativeThought,
       reframed: reframedThought,
-      date: new Date().toISOString(),
-      id: Date.now().toString(),
+      date: identity.createdAt,
+      id: identity.id,
     };
     
-    const newHistory = [entry, ...history].slice(0, 50);
-    setHistory(newHistory);
-    try { localStorage.setItem("reframing_history", JSON.stringify(newHistory)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    const newHistory = [entry, ...history];
+    try { await account.save(newHistory); setError(""); }
+    catch (err) { setError(err.message); return; }
     
-    setSaved(true);
+    if (!identity.isCurrent({negativeThought, reframedThought})) return;
+    identity.renew(); setSaved(true);
+    setNegativeThought(""); setReframedThought("");
     setTimeout(() => {
       setSaved(false);
-      setNegativeThought("");
-      setReframedThought("");
     }, 1500);
   };
 
@@ -95,11 +97,12 @@ export default function PositiveReframing() {
     setShowExample(false);
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="PositiveReframing" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="positive-reframing">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-amber-400/10 to-yellow-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg">
@@ -276,5 +279,5 @@ export default function PositiveReframing() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

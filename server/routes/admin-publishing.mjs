@@ -30,6 +30,7 @@ router.use(requireAuth);
 router.use(requireAdmin);
 
 class PublishingFileReadError extends Error {}
+class PublishingFileWriteError extends Error {}
 
 function readJsonFile(filepath) {
   try {
@@ -50,10 +51,11 @@ function writeJsonFile(filepath, data) {
     const tempFilepath = filepath + ".tmp";
     fs.writeFileSync(tempFilepath, JSON.stringify(data, null, 2));
     fs.renameSync(tempFilepath, filepath);
-    return true;
   } catch (err) {
     logger.error('Failed to write JSON file', { filepath, error: err.message });
-    return false;
+    throw new PublishingFileWriteError(
+      'Failed to save publishing data. Changes may be partially saved. Reload and retry.'
+    );
   }
 }
 
@@ -253,18 +255,37 @@ router.get('/signals/summary', async (req, res) => {
     const signalsPath = path.join(ROOT, 'logs/signals.jsonl');
 
     const events = [];
-    if (fs.existsSync(signalsPath)) {
-      const lines = fs.readFileSync(signalsPath, 'utf8').trim().split('\n').filter(Boolean);
-      for (const line of lines) {
-        try {
-          const ev = JSON.parse(line);
-          if (ev.ts >= sevenDaysAgo) events.push(ev);
-        } catch {}
+    let contents = '';
+    let sourceStatus = 'available';
+    let skippedRecords = 0;
+    try {
+      contents = fs.readFileSync(signalsPath, 'utf8');
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+      sourceStatus = 'missing';
+    }
+    for (const line of contents.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const ev = JSON.parse(line);
+        if (!ev || Array.isArray(ev) || typeof ev !== 'object' ||
+            typeof ev.ts !== 'string' || !Number.isFinite(Date.parse(ev.ts)) ||
+            typeof ev.eventType !== 'string' || !ev.eventType.trim() ||
+            (ev.page != null && typeof ev.page !== 'string')) {
+          skippedRecords++;
+          continue;
+        }
+        if (Date.parse(ev.ts) >= Date.parse(sevenDaysAgo)) events.push(ev);
+      } catch {
+        skippedRecords++;
       }
     }
+    if (skippedRecords > 0) {
+      logger.warn('Signals summary contains unreadable records', { skippedRecords });
+    }
 
-    const byEvent = {};
-    const byRoute = {};
+    const byEvent = Object.create(null);
+    const byRoute = Object.create(null);
     for (const ev of events) {
       byEvent[ev.eventType] = (byEvent[ev.eventType] || 0) + 1;
       if (ev.page) byRoute[ev.page] = (byRoute[ev.page] || 0) + 1;
@@ -275,6 +296,9 @@ router.get('/signals/summary', async (req, res) => {
       data: {
         totalEvents: events.length,
         period: '7d',
+        sourceStatus,
+        partial: skippedRecords > 0,
+        skippedRecords,
         byEvent: Object.entries(byEvent).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
         byRoute: Object.entries(byRoute).map(([route, count]) => ({ route, count })).sort((a, b) => b.count - a.count).slice(0, 20),
         recentEvents: events.slice(-50).reverse().map(e => ({ eventType: e.eventType, page: e.page, ts: e.ts })),
@@ -282,7 +306,7 @@ router.get('/signals/summary', async (req, res) => {
     });
   } catch (err) {
     logger.error('Signals summary error', { error: err.message });
-    res.status(500).json({ ok: false, error: 'Failed to load signals' });
+    res.status(500).json({ ok: false, error: 'Failed to load signals. Please retry.' });
   }
 });
 
@@ -380,7 +404,7 @@ router.get("/", (req, res) => {
 });
 
 router.use((err, req, res, next) => {
-  if (!(err instanceof PublishingFileReadError)) return next(err);
+  if (!(err instanceof PublishingFileReadError) && !(err instanceof PublishingFileWriteError)) return next(err);
   return res.status(500).json({ ok: false, error: err.message });
 });
 

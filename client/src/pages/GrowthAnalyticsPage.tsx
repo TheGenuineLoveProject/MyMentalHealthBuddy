@@ -1,4 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { readAccountText } from "@/lib/accountDocument";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { TrendingUp, BarChart3, Target, Calendar, ArrowLeft, Sparkles, Brain, Heart, Flame, Award, ChevronRight, Activity, Eye, Star } from 'lucide-react';
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -34,7 +37,7 @@ const TOOL_CATEGORIES = {
 
 function loadGrowthData(): GrowthData {
   try {
-    const saved = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
+    const saved = typeof window !== "undefined" ? readAccountText(STORAGE_KEY) : null;
     if (saved) return JSON.parse(saved);
   } catch {}
   return {
@@ -73,7 +76,7 @@ function aggregateLocalStorageData(): { categories: Record<string, number>, tota
   const wellnessKeys = ["glp_mood_data", "glp_state_data", "glp_journal_local"];
 
   for (const key of reflectionKeys) {
-    const data = localStorage.getItem(key);
+    const data = readAccountText(key);
     if (data) {
       try {
         const parsed = JSON.parse(data);
@@ -85,7 +88,7 @@ function aggregateLocalStorageData(): { categories: Record<string, number>, tota
   }
 
   for (const key of wisdomKeys) {
-    const data = localStorage.getItem(key);
+    const data = readAccountText(key);
     if (data) {
       try {
         const parsed = JSON.parse(data);
@@ -97,7 +100,7 @@ function aggregateLocalStorageData(): { categories: Record<string, number>, tota
   }
 
   for (const key of advancedKeys) {
-    const data = localStorage.getItem(key);
+    const data = readAccountText(key);
     if (data) {
       try {
         const parsed = JSON.parse(data);
@@ -109,7 +112,7 @@ function aggregateLocalStorageData(): { categories: Record<string, number>, tota
   }
 
   for (const key of masteryKeys) {
-    const data = localStorage.getItem(key);
+    const data = readAccountText(key);
     if (data) {
       try {
         const parsed = JSON.parse(data);
@@ -121,7 +124,7 @@ function aggregateLocalStorageData(): { categories: Record<string, number>, tota
   }
 
   for (const key of wellnessKeys) {
-    const data = localStorage.getItem(key);
+    const data = readAccountText(key);
     if (data) {
       try {
         const parsed = JSON.parse(data);
@@ -137,6 +140,7 @@ function aggregateLocalStorageData(): { categories: Record<string, number>, tota
 }
 
 export default function GrowthAnalyticsPage() {
+  const useState = usePrivateFormState("GrowthAnalyticsPage", ["data","aggregated","selectedCategory"]);
   const [data, setData] = useState<GrowthData>(loadGrowthData);
   const [aggregated, setAggregated] = useState(aggregateLocalStorageData());
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -169,7 +173,7 @@ export default function GrowthAnalyticsPage() {
 
   const nextMilestone = milestones.find(m => !m.achieved) || milestones[milestones.length - 1];
 
-  return (
+  return (<> <ToolDraftStatus scope="GrowthAnalyticsPage" /> {(
   <WellnessPageShell
     title="GrowthAnalyticsPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -377,5 +381,5 @@ export default function GrowthAnalyticsPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

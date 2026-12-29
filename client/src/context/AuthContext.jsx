@@ -1,5 +1,7 @@
-import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
+import { Fragment, createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { clearPrivateQueries } from "../lib/queryClient";
+import { readSessionItem, writeSessionItem, removeSessionItem, sessionGeneration } from "../lib/browserSession";
 
 const AuthContext = createContext(null);
 
@@ -8,90 +10,116 @@ const USER_KEY = "mmhb_user";
 const TOKEN_REFRESH_INTERVAL = 10 * 60 * 1000; // 10 minutes
 
 async function recoverLocalSession() {
-  const response = await fetch("/api/auth/refresh", {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  if (response.status === 401) return null;
-
-  if (!response.ok) {
-    throw new Error(`${response.status}: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-  if (!data?.token || !data?.user?.id) {
-    throw new Error("Invalid session recovery response");
-  }
-
-  safeSetItem(TOKEN_KEY, data.token);
-  safeSetItem(USER_KEY, JSON.stringify(data.user));
-  return data.user;
-}
-
-async function fetchReplitUser() {
-  const storedToken = safeGetItem(TOKEN_KEY);
-
-  if (storedToken) {
-    if (isTokenExpired(storedToken)) {
-      const recoveredUser = await recoverLocalSession();
-
-      if (!recoveredUser) {
-        safeRemoveItem(TOKEN_KEY);
-        safeRemoveItem(USER_KEY);
-      }
-
-      return recoveredUser;
-    }
-
-    const response = await fetch("/api/auth/me", {
+  const generation = sessionGeneration();
+  try {
+    if (parseJwt(safeGetItem(TOKEN_KEY))?.role === "admin") return null;
+    const response = await fetch("/api/auth/refresh", {
+      method: "POST",
       credentials: "include",
       headers: {
-        Authorization: `Bearer ${storedToken}`,
+        "Content-Type": "application/json",
       },
     });
+    if (generation !== sessionGeneration()) return null;
 
-    if (response.status === 401) {
-      const recoveredUser = await recoverLocalSession();
-
-      if (!recoveredUser) {
-        safeRemoveItem(TOKEN_KEY);
-        safeRemoveItem(USER_KEY);
-      }
-
-      return recoveredUser;
-    }
-
-    if (response.status === 404) {
-      safeRemoveItem(TOKEN_KEY);
-      safeRemoveItem(USER_KEY);
-      return null;
-    }
+    if (response.status === 401) return null;
 
     if (!response.ok) {
       throw new Error(`${response.status}: ${response.statusText}`);
     }
 
     const data = await response.json();
-    const currentUser = data?.user ?? null;
-
-    if (!currentUser) {
-      safeRemoveItem(TOKEN_KEY);
-      safeRemoveItem(USER_KEY);
+    if (generation !== sessionGeneration()) return null;
+    if (!validSessionResult(data?.token, data?.user)) {
+      throw new Error("Invalid session recovery response");
     }
 
-    return currentUser;
+    safeSetItem(TOKEN_KEY, data.token);
+    safeSetItem(USER_KEY, JSON.stringify(data.user));
+    return data.user;
+  } catch (err) {
+    if (generation !== sessionGeneration()) return null;
+    throw err;
   }
+}
 
-  const response = await fetch("/api/auth/user", {
-    credentials: "include",
-  });
+async function fetchReplitUser() {
+  const generation = sessionGeneration();
+  const storedToken = safeGetItem(TOKEN_KEY);
+  try {
+    if (storedToken) {
+      if (isTokenExpired(storedToken)) {
+        const recoveredUser = await recoverLocalSession();
+        if (generation !== sessionGeneration()) return null;
 
-  if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
-  return response.json();
+        if (!recoveredUser) {
+          safeRemoveItem(TOKEN_KEY);
+          safeRemoveItem(USER_KEY);
+        }
+
+        return recoveredUser;
+      }
+
+      const response = await fetch("/api/auth/me", {
+        credentials: "include",
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
+        },
+      });
+      if (generation !== sessionGeneration()) return null;
+
+      if (response.status === 401) {
+        const recoveredUser = await recoverLocalSession();
+        if (generation !== sessionGeneration()) return null;
+
+        if (!recoveredUser) {
+          safeRemoveItem(TOKEN_KEY);
+          safeRemoveItem(USER_KEY);
+        }
+
+        return recoveredUser;
+      }
+
+      if (response.status === 404) {
+        safeRemoveItem(TOKEN_KEY);
+        safeRemoveItem(USER_KEY);
+        return null;
+      }
+
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (generation !== sessionGeneration()) return null;
+      const currentUser = typeof data?.user?.id === "string" && data.user.id ? data.user : null;
+
+      if (!currentUser) {
+        safeRemoveItem(TOKEN_KEY);
+        safeRemoveItem(USER_KEY);
+      }
+
+      return currentUser;
+    }
+
+    const response = await fetch("/api/auth/user", {
+      credentials: "include",
+    });
+    if (generation !== sessionGeneration()) return null;
+
+    if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
+    const data = await response.json();
+    return generation === sessionGeneration() && typeof data?.id === "string" && data.id ? data : null;
+  } catch (err) {
+    if (generation !== sessionGeneration()) return null;
+    throw err;
+  }
+}
+
+function sessionChangedError() {
+  const error = new Error("The account session changed. Continue from the current account.");
+  error.code = "SESSION_CHANGED";
+  return error;
 }
 
 function parseJwt(token) {
@@ -117,30 +145,24 @@ function isTokenExpired(token) {
   return Date.now() >= expiryTime - 60000; // Consider expired 1 minute before actual expiry
 }
 
+function validSessionResult(token, user) {
+  const claims = typeof token === "string" ? parseJwt(token) : null;
+  return Boolean(claims && typeof user?.id === "string" && user.id &&
+    typeof user?.email === "string" && user.email.includes("@") &&
+    claims.id === user.id && !isTokenExpired(token));
+}
+
 // Safe localStorage helper that handles blocked storage (Safari Private, privacy extensions)
 function safeGetItem(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    console.warn('localStorage unavailable, using in-memory storage');
-    return null;
-  }
+  return readSessionItem(key);
 }
 
 function safeSetItem(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Storage blocked, fail silently
-  }
+  writeSessionItem(key, value);
 }
 
 function safeRemoveItem(key) {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Storage blocked, fail silently
-  }
+  removeSessionItem(key);
 }
 
 export function AuthProvider({ children }) {
@@ -168,20 +190,36 @@ export function AuthProvider({ children }) {
     return null;
   });
 
-  const [localUser, setLocalUser] = useState(() => {
-    if (typeof window !== "undefined") {
-      const stored = safeGetItem(USER_KEY);
-      try {
-        return stored ? JSON.parse(stored) : null;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  });
+  // Cached JSON is not verified identity. Wait for /me or a valid login result.
+  const [localUser, setLocalUser] = useState(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const refreshTimerRef = useRef(null);
+
+  const retireRejectedIdentity = useCallback(() => {
+    clearPrivateQueries(queryClient);
+    setToken(null);
+    setLocalUser(null);
+    safeRemoveItem(TOKEN_KEY);
+    safeRemoveItem(USER_KEY);
+    queryClient.setQueryData(["/api/auth/user"], null);
+    if (refreshTimerRef.current) {
+      clearInterval(refreshTimerRef.current);
+      refreshTimerRef.current = null;
+    }
+  }, [queryClient]);
+
+  /*
+   * A current /me denial removes the persisted credentials in the query
+   * function. Same-document storage writes do not dispatch a storage event,
+   * so explicitly retire the live fallback identity and all private caches.
+   * Obsolete responses return before removing storage and cannot enter here.
+   */
+  useEffect(() => {
+    if (replitLoading || replitUser !== null || (!token && !localUser)) return;
+    if (safeGetItem(TOKEN_KEY) || safeGetItem(USER_KEY)) return;
+    retireRejectedIdentity();
+  }, [replitLoading, replitUser, token, localUser, retireRejectedIdentity]);
 
   /*
    * Bootstrap recovery runs inside the query function, outside React state.
@@ -215,6 +253,13 @@ export function AuthProvider({ children }) {
     const handleAuthStorage = (event) => {
       if (event.key === TOKEN_KEY) {
         const nextToken = event.newValue;
+        const currentOwner = replitUser?.id || localUser?.id;
+        const nextOwner = nextToken && parseJwt(nextToken)?.id;
+        // A normal same-account rotation must not discard an open draft.
+        if (!currentOwner || nextOwner !== currentOwner || isTokenExpired(nextToken)) {
+          clearPrivateQueries(queryClient);
+          setLocalUser(null);
+        }
 
         if (nextToken && !isTokenExpired(nextToken)) {
           setToken(nextToken);
@@ -232,16 +277,15 @@ export function AuthProvider({ children }) {
 
       if (event.key === USER_KEY) {
         if (!event.newValue) {
+          clearPrivateQueries(queryClient);
+          setToken(null);
           setLocalUser(null);
           queryClient.setQueryData(["/api/auth/user"], null);
           return;
         }
 
-        try {
-          setLocalUser(JSON.parse(event.newValue));
-        } catch {
-          setLocalUser(null);
-        }
+        // The /me request, not another tab's JSON, establishes the new owner.
+        void queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       }
     };
 
@@ -250,17 +294,43 @@ export function AuthProvider({ children }) {
     return () => {
       window.removeEventListener("storage", handleAuthStorage);
     };
-  }, [queryClient]);
+  }, [queryClient, replitUser?.id, localUser?.id]);
 
   const user = replitUser || localUser;
 
   const logout = useCallback(async () => {
     const currentToken = safeGetItem(TOKEN_KEY);
+    let adminToken;
+    try { adminToken = sessionStorage.getItem("adminSessionToken"); } catch {}
 
+    // Keep credentials available for a retry if the server cannot confirm
+    // revocation. Clear private views immediately, but never claim success.
+    clearPrivateQueries(queryClient);
+    const generation = sessionGeneration();
+    let response;
+    try {
+      response = await fetch("/api/auth/logout", {
+        method: "POST", credentials: "include", keepalive: true,
+        headers: {
+          ...(currentToken ? { Authorization: `Bearer ${currentToken}` } : {}),
+          ...(adminToken ? { "x-admin-session": adminToken } : {}),
+        },
+      });
+    } catch (err) {
+      if (generation !== sessionGeneration()) throw sessionChangedError();
+      throw new Error("Server sign-out could not be confirmed. Please try again.", { cause: err });
+    }
+    // Reject an obsolete completion so its caller cannot run a success redirect.
+    if (generation !== sessionGeneration()) throw sessionChangedError();
+    if (!response.ok) throw new Error("Server sign-out could not be confirmed. Please try again.");
+
+    clearPrivateQueries(queryClient);
     setToken(null);
     setLocalUser(null);
     safeRemoveItem(TOKEN_KEY);
     safeRemoveItem(USER_KEY);
+    try { sessionStorage.removeItem("adminSessionToken"); } catch { /* denied storage */ }
+    try { sessionStorage.removeItem("adminVerified"); } catch {}
     queryClient.setQueryData(["/api/auth/user"], null);
 
     if (refreshTimerRef.current) {
@@ -268,37 +338,20 @@ export function AuthProvider({ children }) {
       refreshTimerRef.current = null;
     }
 
-    /*
-     * Local JWT/password sessions own an HttpOnly refresh-token cookie.
-     * Ask the server to revoke that credential set. Browser state has already
-     * been cleared so logout remains locally effective if networking fails.
-     */
-    if (currentToken) {
-      try {
-        await fetch("/api/auth/logout", {
-          method: "POST",
-          credentials: "include",
-          keepalive: true,
-        });
-      } catch {
-        // Browser-local logout remains complete; server credentials expire
-        // naturally if the revocation request cannot be delivered.
-      }
-      return;
-    }
+    // Revocation has committed; local and cross-tab state can now be cleared.
+    if (currentToken) return;
 
-    /*
-     * Preserve the existing federated-session bridge when there is no local
-     * JWT. Canonical OIDC ownership will be qualified in its own bounded gate.
-     */
+    // The same endpoint has revoked and destroyed the local federated session.
     if (replitUser) {
-      window.location.href = "/api/logout";
+      window.location.href = "/login";
     }
   }, [queryClient, replitUser]);
 
   const refreshToken = useCallback(async () => {
     const currentToken = safeGetItem(TOKEN_KEY);
     if (!currentToken) return;
+    if (parseJwt(currentToken)?.role === "admin") return;
+    const generation = sessionGeneration();
 
     try {
       const response = await fetch("/api/auth/refresh", {
@@ -309,10 +362,12 @@ export function AuthProvider({ children }) {
           Authorization: `Bearer ${currentToken}`,
         },
       });
+      if (generation !== sessionGeneration()) return;
 
       if (response.ok) {
         const data = await response.json();
-        if (data.token) {
+        if (generation !== sessionGeneration()) return;
+        if (validSessionResult(data.token, data.user)) {
           setToken(data.token);
           safeSetItem(TOKEN_KEY, data.token);
           if (data.user) {
@@ -351,6 +406,9 @@ export function AuthProvider({ children }) {
   }, [token, refreshToken]);
 
   const login = (newToken, userData = null) => {
+    if (!validSessionResult(newToken, userData)) throw new Error("Sign-in did not return a complete valid account session. Please try again.");
+    clearPrivateQueries(queryClient);
+    queryClient.setQueryData(["/api/auth/user"], userData);
     setToken(newToken);
     setLocalUser(userData);
     safeSetItem(TOKEN_KEY, newToken);
@@ -400,7 +458,7 @@ export function AuthProvider({ children }) {
         isPro,
       }}
     >
-      {children}
+      <Fragment key={user?.id || "signed-out"}>{children}</Fragment>
     </AuthContext.Provider>
   );
 }

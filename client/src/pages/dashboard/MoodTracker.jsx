@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useSEO } from "@/hooks/useSEO";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, invalidateMoodQueries } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 const MOODS = [
@@ -47,7 +47,7 @@ export default function MoodTracker() {
     mutationFn: (data) => apiRequest("POST", "/api/mood", data),
     onSuccess: () => {
       setSaved(true);
-      queryClient.invalidateQueries({ queryKey: ["/api/mood"] });
+      void invalidateMoodQueries(queryClient);
       toast({
         title: "Check-in saved",
         description: "Your mood has been recorded. Keep nurturing your awareness.",
@@ -84,7 +84,7 @@ export default function MoodTracker() {
     const energyData = ENERGY_LEVELS.find(e => e.id === selectedEnergy);
     
     saveMutation.mutate({
-      rating: selectedMood,
+      rating: moodData?.score || 3,
       score: moodData?.score || 3,
       emotion: selectedFeelings.join(", ") || null,
       energyLevel: energyData?.value || null,

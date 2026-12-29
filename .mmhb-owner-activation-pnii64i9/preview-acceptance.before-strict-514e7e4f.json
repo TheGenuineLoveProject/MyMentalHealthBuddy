@@ -1,0 +1,67 @@
+{
+  "accountOverlayPreserved": true,
+  "binding": {
+    "inode": "49950",
+    "pid": 18318,
+    "port": 5000,
+    "startTicks": "1703141"
+  },
+  "checkedAt": 1794706945.2068322,
+  "checkedPackages": 866,
+  "databaseMigrationPerformed": false,
+  "deploymentPerformed": false,
+  "head": "b665534d63b331be84321520a20e3842cc67cf70",
+  "http": [
+    {
+      "bytes": 28,
+      "route": "/readyz",
+      "sha256": "5b293c8ce74a4a2206a6d8da5548e3cf09a458170b63dd2ff6ff5fcdf96cc121",
+      "status": 200
+    },
+    {
+      "bytes": 28,
+      "route": "/ready",
+      "sha256": "5b293c8ce74a4a2206a6d8da5548e3cf09a458170b63dd2ff6ff5fcdf96cc121",
+      "status": 200
+    },
+    {
+      "bytes": 155,
+      "route": "/api/health",
+      "sha256": "3c0b663fb3db4bbf2666d283276695ee7c9036374da144026a402f07ccf2683d",
+      "status": 200
+    },
+    {
+      "bytes": 10352,
+      "route": "/",
+      "sha256": "ede74f6e2d9b6e84c7723cbd0e5f150a74e7954d888270e9a693c5b7baa35e2b",
+      "status": 200
+    },
+    {
+      "bytes": 10352,
+      "route": "/account",
+      "sha256": "ede74f6e2d9b6e84c7723cbd0e5f150a74e7954d888270e9a693c5b7baa35e2b",
+      "status": 200
+    },
+    {
+      "bytes": 35,
+      "route": "/api/account/export",
+      "sha256": "ca730ec7fc2b7edb7277e5b8e58d6a474971ca59dafb499141a4856c06132638",
+      "status": 401
+    },
+    {
+      "bytes": 35,
+      "route": "/api/account/sessions",
+      "sha256": "ca730ec7fc2b7edb7277e5b8e58d6a474971ca59dafb499141a4856c06132638",
+      "status": 401
+    }
+  ],
+  "lockSha256": "2a9881c946c5621554ff5244621f13df820379a0dd07b3b2f8423ec4cdfdf0f4",
+  "manifestSha256": "791609e5fa8177ba6ca51ccf69488cf29c3bc995f732ad1d0f5d36abf22b7cc4",
+  "moduleTreeSha256": "b097dd586f8eef88964f9e3ac8ac74eff9206b070eab480cb5f57f18793806e9",
+  "packageSha256": "a2f189e3abc52533e9e02ebbf32788f713074bd8dc581d642a5a393466949e12",
+  "previousPid": 10214,
+  "runtimeSourceSha256": "bd8599afd95fc9fa60efd150515aec5f040c1db69f6c408ea03b9a707991c186",
+  "sourceCount": 3018,
+  "stage": "/home/runner/workspace/.mmhb-owner-activation-pnii64i9",
+  "status": "OWNER_PREVIEW_ACTIVATION_ACCEPTANCE_PASS"
+}

@@ -8,7 +8,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 export default function SafetyCenter() {
   const resources = [
     {
-      title: "National Suicide Prevention Lifeline",
+      title: "988 Suicide & Crisis Lifeline",
       phone: "988",
       description: "Free, confidential support 24/7",
       url: "https://988lifeline.org"
@@ -171,7 +171,8 @@ export default function SafetyCenter() {
                     <h3 className="font-semibold text-lg mb-2">Your Privacy Matters</h3>
                     <p className="text-muted-foreground">
                       We take your privacy seriously. Your journal entries and personal reflections 
-                      are encrypted and never shared. See our{" "}
+                      are handled by this service. Avoid entering information you do not want processed,
+                      and review sharing choices before posting. See our{" "}
                       <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
                       {" "}for details.
                     </p>

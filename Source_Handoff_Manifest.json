@@ -1,0 +1,30 @@
+{
+  "status": "TEMPLATE_NOT_CAPTURED",
+  "exported_at_iso": null,
+  "project_name": "MyMentalHealthBuddy",
+  "branch": null,
+  "commit": null,
+  "dirty_files": [],
+  "intended_untracked_files": [],
+  "final_replit_fix_summary": null,
+  "final_fix_evidence_paths": [],
+  "source_fingerprint": {
+    "algorithm": null,
+    "value": null,
+    "included_paths": [],
+    "excluded_paths": []
+  },
+  "credentials_and_private_data_excluded": null,
+  "runtime_version": null,
+  "lockfile_path": null,
+  "evidence_ledgers": [],
+  "remaining_requirements": [],
+  "production_review": "read-only; cutover remains separately reserved",
+  "accessible_repository_snapshot": {
+    "repository": "TheGenuineLoveProject/MyMentalHealthBuddy",
+    "branch": "integration",
+    "commit": "ed35be885b6dd1d99d2a744455c67dbdd2970af1",
+    "commit_metadata_time": "2026-10-03T10:24:15Z",
+    "status": "READ_ONLY_SNAPSHOT_NOT_RECONCILED_WITH_LATEST_REPLIT_WORKING_STATE"
+  }
+}

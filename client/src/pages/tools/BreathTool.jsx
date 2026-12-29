@@ -1,4 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { retainAccountEntry } from "@/lib/retainedEntry";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, Play, Pause, RotateCcw, Wind, Clock, Leaf } from "lucide-react";
 import { Button } from "@/components/ui";
@@ -47,22 +52,19 @@ function getStorageKey() {
   return "glp:breath:history";
 }
 
-function saveSession(pace, completed) {
-  try {
-    const history = JSON.parse(localStorage.getItem(getStorageKey()) || "[]");
-    history.push({
+async function saveSession(pace, completed) {
+    const history = JSON.parse(readAccountText(getStorageKey()) || "[]");
+    const entry = retainAccountEntry(getStorageKey(), {
+      id: crypto.randomUUID(),
       pace,
       completed,
       timestamp: new Date().toISOString()
     });
-    if (history.length > 100) history.shift();
-    try { localStorage.setItem(getStorageKey(), JSON.stringify(history)); } catch (err) { console.warn("[storage-safe-write]", err); }
-  } catch (e) {
-    console.warn("Could not save breath session:", e);
-  }
+    await writeAccountText(getStorageKey(), JSON.stringify([...history.filter(item => item.id !== entry.id), entry]));
 }
 
 export default function BreathTool() {
+  const useState = usePrivateFormState("BreathTool", ["selectedPace","softerMode","phase","breathPhase",null,"cycleCount","showReflection"]);
   const { level } = useReadingLevel();
   const tierKey = level === "advanced" ? "advanced" : level === "intermediate" ? "intermediate" : "beginner";
 
@@ -104,11 +106,12 @@ export default function BreathTool() {
     setShowReflection(false);
   }, []);
 
-  const completePractice = useCallback(() => {
+  const completePractice = useCallback(accountAction(async () => {
+    setPhase("confirming");
+    await saveSession(selectedPace.id, true);
     setPhase("complete");
     setShowReflection(true);
-    saveSession(selectedPace.id, true);
-  }, [selectedPace]);
+  }), [selectedPace]);
 
   useEffect(() => {
     if (phase !== "active") {
@@ -120,7 +123,7 @@ export default function BreathTool() {
     timerRef.current = setInterval(() => {
       setSecondsLeft(prev => {
         if (prev <= 1) {
-          completePractice();
+          queueMicrotask(completePractice);
           return 0;
         }
         return prev - 1;
@@ -158,7 +161,7 @@ export default function BreathTool() {
     ? `transition-transform duration-[${timing.inhale}s] ease-in-out`
     : `transition-transform duration-[${timing.exhale}s] ease-in-out`;
 
-  return (
+  return (<> <ToolDraftStatus scope="BreathTool" /> {(
     <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white dark:from-gray-900 dark:to-gray-800">
       <SEO
         title="Breath Reset | The Genuine Love Project"
@@ -392,5 +395,5 @@ export default function BreathTool() {
 
       <SafetyFooter showCrisisLink={true} />
     </div>
-  );
+  )} </>);
 }

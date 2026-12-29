@@ -1,0 +1,854 @@
+[
+  {
+    "table": "users",
+    "section": "user",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 13
+      },
+      {
+        "property": "email",
+        "name": "email",
+        "type": "varchar",
+        "line": 14
+      },
+      {
+        "property": "passwordHash",
+        "name": "password_hash",
+        "type": "varchar",
+        "line": 15
+      },
+      {
+        "property": "name",
+        "name": "name",
+        "type": "varchar",
+        "line": 16
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 17
+      },
+      {
+        "property": "updatedAt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "line": 18
+      },
+      {
+        "property": "role",
+        "name": "role",
+        "type": "text",
+        "line": 19
+      },
+      {
+        "property": "refreshTokenHash",
+        "name": "refresh_token_hash",
+        "type": "text",
+        "line": 20
+      },
+      {
+        "property": "mfaEnabled",
+        "name": "mfa_enabled",
+        "type": "boolean",
+        "line": 21
+      },
+      {
+        "property": "mfaSecret",
+        "name": "mfa_secret",
+        "type": "text",
+        "line": 22
+      },
+      {
+        "property": "mfaBackupCodes",
+        "name": "mfa_backup_codes",
+        "type": "text",
+        "line": 23
+      },
+      {
+        "property": "stripeCustomerId",
+        "name": "stripe_customer_id",
+        "type": "text",
+        "line": 24
+      },
+      {
+        "property": "subscriptionStatus",
+        "name": "subscription_status",
+        "type": "text",
+        "line": 25
+      },
+      {
+        "property": "subscriptionExpiresAt",
+        "name": "subscription_expires_at",
+        "type": "timestamp",
+        "line": 26
+      },
+      {
+        "property": "githubId",
+        "name": "github_id",
+        "type": "text",
+        "line": 27
+      },
+      {
+        "property": "replitId",
+        "name": "replit_id",
+        "type": "text",
+        "line": 28
+      },
+      {
+        "property": "profileImageUrl",
+        "name": "profile_image_url",
+        "type": "text",
+        "line": 29
+      },
+      {
+        "property": "timezone",
+        "name": "timezone",
+        "type": "varchar",
+        "line": 30
+      }
+    ]
+  },
+  {
+    "table": "moods",
+    "section": "moods",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 49
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 50
+      },
+      {
+        "property": "rating",
+        "name": "rating",
+        "type": "varchar",
+        "line": 51
+      },
+      {
+        "property": "content",
+        "name": "content",
+        "type": "text",
+        "line": 52
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 53
+      },
+      {
+        "property": "score",
+        "name": "score",
+        "type": "integer",
+        "line": 54
+      },
+      {
+        "property": "note",
+        "name": "note",
+        "type": "text",
+        "line": 55
+      },
+      {
+        "property": "emotion",
+        "name": "emotion",
+        "type": "varchar",
+        "line": 56
+      },
+      {
+        "property": "energyLevel",
+        "name": "energy_level",
+        "type": "integer",
+        "line": 57
+      },
+      {
+        "property": "sleepQuality",
+        "name": "sleep_quality",
+        "type": "integer",
+        "line": 58
+      },
+      {
+        "property": "activities",
+        "name": "activities",
+        "type": "text",
+        "line": 59
+      },
+      {
+        "property": "triggers",
+        "name": "triggers",
+        "type": "text",
+        "line": 60
+      },
+      {
+        "property": "weather",
+        "name": "weather",
+        "type": "varchar",
+        "line": 61
+      },
+      {
+        "property": "location",
+        "name": "location",
+        "type": "varchar",
+        "line": 62
+      }
+    ]
+  },
+  {
+    "table": "journals",
+    "section": "journals",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 35
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 36
+      },
+      {
+        "property": "title",
+        "name": "title",
+        "type": "varchar",
+        "line": 37
+      },
+      {
+        "property": "text",
+        "name": "text",
+        "type": "text",
+        "line": 38
+      },
+      {
+        "property": "mood",
+        "name": "mood",
+        "type": "varchar",
+        "line": 39
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 40
+      },
+      {
+        "property": "updatedAt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "line": 41
+      }
+    ]
+  },
+  {
+    "table": "ai_messages",
+    "section": "aiMessages",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "text",
+        "line": 70
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 71
+      },
+      {
+        "property": "sessionId",
+        "name": "session_id",
+        "type": "text",
+        "line": 72
+      },
+      {
+        "property": "role",
+        "name": "role",
+        "type": "text",
+        "line": 73
+      },
+      {
+        "property": "content",
+        "name": "content",
+        "type": "text",
+        "line": 74
+      },
+      {
+        "property": "flowType",
+        "name": "flow_type",
+        "type": "text",
+        "line": 75
+      },
+      {
+        "property": "isCrisis",
+        "name": "is_crisis",
+        "type": "boolean",
+        "line": 76
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 77
+      }
+    ]
+  },
+  {
+    "table": "user_preferences",
+    "section": "userPreferences",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 145
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 146
+      },
+      {
+        "property": "onboardingCompleted",
+        "name": "onboarding_completed",
+        "type": "boolean",
+        "line": 147
+      },
+      {
+        "property": "wellnessGoals",
+        "name": "wellness_goals",
+        "type": "text",
+        "line": 148
+      },
+      {
+        "property": "supportMode",
+        "name": "support_mode",
+        "type": "varchar",
+        "line": 149
+      },
+      {
+        "property": "reminderTime",
+        "name": "reminder_time",
+        "type": "varchar",
+        "line": 150
+      },
+      {
+        "property": "reminderDays",
+        "name": "reminder_days",
+        "type": "text",
+        "line": 151
+      },
+      {
+        "property": "disclaimerAccepted",
+        "name": "disclaimer_accepted",
+        "type": "boolean",
+        "line": 152
+      },
+      {
+        "property": "disclaimerAcceptedAt",
+        "name": "disclaimer_accepted_at",
+        "type": "timestamp",
+        "line": 153
+      },
+      {
+        "property": "theme",
+        "name": "theme",
+        "type": "varchar",
+        "line": 154
+      },
+      {
+        "property": "notifications",
+        "name": "notifications",
+        "type": "boolean",
+        "line": 155
+      },
+      {
+        "property": "preferences",
+        "name": "preferences",
+        "type": "jsonb",
+        "line": 156
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 157
+      },
+      {
+        "property": "updatedAt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "line": 158
+      }
+    ]
+  },
+  {
+    "table": "gratitude_entries",
+    "section": "gratitudeEntries",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 171
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 172
+      },
+      {
+        "property": "prompt",
+        "name": "prompt",
+        "type": "text",
+        "line": 173
+      },
+      {
+        "property": "response",
+        "name": "response",
+        "type": "text",
+        "line": 174
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 175
+      }
+    ]
+  },
+  {
+    "table": "user_favorites",
+    "section": "userFavorites",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 201
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 202
+      },
+      {
+        "property": "itemType",
+        "name": "item_type",
+        "type": "varchar",
+        "line": 203
+      },
+      {
+        "property": "itemContent",
+        "name": "item_content",
+        "type": "text",
+        "line": 204
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 205
+      }
+    ]
+  },
+  {
+    "table": "therapy_sessions",
+    "section": "therapySessions",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "text",
+        "line": 85
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 86
+      },
+      {
+        "property": "flowType",
+        "name": "flow_type",
+        "type": "text",
+        "line": 87
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 88
+      },
+      {
+        "property": "updatedAt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "line": 89
+      }
+    ]
+  },
+  {
+    "table": "tool_sessions",
+    "section": "toolSessions",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 223
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 224
+      },
+      {
+        "property": "toolName",
+        "name": "tool_name",
+        "type": "varchar",
+        "line": 225
+      },
+      {
+        "property": "durationSeconds",
+        "name": "duration_seconds",
+        "type": "integer",
+        "line": 226
+      },
+      {
+        "property": "xpEarned",
+        "name": "xp_earned",
+        "type": "integer",
+        "line": 227
+      },
+      {
+        "property": "completedAt",
+        "name": "completed_at",
+        "type": "timestamp",
+        "line": 228
+      },
+      {
+        "property": "metadata",
+        "name": "metadata",
+        "type": "text",
+        "line": 229
+      }
+    ]
+  },
+  {
+    "table": "user_progress",
+    "section": "userProgress",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 235
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 236
+      },
+      {
+        "property": "totalXp",
+        "name": "total_xp",
+        "type": "integer",
+        "line": 237
+      },
+      {
+        "property": "level",
+        "name": "level",
+        "type": "integer",
+        "line": 238
+      },
+      {
+        "property": "currentStreak",
+        "name": "current_streak",
+        "type": "integer",
+        "line": 239
+      },
+      {
+        "property": "longestStreak",
+        "name": "longest_streak",
+        "type": "integer",
+        "line": 240
+      },
+      {
+        "property": "lastActivityDate",
+        "name": "last_activity_date",
+        "type": "timestamp",
+        "line": 241
+      },
+      {
+        "property": "toolsUsedToday",
+        "name": "tools_used_today",
+        "type": "integer",
+        "line": 242
+      },
+      {
+        "property": "totalToolsUsed",
+        "name": "total_tools_used",
+        "type": "integer",
+        "line": 243
+      },
+      {
+        "property": "totalSessionMinutes",
+        "name": "total_session_minutes",
+        "type": "integer",
+        "line": 244
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 245
+      },
+      {
+        "property": "updatedAt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "line": 246
+      }
+    ]
+  },
+  {
+    "table": "daily_quests",
+    "section": "dailyQuests",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 256
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 257
+      },
+      {
+        "property": "questType",
+        "name": "quest_type",
+        "type": "varchar",
+        "line": 258
+      },
+      {
+        "property": "title",
+        "name": "title",
+        "type": "varchar",
+        "line": 259
+      },
+      {
+        "property": "description",
+        "name": "description",
+        "type": "text",
+        "line": 260
+      },
+      {
+        "property": "targetCount",
+        "name": "target_count",
+        "type": "integer",
+        "line": 261
+      },
+      {
+        "property": "currentCount",
+        "name": "current_count",
+        "type": "integer",
+        "line": 262
+      },
+      {
+        "property": "xpReward",
+        "name": "xp_reward",
+        "type": "integer",
+        "line": 263
+      },
+      {
+        "property": "isCompleted",
+        "name": "is_completed",
+        "type": "integer",
+        "line": 264
+      },
+      {
+        "property": "expiresAt",
+        "name": "expires_at",
+        "type": "timestamp",
+        "line": 265
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 266
+      }
+    ]
+  },
+  {
+    "table": "biometric_connections",
+    "section": "biometricConnections",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 976
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 977
+      },
+      {
+        "property": "deviceSource",
+        "name": "device_source",
+        "type": "varchar",
+        "line": 978
+      },
+      {
+        "property": "status",
+        "name": "status",
+        "type": "varchar",
+        "line": 979
+      },
+      {
+        "property": "encryptedAccessToken",
+        "name": "encrypted_access_token",
+        "type": "text",
+        "line": 980
+      },
+      {
+        "property": "encryptedRefreshToken",
+        "name": "encrypted_refresh_token",
+        "type": "text",
+        "line": 981
+      },
+      {
+        "property": "tokenExpiresAt",
+        "name": "token_expires_at",
+        "type": "timestamp",
+        "line": 982
+      },
+      {
+        "property": "scopes",
+        "name": "scopes",
+        "type": "text",
+        "line": 983
+      },
+      {
+        "property": "externalAccountId",
+        "name": "external_account_id",
+        "type": "varchar",
+        "line": 984
+      },
+      {
+        "property": "lastSyncAt",
+        "name": "last_sync_at",
+        "type": "timestamp",
+        "line": 985
+      },
+      {
+        "property": "lastSyncError",
+        "name": "last_sync_error",
+        "type": "text",
+        "line": 986
+      },
+      {
+        "property": "createdAt",
+        "name": "created_at",
+        "type": "timestamp",
+        "line": 987
+      },
+      {
+        "property": "updatedAt",
+        "name": "updated_at",
+        "type": "timestamp",
+        "line": 988
+      }
+    ]
+  },
+  {
+    "table": "biometric_readings",
+    "section": "biometricReadings",
+    "columns": [
+      {
+        "property": "id",
+        "name": "id",
+        "type": "uuid",
+        "line": 995
+      },
+      {
+        "property": "userId",
+        "name": "user_id",
+        "type": "uuid",
+        "line": 996
+      },
+      {
+        "property": "deviceSource",
+        "name": "device_source",
+        "type": "varchar",
+        "line": 997
+      },
+      {
+        "property": "metricType",
+        "name": "metric_type",
+        "type": "varchar",
+        "line": 998
+      },
+      {
+        "property": "value",
+        "name": "value",
+        "type": "text",
+        "line": 999
+      },
+      {
+        "property": "unit",
+        "name": "unit",
+        "type": "varchar",
+        "line": 1000
+      },
+      {
+        "property": "qualityScore",
+        "name": "quality_score",
+        "type": "integer",
+        "line": 1001
+      },
+      {
+        "property": "recordedAt",
+        "name": "recorded_at",
+        "type": "timestamp",
+        "line": 1002
+      },
+      {
+        "property": "ingestedAt",
+        "name": "ingested_at",
+        "type": "timestamp",
+        "line": 1003
+      },
+      {
+        "property": "metadata",
+        "name": "metadata",
+        "type": "jsonb",
+        "line": 1004
+      }
+    ]
+  }
+]

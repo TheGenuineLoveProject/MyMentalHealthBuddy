@@ -1,3 +1,5 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory } from "../hooks/usePrivateHistory";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Target, Timer, VolumeX, HelpCircle, TrendingUp, Download, Phone, Shield } from 'lucide-react';
@@ -140,20 +142,21 @@ const HERO_COPY = {
 };
 
 export default function ToolsPage() {
+  const useState = usePrivateFormState("ToolsPage", ["activeTool"]);
+  const account = usePrivateHistory("timed:sessions", []);
   const [activeTool, setActiveTool] = useState(null);
   const { readingLevel } = useReadingLevel();
   const heroCopy = HERO_COPY[readingLevel] || HERO_COPY.beginner;
 
-  function handleTimedComplete(text, duration) {
-    const key = "glp_timed_sessions";
-    const existing = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  async function handleTimedComplete(text, duration) {
+    const existing = account.value;
     const entry = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       text,
       duration,
       createdAt: new Date().toISOString(),
     };
-    try { localStorage.setItem(key, JSON.stringify([entry, ...existing].slice(0, 50))); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await account.save([entry, ...existing]);
     setActiveTool(null);
   }
 

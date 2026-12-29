@@ -81,7 +81,7 @@ const faqs = [
     questions: [
       {
         q: "Is my data private?",
-        a: "Yes. Your journal entries, mood logs, and conversations are encrypted and never shared. We take your privacy seriously and follow strict data protection practices."
+        a: "Your entries are processed by this service, and AI features may involve third-party providers. Avoid entering information you do not want processed. Review sharing options and our Privacy Policy; this is not a guarantee of confidentiality."
       },
       {
         q: "Who can see my journal entries?",

@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface ThinkingPattern {
   id: string;
   name: string;
@@ -78,7 +79,7 @@ export const COGNITIVE_AREAS = [
 
 export function createThinkingPattern(name: string, description: string): ThinkingPattern {
   return {
-    id: `pattern_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: crypto.randomUUID(),
     name,
     description,
     frequency: 50,
@@ -90,7 +91,7 @@ export function createThinkingPattern(name: string, description: string): Thinki
 
 export function createMentalState(): MentalState {
   return {
-    id: `state_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: crypto.randomUUID(),
     timestamp: new Date().toISOString(),
     clarity: 50,
     focus: 50,
@@ -102,7 +103,7 @@ export function createMentalState(): MentalState {
 
 export function createMetacognitiveProfile(): MetacognitiveProfile {
   return {
-    id: `metacog_${Date.now()}`,
+    id: crypto.randomUUID(),
     patterns: [],
     mentalStates: [],
     strengths: [],
@@ -114,15 +115,13 @@ export function createMetacognitiveProfile(): MetacognitiveProfile {
   };
 }
 
-export function saveMetacognitiveProfile(profile: MetacognitiveProfile): void {
+export async function saveMetacognitiveProfile(profile: MetacognitiveProfile) {
   const key = "glp_metacognitive_profile";
-  const updated = { ...profile, updatedAt: new Date().toISOString() };
-  try { localStorage.setItem(key, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  return writeAccountDocument(key, profile);
 }
 
 export function getMetacognitiveProfile(): MetacognitiveProfile | null {
-  const stored = localStorage.getItem("glp_metacognitive_profile");
-  return stored ? JSON.parse(stored) : null;
+  return readAccountDocument<MetacognitiveProfile | null>("glp_metacognitive_profile", null);
 }
 
 export function getRandomMetacognitivePrompt(): string {

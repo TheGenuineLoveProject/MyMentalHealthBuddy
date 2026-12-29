@@ -1,0 +1,343 @@
+/* Keep optional utility launchers out of small-screen form content.
+   Dialogs retain their own positioning; only the launch controls move into flow. */
+[data-testid="form-login"] input::placeholder {
+  color: #47655a;
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  body [data-testid="button-open-companion"],
+  body [data-testid="button-open-feedback"],
+  body [data-testid="accessibility-toolbar"] {
+    position: relative;
+    inset: auto;
+    margin: 1rem;
+    vertical-align: middle;
+  }
+  body [data-testid="accessibility-toolbar"] {
+    display: inline-block;
+  }
+}
+body [data-testid="button-open-companion"]:focus-visible,
+body [data-testid="button-open-feedback"]:focus-visible,
+body [data-testid="accessibility-toolbar"] button:focus-visible {
+  outline: 3px solid #173f3c;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-testid="button-open-companion"],
+  body [data-testid="button-open-companion"] * {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Scoped repairs retain the existing sage appearance and helper placement. */
+body [data-testid="button-open-a11y"],
+body [data-testid="button-open-companion"],
+body [data-testid="button-open-feedback"],
+body [data-testid="button-send"] {
+  background: #2f5d5d !important;
+  color: #fff !important;
+}
+[data-testid="accessibility-toolbar"] [role="dialog"],
+[data-utility-feedback] {
+  box-sizing: border-box;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+}
+[data-utility-feedback] {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  width: 20rem;
+  color: #173f3c;
+  background: #fafcf9;
+}
+/* Native top layer prevents other utility launchers covering feedback fields. */
+dialog[data-utility-feedback] {
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(26rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+dialog[data-utility-feedback]::backdrop { background: rgb(15 31 28 / 65%); }
+dialog[data-utility-feedback] > div:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  background: #fafcf9;
+}
+dialog[data-utility-feedback] button {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+[data-utility-feedback] .text-muted-foreground { color: #47655a; }
+[data-utility-feedback] input,
+[data-utility-feedback] textarea,
+.utility-companion-dialog textarea,
+[data-testid="form-login"] input {
+  border-color: #627c71 !important;
+}
+[data-utility-feedback] input::placeholder,
+[data-utility-feedback] textarea::placeholder,
+.utility-companion-dialog textarea::placeholder { color: #47655a; opacity: 1; }
+[data-utility-feedback] button,
+[data-testid="accessibility-toolbar"] button {
+  height: auto;
+  white-space: normal;
+}
+[data-testid="accessibility-toolbar"] [role="switch"] {
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+  background: #627c71 !important;
+}
+[data-testid="accessibility-toolbar"] [role="switch"][aria-checked="true"],
+[data-testid="accessibility-toolbar"] [aria-pressed="true"] {
+  background: #2f5d5d !important;
+  color: #fff !important;
+}
+.utility-font-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.utility-companion-dialog {
+  padding: 0;
+  border: 1px solid #627c71;
+  border-radius: 1.5rem;
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  color: #173f3c;
+  background: #fafcf9;
+}
+.utility-companion-dialog::backdrop { background: rgb(15 31 28 / 65%); }
+.utility-companion-dialog [data-utility-companion-content] {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  background: #fafcf9 !important;
+}
+.utility-companion-dialog header { flex-wrap: wrap; gap: 0.5rem; }
+.utility-companion-messages {
+  min-height: 5rem;
+  max-height: 38dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.utility-companion-dialog textarea { min-width: 0; height: auto; }
+.utility-companion-dialog textarea { background: #fafcf9 !important; color: #173f3c !important; }
+.utility-companion-dialog h2 { color: #173f3c !important; }
+.utility-companion-dialog .rounded-bl-md { background: #eef3ee !important; color: #173f3c !important; }
+.utility-companion-dialog .rounded-br-md { background: #2f5d5d !important; color: #fff !important; }
+.utility-companion-dialog [data-testid="button-send"] { flex-shrink: 0; }
+.utility-companion-dialog :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-\[var\(--glp-teal\)\]) {
+  color: #47655a !important;
+}
+.utility-companion-dialog .bg-\[var\(--glp-sage\)\] { background: #2f5d5d !important; }
+.utility-companion-dialog button { min-height: 44px; min-width: 44px; }
+.utility-companion-dialog [data-testid="button-toggle-voice"],
+.utility-companion-dialog [data-testid="button-close-companion"] { color: #47655a !important; }
+.utility-companion-dialog :focus-visible,
+[data-utility-feedback] :focus-visible,
+body [data-testid="form-login"] :focus-visible,
+body [data-auth-recovery] :focus-visible,
+body [data-recovery-resources] a:focus-visible {
+  outline: 3px solid #173f3c !important;
+  outline-offset: 3px;
+}
+.utility-companion-affirmation {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 50;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  background: #2f5d5d;
+  color: #fff;
+  border-radius: 1rem;
+  pointer-events: none;
+}
+body [data-testid="form-login"] { padding: clamp(1rem, 5vw, 2rem) !important; }
+body [data-testid="form-login"] :is(p, span) { overflow-wrap: anywhere; }
+body [data-testid="form-login"] p,
+body [data-testid="form-login"] div.text-sm,
+body [data-testid="form-login"] ~ p { color: #47655a !important; }
+body [data-testid="form-login"] [id^="err-"] { color: #a32e2e !important; }
+body [data-testid="button-login"],
+body [data-auth-recovery] .btn-premium {
+  background: #2f5d5d !important;
+  color: #fff !important;
+  height: auto;
+  white-space: normal;
+  flex-wrap: wrap;
+}
+body [data-auth-recovery] { overflow-wrap: anywhere; }
+body [data-auth-recovery] :is(input, button) { max-width: 100%; }
+body [data-auth-recovery] input { border: 1px solid #627c71; height: auto; }
+body [data-auth-recovery] .text-\[var\(--text-muted\)\] { color: #47655a; }
+body [data-recovery-resources] a:has(> div) { display: block; }
+body [data-recovery-resources] .text-slate-500 { color: #47655a; }
+[data-utility-consent] {
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+[data-utility-consent] button { height: auto; white-space: normal; }
+[data-utility-consent] .flex.justify-end { flex-wrap: wrap; }
+[data-utility-consent] :focus-visible { outline: 3px solid #173f3c !important; outline-offset: 3px; }
+body [data-auth-recovery] .text-\[var\(--text-secondary\)\] { color: #47655a; }
+body [data-auth-recovery] .text-\[var\(--accent-rose\)\] { color: #a32e2e; }
+body [data-auth-recovery] input::placeholder { color: #47655a; opacity: 1; }
+body [data-recovery-resources] { overflow-wrap: anywhere; }
+body [data-recovery-resources] .flex.justify-between { flex-wrap: wrap; gap: 0.5rem; }
+html[data-a11y-text-scale="2"] [data-auth-recovery] :is(.card-elevated, .v28-card) { padding: 1rem !important; }
+html[data-a11y-text-scale="2"] [data-auth-recovery] [data-testid="link-home"] { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  body [data-auth-recovery] { padding: 1rem !important; }
+  body [data-auth-recovery] :is(.card-elevated, .v28-card) { padding: 1.25rem !important; }
+}
+
+/* Enlarged utility text gets a full-width reading column, not narrow cells. */
+html[data-a11y-text-scale="2"] body [data-testid="accessibility-toolbar"] [role="dialog"] {
+  width: min(35rem, calc(100vw - 1rem)) !important;
+  max-width: calc(100vw - 1rem);
+  right: 0.5rem;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] [role="dialog"] > div {
+  padding: 0.75rem;
+}
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] [role="dialog"] > div:first-child {
+  position: sticky;
+  top: -0.5rem;
+  z-index: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--glp-paper) !important;
+}
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] h3 {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-a11y-text-scale="2"] [data-testid="button-close-a11y"] {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] .items-center.justify-between {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] .utility-font-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] button,
+html[data-a11y-text-scale="2"] [data-testid="accessibility-toolbar"] label {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  white-space: normal;
+}
+html[data-a11y-text-scale="2"] dialog[data-utility-feedback] .grid-cols-2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-a11y-text-scale="2"] dialog[data-utility-feedback] .flex.justify-between {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Recovery forms keep real word boundaries and allow their flex children to
+   shrink. Field text may scroll internally; the form itself must not overflow. */
+body [data-auth-recovery],
+body [data-auth-recovery] :is(p, h1, h2, h3, label, li, span, a, button) {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+body [data-auth-recovery] :is(form, input, .relative, [data-auth-recovery-card]) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+body [data-auth-recovery] [data-testid="link-home"] {
+  min-width: 0;
+  flex-wrap: wrap;
+  text-align: center;
+}
+body [data-auth-recovery] [data-testid="link-home"] > span { max-width: 100%; }
+html[data-a11y-text-scale="2"] [data-auth-recovery-card] { padding: 1rem !important; }
+html[data-a11y-text-scale="2"] [data-auth-recovery] .grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-a11y-text-scale="2"] [data-auth-recovery] h3.flex { flex-wrap: wrap; }
+html[data-a11y-text-scale="2"] [data-auth-recovery] [data-testid="button-submit"] {
+  padding: 0.95rem 0.75rem !important;
+}
+
+/* Only the health refresh row: retain label as one word and let it take a new
+   row instead of competing with the title's intrinsic width. */
+body [data-testid="btn-refresh"],
+body [data-testid="button-panel-refresh"] {
+  flex-shrink: 0;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+body div:has(> [data-testid="btn-refresh"]),
+body div:has(> div > [data-testid="button-panel-refresh"]) {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+@media (max-width: 640px) {
+  body [data-testid="accessibility-toolbar"] [role="dialog"] {
+    position: fixed;
+    right: 1rem;
+    bottom: 5rem;
+    width: calc(100vw - 2rem) !important;
+  }
+}
+
+/* Native top-layer modal: background utility launchers remain inert, while
+   the panel scrolls and its close control stays available at every text size. */
+body [data-testid="accessibility-toolbar"] dialog.utility-accessibility-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(20rem, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+dialog.utility-accessibility-dialog::backdrop { background: rgb(15 31 28 / 65%); }
+body [data-testid="accessibility-toolbar"] dialog.utility-accessibility-dialog > div:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--glp-paper) !important;
+}
+[data-testid="button-close-a11y"] {
+  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 44px;
+  min-height: 44px;
+}
+html[data-a11y-text-scale="2"] body [data-testid="accessibility-toolbar"] dialog.utility-accessibility-dialog {
+  width: min(35rem, calc(100vw - 1rem)) !important;
+  max-width: calc(100vw - 1rem);
+}

@@ -1,3 +1,5 @@
+import { privateHistoryRuntime } from "../privateHistoryClient";
+
 type SavedReflection = {
   createdAt: string;
   reflection: string;
@@ -5,14 +7,11 @@ type SavedReflection = {
   tags?: string[];
 };
 
-const STORAGE_KEY = "glp_saved_reflections";
 
 function loadReflections(): SavedReflection[] {
-  try {
-    return ((()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  } catch {
-    return [];
-  }
+  // Fail explicitly for guests/unavailable history instead of exporting legacy
+  // device contents or falsely asserting that an unavailable account is empty.
+  return privateHistoryRuntime().peek("reflections:saved") ?? [];
 }
 
 function formatDate(isoString: string): string {
@@ -111,8 +110,8 @@ export function getReflectionCount(): number {
   return loadReflections().length;
 }
 
-export function clearAllReflections(): void {
+export async function clearAllReflections(): Promise<void> {
   if (confirm("This will permanently delete all saved reflections. Continue?")) {
-    try { localStorage.removeItem(STORAGE_KEY); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await privateHistoryRuntime().remove("reflections:saved");
   }
 }

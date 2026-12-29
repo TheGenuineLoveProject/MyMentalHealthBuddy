@@ -1,0 +1,26 @@
+{
+  "head": "495cfd8e304f0e8040b044e7f08e28f8b535e80f",
+  "fingerprint": "d63fa3a3d9084fad979654293739ccfff3f98d294b734a5bae90305c46f5344e",
+  "files": 5223,
+  "scope": "sorted tracked + nonignored untracked files excluding docs/, attached_assets/, .local/, .agents/; SHA256(path NUL content NUL)",
+  "installation": "fresh npm ci in git archive, disposable directory",
+  "build": "frontend and deliverable package exit0",
+  "regression": "npm test exit0 including typecheck and unchanged auth-contract gate",
+  "environment": {
+    "node": "v24.13.0",
+    "postgres": "pg_ctl (PostgreSQL) 16.10",
+    "fixture": "/tmp/mmhb-full-H8LW4H",
+    "port": 6088
+  },
+  "initial_fingerprint": "8066b075c9428feabd9ab034b47c45fdda079726e9b91a1f7da481e0fc58c184",
+  "cleanup": {
+    "ports_closed": {
+      "6088": true,
+      "40383": true
+    },
+    "postgres_stopped": true,
+    "shutdown_exit": 0,
+    "restart_exit": 0,
+    "supervisor_receipt": "database_stopped=true"
+  }
+}

@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef, useContext } from "react";
+import { useEffect, useRef, useContext } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Footprints, Play, Pause, CheckCircle, Clock, MapPin, Heart, Wind, Eye, Ear, Sparkles, RotateCcw } from "lucide-react";
 import GamificationContext from "../context/GamificationContext.jsx";
 
@@ -75,6 +79,7 @@ const WALKING_MEDITATIONS = [
 ];
 
 export default function MindfulWalking() {
+  const useState = usePrivateFormState("MindfulWalking", ["selectedMeditation",null,"isPaused",null,"currentStepIndex","isComplete","totalSessions"]);
   const gamification = useContext(GamificationContext);
   const recordSession = gamification?.recordSession || (() => {});
   const [selectedMeditation, setSelectedMeditation] = useState(WALKING_MEDITATIONS[0]);
@@ -87,7 +92,7 @@ export default function MindfulWalking() {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("mindful_walking_sessions");
+    const saved = readAccountText("mindful_walking_sessions");
     if (saved) {
       setTotalSessions(parseInt(saved) || 0);
     }
@@ -107,7 +112,7 @@ export default function MindfulWalking() {
           }
           
           if (newTime >= selectedMeditation.duration * 60) {
-            handleComplete();
+            queueMicrotask(accountAction(handleComplete));
             return selectedMeditation.duration * 60;
           }
           
@@ -125,11 +130,10 @@ export default function MindfulWalking() {
 
   const handleComplete = async () => {
     setIsActive(false);
-    setIsComplete(true);
     
     const newTotal = totalSessions + 1;
-    setTotalSessions(newTotal);
-    try { localStorage.setItem("mindful_walking_sessions", newTotal.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("mindful_walking_sessions", newTotal.toString());
+    setTotalSessions(newTotal); setIsComplete(true);
 
     await recordSession("mindful_walking", elapsedTime, {
       meditation: selectedMeditation.name,
@@ -176,7 +180,7 @@ export default function MindfulWalking() {
     }
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="MindfulWalking" /> {(
     <div className="space-y-6" data-testid="mindful-walking">
       <div className="text-center mb-6">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 rounded-full mb-4">
@@ -372,5 +376,5 @@ export default function MindfulWalking() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

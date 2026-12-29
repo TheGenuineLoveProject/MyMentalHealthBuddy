@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { Map, ArrowRight, ChevronRight, Compass, Brain, Heart, Target, Lightbulb, Clock, Check, Trophy } from 'lucide-react';
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -286,7 +290,7 @@ const STRATEGY_MAPS: StrategyMap[] = [
 
 function loadProgress(): UserProgress {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) return JSON.parse(saved);
   } catch {}
   return {
@@ -297,29 +301,30 @@ function loadProgress(): UserProgress {
   };
 }
 
-function saveProgress(progress: UserProgress) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProgress(progress: UserProgress) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(progress));
 }
 
 export default function StrategyMapsPage() {
+  const useState = usePrivateFormState("StrategyMapsPage", ["progress","activeMap","selectedNode"]);
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
   const [activeMap, setActiveMap] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<StrategyNode | null>(null);
 
-  const selectMap = (mapId: string) => {
+  const selectMap = async (mapId: string) => {
     setActiveMap(mapId);
     if (!progress.currentMap) {
       const updated = { ...progress, currentMap: mapId, startedAt: new Date().toISOString() };
       setProgress(updated);
-      saveProgress(updated);
+      await saveProgress(updated);
     }
   };
 
-  const completeNode = (nodeId: string) => {
+  const completeNode = async (nodeId: string) => {
     if (!progress.completedNodes.includes(nodeId)) {
       const updated = { ...progress, completedNodes: [...progress.completedNodes, nodeId] };
       setProgress(updated);
-      saveProgress(updated);
+      await saveProgress(updated);
     }
   };
 
@@ -340,7 +345,7 @@ export default function StrategyMapsPage() {
     }
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="StrategyMapsPage" /> {(
   <WellnessPageShell
     title="StrategyMapsPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -404,7 +409,7 @@ export default function StrategyMapsPage() {
               return (
                 <button
                   key={map.id}
-                  onClick={() => selectMap(map.id)}
+                  onClick={accountAction(() => selectMap(map.id))}
                   className="card-bordered text-left transition-all group hover:shadow-lg"
                   data-testid={`button-map-${map.id}`}
                 >
@@ -516,7 +521,7 @@ export default function StrategyMapsPage() {
                           </div>
                           {isUnlocked && !isCompleted && (
                             <button
-                              onClick={(e) => { e.stopPropagation(); completeNode(node.id); }}
+                              onClick={accountAction((e) => { e.stopPropagation(); return completeNode(node.id); })}
                               className="px-3 py-1 rounded-lg bg-[var(--sage-100)] hover:bg-[var(--sage-200)] text-caption text-[var(--teal-700)] transition"
                               data-testid={`button-complete-${node.id}`}
                             >
@@ -558,5 +563,5 @@ export default function StrategyMapsPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

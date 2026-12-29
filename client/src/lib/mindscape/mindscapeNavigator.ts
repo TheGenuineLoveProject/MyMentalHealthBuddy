@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface MindState {
   id: string;
   name: string;
@@ -92,8 +93,8 @@ export const STORAGE_KEY = "glp_mindscape_map";
 
 export function loadMindscapeMap(): MindscapeMap {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<MindscapeMap | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return {
     states: [],
@@ -105,6 +106,6 @@ export function loadMindscapeMap(): MindscapeMap {
   };
 }
 
-export function saveMindscapeMap(map: MindscapeMap): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveMindscapeMap(map: MindscapeMap) {
+  return writeAccountDocument(STORAGE_KEY, map);
 }

@@ -1,6 +1,7 @@
 export const GUIDES = [
   {
     slug: "getting-started-with-emotional-healing",
+    sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }, { label: "988 Suicide & Crisis Lifeline", url: "https://988lifeline.org" }],
     id: 1,
     title: "Getting Started with Emotional Healing",
     description: "A gentle introduction to beginning your healing journey with practical first steps.",
@@ -16,6 +17,7 @@ export const GUIDES = [
   },
   {
     slug: "understanding-your-nervous-system",
+    sources: [{ label: "NIMH: I'm so stressed out fact sheet", url: "https://www.nimh.nih.gov/health/publications/so-stressed-out-fact-sheet" }, { label: "NCCIH: Relaxation techniques", url: "https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know" }],
     id: 2,
     title: "Understanding Your Nervous System",
     description: "Learn how your nervous system responds to stress and discover ways to find calm.",
@@ -31,6 +33,7 @@ export const GUIDES = [
   },
   {
     slug: "building-daily-wellness-habits",
+    sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }],
     id: 3,
     title: "Building Daily Wellness Habits",
     description: "Create sustainable routines that support your mental and emotional wellbeing.",
@@ -46,6 +49,7 @@ export const GUIDES = [
   },
   {
     slug: "processing-difficult-emotions",
+    sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }, { label: "NIMH: Psychotherapies", url: "https://www.nimh.nih.gov/health/topics/psychotherapies" }],
     id: 4,
     title: "Processing Difficult Emotions",
     description: "Healthy strategies for working through challenging feelings with self-compassion.",
@@ -61,6 +65,7 @@ export const GUIDES = [
   },
   {
     slug: "developing-self-compassion",
+    sources: [{ label: "MacBeth & Gumley (2012) meta-analysis (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/22796446/" }],
     id: 5,
     title: "Developing Self-Compassion",
     description: "Practical exercises to cultivate kindness and understanding toward yourself.",
@@ -76,6 +81,7 @@ export const GUIDES = [
   },
   {
     slug: "creating-healthy-boundaries",
+    sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }],
     id: 6,
     title: "Creating Healthy Boundaries",
     description: "Learn to set and maintain boundaries that protect your emotional wellbeing.",
@@ -94,6 +100,7 @@ export const GUIDES = [
 export const ARTICLES = [
   {
     slug: "the-science-of-self-compassion",
+    sources: [{ label: "MacBeth & Gumley (2012) meta-analysis (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/22796446/" }],
     id: 1,
     title: "The Science of Self-Compassion",
     excerpt: "Research shows that self-compassion is linked to greater emotional resilience and wellbeing.",
@@ -110,6 +117,7 @@ export const ARTICLES = [
   },
   {
     slug: "understanding-trauma-responses",
+    sources: [{ label: "NIMH: PTSD", url: "https://www.nimh.nih.gov/health/topics/post-traumatic-stress-disorder-ptsd" }, { label: "NIMH: Coping with traumatic events", url: "https://www.nimh.nih.gov/health/topics/coping-with-traumatic-events" }],
     id: 2,
     title: "Understanding Trauma Responses",
     excerpt: "Learn about the different ways our bodies and minds respond to overwhelming experiences.",
@@ -126,6 +134,7 @@ export const ARTICLES = [
   },
   {
     slug: "the-power-of-mindful-breathing",
+    sources: [{ label: "NCCIH: Relaxation techniques", url: "https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know" }, { label: "NCCIH: Meditation and mindfulness", url: "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety" }],
     id: 3,
     title: "The Power of Mindful Breathing",
     excerpt: "Simple breathing techniques can activate your parasympathetic nervous system and reduce stress.",
@@ -136,12 +145,13 @@ export const ARTICLES = [
     relatedLabel: "Try a Breathwork Practice",
     body: [
       "Slow, intentional breathing is one of the few tools that directly speaks to the part of your nervous system that governs calm.",
-      "A simple pattern: breathe in for four counts, hold for four, exhale for four, hold for four. Repeat for a minute or two. The longer exhale is the part that does most of the soothing.",
+      "A simple pattern: breathe in for four counts, hold for four, exhale for four, hold for four. Repeat for a minute or two. Box breathing keeps every part equal. If you want a pattern with a longer exhale, try breathing in for four and out for six; many people find a slower exhale calming.",
       "Visit the Breathwork Hub for a guided pacer that does the counting for you, plus a few alternate patterns to try."
     ]
   },
   {
     slug: "building-emotional-resilience",
+    sources: [{ label: "APA: Building your resilience", url: "https://www.apa.org/topics/resilience/building-your-resilience" }],
     id: 4,
     title: "Building Emotional Resilience",
     excerpt: "Practical strategies for developing the ability to bounce back from life's challenges.",
@@ -158,6 +168,7 @@ export const ARTICLES = [
   },
   {
     slug: "sleep-and-mental-health",
+    sources: [{ label: "CDC: About sleep", url: "https://www.cdc.gov/sleep/about/index.html" }, { label: "NHLBI: Sleep deprivation and deficiency", url: "https://www.nhlbi.nih.gov/health/sleep-deprivation" }],
     id: 5,
     title: "The Connection Between Sleep and Mental Health",
     excerpt: "How quality sleep supports emotional regulation and overall psychological wellbeing.",
@@ -174,16 +185,17 @@ export const ARTICLES = [
   },
   {
     slug: "journaling-for-emotional-processing",
+    sources: [{ label: "Pennebaker (2018), Perspectives on Psychological Science (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/28992443/" }],
     id: 6,
     title: "Journaling for Emotional Processing",
-    excerpt: "Evidence-based benefits of expressive writing for mental health and emotional clarity.",
+    excerpt: "What research says about expressive writing for mood and emotional clarity.",
     author: "Wellness Team",
     readTime: "5 min read",
     category: "Practical",
     relatedHub: "/hubs/journaling",
     relatedLabel: "Open the Journaling Hub",
     body: [
-      "Expressive writing — putting feelings and experiences into words on a page — has been studied for decades and is consistently linked to improvements in mood, sleep, and even immune markers.",
+      "Expressive writing — putting feelings and experiences into words on a page — has been studied for decades. Some studies link it with small improvements in mood and wellbeing, though results vary from person to person.",
       "You do not need to be a writer. Spelling, grammar, and elegance do not matter. Honesty does.",
       "The Journaling Hub offers structured prompts, free-write spaces, and a gentle archive so you can look back and notice the patterns that have been quietly shaping your weeks."
     ]

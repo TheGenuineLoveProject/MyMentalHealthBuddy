@@ -1,4 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useState, useEffect } from "react";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../../hooks/usePrivateHistory";
 import { Link } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Map, ArrowLeft, Plus, X, Save, Check, Loader2 } from "lucide-react";
@@ -10,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { equalJson } from "../../lib/equalJson";
+import { prepare } from "../../lib/accountDocument";
 
 const MEANING_PROMPTS = [
   { category: "Purpose", question: "What activities make you lose track of time?" },
@@ -20,20 +24,35 @@ const MEANING_PROMPTS = [
 ];
 
 export default function MeaningMap() {
+  const useState = usePrivateFormState("MeaningMap", ["answers","coreValues","newValue","meaningStatement",null,null,null]);
   const { toast } = useToast();
+  const history = usePrivateHistory("tool:meaning-map");
   const [answers, setAnswers] = useState({});
   const [coreValues, setCoreValues] = useState([]);
   const [newValue, setNewValue] = useState("");
   const [meaningStatement, setMeaningStatement] = useState("");
-  const [saved, setSaved] = useState(false);
+  // Both direct saves and global exact retries publish the acknowledged item.
+  // An older receipt must never mark newer editable content as saved.
+  const saved = Boolean(history.value && !history.pending &&
+    equalJson(history.value, prepare({ answers, coreValues, meaningStatement })));
   const [loading, setLoading] = useState(true);
+  const [saveError, setSaveError] = useState("");
+  useEffect(() => {
+    if (saved) setSaveError("");
+  }, [saved]);
+  useUnsavedPrivateWarning(!saved && Boolean(meaningStatement || coreValues.length || Object.keys(answers).length));
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        const res = await fetch("/api/wellness-tools/meaning-map/latest", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
+        if (history.value) {
+          setAnswers(history.value.answers || {});
+          setCoreValues(history.value.coreValues || []);
+          setMeaningStatement(history.value.meaningStatement || "");
+          return;
+        }
+        const data = await apiRequest("GET", "/api/wellness-tools/meaning-map/latest");
+        {
           if (data.data) {
             setMeaningStatement(data.data.text || "");
             const tags = data.data.tags ? JSON.parse(data.data.tags) : [];
@@ -42,14 +61,8 @@ export default function MeaningMap() {
             setAnswers(snapshot.answers || {});
           }
         }
-      } catch {
-        const cached = localStorage.getItem("glp_meaning_map");
-        if (cached) {
-          const { answers: a, coreValues: cv, meaningStatement: ms } = JSON.parse(cached);
-          setAnswers(a || {});
-          setCoreValues(cv || []);
-          setMeaningStatement(ms || "");
-        }
+      } catch (err) {
+        setSaveError(`Account history could not be loaded: ${err.message}`);
       } finally {
         setLoading(false);
       }
@@ -61,30 +74,26 @@ export default function MeaningMap() {
     if (newValue.trim() && coreValues.length < 5) {
       setCoreValues([...coreValues, newValue.trim()]);
       setNewValue("");
-      setSaved(false);
     }
   };
 
   const removeValue = (index) => {
     setCoreValues(coreValues.filter((_, i) => i !== index));
-    setSaved(false);
   };
 
   const updateAnswer = (category, value) => {
     setAnswers({ ...answers, [category]: value });
-    setSaved(false);
   };
 
   const meaningMapMutation = useMutation({
-    mutationFn: (data) => apiRequest("POST", "/api/wellness-tools/meaning-map", data),
+    mutationFn: data => history.save(data),
     onSuccess: () => {
-      setSaved(true);
-      toast({ title: "Meaning map saved", description: "Your reflections are safely stored." });
+      setSaveError("");
+      toast({ title: "Meaning map saved", description: "Your account save was confirmed." });
     },
-    onError: () => {
-      try { localStorage.setItem("glp_meaning_map", JSON.stringify({ answers, coreValues, meaningStatement })); } catch (err) { console.warn("[storage-safe-write]", err); }
-      toast({ title: "Saved locally", description: "Your work is saved on this device." });
-      setSaved(true);
+    onError: err => {
+      setSaveError(err.message);
+      toast({ title: "Account save not confirmed", description: "Your editable work is still here.", variant: "destructive" });
     }
   });
 
@@ -108,6 +117,8 @@ export default function MeaningMap() {
       />
       
       <main className="container mx-auto px-4 py-12 max-w-3xl">
+        {saveError && !saved && <p role="alert">{saveError}</p>}
+        <Link href="/account/private-history" className="underline text-sm">Review full account history</Link>
         <Link href="/tools">
           <Button variant="ghost" size="sm" className="mb-6" data-testid="button-back">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -201,7 +212,7 @@ export default function MeaningMap() {
             <Textarea
               placeholder="My life is meaningful because..."
               value={meaningStatement}
-              onChange={(e) => { setMeaningStatement(e.target.value); setSaved(false); }}
+              onChange={(e) => setMeaningStatement(e.target.value)}
               rows={3}
               data-testid="textarea-statement"
             />

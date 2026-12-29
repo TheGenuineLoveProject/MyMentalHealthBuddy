@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { TrendingUp, BarChart3, Calendar, Target, Award, Flame, Brain, Heart, Lightbulb, Shield, Clock, ArrowRight, Sparkles, Activity, Zap } from 'lucide-react';
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -73,7 +77,7 @@ const SAMPLE_MILESTONES: MilestoneEvent[] = [
 
 function loadProfile(): ResilienceProfile {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) return JSON.parse(saved);
   } catch {}
   
@@ -94,8 +98,8 @@ function loadProfile(): ResilienceProfile {
   };
 }
 
-function saveProfile(profile: ResilienceProfile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(profile: ResilienceProfile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(profile));
 }
 
 function formatTimeAgo(timestamp: string): string {
@@ -107,12 +111,13 @@ function formatTimeAgo(timestamp: string): string {
 }
 
 export default function ResilienceMetricsPage() {
+  const useState = usePrivateFormState("ResilienceMetricsPage", ["profile","activeView"]);
   const [profile, setProfile] = useState<ResilienceProfile>(loadProfile);
   const [activeView, setActiveView] = useState<"overview" | "dimensions" | "milestones">("overview");
 
   useEffect(() => {
     const updated = { ...profile, lastActive: new Date().toISOString() };
-    saveProfile(updated);
+    accountAction(() => saveProfile(updated))();
   }, []);
 
   const overallScore = Math.round(
@@ -147,7 +152,7 @@ export default function ResilienceMetricsPage() {
     }
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="ResilienceMetricsPage" /> {(
   <WellnessPageShell
     title="ResilienceMetricsPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -420,5 +425,5 @@ export default function ResilienceMetricsPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

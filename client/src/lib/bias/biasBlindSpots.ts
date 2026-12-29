@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface CognitiveBias {
   id: string;
   name: string;
@@ -148,7 +149,7 @@ export const DEBIASING_PROMPTS = [
 
 export function createBiasIncident(biasId: string, situation: string, howNoticed: string): BiasIncident {
   return {
-    id: `incident_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: crypto.randomUUID(),
     biasId,
     situation,
     howNoticed,
@@ -158,7 +159,7 @@ export function createBiasIncident(biasId: string, situation: string, howNoticed
 
 export function createBiasAwarenessProfile(): BiasAwarenessProfile {
   return {
-    id: `bias_profile_${Date.now()}`,
+    id: crypto.randomUUID(),
     incidents: [],
     mostSusceptible: [],
     strategies: [],
@@ -168,15 +169,13 @@ export function createBiasAwarenessProfile(): BiasAwarenessProfile {
   };
 }
 
-export function saveBiasAwarenessProfile(profile: BiasAwarenessProfile): void {
+export async function saveBiasAwarenessProfile(profile: BiasAwarenessProfile) {
   const key = "glp_bias_profile";
-  const updated = { ...profile, updatedAt: new Date().toISOString() };
-  try { localStorage.setItem(key, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  return writeAccountDocument(key, profile);
 }
 
 export function getBiasAwarenessProfile(): BiasAwarenessProfile | null {
-  const stored = localStorage.getItem("glp_bias_profile");
-  return stored ? JSON.parse(stored) : null;
+  return readAccountDocument<BiasAwarenessProfile | null>("glp_bias_profile", null);
 }
 
 export function getBiasById(id: string): CognitiveBias | undefined {

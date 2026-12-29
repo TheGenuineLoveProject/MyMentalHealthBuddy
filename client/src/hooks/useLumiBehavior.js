@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLumiEmotion } from "./useLumiEmotion";
 import { useLumiTheme } from "./useLumiTheme";
 import { TIME_STATES, MILESTONES } from "../data/lumiEmotions";
+import { usePrivateHistory } from "./usePrivateHistory";
 
 const STATS_STORAGE_KEY = "lumi-stats-v1";
 const TYPING_DEBOUNCE_MS = 1000;
@@ -34,26 +35,7 @@ function timeStateForHour(hour) {
 }
 
 function readStats() {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") {
-    return { ...DEFAULT_STATS };
-  }
-  try {
-    const raw = localStorage.getItem(STATS_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_STATS };
-    const parsed = JSON.parse(raw);
-    return { ...DEFAULT_STATS, ...parsed };
-  } catch {
-    return { ...DEFAULT_STATS };
-  }
-}
-
-function writeStats(stats) {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
-  } catch {
-    /* ignore */
-  }
+  return { ...DEFAULT_STATS };
 }
 
 function rollConsecutiveDays(stats) {
@@ -110,10 +92,11 @@ function detectMilestone(prev, next) {
  *   { behavior, emotion, theme, greeting, isSleeping, stats, actions }
  */
 export function useLumiBehavior() {
+  const accountStats = usePrivateHistory("lumi:stats", DEFAULT_STATS);
   const lumi = useLumiEmotion("idle");
   const { theme, themeId, setThemeId } = useLumiTheme();
 
-  const [stats, setStats] = useState(() => readStats());
+  const stats = accountStats.value;
   const [isSleeping, setIsSleeping] = useState(false);
   const [greeting, setGreeting] = useState(null);
 
@@ -132,11 +115,7 @@ export function useLumiBehavior() {
     // Trigger the time-state emotion (welcome / idle / calm / rest).
     lumi.setEmotion(ts.emotion);
     // Also bump the streak / lastActive bookkeeping on mount.
-    setStats((prev) => {
-      const rolled = rollConsecutiveDays(prev);
-      if (rolled !== prev) writeStats(rolled);
-      return rolled;
-    });
+    // Presence alone is not a confirmed activity; do not write on mount.
   }, []);
 
   // ── Sleep watcher ──────────────────────────────────────────────────────
@@ -188,20 +167,20 @@ export function useLumiBehavior() {
 
   // ── Stat-bumping actions + milestone check ─────────────────────────────
   const bumpStat = useCallback(
-    (field, by = 1) => {
+    async (field, by = 1) => {
       noteInteraction();
-      setStats((prev) => {
+      try {
+        const prev = stats;
         const next = { ...prev, [field]: (prev[field] || 0) + by };
         const rolled = rollConsecutiveDays(next);
         const milestone = detectMilestone(prev, rolled);
-        writeStats(rolled);
+        await accountStats.save(rolled);
         if (milestone) {
           lumi.onMilestone(milestone);
         }
-        return rolled;
-      });
+      } catch { /* Account-history status exposes unconfirmed saves. */ }
     },
-    [lumi, noteInteraction]
+    [lumi, noteInteraction, stats, accountStats.save]
   );
 
   const actions = useMemo(

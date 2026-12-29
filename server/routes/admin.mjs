@@ -1,6 +1,7 @@
 // server/routes/admin.mjs
 import { Router } from "express";
-import jwt from "jsonwebtoken";
+import { createSession, sessionError } from "../services/sessionBoundary.mjs";
+import { requireVerifiedAdministrator } from "../middleware/adminAccess.mjs";
 import crypto from "node:crypto";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
@@ -27,22 +28,10 @@ registerDashboardStats(router);
 registerBrowserHealth(router);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
-function requireAuth(req, res, next) {
-  const header = req.headers?.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
-
-  if (!token) return res.status(401).json({ ok: false, message: "Unauthorized." });
-
-  try {
-    req.user = jwt.verify(token, ACCESS_SECRET);
-    return next();
-  } catch (_e) {
-    return res.status(401).json({ ok: false, message: "Unauthorized." });
-  }
-}
+const requireAuth = requireVerifiedAdministrator;
 
 // Admin token verification endpoint
-router.post("/verify-token", (req, res) => {
+router.post("/verify-token", async (req, res) => {
   const { token } = req.body;
   
   if (!ADMIN_TOKEN) {
@@ -50,7 +39,7 @@ router.post("/verify-token", (req, res) => {
     return res.status(500).json({ success: false, message: "Admin access not configured" });
   }
   
-  if (!token) {
+  if (typeof token !== "string" || !token) {
     return res.status(400).json({ success: false, message: "Token required" });
   }
   
@@ -71,11 +60,10 @@ router.post("/verify-token", (req, res) => {
   logger.info("[Admin] Successful admin authentication", { ip: req.ip });
   
   // Generate a short-lived admin session token
-  const sessionToken = jwt.sign(
-    { role: "admin", timestamp: Date.now() },
-    ACCESS_SECRET,
-    { expiresIn: "4h" }
-  );
+  let sessionToken;
+  try {
+    sessionToken = (await createSession({ kind: "exchanged_admin" })).token;
+  } catch (error) { return sessionError(res, error); }
   
   return res.json({ 
     success: true, 
@@ -85,28 +73,13 @@ router.post("/verify-token", (req, res) => {
 });
 
 // Verify admin session endpoint
-router.get("/verify-session", (req, res) => {
-  const header = req.headers?.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
-
-  if (!token) {
-    return res.status(401).json({ valid: false, message: "No token provided" });
-  }
-
-  try {
-    const decoded = jwt.verify(token, ACCESS_SECRET);
-    if (decoded.role !== "admin") {
-      return res.status(403).json({ valid: false, message: "Not an admin session" });
-    }
-    return res.json({ valid: true, role: "admin" });
-  } catch (err) {
-    return res.status(401).json({ valid: false, message: "Invalid or expired token" });
-  }
+router.get("/verify-session", requireVerifiedAdministrator, (_req, res) => {
+  return res.json({ valid: true, role: "admin" });
 });
 
-// Example admin stats endpoint used by tests
-router.get("/stats", requireAuth, (_req, res) => {
-  res.json({ ok: true, stats: { status: "healthy" } });
+// Legacy clients must consume the measured aggregate endpoint, not a fixture.
+router.get("/stats", requireAuthCanonical, requireAdmin, (_req, res) => {
+  res.redirect(307, "/api/admin/dashboard-stats");
 });
 
 // Admin health endpoint for dashboard

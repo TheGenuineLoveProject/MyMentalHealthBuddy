@@ -99,7 +99,7 @@ export default function Subscription() {
           <CardContent>
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-foreground mb-1 capitalize">
-                {subData.plan || "Free"}
+                {subData.plan === "pro" ? "Pro" : !subData.plan || subData.plan === "free" ? "Free" : "Existing subscription"}
               </h2>
               {subData.currentPeriodEnd && (
                 <p className="text-sm text-muted-foreground flex items-center gap-2">

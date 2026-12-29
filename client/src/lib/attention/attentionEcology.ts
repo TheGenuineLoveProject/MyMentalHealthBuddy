@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface AttentionAudit {
   id: string;
   timestamp: string;
@@ -73,12 +74,12 @@ export const STORAGE_KEY = "glp_attention_profile";
 
 export function loadAttentionProfile(): AttentionProfile {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<AttentionProfile | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return { audits: [], intentions: [], environments: [], patterns: [], boundaryRules: [] };
 }
 
-export function saveAttentionProfile(profile: AttentionProfile): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveAttentionProfile(profile: AttentionProfile) {
+  return writeAccountDocument(STORAGE_KEY, profile);
 }

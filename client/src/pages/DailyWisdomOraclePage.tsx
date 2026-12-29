@@ -1,4 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, Sun, Star, BookOpen, Heart, Copy } from 'lucide-react';
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -108,15 +112,15 @@ function getDayKey() {
 
 function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { favorites: [], reflections: {}, streak: 0, lastVisit: "" };
   } catch {
     return { favorites: [], reflections: {}, streak: 0, lastVisit: "" };
   }
 }
 
-function saveProfile(p: Profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(p: Profile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(p));
 }
 
 function getTodaysWisdom() {
@@ -125,6 +129,7 @@ function getTodaysWisdom() {
 }
 
 export default function DailyWisdomOraclePage() {
+  const useState = usePrivateFormState("DailyWisdomOraclePage", ["profile","reflection","copied","showAll"]);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [reflection, setReflection] = useState("");
   const [copied, setCopied] = useState(false);
@@ -144,11 +149,11 @@ export default function DailyWisdomOraclePage() {
         lastVisit: dayKey,
       };
       setProfile(updated);
-      saveProfile(updated);
+      accountAction(() => saveProfile(updated))();
     }
   }, []);
 
-  const saveReflection = () => {
+  const saveReflection = async () => {
     if (reflection.trim().length < 5) return;
     
     const updated = {
@@ -156,10 +161,10 @@ export default function DailyWisdomOraclePage() {
       reflections: { ...profile.reflections, [dayKey]: reflection.trim() },
     };
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
   };
 
-  const addToFavorites = () => {
+  const addToFavorites = async () => {
     const entry: WisdomEntry = {
       id: uid(),
       text: todaysWisdom.text,
@@ -171,10 +176,10 @@ export default function DailyWisdomOraclePage() {
     
     const updated = {
       ...profile,
-      favorites: [entry, ...profile.favorites.filter(f => f.text !== todaysWisdom.text)].slice(0, 100),
+      favorites: [entry, ...profile.favorites.filter(f => f.text !== todaysWisdom.text)],
     };
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
   };
 
   const copyToClipboard = async () => {
@@ -185,7 +190,7 @@ export default function DailyWisdomOraclePage() {
 
   const isFavorited = profile.favorites.some(f => f.text === todaysWisdom.text);
 
-  return (
+  return (<> <ToolDraftStatus scope="DailyWisdomOraclePage" /> {(
   <WellnessPageShell
     title="DailyWisdomOraclePage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -280,7 +285,7 @@ export default function DailyWisdomOraclePage() {
 
           <div className="flex justify-center gap-3 mb-6">
             <button
-              onClick={addToFavorites}
+              onClick={accountAction(addToFavorites)}
               className={`px-4 py-2 rounded-xl flex items-center gap-2 transition-all font-medium ${isFavorited ? "bg-blush-100 text-blush-600 border border-blush-300" : "bg-white border border-sage-200 text-teal-600 hover:bg-sage-50"}`}
               data-testid="button-favorite"
             >
@@ -307,7 +312,7 @@ export default function DailyWisdomOraclePage() {
               data-testid="input-reflection"
             />
             <button
-              onClick={saveReflection}
+              onClick={accountAction(saveReflection)}
               disabled={reflection.trim().length < 5}
               className="mt-3 btn-premium px-6 py-2 disabled:opacity-50"
               data-testid="button-save-reflection"
@@ -364,5 +369,5 @@ export default function DailyWisdomOraclePage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

@@ -1,3 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { readAccountDocument } from "../lib/accountDocument";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Brain, Lightbulb, BookOpen, Network, ArrowLeft, Plus, Save, Trash2, Search } from 'lucide-react';
@@ -51,8 +54,7 @@ const CONCEPT_CATEGORIES = [
 
 function loadProfile(): SynthesisProfile {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    return readAccountDocument(STORAGE_KEY, { concepts: [], learningEntries: [], insights: [], lastUpdated: new Date().toISOString() });
   } catch {}
   return {
     concepts: [],
@@ -62,16 +64,11 @@ function loadProfile(): SynthesisProfile {
   };
 }
 
-function saveProfile(profile: SynthesisProfile) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      ...profile,
-      lastUpdated: new Date().toISOString()
-    }));
-  } catch (err) { console.warn("[storage-safe-write]", err); }
-}
 
 export default function KnowledgeSynthesisPage() {
+  const useState = usePrivateFormState("KnowledgeSynthesisPage", [null,"profile","activeTab","showForm","searchTerm","newConcept","newLearning","newInsight"]);
+  const account = usePrivateHistory<SynthesisProfile>("knowledge:synthesis", loadProfile());
+  const [saveError, setSaveError] = useState("");
   const [profile, setProfile] = useState<SynthesisProfile>(loadProfile);
   const [activeTab, setActiveTab] = useState<"concepts" | "learning" | "insights">("concepts");
   const [showForm, setShowForm] = useState(false);
@@ -98,61 +95,62 @@ export default function KnowledgeSynthesisPage() {
     relatedConcepts: ""
   });
 
-  const saveConcept = () => {
+  useUnsavedPrivateWarning(Boolean(newConcept.name || newConcept.definition || newLearning.topic || newInsight.insight));
+  const saveConcept = async () => {
     if (!newConcept.name.trim() || !newConcept.definition.trim()) return;
     
     const concept: Concept = {
-      id: `concept-${Date.now()}`,
-      name: newConcept.name.trim(),
-      definition: newConcept.definition.trim(),
+      id: crypto.randomUUID(),
+      name: newConcept.name,
+      definition: newConcept.definition,
       category: newConcept.category,
       connections: [],
-      sources: newConcept.sources.split("\n").filter(s => s.trim()),
+      sources: newConcept.sources.split("\n"),
       insights: [],
       createdAt: new Date().toISOString()
     };
 
     const updated = { ...profile, concepts: [...profile.concepts, concept] };
-    setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setProfile(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setNewConcept({ name: "", definition: "", category: CONCEPT_CATEGORIES[0], sources: "" });
     setShowForm(false);
   };
 
-  const saveLearning = () => {
+  const saveLearning = async () => {
     if (!newLearning.topic.trim()) return;
     
     const entry: LearningEntry = {
-      id: `learning-${Date.now()}`,
-      topic: newLearning.topic.trim(),
-      keyTakeaways: newLearning.takeaways.split("\n").filter(s => s.trim()),
-      questions: newLearning.questions.split("\n").filter(s => s.trim()),
-      applications: newLearning.applications.split("\n").filter(s => s.trim()),
+      id: crypto.randomUUID(),
+      topic: newLearning.topic,
+      keyTakeaways: newLearning.takeaways.split("\n"),
+      questions: newLearning.questions.split("\n"),
+      applications: newLearning.applications.split("\n"),
       date: new Date().toISOString()
     };
 
     const updated = { ...profile, learningEntries: [...profile.learningEntries, entry] };
-    setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setProfile(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setNewLearning({ topic: "", takeaways: "", questions: "", applications: "" });
     setShowForm(false);
   };
 
-  const saveInsight = () => {
+  const saveInsight = async () => {
     if (!newInsight.insight.trim()) return;
     
     const insight: ExtractedInsight = {
-      id: `insight-${Date.now()}`,
-      source: newInsight.source.trim(),
-      insight: newInsight.insight.trim(),
-      implications: newInsight.implications.split("\n").filter(s => s.trim()),
+      id: crypto.randomUUID(),
+      source: newInsight.source,
+      insight: newInsight.insight,
+      implications: newInsight.implications.split("\n"),
       relatedConcepts: newInsight.relatedConcepts.split(",").map(s => s.trim()).filter(Boolean),
       date: new Date().toISOString()
     };
 
     const updated = { ...profile, insights: [...profile.insights, insight] };
-    setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setProfile(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setNewInsight({ source: "", insight: "", implications: "", relatedConcepts: "" });
     setShowForm(false);
   };
@@ -166,8 +164,8 @@ export default function KnowledgeSynthesisPage() {
     } else {
       updated = { ...profile, insights: profile.insights.filter(i => i.id !== id) };
     }
-    setProfile(updated);
-    saveProfile(updated);
+    account.save(updated).then(() => { setProfile(updated); setSaveError(""); })
+      .catch(err => setSaveError(err.message));
   };
 
   const filteredConcepts = profile.concepts.filter(c => 
@@ -178,7 +176,7 @@ export default function KnowledgeSynthesisPage() {
   return (
   <WellnessPageShell
     title="KnowledgeSynthesisPage"
-    subtitle="Educational reflection tools. Choose what feels safe and supportive."
+    subtitle={saveError || "Educational reflection tools. Choose what feels safe and supportive."}
     benefits={pickBenefits(["agency","calm","clarity","selfRespect","meaning"], 5)}
     clarity={{
       what: "A self-paced reflection tool you control.",

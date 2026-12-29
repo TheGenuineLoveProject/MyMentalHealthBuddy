@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useEffect } from "react";
 import { 
   JOURNEY_TEMPLATES,
   TOOL_LABELS,
@@ -13,6 +16,7 @@ import { Route, Play, Check, Trash2, ChevronRight, Clock, Plus } from "lucide-re
 import { useToast } from "@/hooks/use-toast";
 
 export default function JourneyComposer() {
+  const useState = usePrivateFormState("JourneyComposer", ["savedJourneys","activeJourney","currentStepIndex","stepResponse","showTemplates"]);
   const { toast } = useToast();
   const [savedJourneys, setSavedJourneys] = useState<JourneyFlow[]>([]);
   const [activeJourney, setActiveJourney] = useState<JourneyFlow | null>(null);
@@ -24,9 +28,9 @@ export default function JourneyComposer() {
     setSavedJourneys(getJourneyFlows());
   }, []);
 
-  function handleStartTemplate(templateIndex: number) {
+  async function handleStartTemplate(templateIndex: number) {
     const journey = createJourneyFromTemplate(JOURNEY_TEMPLATES[templateIndex]);
-    saveJourneyFlow(journey);
+    await saveJourneyFlow(journey);
     setSavedJourneys(getJourneyFlows());
     setActiveJourney(journey);
     setCurrentStepIndex(0);
@@ -39,7 +43,7 @@ export default function JourneyComposer() {
     setCurrentStepIndex(firstIncomplete >= 0 ? firstIncomplete : 0);
   }
 
-  function handleCompleteStep() {
+  async function handleCompleteStep() {
     if (!activeJourney) return;
 
     const updatedSteps = [...activeJourney.steps];
@@ -57,7 +61,7 @@ export default function JourneyComposer() {
       completedAt: allComplete ? new Date().toISOString() : undefined
     };
 
-    saveJourneyFlow(updatedJourney);
+    await saveJourneyFlow(updatedJourney);
     setSavedJourneys(getJourneyFlows());
 
     if (currentStepIndex < activeJourney.steps.length - 1) {
@@ -73,8 +77,9 @@ export default function JourneyComposer() {
     }
   }
 
-  function handleDeleteJourney(id: string) {
-    deleteJourneyFlow(id);
+  async function handleDeleteJourney(id: string) {
+    if (!window.confirm("Delete this full journey?")) return;
+    await deleteJourneyFlow(id);
     setSavedJourneys(getJourneyFlows());
   }
 
@@ -83,7 +88,7 @@ export default function JourneyComposer() {
     const toolInfo = TOOL_LABELS[currentStep.tool];
     const progress = ((currentStepIndex + 1) / activeJourney.steps.length) * 100;
 
-    return (
+    return (<> <ToolDraftStatus scope="JourneyComposer" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -158,7 +163,7 @@ export default function JourneyComposer() {
             </button>
           )}
           <button
-            onClick={handleCompleteStep}
+            onClick={accountAction(handleCompleteStep)}
             className="ml-auto flex items-center gap-2 rounded-lg bg-teal-500/20 border border-teal-500/30 px-4 py-2 text-sm hover:bg-teal-500/30"
             data-testid="button-journey-next"
           >
@@ -167,10 +172,10 @@ export default function JourneyComposer() {
           </button>
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="JourneyComposer" /> {(
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -196,7 +201,7 @@ export default function JourneyComposer() {
           {JOURNEY_TEMPLATES.map((template, idx) => (
             <button
               key={idx}
-              onClick={() => handleStartTemplate(idx)}
+              onClick={accountAction(() => handleStartTemplate(idx))}
               className="rounded-xl border border-white/10 bg-black/10 p-4 text-left hover:bg-white/5"
               data-testid={`button-template-${idx}`}
             >
@@ -227,7 +232,7 @@ export default function JourneyComposer() {
                   <div className="flex items-center gap-2">
                     {isComplete && <Check className="h-4 w-4 text-green-400" />}
                     <button
-                      onClick={() => handleDeleteJourney(journey.id)}
+                      onClick={accountAction(() => handleDeleteJourney(journey.id))}
                       className="p-1 rounded hover:bg-white/10"
                       data-testid={`button-delete-journey-${journey.id}`}
                     >
@@ -275,5 +280,5 @@ export default function JourneyComposer() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

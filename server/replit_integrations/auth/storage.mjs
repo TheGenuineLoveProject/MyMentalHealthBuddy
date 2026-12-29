@@ -59,11 +59,9 @@ class AuthStorage {
         return user;
       }
       
-      // Check if there are any existing admins - if not, make this user admin
-      const existingAdmins = await db.select().from(users).where(eq(users.role, 'admin'));
-      const shouldBeAdmin = existingAdmins.length === 0 || 
-        existingAdmins.every(u => u.email?.includes('test') || u.email?.includes('fixture'));
-      
+      // New sign-ins receive no administrative privileges automatically.
+      // Existing-account updates above preserve their current roles.
+
       const [user] = await db
         .insert(users)
         .values({
@@ -71,7 +69,7 @@ class AuthStorage {
           email: email,
           name: fullName,
           profileImageUrl: userData.profileImageUrl,
-          role: shouldBeAdmin ? 'admin' : 'user',
+          role: 'user',
           createdAt: new Date(),
           updatedAt: new Date(),
         })

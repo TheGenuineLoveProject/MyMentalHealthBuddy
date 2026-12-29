@@ -6,7 +6,7 @@ import { logger } from "../utils/logger.mjs";
 
 const router = Router();
 
-const SITE_URL = process.env.SITE_URL || "https://genuineloveproject.com";
+const SITE_URL = process.env.SITE_URL || "https://www.mymentalhealthbuddy.com";
 const SITE_NAME = "The Genuine Love Project";
 const SITE_DESCRIPTION = "AI-powered mental wellness platform for self-love, healing, and emotional growth";
 

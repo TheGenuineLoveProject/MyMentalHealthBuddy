@@ -16,6 +16,7 @@ import TimeOfDayBackground, { useTimeOfDay } from "../components/TimeOfDayBackgr
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
 import { useAuth } from "../context/AuthContext";
+import { apiRequest, invalidateMoodQueries } from "../lib/queryClient";
 
 function WelcomeHeader({ user }) {
   const greeting = () => {
@@ -77,30 +78,21 @@ const QUICK_MOODS = [
   { id: "struggling", emoji: "😢", label: "Struggling", score: 1 },
 ];
 
-function QuickMoodLog({ onLog }) {
+function QuickMoodLog() {
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   const mutation = useMutation({
-    mutationFn: async (mood) => {
-      const response = await fetch("/api/mood", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          rating: mood.id,
-          score: mood.score,
-          emotion: mood.label,
-        }),
-      });
-      if (!response.ok) throw new Error("Failed to save mood");
-      return response.json();
-    },
+    mutationFn: (mood) => apiRequest("POST", "/api/mood", {
+      rating: mood.score,
+      score: mood.score,
+      emotion: mood.label,
+    }),
     onSuccess: () => {
       setSaved(true);
-      queryClient.invalidateQueries({ queryKey: ["/api/mood"] });
-      onLog?.();
+      void invalidateMoodQueries(queryClient);
       setTimeout(() => {
         setSaved(false);
         setSelected(null);
@@ -108,11 +100,14 @@ function QuickMoodLog({ onLog }) {
     },
     onError: (err) => {
       console.error("Failed to log mood:", err);
+      setError("We couldn't save your mood. Please try again.");
       setSelected(null);
     },
   });
 
   const handleQuickLog = (mood) => {
+    setError("");
+    setSaved(false);
     setSelected(mood.id);
     mutation.mutate(mood);
   };
@@ -130,6 +125,11 @@ function QuickMoodLog({ onLog }) {
           </span>
         )}
       </div>
+      {error && (
+        <p role="alert" data-testid="quick-mood-error" className="mb-3 text-sm text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
       <div className="flex gap-2 justify-between">
         {QUICK_MOODS.map((mood) => (
           <button
@@ -297,7 +297,6 @@ function QuickActions() {
 
 export default function WellnessDashboard() {
   const { user } = useAuth();
-  const queryClient = useQueryClient();
   const [latestEntry, setLatestEntry] = useState(null);
   const [currentMood, setCurrentMood] = useState("neutral");
   const [moodBackgroundPref, setMoodBackgroundPref] = useState("adaptive");
@@ -318,10 +317,6 @@ export default function WellnessDashboard() {
     if (entry?.emotion) {
       setCurrentMood(entry.emotion.toLowerCase());
     }
-  };
-
-  const handleQuickMoodLog = () => {
-    queryClient.invalidateQueries({ queryKey: ["/api/mood"] });
   };
 
   const MOOD_BG_STYLES = {
@@ -369,7 +364,7 @@ export default function WellnessDashboard() {
           
           <QuickStats entries={moodEntries} />
           
-          <QuickMoodLog onLog={handleQuickMoodLog} />
+          <QuickMoodLog />
           
           <DailyWellnessTip />
           

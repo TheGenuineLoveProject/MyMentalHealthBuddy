@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { usePrivateHistory } from "../hooks/usePrivateHistory";
 
 const EMOTION_GRADIENTS = {
   joy: "from-amber-200 via-yellow-100 to-orange-100",
@@ -110,19 +111,18 @@ const EMOTION_PRACTICES = {
 
 const EmotionContext = createContext(null);
 
-const HISTORY_LIMIT = 10;
-const STORAGE_KEY = "emotion_history";
 
 export function EmotionProvider({ children }) {
+  const account = usePrivateHistory("emotion:history", []);
+  const [persistenceError, setPersistenceError] = useState("");
   const [currentEmotion, setCurrentEmotion] = useState("neutral");
   const [emotionHistory, setEmotionHistory] = useState([]);
   const [emotionIntensity, setEmotionIntensity] = useState(0.5);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
+      const parsed = account.value;
+      if (parsed) {
         if (Array.isArray(parsed) && parsed.length > 0) {
           setEmotionHistory(parsed);
           const latest = parsed[parsed.length - 1];
@@ -137,7 +137,7 @@ export function EmotionProvider({ children }) {
     }
   }, []);
 
-  const setEmotion = useCallback((emotion, intensity = 0.5) => {
+  const setEmotion = useCallback(async (emotion, intensity = 0.5) => {
     if (!EMOTION_GRADIENTS[emotion]) {
       console.warn(`Unknown emotion: ${emotion}`);
       return;
@@ -147,21 +147,18 @@ export function EmotionProvider({ children }) {
     setEmotionIntensity(intensity);
 
     const entry = {
+      id: crypto.randomUUID(),
       emotion,
       intensity,
       timestamp: new Date().toISOString()
     };
 
-    setEmotionHistory(prev => {
-      const updated = [...prev, entry].slice(-HISTORY_LIMIT);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      } catch (e) {
-        console.warn("Failed to save emotion history:", e);
-      }
-      return updated;
-    });
-  }, []);
+    const updated = [...emotionHistory, entry];
+    try {
+      await account.save(updated);
+      setEmotionHistory(updated); setPersistenceError("");
+    } catch (err) { setPersistenceError(err.message); }
+  }, [account.save, emotionHistory]);
 
   const getGradient = useCallback(() => {
     return EMOTION_GRADIENTS[currentEmotion] || EMOTION_GRADIENTS.neutral;
@@ -191,10 +188,11 @@ export function EmotionProvider({ children }) {
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "neutral";
   }, [emotionHistory]);
 
-  const clearHistory = useCallback(() => {
-    setEmotionHistory([]);
-    try { localStorage.removeItem(STORAGE_KEY); } catch (err) { console.warn("[storage-safe-write]", err); }
-  }, []);
+  const clearHistory = useCallback(async () => {
+    if (!confirm("Delete your confirmed account emotion history?")) return;
+    try { await account.remove(); setEmotionHistory([]); setPersistenceError(""); }
+    catch (err) { setPersistenceError(err.message); }
+  }, [account.remove]);
 
   const value = {
     currentEmotion,
@@ -215,6 +213,7 @@ export function EmotionProvider({ children }) {
 
   return (
     <EmotionContext.Provider value={value}>
+      {persistenceError && <p role="alert" className="p-3">Emotion history not confirmed: {persistenceError}</p>}
       {children}
     </EmotionContext.Provider>
   );

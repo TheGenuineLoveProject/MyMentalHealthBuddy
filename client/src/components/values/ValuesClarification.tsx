@@ -1,19 +1,20 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Heart, Plus, X, BarChart } from 'lucide-react';
 import { 
   PersonalValue, ValuesProfile, 
   VALUE_DOMAINS, CORE_VALUES_LIBRARY,
-  loadValuesProfile, saveValuesProfile, calculateAlignmentGap 
+  loadValuesProfile, calculateAlignmentGap
 } from "@/lib/values/valuesClarity";
 
 export default function ValuesClarification() {
-  const [profile, setProfile] = useState<ValuesProfile>(() => loadValuesProfile());
+  const useState = usePrivateFormState("ValuesClarification", ["activeTab","selectedDomain"]);
+  const [profile, setProfile, draft] = useAccountDraft<ValuesProfile>("glp_values_profile", loadValuesProfile);
   const [activeTab, setActiveTab] = useState<"explore" | "mine" | "gaps">("explore");
   const [selectedDomain, setSelectedDomain] = useState<keyof typeof VALUE_DOMAINS>("self");
 
-  useEffect(() => {
-    saveValuesProfile(profile);
-  }, [profile]);
 
   const addValue = (name: string, domain: string, description: string) => {
     const newValue: PersonalValue = {
@@ -43,8 +44,9 @@ export default function ValuesClarification() {
 
   const gaps = calculateAlignmentGap(profile);
 
-  return (
+  return (<> <ToolDraftStatus scope="ValuesClarification" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Heart className="h-5 w-5 text-rose-400" />
         <h2 className="text-xl font-semibold">Values Clarification</h2>
@@ -224,5 +226,5 @@ export default function ValuesClarification() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

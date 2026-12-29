@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import {
   createPrediction,
   createBeliefAudit,
   createEpistemicProfile,
-  saveEpistemicProfile,
   getEpistemicProfile,
   calculateCalibration,
   getRandomCalibrationQuestion,
@@ -16,7 +18,8 @@ import {
 import { Target, RefreshCw, Check, X } from 'lucide-react';
 
 export default function EpistemicCalibration() {
-  const [profile, setProfile] = useState<EpistemicProfile | null>(null);
+  const useState = usePrivateFormState("EpistemicCalibration", ["activeTab","newPrediction","newConfidence","newDomain","newTimeframe","newBelief","newCertainty","newSourceQuality","calibrationQuestion"]);
+  const [profile, setProfile, draft] = useAccountDraft<EpistemicProfile>("glp_epistemic_profile", () => getEpistemicProfile() || createEpistemicProfile());
   const [activeTab, setActiveTab] = useState<"predictions" | "beliefs" | "calibration">("predictions");
   const [newPrediction, setNewPrediction] = useState("");
   const [newConfidence, setNewConfidence] = useState(70);
@@ -27,16 +30,11 @@ export default function EpistemicCalibration() {
   const [newSourceQuality, setNewSourceQuality] = useState<BeliefAudit["sourceQuality"]>("trusted-source");
   const [calibrationQuestion, setCalibrationQuestion] = useState(() => getRandomCalibrationQuestion());
 
-  useEffect(() => {
-    const stored = getEpistemicProfile();
-    setProfile(stored || createEpistemicProfile());
-  }, []);
 
   function handleAddPrediction() {
     if (!profile || !newPrediction.trim()) return;
     const prediction = createPrediction(newPrediction, newConfidence, newDomain, newTimeframe);
     const updated = { ...profile, predictions: [...profile.predictions, prediction] };
-    saveEpistemicProfile(updated);
     setProfile(updated);
     setNewPrediction("");
     setNewConfidence(70);
@@ -50,7 +48,6 @@ export default function EpistemicCalibration() {
         p.id === predictionId ? { ...p, resolution, resolvedAt: new Date().toISOString() } : p
       )
     };
-    saveEpistemicProfile(updated);
     setProfile(updated);
   }
 
@@ -58,7 +55,6 @@ export default function EpistemicCalibration() {
     if (!profile || !newBelief.trim()) return;
     const audit = createBeliefAudit(newBelief, newCertainty, newSourceQuality);
     const updated = { ...profile, beliefAudits: [...profile.beliefAudits, audit] };
-    saveEpistemicProfile(updated);
     setProfile(updated);
     setNewBelief("");
     setNewCertainty(70);
@@ -70,8 +66,9 @@ export default function EpistemicCalibration() {
   const unresolvedPredictions = profile.predictions.filter(p => !p.resolution || p.resolution === "unresolved");
   const resolvedPredictions = profile.predictions.filter(p => p.resolution && p.resolution !== "unresolved");
 
-  return (
+  return (<> <ToolDraftStatus scope="EpistemicCalibration" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-2">
         <Target className="h-5 w-5 text-emerald-400" />
         <h2 className="text-xl font-semibold">Epistemic Calibration</h2>
@@ -310,5 +307,5 @@ export default function EpistemicCalibration() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

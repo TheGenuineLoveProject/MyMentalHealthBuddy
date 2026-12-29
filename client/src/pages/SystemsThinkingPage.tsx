@@ -1,4 +1,8 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, GitBranch, Repeat, Layers, Target, Zap, ArrowRightLeft, Plus, Minus, Save } from "lucide-react";
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -42,18 +46,19 @@ function uid() {
 
 function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { maps: [], totalMaps: 0 };
   } catch {
     return { maps: [], totalMaps: 0 };
   }
 }
 
-function saveProfile(p: Profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(p: Profile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(p));
 }
 
 export default function SystemsThinkingPage() {
+  const useState = usePrivateFormState("SystemsThinkingPage", ["profile","systemName","elements","newElement","loops","leverage","selectedArchetype"]);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [systemName, setSystemName] = useState("");
   const [elements, setElements] = useState<string[]>([]);
@@ -89,7 +94,7 @@ export default function SystemsThinkingPage() {
     }
   };
 
-  const saveMap = () => {
+  const saveMap = async () => {
     if (!systemName.trim() || elements.length < 2) return;
     
     const map: SystemMap = {
@@ -102,12 +107,12 @@ export default function SystemsThinkingPage() {
     };
     
     const updated: Profile = {
-      maps: [map, ...profile.maps].slice(0, 50),
+      maps: [map, ...profile.maps],
       totalMaps: profile.totalMaps + 1,
     };
     
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
     
     setSystemName("");
     setElements([]);
@@ -122,7 +127,7 @@ export default function SystemsThinkingPage() {
     setLeverage([]);
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="SystemsThinkingPage" /> {(
   <WellnessPageShell
     title="SystemsThinkingPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -308,7 +313,7 @@ export default function SystemsThinkingPage() {
 
               <div className="flex gap-3">
                 <button
-                  onClick={saveMap}
+                  onClick={accountAction(saveMap)}
                   disabled={!systemName.trim() || elements.length < 2}
                   className="btn-premium flex-1 py-3 disabled:opacity-50"
                   data-testid="button-save"
@@ -383,5 +388,5 @@ export default function SystemsThinkingPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

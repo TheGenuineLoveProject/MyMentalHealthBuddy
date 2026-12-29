@@ -43,7 +43,7 @@ router.post("/event", async (req, res) => {
 
 router.get("/admin/summary", async (req, res) => {
   try {
-    if (!req.user?.isAdmin) {
+    if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin only" });
     }
 

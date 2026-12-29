@@ -55,24 +55,35 @@ router.post("/entries", authGuard, async (req, res) => {
     const userId = req.dbUserId;
     if (!userId) return res.status(401).json({ ok: false, message: "Unauthorized" });
 
-    const { text } = req.body || {};
+    const { text, id } = req.body || {};
+    if (id !== undefined && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+      return res.status(400).json({ ok: false, message: "Invalid save identifier." });
+    }
     if (!text || String(text).trim().length === 0) {
       return res.status(400).json({ ok: false, message: "Reflection text is required." });
     }
 
-    const trimmed = String(text).trim();
+    const trimmed = String(text);
     if (trimmed.length > 10000) {
       return res.status(400).json({ ok: false, message: "Reflection is too long (max 10,000 characters)." });
     }
 
-    const [entry] = await db
+    let [entry] = await db
       .insert(reflections)
       .values({
+        ...(id ? { id } : {}),
         userId,
         text: trimmed,
         mode: "daily",
       })
+      .onConflictDoNothing()
       .returning();
+    if (!entry && id) {
+      [entry] = await db.select().from(reflections).where(and(eq(reflections.id, id), eq(reflections.userId, userId)));
+      if (!entry || entry.text !== trimmed || entry.mode !== "daily") {
+        return res.status(409).json({ ok: false, message: "Save conflict. Your existing entry has not been changed." });
+      }
+    }
 
     return res.json({
       ok: true,

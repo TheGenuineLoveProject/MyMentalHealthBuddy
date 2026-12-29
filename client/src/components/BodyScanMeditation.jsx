@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Heart, Play, Pause, SkipForward, RotateCcw, Volume2, VolumeX, Check } from "lucide-react";
 
 const BODY_PARTS = [
@@ -15,6 +19,7 @@ const BODY_PARTS = [
 ];
 
 export default function BodyScanMeditation() {
+  const useState = usePrivateFormState("BodyScanMeditation", [null,"currentPart",null,"completed","isMuted","sessionsCompleted"]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentPart, setCurrentPart] = useState(0);
   const [timer, setTimer] = useState(BODY_PARTS[0].duration);
@@ -24,7 +29,7 @@ export default function BodyScanMeditation() {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("body_scan_sessions");
+    const saved = readAccountText("body_scan_sessions");
     if (saved) setSessionsCompleted(parseInt(saved, 10));
   }, []);
 
@@ -37,11 +42,12 @@ export default function BodyScanMeditation() {
               setCurrentPart((p) => p + 1);
               return BODY_PARTS[currentPart + 1].duration;
             } else {
-              setCompleted(true);
               setIsPlaying(false);
               const newCount = sessionsCompleted + 1;
-              setSessionsCompleted(newCount);
-              try { localStorage.setItem("body_scan_sessions", newCount.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
+              queueMicrotask(accountAction(async () => {
+                await writeAccountText("body_scan_sessions", newCount.toString());
+                setSessionsCompleted(newCount); setCompleted(true);
+              }));
               return 0;
             }
           }
@@ -79,7 +85,7 @@ export default function BodyScanMeditation() {
   const elapsedDuration = BODY_PARTS.slice(0, currentPart).reduce((sum, p) => sum + p.duration, 0) + (BODY_PARTS[currentPart].duration - timer);
   const overallProgress = (elapsedDuration / totalDuration) * 100;
 
-  return (
+  return (<> <ToolDraftStatus scope="BodyScanMeditation" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="body-scan-meditation">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-pink-400/10 to-rose-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -204,5 +210,5 @@ export default function BodyScanMeditation() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

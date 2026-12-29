@@ -11,7 +11,7 @@ const allContent = [
   { name: "Admin Dashboard", path: "/admin", description: "Platform administration", category: "System", icon: Settings, protected: true },
   { name: "Advanced Tools", path: "/advanced", description: "Additional reflection and exploration tools", category: "Tools", icon: Zap, protected: true },
   { name: "Affirmations", path: "/affirmations", description: "Positive self-talk practices", category: "Wellness", icon: Star },
-  { name: "AI Chat Therapy", path: "/chat", description: "Compassionate AI conversation", category: "AI/Chat", icon: MessageCircle, protected: true },
+  { name: "AI wellness companion", path: "/chat", description: "Compassionate AI conversation", category: "AI/Chat", icon: MessageCircle, protected: true },
   { name: "Analytics", path: "/analytics", description: "Track your mood and reflection patterns", category: "Dashboard", icon: BarChart3, protected: true },
   { name: "Atlas Dashboard", path: "/atlas", description: "Intellectual navigation center", category: "Advanced Tools", icon: Globe, protected: true },
   { name: "Behavior Change", path: "/behavior-change", description: "Habit science and CBT techniques", category: "Wellness", icon: TrendingUp },

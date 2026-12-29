@@ -2,7 +2,7 @@
   "site": {
     "name": "The Genuine Love Project",
     "tagline": "Live in Genuine Love",
-    "description": "AI-powered mental wellness platform for self-love, healing, and emotional growth",
+    "description": "MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.",
     "url": "https://mymentalhealthbuddy.com",
     "logo": "/brand/logo-mark.png",
     "language": "en-US",
@@ -26,9 +26,9 @@
     "landing": {
       "path": "/",
       "file": "index.html",
-      "title": "The Genuine Love Project - Heal Your Mind, Body & Soul",
-      "description": "Discover a transformative healing platform with AI-powered guidance, journaling, mood tracking, and evidence-based wellness tools.",
-      "keywords": ["mental wellness", "self-love", "healing", "AI therapy", "mindfulness", "emotional growth"],
+      "title": "MyMentalHealthBuddy | AI wellness companion",
+      "description": "MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.",
+      "keywords": ["mental wellness", "self-love", "healing", "AI wellness companion", "mindfulness", "emotional growth"],
       "og": {
         "type": "website",
         "image": "/brand/og-landing.png"

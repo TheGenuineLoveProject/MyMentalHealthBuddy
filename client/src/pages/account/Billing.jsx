@@ -10,19 +10,17 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/context/AuthContext";
 import { getProFeatures, getFreeFeatures } from "@/config/featureAccess";
+import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
+import { useProTrialDays, formatTrialLength } from "@/config/promo";
 
 const PRO_PLAN = {
   id: "pro",
   name: "Pro",
-  monthly: { price: "$12.99", period: "/month", savings: null },
-  yearly: { price: "$109", period: "/year", savings: "Save $47/year" },
+  price: "$12.99", period: "/month",
   icon: Zap,
   features: [
-    "Expanded AI-guided reflection sessions",
-    "All wellness tools unlocked",
-    "Advanced insights & analytics",
-    "Healing journey access",
-    "Priority support",
+    "Unlimited AI companion messages (Free includes 3 a day)",
+    "Everything in Free",
   ],
 };
 
@@ -33,10 +31,11 @@ const FREE_PLAN = {
   period: "forever",
   icon: Star,
   features: [
-    "Basic mood tracking",
+    "3 AI companion messages per day",
+    "Mood tracking",
     "Journal entries",
-    "Daily reflection",
-    "Community access",
+    "Daily reflection and guided journaling",
+    "Community affirmation wall",
   ],
 };
 
@@ -70,7 +69,8 @@ export default function Billing() {
   const { subscriptionStatus, isPro, isLoading: authLoading } = useAuth();
   const [location] = useLocation();
   const [upgrading, setUpgrading] = useState(false);
-  const [billingInterval, setBillingInterval] = useState("monthly");
+  // 0 unless the server offers the opt-in Pro free period (PRO_TRIAL_DAYS 90-180).
+  const proTrialDays = useProTrialDays();
 
   const { data: subscriptionData, isLoading: subLoading } = useQuery({
     queryKey: ["/api/billing/subscription-status"],
@@ -96,7 +96,7 @@ export default function Billing() {
   }, []);
 
   const checkoutMutation = useMutation({
-    mutationFn: (interval) => apiRequest("POST", "/api/billing/checkout", { plan: "pro", interval: interval || billingInterval }),
+    mutationFn: () => apiRequest("POST", "/api/billing/checkout", { plan: "pro", interval: "monthly" }),
     onSuccess: (data) => {
       if (data.url) {
         window.location.href = data.url;
@@ -128,10 +128,10 @@ export default function Billing() {
     },
   });
 
-  const handleUpgrade = (interval) => {
+  const handleUpgrade = () => {
     if (checkoutMutation.isPending) return;
     setUpgrading(true);
-    checkoutMutation.mutate(interval || billingInterval);
+    checkoutMutation.mutate();
   };
 
   const handleOpenPortal = () => {
@@ -195,7 +195,7 @@ export default function Billing() {
                       <Crown className="h-7 w-7" />
                     </div>
                     <div>
-                      <h2 className="text-heading-lg text-teal capitalize">{currentPlan} Plan</h2>
+                      <h2 className="text-heading-lg text-teal capitalize">{currentPlan === "pro" ? "Pro" : "Current"} Plan</h2>
                       <p className="text-body-sm text-[var(--sage-600)]">
                         {subscriptionData?.cancelAtPeriodEnd
                           ? `Cancels on ${formatDate(subscriptionData?.currentPeriodEnd)}`
@@ -237,27 +237,6 @@ export default function Billing() {
                 {currentPlan === "free" ? "Compare Plans" : "Your Plan"}
               </h2>
 
-              {currentPlan === "free" && (
-                <div className="flex items-center justify-center gap-1 mb-6 p-1 rounded-full bg-[var(--sage-100)] w-fit mx-auto" data-testid="toggle-billing-interval">
-                  <button
-                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${billingInterval === "monthly" ? "bg-white shadow-sm text-[var(--teal-700)]" : "text-[var(--sage-600)] hover:text-[var(--sage-800)]"}`}
-                    onClick={() => setBillingInterval("monthly")}
-                    data-testid="button-interval-monthly"
-                  >
-                    Monthly
-                  </button>
-                  <button
-                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-1.5 ${billingInterval === "yearly" ? "bg-white shadow-sm text-[var(--teal-700)]" : "text-[var(--sage-600)] hover:text-[var(--sage-800)]"}`}
-                    onClick={() => setBillingInterval("yearly")}
-                    data-testid="button-interval-yearly"
-                  >
-                    Annual
-                    <span className="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-gradient-to-r from-[var(--gold-500)] to-[var(--gold-400)] text-white leading-none">
-                      BEST VALUE
-                    </span>
-                  </button>
-                </div>
-              )}
 
               <div className="grid md:grid-cols-2 gap-6">
 
@@ -295,19 +274,11 @@ export default function Billing() {
                     </div>
                     <h3 className="text-heading-sm text-teal">{PRO_PLAN.name}</h3>
                     <p className="text-display-md text-teal">
-                      {PRO_PLAN[billingInterval].price}
+                      {PRO_PLAN.price}
                     </p>
                     <p className="text-caption">
-                      {PRO_PLAN[billingInterval].period}
-                      {PRO_PLAN[billingInterval].savings && (
-                        <span className="ml-2 text-[var(--gold-600)] font-medium">{PRO_PLAN[billingInterval].savings}</span>
-                      )}
+                      {PRO_PLAN.period}
                     </p>
-                    {billingInterval === "yearly" && (
-                      <p className="text-caption text-[var(--sage-500)] mt-1">
-                        That's just $8.25/month
-                      </p>
-                    )}
                   </div>
                   <ul className="space-y-2 mb-4">
                     {PRO_PLAN.features.map((feature, i) => (
@@ -317,17 +288,26 @@ export default function Billing() {
                       </li>
                     ))}
                   </ul>
+                  {!(currentPlan !== "free" && isActive) && (
+                    <AutoRenewDisclosure
+                      planName={PRO_PLAN.name}
+                      price={PRO_PLAN.price}
+                      period="month"
+                      trialDays={currentPlan === "free" ? proTrialDays : 0}
+                      className="mb-4"
+                    />
+                  )}
                   {currentPlan === "free" ? (
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
-                      onClick={() => handleUpgrade(billingInterval)}
+                      onClick={handleUpgrade}
                       data-testid="button-upgrade-pro"
                     >
                       {upgrading ? (
                         <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Redirecting to checkout...</>
                       ) : (
-                        <><Sparkles className="w-4 h-4 mr-2" />Subscribe to Pro — {PRO_PLAN[billingInterval].price}{PRO_PLAN[billingInterval].period}</>
+                        <><Sparkles className="w-4 h-4 mr-2" />{proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free, then ${PRO_PLAN.price}/month` : `Subscribe to Pro — ${PRO_PLAN.price}${PRO_PLAN.period}`}</>
                       )}
                     </Button>
                   ) : isActive ? (
@@ -348,7 +328,7 @@ export default function Billing() {
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
-                      onClick={() => handleUpgrade(billingInterval)}
+                      onClick={handleUpgrade}
                       data-testid="button-resubscribe"
                     >
                       {upgrading ? (
@@ -359,6 +339,18 @@ export default function Billing() {
                     </Button>
                   )}
                 </div>
+              </div>
+
+              {/* Elite is "Coming soon": shown for clarity, cannot be purchased yet. */}
+              <div className="card-bordered mt-6 text-center opacity-80" data-testid="plan-elite">
+                <div className="icon-container icon-lg mx-auto mb-3 icon-soft-sage">
+                  <Crown className="h-6 w-6" />
+                </div>
+                <h3 className="text-heading-sm text-teal">Elite</h3>
+                <p className="text-body-sm mb-4">Everything in Pro, plus voice affirmations and early access to new features.</p>
+                <Button className="w-full" variant="outline" disabled aria-disabled="true" data-testid="button-elite-coming-soon">
+                  Coming soon
+                </Button>
               </div>
             </section>
 

@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Shield, Plus, Check, Trash2 } from 'lucide-react';
 
 const BOUNDARY_TYPES = [
@@ -32,6 +36,7 @@ const AFFIRMATIONS = [
 ];
 
 export default function BoundaryBuilder() {
+  const useState = usePrivateFormState("BoundaryBuilder", ["boundaries","newBoundary","selectedType","showTemplates","affirmation","viewType"]);
   const [boundaries, setBoundaries] = useState([]);
   const [newBoundary, setNewBoundary] = useState("");
   const [selectedType, setSelectedType] = useState("emotional");
@@ -40,7 +45,7 @@ export default function BoundaryBuilder() {
   const [viewType, setViewType] = useState("all");
 
   useEffect(() => {
-    const saved = localStorage.getItem("boundary_builder_data");
+    const saved = readAccountText("boundary_builder_data");
     if (saved) {
       const data = JSON.parse(saved);
       setBoundaries(data.boundaries || []);
@@ -50,15 +55,15 @@ export default function BoundaryBuilder() {
     setAffirmation(AFFIRMATIONS[affIndex]);
   }, []);
 
-  const saveData = (newBoundaries) => {
+  const saveData = async (newBoundaries) => {
     try {
-      localStorage.setItem("boundary_builder_data", JSON.stringify({
+      await writeAccountText("boundary_builder_data", JSON.stringify({
         boundaries: newBoundaries,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
 
-  const addBoundary = () => {
+  const addBoundary = async () => {
     if (!newBoundary.trim()) return;
     
     const boundary = {
@@ -71,7 +76,7 @@ export default function BoundaryBuilder() {
     
     const updated = [...boundaries, boundary];
     setBoundaries(updated);
-    saveData(updated);
+    await saveData(updated);
     setNewBoundary("");
   };
 
@@ -81,18 +86,19 @@ export default function BoundaryBuilder() {
     setShowTemplates(false);
   };
 
-  const togglePracticed = (id) => {
+  const togglePracticed = async (id) => {
     const updated = boundaries.map((b) =>
       b.id === id ? { ...b, practiced: !b.practiced } : b
     );
     setBoundaries(updated);
-    saveData(updated);
+    await saveData(updated);
   };
 
-  const deleteBoundary = (id) => {
+  const deleteBoundary = async (id) => {
+    if (!window.confirm("Delete this boundary?")) return;
     const updated = boundaries.filter((b) => b.id !== id);
     setBoundaries(updated);
-    saveData(updated);
+    await saveData(updated);
   };
 
   const filteredBoundaries = viewType === "all"
@@ -101,7 +107,7 @@ export default function BoundaryBuilder() {
 
   const getTypeData = (typeId) => BOUNDARY_TYPES.find((t) => t.id === typeId);
 
-  return (
+  return (<> <ToolDraftStatus scope="BoundaryBuilder" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="boundary-builder">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-violet-400/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -181,14 +187,14 @@ export default function BoundaryBuilder() {
               type="text"
               value={newBoundary}
               onChange={(e) => setNewBoundary(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addBoundary()}
+              onKeyDown={accountAction((e) => e.key === "Enter" && addBoundary())}
               placeholder="I will..."
               className="flex-1 px-4 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-violet-400"
               data-testid="input-boundary"
               aria-label="New boundary"
             />
             <button
-              onClick={addBoundary}
+              onClick={accountAction(addBoundary)}
               disabled={!newBoundary.trim()}
               className="px-4 py-3 rounded-xl bg-gradient-to-r from-violet-400 to-purple-500 text-white font-medium disabled:opacity-50"
               data-testid="button-add"
@@ -254,7 +260,7 @@ export default function BoundaryBuilder() {
                   } flex items-center gap-3`}
                 >
                   <button
-                    onClick={() => togglePracticed(boundary.id)}
+                    onClick={accountAction(() => togglePracticed(boundary.id))}
                     className={`p-2 rounded-lg ${
                       boundary.practiced
                         ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600"
@@ -270,7 +276,7 @@ export default function BoundaryBuilder() {
                     {boundary.text}
                   </span>
                   <button
-                    onClick={() => deleteBoundary(boundary.id)}
+                    onClick={accountAction(() => deleteBoundary(boundary.id))}
                     className="p-2 rounded-lg text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
                     data-testid={`button-delete-${boundary.id}`}
                     aria-label="Delete boundary"
@@ -290,5 +296,5 @@ export default function BoundaryBuilder() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -8,6 +8,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
+import type { PrivateHistoryClient } from "../../lib/privateHistoryClient";
 import {
   ALLOWED_MEMORY_FIELDS,
   type AllowedMemoryField,
@@ -31,6 +32,35 @@ const noopStorage: StateStorage = {
   getItem: () => null,
   setItem: () => {},
   removeItem: () => {},
+};
+
+let accountMemory: PrivateHistoryClient | null = null;
+let resettingOwner = false;
+let writeQueue: Promise<unknown> = Promise.resolve();
+const accountStorage: StateStorage = {
+  async getItem() {
+    const client = accountMemory;
+    if (!client?.ready) return null;
+    const item = await client.read("lumi:memory");
+    if (client !== accountMemory) return null;
+    return item && !item.deleted_at ? JSON.stringify(item.payload) : null;
+  },
+  async setItem(_key, raw) {
+    const client = accountMemory;
+    if (resettingOwner || !client?.ready) return;
+    const payload = JSON.parse(raw);
+    writeQueue = writeQueue.catch(() => {}).then(async () => {
+      if (client !== accountMemory) return;
+      await client.write("lumi:memory", payload);
+    });
+    // The account client exposes failed/unconfirmed writes in the global
+    // private-history status. Never fall back to the legacy device key.
+    await writeQueue.catch(() => {});
+  },
+  async removeItem() {
+    const client = accountMemory;
+    if (!resettingOwner && client?.ready) await client.remove("lumi:memory");
+  },
 };
 
 /** A single memory entry with retention metadata. */
@@ -178,11 +208,8 @@ export const useMemoryStore = create<MemoryState & MemoryActions>()(
 }),
     {
       name: "mmhb-lumi-memory-v1",
-      storage: createJSONStorage(() =>
-        typeof window !== "undefined"
-          ? localStorage
-          : noopStorage
-      ),
+      storage: createJSONStorage(() => typeof window !== "undefined" ? accountStorage : noopStorage),
+      skipHydration: true,
       
       // Persist consent + entries only. Audit stays in-memory: it's
       // diagnostic, capped at MAX_AUDIT_ENTRIES per session, and persisting
@@ -193,6 +220,14 @@ export const useMemoryStore = create<MemoryState & MemoryActions>()(
     },
   ),
 );
+
+export function bindMemoryAccount(client: PrivateHistoryClient | null) {
+  accountMemory = client;
+  resettingOwner = true;
+  useMemoryStore.setState({ ...initialState, entries: {}, audit: [] });
+  resettingOwner = false;
+  if (client?.ready) void useMemoryStore.persist.rehydrate();
+}
 
 // ─── Selectors (INTERNAL — module-private) ──────────────────────────────────
 // External callers MUST use the read-only hooks exported from

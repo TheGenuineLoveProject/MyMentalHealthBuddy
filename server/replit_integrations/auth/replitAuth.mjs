@@ -13,6 +13,7 @@ import { authStorage } from "./storage.mjs";
 import { sendWelcomeEmail } from "../../services/email.mjs";
 import { logger } from "../../utils/logger.mjs";
 import { isSameOriginAuthRequest } from "../../security/csrf.mjs";
+import { createSession, verifyOidcSession, revokePresentedSessions, sessionError } from "../../services/sessionBoundary.mjs";
 import {
   getPostgresConnectionString,
   getPostgresSslConfig,
@@ -85,6 +86,13 @@ export async function setupAuth(app) {
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
+  app.use(async (req, res, next) => {
+    if (!req.path.startsWith("/api/")) return next();
+    if (["/api/login", "/api/callback", "/api/logout", "/api/auth/logout"].includes(req.path)) return next();
+    if (!req.user?.claims?.sub && !req.session?.userData?.claims?.sub) return next();
+    try { await verifyOidcSession(req); return next(); }
+    catch (error) { return sessionError(res, error); }
+  });
 
   const config = await getOidcConfig();
 
@@ -139,12 +147,17 @@ export async function setupAuth(app) {
       
       logger.info("[ReplitAuth] User claims received");
       
-      req.logIn(user, { session: true }, (loginErr) => {
+      req.logIn(user, { session: true }, async (loginErr) => {
         if (loginErr) {
           logger.error("[ReplitAuth] Login error");
           return res.redirect("/api/login");
         }
         
+        try {
+          const account = await authStorage.getUserByReplitId(user.claims?.sub);
+          const created = await createSession({ kind: "oidc", userId: account?.id, oidcSessionId: req.sessionID });
+          req.session.authFamilyId = created.family.id;
+        } catch (error) { return sessionError(res, error); }
         req.session.userId = user.claims?.sub;
         req.session.userEmail = user.claims?.email;
         req.session.userData = user;
@@ -186,7 +199,7 @@ export async function setupAuth(app) {
     return res.type("html").send(logoutPage);
   });
 
-  app.post("/api/logout", (req, res) => {
+  app.post("/api/logout", async (req, res) => {
     logoutHeaders(res);
     // This route is registered before global CSRF middleware: guard it here.
     if (!isSameOriginAuthRequest(req)) {
@@ -198,6 +211,7 @@ export async function setupAuth(app) {
     };
     let endSessionUrl;
     try {
+      await revokePresentedSessions({ oidcSessionId: req.sessionID });
       // Prepare the existing provider redirect before changing the session.
       endSessionUrl = client.buildEndSessionUrl(config, {
         client_id: process.env.REPL_ID,
@@ -235,8 +249,10 @@ export async function refreshUserToken(user, req) {
   }
 
   try {
+    await verifyOidcSession(req);
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
+    await verifyOidcSession(req);
     updateUserSession(user, tokenResponse);
     if (req.session) {
       req.session.userData = user;
@@ -250,6 +266,8 @@ export async function refreshUserToken(user, req) {
 }
 
 export const isAuthenticated = async (req, res, next) => {
+  try { await verifyOidcSession(req); }
+  catch (error) { return sessionError(res, error); }
   // Check for passport user or backup userData in session
   let user = req.user;
   
@@ -301,6 +319,7 @@ export const isAuthenticated = async (req, res, next) => {
   try {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
+    await verifyOidcSession(req);
     updateUserSession(user, tokenResponse);
     return next();
   } catch (error) {

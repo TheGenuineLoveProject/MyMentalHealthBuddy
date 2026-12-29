@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface ThoughtExperiment {
   id: string;
   name: string;
@@ -136,7 +137,7 @@ export const EXPERIMENT_CATEGORIES: { id: ThoughtExperiment["category"]; label: 
 
 export function createExperimentSession(experimentId: string): ExperimentSession {
   return {
-    id: `exp_session_${Date.now()}`,
+    id: crypto.randomUUID(),
     experimentId,
     responses: [],
     synthesis: "",
@@ -144,26 +145,26 @@ export function createExperimentSession(experimentId: string): ExperimentSession
   };
 }
 
-export function saveExperimentSession(session: ExperimentSession): void {
+export async function saveExperimentSession(session: ExperimentSession) {
   const key = "glp_thought_sessions";
-  const existing: ExperimentSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  const existing = readAccountDocument<ExperimentSession[]>(key, []);
   const idx = existing.findIndex(s => s.id === session.id);
   if (idx >= 0) {
     existing[idx] = session;
   } else {
     existing.unshift(session);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 50))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  return writeAccountDocument(key, existing);
 }
 
 export function getExperimentSessions(): ExperimentSession[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_thought_sessions") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument<ExperimentSession[]>("glp_thought_sessions", []);
 }
 
-export function deleteExperimentSession(id: string): void {
+export async function deleteExperimentSession(id: string) {
   const key = "glp_thought_sessions";
-  const existing: ExperimentSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(s => s.id !== id)));
+  const existing = readAccountDocument<ExperimentSession[]>(key, []);
+  return writeAccountDocument(key, existing.filter(s => s.id !== id));
 }
 
 export function getExperimentById(id: string): ThoughtExperiment | undefined {

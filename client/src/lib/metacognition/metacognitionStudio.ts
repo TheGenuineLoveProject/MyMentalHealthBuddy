@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface CognitiveBias {
   id: string;
   name: string;
@@ -149,6 +152,7 @@ export const ABSTRACTION_LADDER: AbstractionLevel[] = [
 ];
 
 export interface MetaCognitionSession {
+  __accountHistoryRevision?: number;
   id: string;
   type: "bias-check" | "assumption-audit" | "abstraction-ladder";
   topic: string;
@@ -166,12 +170,13 @@ export function getRandomBiases(count: number = 3): CognitiveBias[] {
   return shuffled.slice(0, count);
 }
 
-export function saveMetaCognitionSession(session: MetaCognitionSession): void {
+export async function saveMetaCognitionSession(session: MetaCognitionSession) {
   const key = "glp_metacognition_sessions";
-  const existing = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify([session, ...existing].slice(0, 30)));
+  session = retainAccountEntry(key, session);
+  const existing = readAccountDocument<MetaCognitionSession[]>(key, []);
+  acknowledgeAccountEntry(session, await writeAccountDocument(key, [session, ...existing.filter(item => item.id !== session.id)]));
 }
 
 export function getMetaCognitionSessions(): MetaCognitionSession[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_metacognition_sessions") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_metacognition_sessions", []);
 }

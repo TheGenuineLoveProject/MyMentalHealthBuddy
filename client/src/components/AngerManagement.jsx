@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Wind, ThermometerSun, Check, RefreshCw, AlertTriangle, Heart } from 'lucide-react';
 
 const ANGER_LEVELS = [
@@ -72,6 +76,7 @@ const ANGER_TRUTHS = [
 ];
 
 export default function AngerManagement() {
+  const useState = usePrivateFormState("AngerManagement", ["angerLevel","selectedTechnique",null,null,"currentStep","completed","sessionsCompleted"]);
   const [angerLevel, setAngerLevel] = useState(1);
   const [selectedTechnique, setSelectedTechnique] = useState(null);
   const [timer, setTimer] = useState(0);
@@ -82,7 +87,7 @@ export default function AngerManagement() {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("anger_management_data");
+    const saved = readAccountText("anger_management_data");
     if (saved) {
       const data = JSON.parse(saved);
       setSessionsCompleted(data.sessions || 0);
@@ -94,7 +99,7 @@ export default function AngerManagement() {
       intervalRef.current = setInterval(() => {
         setTimer((prev) => {
           if (prev <= 1) {
-            completeTechnique();
+            queueMicrotask(accountAction(completeTechnique));
             return 0;
           }
           
@@ -121,14 +126,14 @@ export default function AngerManagement() {
     setCompleted(false);
   };
 
-  const completeTechnique = () => {
+  const completeTechnique = async () => {
     clearInterval(intervalRef.current);
     setIsActive(false);
-    setCompleted(true);
     
     const newSessions = sessionsCompleted + 1;
+    await writeAccountText("anger_management_data", JSON.stringify({ sessions: newSessions }));
     setSessionsCompleted(newSessions);
-    try { localStorage.setItem("anger_management_data", JSON.stringify({ sessions: newSessions })); } catch (err) { console.warn("[storage-safe-write]", err); }
+    setCompleted(true);
   };
 
   const reset = () => {
@@ -146,7 +151,7 @@ export default function AngerManagement() {
     ? COOLING_TECHNIQUES.slice(1, 5)
     : COOLING_TECHNIQUES.slice(2);
 
-  return (
+  return (<> <ToolDraftStatus scope="AngerManagement" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="anger-management">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-orange-400/10 to-red-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -283,7 +288,7 @@ export default function AngerManagement() {
             </div>
 
             <button
-              onClick={completeTechnique}
+              onClick={accountAction(completeTechnique)}
               className="w-full py-3 rounded-xl bg-emerald-500 text-white font-semibold"
               data-testid="button-complete"
             >
@@ -327,5 +332,5 @@ export default function AngerManagement() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

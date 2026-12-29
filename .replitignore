@@ -22,6 +22,7 @@ _quarantine/
 .pythonlibs/
 
 # ---- Build outputs ----
+/generated-artifacts/
 # node_modules/ stays excluded — 4.7GB would time out the upload, build phase
 # regenerates via `npm ci`.
 node_modules/

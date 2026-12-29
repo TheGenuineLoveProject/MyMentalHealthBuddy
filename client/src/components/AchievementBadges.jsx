@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Trophy, Star, Flame, Heart, Brain, Target, Sparkles, Zap, Sun, Moon, Award, Crown } from "lucide-react";
 
 const ACHIEVEMENTS = [
@@ -113,17 +117,18 @@ const ACHIEVEMENTS = [
 ];
 
 export default function AchievementBadges({ progress = {}, compact = false }) {
+  const useState = usePrivateFormState("AchievementBadges", ["achievements","showAll"]);
   const [achievements, setAchievements] = useState({});
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("achievements_unlocked");
+    const saved = readAccountText("achievements_unlocked");
     if (saved) {
       setAchievements(JSON.parse(saved));
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     const updated = { ...achievements };
     let changed = false;
 
@@ -141,9 +146,9 @@ export default function AchievementBadges({ progress = {}, compact = false }) {
 
     if (changed) {
       setAchievements(updated);
-      try { localStorage.setItem("achievements_unlocked", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+      await writeAccountText("achievements_unlocked", JSON.stringify(updated));
     }
-  }, [progress, achievements]);
+  })(); }, [progress, achievements]);
 
   const unlockedCount = Object.keys(achievements).length;
   const totalCount = ACHIEVEMENTS.length;
@@ -151,7 +156,7 @@ export default function AchievementBadges({ progress = {}, compact = false }) {
   const displayAchievements = showAll ? ACHIEVEMENTS : ACHIEVEMENTS.slice(0, compact ? 4 : 6);
 
   if (compact) {
-    return (
+    return (<> <ToolDraftStatus scope="AchievementBadges" /> {(
       <div className="card-elevated p-6" data-testid="achievements-compact">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -191,10 +196,10 @@ export default function AchievementBadges({ progress = {}, compact = false }) {
           })}
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="AchievementBadges" /> {(
     <div className="card-elevated p-8 relative overflow-hidden" data-testid="achievements-full">
       <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-amber-400/10 to-yellow-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -288,5 +293,5 @@ export default function AchievementBadges({ progress = {}, compact = false }) {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

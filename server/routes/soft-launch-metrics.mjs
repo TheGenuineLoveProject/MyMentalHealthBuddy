@@ -1,5 +1,5 @@
 import { Router } from "express";
-import jwt from "jsonwebtoken";
+import { requireVerifiedAdministrator as requireAdmin } from "../middleware/adminAccess.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
 import { logger } from "../utils/logger.mjs";
 
@@ -18,19 +18,6 @@ const metrics = {
   },
   started_at: new Date().toISOString(),
 };
-
-function requireAdmin(req, res, next) {
-  const header = req.headers?.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
-  if (!token) return res.status(401).json({ ok: false, message: "Unauthorized" });
-  try {
-    const payload = jwt.verify(token, ACCESS_SECRET);
-    if (payload.role !== "admin") throw new Error("Not admin");
-    return next();
-  } catch {
-    return res.status(401).json({ ok: false, message: "Unauthorized" });
-  }
-}
 
 export function recordPageView(route) {
   metrics.public_page_views_total++;

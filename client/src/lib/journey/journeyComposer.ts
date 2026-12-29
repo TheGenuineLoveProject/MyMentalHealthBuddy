@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface JourneyStep {
   id: string;
   tool: "framework" | "dialectical" | "temporal" | "atlas" | "metacognition" | "pattern" | "mirror" | "freeform";
@@ -115,24 +118,25 @@ export function createCustomJourney(name: string, description: string): JourneyF
   };
 }
 
-export function saveJourneyFlow(flow: JourneyFlow): void {
+export async function saveJourneyFlow(flow: JourneyFlow) {
   const key = "glp_journey_flows";
-  const existing: JourneyFlow[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  flow = retainAccountEntry(key, flow);
+  const existing: JourneyFlow[] = readAccountDocument(key, []);
   const idx = existing.findIndex(f => f.id === flow.id);
   if (idx >= 0) {
     existing[idx] = { ...flow, lastAccessedAt: new Date().toISOString() };
   } else {
     existing.unshift(flow);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 30))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(flow, await writeAccountDocument(key, existing));
 }
 
 export function getJourneyFlows(): JourneyFlow[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_journey_flows") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_journey_flows", []);
 }
 
-export function deleteJourneyFlow(id: string): void {
+export async function deleteJourneyFlow(id: string) {
   const key = "glp_journey_flows";
-  const existing: JourneyFlow[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(f => f.id !== id)));
+  const existing: JourneyFlow[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(f => f.id !== id));
 }

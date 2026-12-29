@@ -88,6 +88,7 @@
  * - all onboarding/tool surfaces migrated
  */
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useToolDraftState } from "../../hooks/useToolDraftState";
 import { useLumiAudio } from "@/hooks/useLumiAudio";
 import { getLumiV6Derivation } from "@/data/lumiEmotionMap";
 import "./LumiV6.css";
@@ -183,7 +184,7 @@ export interface LumiV6Props {
    *  avatar briefly switches emotion and plays a flourish. */
   clickable?: boolean;
   /** V8: when set, persists last-seen emotion under
-   *  `lumi:memory:<memoryKey>` in sessionStorage; on remount with a
+   *  an owner-bound working field; on remount with a
    *  different emotion plays a short "recognize" heart pulse. */
   memoryKey?: string;
   /** Exact pixel override for non-canonical sizes (legacy LumiMascot
@@ -585,18 +586,17 @@ export default function LumiV6({
 
   // ---------- V8: emotional memory + recognition micro-expression ----------
   const [recognizing, setRecognizing] = useState(false);
+  const [rememberedEmotion, setRememberedEmotion] = useToolDraftState<string | null>(`LumiV6/memory/${memoryKey || "unused"}`, null);
   useEffect(() => {
     if (!memoryKey) return;
-    const storageKey = `lumi:memory:${memoryKey}`;
-    let prev: string | null = null;
-    try { prev = sessionStorage.getItem(storageKey); } catch { /* private mode */ }
+    const prev = rememberedEmotion;
     if (prev && prev !== emotion) {
       setRecognizing(true);
       const t = setTimeout(() => setRecognizing(false), 800);
-      try { sessionStorage.setItem(storageKey, emotion); } catch { /* noop */ }
+      setRememberedEmotion(emotion);
       return () => clearTimeout(t);
     }
-    try { sessionStorage.setItem(storageKey, emotion); } catch { /* noop */ }
+    setRememberedEmotion(emotion);
   }, [memoryKey, emotion]);
 
   // ============================================================
@@ -735,7 +735,7 @@ export default function LumiV6({
   }, [v9, animated, detectedSentiment, emotion]);
 
   // ---------- V9.6: recognition micro-expression ("Welcome back") ----------
-  // On mount, check sessionStorage for the last emotion this browser session
+  // On mount, check the owner-bound working field for the last emotion
   // saw on a Lumi. If present and different from the current emotion, fire a
   // brief 600ms recognition flash (eyes widen + bright heart pulse). Then
   // persist the current emotion so the *next* mount can recognize it.
@@ -744,23 +744,23 @@ export default function LumiV6({
   // mount/unmount/remount cycle so the second invocation reads the SAME
   // pre-flash sentinel and fires recognition exactly once per real mount.
   const [v9Recognition, setV9Recognition] = useState(false);
+  const [lastRecognizedEmotion, setLastRecognizedEmotion] = useToolDraftState<string | null>("LumiV6/lastRecognizedEmotion", null);
   const v9RecognitionRanRef = useRef(false);
   useEffect(() => {
     if (!v9) return;
     if (v9RecognitionRanRef.current) return;
     v9RecognitionRanRef.current = true;
-    let last: string | null = null;
-    try { last = sessionStorage.getItem("lumi:v9:lastEmotion"); } catch { /* private mode */ }
+    const last = lastRecognizedEmotion;
     if (animated && last && last !== effectiveEmotion) {
       setV9Recognition(true);
       const t = setTimeout(() => setV9Recognition(false), 600);
       // Persist AFTER reading + scheduling so StrictMode's unmount/remount
       // cycle (which preserves refs) doesn't accidentally observe the
       // already-written current emotion and suppress the flash.
-      try { sessionStorage.setItem("lumi:v9:lastEmotion", effectiveEmotion); } catch { /* noop */ }
+      setLastRecognizedEmotion(effectiveEmotion);
       return () => clearTimeout(t);
     }
-    try { sessionStorage.setItem("lumi:v9:lastEmotion", effectiveEmotion); } catch { /* noop */ }
+    setLastRecognizedEmotion(effectiveEmotion);
     // intentionally only run on mount (per-instance recognition)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

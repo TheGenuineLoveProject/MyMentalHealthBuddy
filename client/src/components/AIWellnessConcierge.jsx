@@ -270,7 +270,7 @@ export default function AIWellnessConcierge() {
             <MessageCircle className="w-5 h-5 text-[var(--primary)]" />
             <div>
               <p className="font-medium text-[var(--text)]">Need personalized support?</p>
-              <p className="text-sm text-[var(--text-secondary)]">Chat with our AI therapist for deeper guidance</p>
+              <p className="text-sm text-[var(--text-secondary)]">Reflect with our AI wellness companion</p>
             </div>
           </div>
           <button

@@ -85,7 +85,7 @@ export default function JournalAI({ emotionEntry, className = "" }) {
   const chatMutation = useMutation({
     mutationFn: (message) => apiRequest("POST", "/api/ai/chat", { message }),
     onSuccess: (data) => {
-      setAiResponse(data);
+      setAiResponse(data?.response ?? data);
       setError("");
     },
     onError: (err) => {

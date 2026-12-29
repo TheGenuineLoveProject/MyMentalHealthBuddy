@@ -1,0 +1,59 @@
+{
+  "assignmentId": "2711a3ea-78c2-452e-af57-994cb8f88659",
+  "jobId": "combined-private-billing-browser:546",
+  "kind": "testing",
+  "name": "combined-private-billing-browser",
+  "screenshots": [
+    {
+      "description": "Correct `/admin-login` UI with the specified synthetic exchange token entered and the submit button enabled.",
+      "id": "i7lvp6"
+    },
+    {
+      "description": "After the exchange flow, `/admin/billing` renders the seeded billing statistics and visible subscription data.",
+      "id": "okpt0s"
+    },
+    {
+      "description": "At 375px, real Tab navigation reaches the focused, visible Recent Subscriptions region.",
+      "id": "she5sa"
+    },
+    {
+      "description": "At 375px, ArrowRight moved the table to the right while its focus outline remained visible.",
+      "id": "ri6s02"
+    },
+    {
+      "description": "At 375px, End moved to the far-right table columns with focus retained.",
+      "id": "pqwxnj"
+    },
+    {
+      "description": "At 375px, Home returned the focused table to its leftmost columns.",
+      "id": "nt1i63"
+    },
+    {
+      "description": "At 320px, ArrowRight moved the focused subscription table horizontally.",
+      "id": "muwjke"
+    },
+    {
+      "description": "At 320px, End moved the focused table to its far-right columns.",
+      "id": "ucn4ch"
+    },
+    {
+      "description": "At 320px, Home returned the focused table to its leftmost columns.",
+      "id": "ww6x4f"
+    },
+    {
+      "description": "After Tab from Recent Subscriptions, focus advanced to the Plan Distribution region rather than being trapped.",
+      "id": "nojxyp"
+    },
+    {
+      "description": "After restart and returning through the reflection flow to Q1, the saved weekly answer is visible in the live editor.",
+      "id": "eg0784"
+    },
+    {
+      "description": "After restart and synthetic A login, the Grief Letter editor route reopened; exact value equality was confirmed from live input values.",
+      "id": "1d0zxi"
+    }
+  ],
+  "status": "completed",
+  "text": "## Narrow rerun complete — rebuilt disposable 6088 bundle\n\nReloaded **http://127.0.0.1:6088** after the disposable-app-only restart. I did not restart/configure any other service or change the database in this rerun; the fixture remains available for parent cleanup.\n\n### Corrected admin exchange route\n\nAcknowledged: `/admin/login` was the wrong route in the previous run; I did not treat that prior 404 as an application defect. At the correct `/admin-login`, I entered `synthetic-admin-exchange-qualification-only` in the actual token form and submitted it. The UI routed to `/admin`; `/admin/billing` then rendered the actual seeded billing view: **3 subscriptions, 2 active**, with active/trialing/canceled rows. MRR and churn remained “Unavailable,” with no fabricated zero values. A 401 resource log and public-style “Get Started” header were present, so I’m reporting the observed route and billing access rather than asserting anything beyond that session evidence.\n\n### Billing table keyboard/focus checks\n\nThe rebuilt Recent Subscriptions region advertises Left/Right keyboard controls and was reached through real Tab navigation at **both 375×800 and 320×800**. After scrolling settled, it had a visible focus outline and remained within the viewport.\n\n- **375px:** `scrollWidth=600`, `clientWidth=315`, maximum `scrollLeft=285`. ArrowRight moved `0→80`; ArrowLeft returned to `0`; End moved to `285`; Home returned to `0`. Focus remained on the region throughout.\n- **320px:** `scrollWidth=600`, `clientWidth=260`, maximum `scrollLeft=340`. ArrowRight moved `0→80`; ArrowLeft returned to `0`; End moved to `340`; Home returned to `0`. Focus remained on the region throughout. A Tab from that region advanced to the Plan Distribution region, so it was not trapped. The first immediate post-Tab observation preceded the browser’s scroll settling; the subsequent geometry check and screenshot showed the focused region in view.\n\nThis confirms the earlier 375px keyboard issue is resolved in the rebuilt bundle. I did not re-inject a billing failure in this narrow rerun; the prior controlled-503/Retry test already showed the Retry button and recovery.\n\n### Saved-value checks after the app restart\n\nUsing synthetic A signed in through the actual login UI:\n\n- **Grief Letter:** exact reopened value matched, including whitespace, line breaks, tab, Unicode, and emoji:\n  `\"  Task60 grief A — café 🌱\\n\\nSecond line: 你好\\t\\nfinal line  \"`\n- **Meaning Map:** Purpose and Statement both matched their prior saved values exactly, including whitespace and Unicode.\n- **Weekly Reflection:** the flow restored at Question 5; using the actual Back controls to return to Q1 exposed the prior answer, which exactly matched the saved value including whitespace, newlines, tab, and Unicode. The page continued to show an “Unconfirmed private work” notice for `WeeklyReflectionTool/currentStep` while the Q1 answer itself was restored; I did not alter or resave it.\n\nNo new edits were made to these saved entries. No source, application, or configuration files were changed.",
+  "verdict": "success"
+}

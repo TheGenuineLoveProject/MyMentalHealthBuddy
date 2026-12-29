@@ -1,9 +1,14 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Target, CheckCircle, Clock, Sparkles, Trophy, Flame, Zap } from 'lucide-react';
 import { useGamification } from "../context/GamificationContext.jsx";
 import { useToast } from "@/hooks/use-toast";
 
 export default function QuestPanel({ compact = false }) {
+  const useState = usePrivateFormState("QuestPanel", ["expandedQuest","savedInterest"]);
   const { quests, progress, refreshQuests, isLoading } = useGamification();
   const [expandedQuest, setExpandedQuest] = useState(null);
   const [savedInterest, setSavedInterest] = useState(false);
@@ -11,7 +16,7 @@ export default function QuestPanel({ compact = false }) {
   
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setSavedInterest(localStorage.getItem('glp_quest_interest') === 'true');
+      setSavedInterest(readAccountText('glp_quest_interest') === 'true');
     }
   }, []);
 
@@ -38,7 +43,7 @@ export default function QuestPanel({ compact = false }) {
   };
 
   if (isLoading) {
-    return (
+    return (<> <ToolDraftStatus scope="QuestPanel" /> {(
       <div className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl p-6 border border-slate-700/50 animate-pulse motion-reduce:animate-none">
         <div className="h-6 bg-slate-700/50 rounded w-1/3 mb-4"></div>
         <div className="space-y-3">
@@ -47,11 +52,11 @@ export default function QuestPanel({ compact = false }) {
           <div className="h-16 bg-slate-700/50 rounded-xl"></div>
         </div>
       </div>
-    );
+    )} </>);
   }
 
   if (compact) {
-    return (
+    return (<> <ToolDraftStatus scope="QuestPanel" /> {(
       <div 
         className="bg-gradient-to-br from-violet-900/30 to-purple-900/30 rounded-xl p-4 border border-violet-500/20"
         data-testid="quest-panel-compact"
@@ -87,10 +92,10 @@ export default function QuestPanel({ compact = false }) {
           ))}
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="QuestPanel" /> {(
     <div 
       className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50"
       data-testid="quest-panel"
@@ -147,14 +152,14 @@ export default function QuestPanel({ compact = false }) {
               </div>
             ) : (
               <button
-                onClick={() => {
-                  try { localStorage.setItem('glp_quest_interest', 'true'); } catch (err) { console.warn("[storage-safe-write]", err); }
+                onClick={accountAction(async () => {
+                  await writeAccountText('glp_quest_interest', 'true');
                   setSavedInterest(true);
                   toast({
                     title: "Interest Saved",
                     description: "We'll let you know when personalized quests are ready for you."
                   });
-                }}
+                })}
                 className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-violet-600 text-white hover:bg-violet-700 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-slate-900"
                 data-testid="btn-save-quest-interest"
               >
@@ -236,5 +241,5 @@ export default function QuestPanel({ compact = false }) {
         </p>
       </div>
     </div>
-  );
+  )} </>);
 }

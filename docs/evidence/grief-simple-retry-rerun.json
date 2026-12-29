@@ -1,0 +1,23 @@
+{
+  "assignmentId": "2c0b72d9-6b0d-4f11-b9b4-26039327cb3e",
+  "jobId": "private-failure-matrix-current:570",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "The single injected B draft 503 left the editable letter retained and showed the account-save-not-confirmed toast with Retry available.",
+      "id": "nhos3l"
+    },
+    {
+      "description": "After the explicit matching retry returned 200 and pending keys cleared, the page displayed the exact expected “Draft save confirmed. Choose Save Letter…” guidance.",
+      "id": "eltl0x"
+    },
+    {
+      "description": "After the one explicit Save Letter click, the page showed the 409 conflict and “Account save not confirmed” toast; no final Letter success was shown.",
+      "id": "qsic4y"
+    }
+  ],
+  "status": "completed",
+  "text": "**Fresh-context B check completed; stopped after the explicit Save failure as requested.** I signed in as `qualification-b@fixture.invalid` in a new browser context (B was blank), accepted the first-visit consent screen, and stayed on Grief Letter. I used one fixed Mira letter and made no edits between failure and Retry; no v2/v3 text, conflict-resolution, or history-discard actions were used.\n\n**Draft retry and expected guidance passed:** The one injected request was `PUT /api/private-history/draft%3Agrief-letter`, operation `a5fcc6ef-8c5d-47c2-b84c-423742ed5ded`, `expectedRevision: 1`, record ID `96a32747-210a-4ec3-a279-ab999d677450`, recipient `Mira`, content `Dear Mira,\\n\\nThis is a focused draft-retry check for synthetic account B.\\n\\nWith care,\\nB.` It returned the single synthetic 503. After removing the handler, I clicked **Retry exact save** without changing the form. The real response was HTTP **200** for the same operation ID and payload, item `draft:grief-letter`, revision 2. Pending draft keys were empty; no final-letter PUT had occurred. The page displayed exactly: **“Draft save confirmed. Choose Save Letter to finish saving this version as a letter.”**\n\n**Explicit final Save still fails:** Following that guidance, I clicked **Save Letter** once. It issued another PUT to the draft endpoint using a new operation ID `30d7d4b3-f250-4d51-a18d-0fec73c6985c` but the stale `expectedRevision: 1`; the server was already at revision 2, so it returned HTTP **409 `REVISION_CONFLICT`** with “This record changed in another tab. Review the latest version before saving.” The UI showed an “Account save not confirmed” toast. No `grief-letter:<recordId>` final-record PUT was sent, even after this explicit click, so the final Letter was not saved.\n\nPer your instruction, I stopped there and made no additional retry or recovery attempt. The B context remains with the pending conflict from that failed final Save. The draft-retry guidance is verified, but the subsequent Save Letter action is blocked by its stale expected revision; the “another tab” message appeared despite this being a fresh, single B browser context. No source, provider, or configuration changes were made; the fixture is still running.",
+  "verdict": "failure"
+}

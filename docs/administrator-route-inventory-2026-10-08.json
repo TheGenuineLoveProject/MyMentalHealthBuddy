@@ -1,0 +1,5029 @@
+{
+  "notice": "Candidate administrator-related routes; includes ordinary routes in mixed routers and unmounted files. Not runtime authorization proof.",
+  "routes": [
+    {
+      "file": "server/routes/account.mjs",
+      "method": "PUT",
+      "localPath": "/profile",
+      "line": 36
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/onboarding",
+      "line": 63
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/password-reset/request",
+      "line": 127
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/password-reset/confirm",
+      "line": 226
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "DELETE",
+      "localPath": "/",
+      "line": 285
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "GET",
+      "localPath": "/export",
+      "line": 332
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "GET",
+      "localPath": "/sessions",
+      "line": 391
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "DELETE",
+      "localPath": "/sessions/:sessionId",
+      "line": 418
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/delete-request",
+      "line": 445
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "GET",
+      "localPath": "/security",
+      "line": 472
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/password",
+      "line": 505
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/2fa/setup",
+      "line": 554
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/2fa/verify",
+      "line": 748
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "POST",
+      "localPath": "/2fa/disable",
+      "line": 965
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 1238
+    },
+    {
+      "file": "server/routes/accountActions.mjs",
+      "method": "GET",
+      "localPath": "/sessions",
+      "line": 16
+    },
+    {
+      "file": "server/routes/accountActions.mjs",
+      "method": "DELETE",
+      "localPath": "/sessions/:sessionId",
+      "line": 52
+    },
+    {
+      "file": "server/routes/accountActions.mjs",
+      "method": "POST",
+      "localPath": "/delete-request",
+      "line": 82
+    },
+    {
+      "file": "server/routes/accountActions.mjs",
+      "method": "POST",
+      "localPath": "/cancel-delete-request",
+      "line": 135
+    },
+    {
+      "file": "server/routes/accountActions.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 173
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/registry",
+      "line": 62
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/registry",
+      "line": 67
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "PATCH",
+      "localPath": "/registry/:id",
+      "line": 103
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/calendar",
+      "line": 132
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/pillars",
+      "line": 137
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/drafts",
+      "line": 142
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/draft-packs",
+      "line": 147
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/draft-packs/:id",
+      "line": 159
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/featured",
+      "line": 172
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/featured",
+      "line": 177
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/mark-posted/:id",
+      "line": 196
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 228
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/status",
+      "line": 233
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/signals/summary",
+      "line": 252
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/recommendations",
+      "line": 334
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 402
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/rate-limits",
+      "line": 8
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/rate-limits/stats",
+      "line": 26
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "DELETE",
+      "localPath": "/rate-limits/logs",
+      "line": 35
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/csrf/stats",
+      "line": 44
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/websocket/stats",
+      "line": 61
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/overview",
+      "line": 70
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 99
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/drafts",
+      "line": 113
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/drafts/:id",
+      "line": 126
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts",
+      "line": 145
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "PATCH",
+      "localPath": "/drafts/:id",
+      "line": 171
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "DELETE",
+      "localPath": "/drafts/:id",
+      "line": 192
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts/:id/approve",
+      "line": 203
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates",
+      "line": 227
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/templates",
+      "line": 242
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "DELETE",
+      "localPath": "/templates/:id",
+      "line": 262
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/templates/seed",
+      "line": 357
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/presets",
+      "line": 377
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/calendar",
+      "line": 386
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/calendar",
+      "line": 401
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "DELETE",
+      "localPath": "/calendar/:id",
+      "line": 426
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/export",
+      "line": 442
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/analytics",
+      "line": 475
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/analytics/content-calendar",
+      "line": 533
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate",
+      "line": 571
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/repurpose",
+      "line": 638
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/compliance/check",
+      "line": 680
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/compliance/rewrite",
+      "line": 747
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/image",
+      "line": 788
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/batch",
+      "line": 846
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/enhance",
+      "line": 902
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/platforms/specs",
+      "line": 945
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts/bulk/approve",
+      "line": 953
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts/bulk/delete",
+      "line": 980
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/publish/batch",
+      "line": 1001
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/publish/platforms",
+      "line": 1068
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 1086
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/verify-token",
+      "line": 45
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/verify-session",
+      "line": 88
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "line": 108
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 114
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep",
+      "line": 185
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/run",
+      "line": 269
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/self-heal",
+      "line": 348
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/ai-analyze",
+      "line": 433
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/scheduler/resume",
+      "line": 505
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/scheduler/pause",
+      "line": 511
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep/metrics",
+      "line": 697
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep/alerts",
+      "line": 893
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep/export",
+      "line": 908
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/diagnostics",
+      "line": 982
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 1049
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/dashboard",
+      "line": 1056
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/overview",
+      "line": 19
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/subscriptions",
+      "line": 70
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/plan-distribution",
+      "line": 112
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 130
+    },
+    {
+      "file": "server/routes/adminBrowserHealth.mjs",
+      "method": "GET",
+      "localPath": "/browser-health",
+      "line": 37
+    },
+    {
+      "file": "server/routes/adminDashboardStats.mjs",
+      "method": "GET",
+      "localPath": "/dashboard-stats",
+      "line": 37
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/registry",
+      "line": 48
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts",
+      "line": 52
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts/:id",
+      "line": 56
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "PUT",
+      "localPath": "/admin/prompts/:id",
+      "line": 71
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/admin/audit",
+      "line": 102
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 114
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/registry",
+      "line": 31
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts",
+      "line": 53
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts/:id",
+      "line": 57
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "PUT",
+      "localPath": "/admin/prompts/:id",
+      "line": 72
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/admin/audit",
+      "line": 103
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 115
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "GET",
+      "localPath": "/chat",
+      "line": 57
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "POST",
+      "localPath": "/chat",
+      "line": 61
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "GET",
+      "localPath": "/history",
+      "line": 104
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "DELETE",
+      "localPath": "/history",
+      "line": 142
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "POST",
+      "localPath": "/journal-summary",
+      "line": 175
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "POST",
+      "localPath": "/coping-plan",
+      "line": 195
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "GET",
+      "localPath": "/insights",
+      "line": 281
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "POST",
+      "localPath": "/weekly-reflection",
+      "line": 382
+    },
+    {
+      "file": "server/routes/analytics-events.mjs",
+      "method": "POST",
+      "localPath": "/event",
+      "line": 8
+    },
+    {
+      "file": "server/routes/analytics-events.mjs",
+      "method": "GET",
+      "localPath": "/admin/summary",
+      "line": 44
+    },
+    {
+      "file": "server/routes/analytics-events.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 134
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "POST",
+      "localPath": "/event",
+      "line": 26
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "POST",
+      "localPath": "/pageview",
+      "line": 80
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "GET",
+      "localPath": "/admin/summary",
+      "line": 121
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 181
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "GET",
+      "localPath": "/summary",
+      "line": 228
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "GET",
+      "localPath": "/moods-last-7",
+      "line": 258
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "GET",
+      "localPath": "/journal-last-7",
+      "line": 284
+    },
+    {
+      "file": "server/routes/api.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 5
+    },
+    {
+      "file": "server/routes/api.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 9
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 16
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/actions",
+      "line": 86
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/export",
+      "line": 106
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "line": 161
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "method": "GET",
+      "localPath": "/rules",
+      "line": 61
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "method": "POST",
+      "localPath": "/detect",
+      "line": 86
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "method": "POST",
+      "localPath": "/report",
+      "line": 163
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "method": "GET",
+      "localPath": "/progress/:userId",
+      "line": 217
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/posts",
+      "line": 14
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 32
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/admin",
+      "line": 99
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/admin/stats",
+      "line": 114
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/test-send",
+      "line": 167
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/rss",
+      "line": 229
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/:slug",
+      "line": 266
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 334
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "PUT",
+      "localPath": "/:id",
+      "line": 380
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "DELETE",
+      "localPath": "/:id",
+      "line": 444
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/:postId/comments",
+      "line": 469
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "DELETE",
+      "localPath": "/comments/:commentId",
+      "line": 518
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/create",
+      "line": 543
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "PUT",
+      "localPath": "/admin/:id",
+      "line": 587
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/:id/submit",
+      "line": 618
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/:id/approve",
+      "line": 642
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/:id/publish",
+      "line": 666
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/user/drafts",
+      "line": 705
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 65
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "GET",
+      "localPath": "/config",
+      "line": 79
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "POST",
+      "localPath": "/verify-token",
+      "line": 99
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "POST",
+      "localPath": "/webhook",
+      "line": 142
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "GET",
+      "localPath": "/asset-proxy",
+      "line": 170
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 214
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 239
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/memory-techniques",
+      "line": 315
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/focus-strategies",
+      "line": 323
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/learning-acceleration",
+      "line": 331
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/cognitive-biases",
+      "line": 339
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/brain-health",
+      "line": 346
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 380
+    },
+    {
+      "file": "server/routes/cognitive-lab.mjs",
+      "method": "GET",
+      "localPath": "/models",
+      "line": 107
+    },
+    {
+      "file": "server/routes/cognitive-lab.mjs",
+      "method": "GET",
+      "localPath": "/tools",
+      "line": 111
+    },
+    {
+      "file": "server/routes/cognitive-lab.mjs",
+      "method": "GET",
+      "localPath": "/biases",
+      "line": 115
+    },
+    {
+      "file": "server/routes/cognitive-lab.mjs",
+      "method": "GET",
+      "localPath": "/reasoning",
+      "line": 119
+    },
+    {
+      "file": "server/routes/cognitive-lab.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 123
+    },
+    {
+      "file": "server/routes/cognitive-lab.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 147
+    },
+    {
+      "file": "server/routes/cognitive-mastery.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 394
+    },
+    {
+      "file": "server/routes/cognitive-mastery.mjs",
+      "method": "GET",
+      "localPath": "/frameworks/:id",
+      "line": 408
+    },
+    {
+      "file": "server/routes/cognitive-mastery.mjs",
+      "method": "GET",
+      "localPath": "/biases",
+      "line": 416
+    },
+    {
+      "file": "server/routes/cognitive-mastery.mjs",
+      "method": "GET",
+      "localPath": "/categories",
+      "line": 424
+    },
+    {
+      "file": "server/routes/cognitive-mastery.mjs",
+      "method": "POST",
+      "localPath": "/practice-session",
+      "line": 436
+    },
+    {
+      "file": "server/routes/cognitive-mastery.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 460
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/principles",
+      "line": 152
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/synthesis",
+      "line": 156
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/crowd-wisdom",
+      "line": 160
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 164
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/emergence",
+      "line": 168
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 172
+    },
+    {
+      "file": "server/routes/collective-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 196
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "GET",
+      "localPath": "/question",
+      "line": 20
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "GET",
+      "localPath": "/reflections",
+      "line": 31
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "POST",
+      "localPath": "/reflect",
+      "line": 85
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "POST",
+      "localPath": "/reflections",
+      "line": 114
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "POST",
+      "localPath": "/reflections/:id/heart",
+      "line": 142
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "GET",
+      "localPath": "/completion-stats",
+      "line": 167
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "GET",
+      "localPath": "/affirmations",
+      "line": 235
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "POST",
+      "localPath": "/affirmations",
+      "line": 255
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "POST",
+      "localPath": "/affirmations/:id/like",
+      "line": 283
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 306
+    },
+    {
+      "file": "server/routes/consciousness-expansion.mjs",
+      "method": "GET",
+      "localPath": "/brave-action",
+      "line": 15
+    },
+    {
+      "file": "server/routes/consciousness-expansion.mjs",
+      "method": "GET",
+      "localPath": "/contribution-map",
+      "line": 35
+    },
+    {
+      "file": "server/routes/consciousness-expansion.mjs",
+      "method": "GET",
+      "localPath": "/gratitude/daily",
+      "line": 49
+    },
+    {
+      "file": "server/routes/consciousness-expansion.mjs",
+      "method": "GET",
+      "localPath": "/future-self/prompts",
+      "line": 66
+    },
+    {
+      "file": "server/routes/consciousness-expansion.mjs",
+      "method": "GET",
+      "localPath": "/life-chapters",
+      "line": 81
+    },
+    {
+      "file": "server/routes/consciousness-expansion.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 98
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 64
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/agents",
+      "line": 86
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "POST",
+      "localPath": "/agents",
+      "line": 107
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "PATCH",
+      "localPath": "/agents/:id",
+      "line": 140
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/decisions",
+      "line": 177
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "POST",
+      "localPath": "/decisions",
+      "line": 192
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/scores",
+      "line": 227
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "POST",
+      "localPath": "/scores",
+      "line": 249
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/summary",
+      "line": 288
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "POST",
+      "localPath": "/orchestrator/invoke",
+      "line": 343
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/memory",
+      "line": 366
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/memory/:agentId",
+      "line": 374
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/state",
+      "line": 396
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/state/:agentId",
+      "line": 404
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/escalation/config",
+      "line": 421
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/constitutional/rules",
+      "line": 429
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "POST",
+      "localPath": "/orchestrator/constitutional/check",
+      "line": 437
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/orchestrator/working-memory/status",
+      "line": 453
+    },
+    {
+      "file": "server/routes/contact.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 14
+    },
+    {
+      "file": "server/routes/contact.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 52
+    },
+    {
+      "file": "server/routes/contemplative.mjs",
+      "method": "GET",
+      "localPath": "/meditation",
+      "line": 173
+    },
+    {
+      "file": "server/routes/contemplative.mjs",
+      "method": "GET",
+      "localPath": "/inquiry",
+      "line": 177
+    },
+    {
+      "file": "server/routes/contemplative.mjs",
+      "method": "GET",
+      "localPath": "/mindfulness",
+      "line": 181
+    },
+    {
+      "file": "server/routes/contemplative.mjs",
+      "method": "GET",
+      "localPath": "/traditions",
+      "line": 185
+    },
+    {
+      "file": "server/routes/contemplative.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 189
+    },
+    {
+      "file": "server/routes/contemplative.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 214
+    },
+    {
+      "file": "server/routes/content-generator.mjs",
+      "method": "POST",
+      "localPath": "/generate",
+      "line": 151
+    },
+    {
+      "file": "server/routes/content-generator.mjs",
+      "method": "GET",
+      "localPath": "/formats",
+      "line": 196
+    },
+    {
+      "file": "server/routes/content-generator.mjs",
+      "method": "GET",
+      "localPath": "/drafts",
+      "line": 216
+    },
+    {
+      "file": "server/routes/content-generator.mjs",
+      "method": "POST",
+      "localPath": "/drafts",
+      "line": 220
+    },
+    {
+      "file": "server/routes/content-generator.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 246
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 55
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/frameworks/:id",
+      "line": 59
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/platforms",
+      "line": 67
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/platforms/:id",
+      "line": 71
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/voice-dimensions",
+      "line": 79
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/content-strategy",
+      "line": 83
+    },
+    {
+      "file": "server/routes/content-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 101
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/podcast",
+      "line": 281
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/youtube",
+      "line": 287
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/book",
+      "line": 293
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/course",
+      "line": 299
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/presentation",
+      "line": 305
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/podcast",
+      "line": 311
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/youtube",
+      "line": 315
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/book",
+      "line": 319
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/course",
+      "line": 323
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/presentation",
+      "line": 327
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/all",
+      "line": 331
+    },
+    {
+      "file": "server/routes/content-studio.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 346
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "GET",
+      "localPath": "/formats",
+      "line": 33
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "POST",
+      "localPath": "/generate",
+      "line": 37
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "POST",
+      "localPath": "/validate",
+      "line": 82
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 91
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "GET",
+      "localPath": "/items",
+      "line": 102
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "GET",
+      "localPath": "/items/:id",
+      "line": 107
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "POST",
+      "localPath": "/items",
+      "line": 115
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "PATCH",
+      "localPath": "/items/:id",
+      "line": 139
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "POST",
+      "localPath": "/seed-demo",
+      "line": 194
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 268
+    },
+    {
+      "file": "server/routes/creativity.mjs",
+      "method": "GET",
+      "localPath": "/techniques",
+      "line": 148
+    },
+    {
+      "file": "server/routes/creativity.mjs",
+      "method": "GET",
+      "localPath": "/framing",
+      "line": 152
+    },
+    {
+      "file": "server/routes/creativity.mjs",
+      "method": "GET",
+      "localPath": "/principles",
+      "line": 156
+    },
+    {
+      "file": "server/routes/creativity.mjs",
+      "method": "GET",
+      "localPath": "/blocks",
+      "line": 160
+    },
+    {
+      "file": "server/routes/creativity.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 164
+    },
+    {
+      "file": "server/routes/creativity.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 187
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/strategies",
+      "line": 48
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/strategies/:id",
+      "line": 52
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/archetypes",
+      "line": 60
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/archetypes/:id",
+      "line": 64
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/cognitive-load",
+      "line": 72
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/daily-learning",
+      "line": 76
+    },
+    {
+      "file": "server/routes/deep-learning.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 94
+    },
+    {
+      "file": "server/routes/deploymentReadiness.mjs",
+      "method": "GET",
+      "localPath": "/check",
+      "line": 17
+    },
+    {
+      "file": "server/routes/deploymentReadiness.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 118
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/methods",
+      "line": 355
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/methods/:id",
+      "line": 364
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/epistemology",
+      "line": 371
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/epistemology/:id",
+      "line": 380
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/decisions",
+      "line": 387
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/decisions/:id",
+      "line": 396
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/prompts",
+      "line": 403
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/prompts/:category",
+      "line": 413
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/prompts/:category/random",
+      "line": 420
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/biases",
+      "line": 429
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 439
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/synthesis",
+      "line": 461
+    },
+    {
+      "file": "server/routes/dialectics.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 485
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 18
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "POST",
+      "localPath": "/welcome",
+      "line": 37
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "POST",
+      "localPath": "/challenge-reminder",
+      "line": 58
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "POST",
+      "localPath": "/milestone",
+      "line": 79
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 102
+    },
+    {
+      "file": "server/routes/embodiment.mjs",
+      "method": "GET",
+      "localPath": "/somatic",
+      "line": 136
+    },
+    {
+      "file": "server/routes/embodiment.mjs",
+      "method": "GET",
+      "localPath": "/nervous-system",
+      "line": 140
+    },
+    {
+      "file": "server/routes/embodiment.mjs",
+      "method": "GET",
+      "localPath": "/regulation",
+      "line": 144
+    },
+    {
+      "file": "server/routes/embodiment.mjs",
+      "method": "GET",
+      "localPath": "/interoception",
+      "line": 148
+    },
+    {
+      "file": "server/routes/embodiment.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 152
+    },
+    {
+      "file": "server/routes/embodiment.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 174
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/families",
+      "line": 53
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/families/:id",
+      "line": 57
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/competencies",
+      "line": 65
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/competencies/:id",
+      "line": 69
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/regulation",
+      "line": 77
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/daily-eq",
+      "line": 81
+    },
+    {
+      "file": "server/routes/emotional-mastery.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 99
+    },
+    {
+      "file": "server/routes/emotional-resilience.mjs",
+      "method": "GET",
+      "localPath": "/stress-management",
+      "line": 245
+    },
+    {
+      "file": "server/routes/emotional-resilience.mjs",
+      "method": "GET",
+      "localPath": "/emotional-agility",
+      "line": 253
+    },
+    {
+      "file": "server/routes/emotional-resilience.mjs",
+      "method": "GET",
+      "localPath": "/inner-strength",
+      "line": 260
+    },
+    {
+      "file": "server/routes/emotional-resilience.mjs",
+      "method": "GET",
+      "localPath": "/regulation-strategies",
+      "line": 267
+    },
+    {
+      "file": "server/routes/emotional-resilience.mjs",
+      "method": "GET",
+      "localPath": "/resilience-quotient",
+      "line": 274
+    },
+    {
+      "file": "server/routes/emotional-resilience.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 309
+    },
+    {
+      "file": "server/routes/ethical-reasoning.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 147
+    },
+    {
+      "file": "server/routes/ethical-reasoning.mjs",
+      "method": "GET",
+      "localPath": "/tools",
+      "line": 151
+    },
+    {
+      "file": "server/routes/ethical-reasoning.mjs",
+      "method": "GET",
+      "localPath": "/dilemmas",
+      "line": 155
+    },
+    {
+      "file": "server/routes/ethical-reasoning.mjs",
+      "method": "GET",
+      "localPath": "/process",
+      "line": 159
+    },
+    {
+      "file": "server/routes/ethical-reasoning.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 163
+    },
+    {
+      "file": "server/routes/ethical-reasoning.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 185
+    },
+    {
+      "file": "server/routes/existential.mjs",
+      "method": "GET",
+      "localPath": "/themes",
+      "line": 143
+    },
+    {
+      "file": "server/routes/existential.mjs",
+      "method": "GET",
+      "localPath": "/philosophers",
+      "line": 147
+    },
+    {
+      "file": "server/routes/existential.mjs",
+      "method": "GET",
+      "localPath": "/questions",
+      "line": 151
+    },
+    {
+      "file": "server/routes/existential.mjs",
+      "method": "GET",
+      "localPath": "/meaning",
+      "line": 155
+    },
+    {
+      "file": "server/routes/existential.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 159
+    },
+    {
+      "file": "server/routes/existential.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 183
+    },
+    {
+      "file": "server/routes/feed.mjs",
+      "method": "GET",
+      "localPath": "/feed.xml",
+      "line": 27
+    },
+    {
+      "file": "server/routes/feed.mjs",
+      "method": "GET",
+      "localPath": "/sitemap.xml",
+      "line": 89
+    },
+    {
+      "file": "server/routes/feed.mjs",
+      "method": "GET",
+      "localPath": "/robots.txt",
+      "line": 133
+    },
+    {
+      "file": "server/routes/feedback.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 26
+    },
+    {
+      "file": "server/routes/feedback.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 54
+    },
+    {
+      "file": "server/routes/figma.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 6
+    },
+    {
+      "file": "server/routes/figma.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 17
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/scenarios",
+      "line": 148
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/ethics",
+      "line": 152
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/wheel",
+      "line": 156
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/signals",
+      "line": 160
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/literacy",
+      "line": 164
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 168
+    },
+    {
+      "file": "server/routes/foresight.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 192
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "method": "GET",
+      "localPath": "/progress",
+      "line": 43
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "method": "POST",
+      "localPath": "/record-session",
+      "line": 108
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "method": "GET",
+      "localPath": "/quests",
+      "line": 275
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "method": "POST",
+      "localPath": "/complete-quest",
+      "line": 330
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "method": "GET",
+      "localPath": "/leaderboard",
+      "line": 465
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 486
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/modalities",
+      "line": 196
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/modalities/:id",
+      "line": 211
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/journeys",
+      "line": 219
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/journeys/:id",
+      "line": 227
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/categories",
+      "line": 236
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "POST",
+      "localPath": "/recommend",
+      "line": 248
+    },
+    {
+      "file": "server/routes/healing-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 267
+    },
+    {
+      "file": "server/routes/healing-modalities.mjs",
+      "method": "GET",
+      "localPath": "/modalities",
+      "line": 228
+    },
+    {
+      "file": "server/routes/healing-modalities.mjs",
+      "method": "GET",
+      "localPath": "/somatic",
+      "line": 232
+    },
+    {
+      "file": "server/routes/healing-modalities.mjs",
+      "method": "GET",
+      "localPath": "/energy-healing",
+      "line": 236
+    },
+    {
+      "file": "server/routes/healing-modalities.mjs",
+      "method": "GET",
+      "localPath": "/self-care",
+      "line": 240
+    },
+    {
+      "file": "server/routes/healing-modalities.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 244
+    },
+    {
+      "file": "server/routes/healing-modalities.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 258
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/wisdom-ladder",
+      "line": 104
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/micro-courage",
+      "line": 113
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "POST",
+      "localPath": "/reflection-mirror",
+      "line": 117
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/patterns",
+      "line": 127
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/patterns/summary",
+      "line": 131
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/values-compass",
+      "line": 140
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "POST",
+      "localPath": "/values-compass/select",
+      "line": 144
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/emotion-translator",
+      "line": 154
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "POST",
+      "localPath": "/emotion-translator/translate",
+      "line": 158
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/boundary-builder",
+      "line": 167
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/repair-guide",
+      "line": 171
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 177
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/boundary-builder",
+      "line": 6
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/repair-guide",
+      "line": 17
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/wisdom-ladder",
+      "line": 31
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/micro-courage",
+      "line": 35
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "POST",
+      "localPath": "/reflection-mirror",
+      "line": 40
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/patterns/summary",
+      "line": 47
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/values-compass",
+      "line": 51
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/emotion-translator",
+      "line": 55
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 64
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 33
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/ready",
+      "line": 88
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/live",
+      "line": 150
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/detailed",
+      "line": 154
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/metrics",
+      "line": 193
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "POST",
+      "localPath": "/repair",
+      "line": 251
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/git-status",
+      "line": 729
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/platform-integrity",
+      "line": 754
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/breathwork",
+      "line": 280
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/breathwork/:id",
+      "line": 284
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/nervous-system",
+      "line": 290
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/inner-child",
+      "line": 294
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/somatic",
+      "line": 298
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/energy",
+      "line": 302
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/journeys",
+      "line": 306
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 310
+    },
+    {
+      "file": "server/routes/holistic-healing.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 330
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/flow-triggers",
+      "line": 179
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/peak-experiences",
+      "line": 183
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/capacities",
+      "line": 187
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/growth-mindset",
+      "line": 191
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/self-actualization",
+      "line": 195
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 199
+    },
+    {
+      "file": "server/routes/human-potential.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 214
+    },
+    {
+      "file": "server/routes/insights.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 148
+    },
+    {
+      "file": "server/routes/insights.mjs",
+      "method": "GET",
+      "localPath": "/mood",
+      "line": 152
+    },
+    {
+      "file": "server/routes/insights.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 252
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "GET",
+      "localPath": "/version",
+      "line": 12
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 16
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "POST",
+      "localPath": "/validate",
+      "line": 21
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "GET",
+      "localPath": "/schema",
+      "line": 27
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/concepts",
+      "line": 273
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/concepts/:id",
+      "line": 282
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/learning",
+      "line": 289
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/learning/:id",
+      "line": 298
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/synthesis",
+      "line": 305
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/synthesis/:category",
+      "line": 315
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/synthesis/:category/random",
+      "line": 322
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/virtues",
+      "line": 331
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 341
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 365
+    },
+    {
+      "file": "server/routes/knowledge.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 383
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 28
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "method": "GET",
+      "localPath": "/export",
+      "line": 111
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 138
+    },
+    {
+      "file": "server/routes/life-design.mjs",
+      "method": "GET",
+      "localPath": "/domains",
+      "line": 210
+    },
+    {
+      "file": "server/routes/life-design.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 214
+    },
+    {
+      "file": "server/routes/life-design.mjs",
+      "method": "GET",
+      "localPath": "/goal-systems",
+      "line": 218
+    },
+    {
+      "file": "server/routes/life-design.mjs",
+      "method": "GET",
+      "localPath": "/decision-making",
+      "line": 222
+    },
+    {
+      "file": "server/routes/life-design.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 226
+    },
+    {
+      "file": "server/routes/life-design.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 240
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/ikigai",
+      "line": 221
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/values-discovery",
+      "line": 228
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/mission-crafting",
+      "line": 235
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/purpose-frameworks",
+      "line": 242
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/meaning-sources",
+      "line": 249
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/purpose-assessment",
+      "line": 260
+    },
+    {
+      "file": "server/routes/life-purpose.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 283
+    },
+    {
+      "file": "server/routes/login.mjs",
+      "method": "POST",
+      "localPath": "/login",
+      "line": 6
+    },
+    {
+      "file": "server/routes/login.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 17
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/peak-performance",
+      "line": 204
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/habit-mastery",
+      "line": 208
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/discipline",
+      "line": 212
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/mental-models",
+      "line": 216
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/focus",
+      "line": 220
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 224
+    },
+    {
+      "file": "server/routes/mastery-excellence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 243
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/future-self/prompts",
+      "line": 65
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "POST",
+      "localPath": "/future-self/letter",
+      "line": 76
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/life-chapters",
+      "line": 99
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/life-chapters/:chapter",
+      "line": 103
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/gratitude",
+      "line": 112
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/gratitude/daily",
+      "line": 116
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/contribution-map",
+      "line": 122
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/brave-action",
+      "line": 126
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "POST",
+      "localPath": "/brave-action/plan",
+      "line": 130
+    },
+    {
+      "file": "server/routes/meaning-future.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 151
+    },
+    {
+      "file": "server/routes/meaning.mjs",
+      "method": "GET",
+      "localPath": "/future-self/prompts",
+      "line": 6
+    },
+    {
+      "file": "server/routes/meaning.mjs",
+      "method": "GET",
+      "localPath": "/life-chapters",
+      "line": 17
+    },
+    {
+      "file": "server/routes/meaning.mjs",
+      "method": "GET",
+      "localPath": "/gratitude/daily",
+      "line": 28
+    },
+    {
+      "file": "server/routes/meaning.mjs",
+      "method": "GET",
+      "localPath": "/contribution-map",
+      "line": 36
+    },
+    {
+      "file": "server/routes/meaning.mjs",
+      "method": "GET",
+      "localPath": "/brave-action",
+      "line": 47
+    },
+    {
+      "file": "server/routes/meaning.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 59
+    },
+    {
+      "file": "server/routes/metacognition.mjs",
+      "method": "GET",
+      "localPath": "/strategies",
+      "line": 151
+    },
+    {
+      "file": "server/routes/metacognition.mjs",
+      "method": "GET",
+      "localPath": "/biases",
+      "line": 155
+    },
+    {
+      "file": "server/routes/metacognition.mjs",
+      "method": "GET",
+      "localPath": "/reflection",
+      "line": 159
+    },
+    {
+      "file": "server/routes/metacognition.mjs",
+      "method": "GET",
+      "localPath": "/self-awareness",
+      "line": 163
+    },
+    {
+      "file": "server/routes/metacognition.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 167
+    },
+    {
+      "file": "server/routes/metacognition.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 189
+    },
+    {
+      "file": "server/routes/metricsSummary.mjs",
+      "method": "GET",
+      "localPath": "/summary",
+      "line": 7
+    },
+    {
+      "file": "server/routes/metricsSummary.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 19
+    },
+    {
+      "file": "server/routes/mfa.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 16
+    },
+    {
+      "file": "server/routes/mfa.mjs",
+      "method": "POST",
+      "localPath": "/setup",
+      "line": 24
+    },
+    {
+      "file": "server/routes/mfa.mjs",
+      "method": "POST",
+      "localPath": "/verify",
+      "line": 31
+    },
+    {
+      "file": "server/routes/mfa.mjs",
+      "method": "POST",
+      "localPath": "/disable",
+      "line": 38
+    },
+    {
+      "file": "server/routes/mfa.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 47
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/breathwork",
+      "line": 5
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/somatic-practices",
+      "line": 73
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/movement-therapy",
+      "line": 140
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/nervous-system",
+      "line": 201
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/embodiment-exercises",
+      "line": 255
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 306
+    },
+    {
+      "file": "server/routes/mind-body-integration.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 322
+    },
+    {
+      "file": "server/routes/mirror.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 192
+    },
+    {
+      "file": "server/routes/mirror.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 235
+    },
+    {
+      "file": "server/routes/mirror.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 245
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 28
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "method": "PATCH",
+      "localPath": "/:postId",
+      "line": 52
+    },
+    {
+      "file": "server/routes/narrative.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 83
+    },
+    {
+      "file": "server/routes/narrative.mjs",
+      "method": "GET",
+      "localPath": "/elements",
+      "line": 87
+    },
+    {
+      "file": "server/routes/narrative.mjs",
+      "method": "GET",
+      "localPath": "/prompts",
+      "line": 91
+    },
+    {
+      "file": "server/routes/narrative.mjs",
+      "method": "GET",
+      "localPath": "/archetypes",
+      "line": 95
+    },
+    {
+      "file": "server/routes/narrative.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 99
+    },
+    {
+      "file": "server/routes/narrative.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 121
+    },
+    {
+      "file": "server/routes/neuro-integration.mjs",
+      "method": "GET",
+      "localPath": "/affective-systems",
+      "line": 91
+    },
+    {
+      "file": "server/routes/neuro-integration.mjs",
+      "method": "GET",
+      "localPath": "/brain-regions",
+      "line": 95
+    },
+    {
+      "file": "server/routes/neuro-integration.mjs",
+      "method": "GET",
+      "localPath": "/neuroplasticity",
+      "line": 99
+    },
+    {
+      "file": "server/routes/neuro-integration.mjs",
+      "method": "GET",
+      "localPath": "/mind-body",
+      "line": 103
+    },
+    {
+      "file": "server/routes/neuro-integration.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 107
+    },
+    {
+      "file": "server/routes/neuro-integration.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 129
+    },
+    {
+      "file": "server/routes/newsletter.mjs",
+      "method": "POST",
+      "localPath": "/subscribe",
+      "line": 52
+    },
+    {
+      "file": "server/routes/newsletter.mjs",
+      "method": "POST",
+      "localPath": "/unsubscribe",
+      "line": 124
+    },
+    {
+      "file": "server/routes/newsletter.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 189
+    },
+    {
+      "file": "server/routes/object-storage.mjs",
+      "method": "POST",
+      "localPath": "/request-url",
+      "line": 112
+    },
+    {
+      "file": "server/routes/object-storage.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 150
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 22
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "method": "GET",
+      "localPath": "/tracing",
+      "line": 35
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "method": "GET",
+      "localPath": "/alerter",
+      "line": 39
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 43
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "method": "POST",
+      "localPath": "/alerter/test",
+      "line": 75
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 27
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "method": "GET",
+      "localPath": "/preferences",
+      "line": 56
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "method": "POST",
+      "localPath": "/complete",
+      "line": 92
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "method": "PATCH",
+      "localPath": "/preferences",
+      "line": 154
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "method": "GET",
+      "localPath": "/goals-options",
+      "line": 204
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 238
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/flow-states",
+      "line": 5
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/mental-models",
+      "line": 64
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/goal-systems",
+      "line": 109
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/energy-management",
+      "line": 169
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/habits",
+      "line": 237
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/productivity",
+      "line": 280
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 339
+    },
+    {
+      "file": "server/routes/peak-performance.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 355
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "method": "POST",
+      "localPath": "/ask",
+      "line": 80
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "method": "POST",
+      "localPath": "/research",
+      "line": 106
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 145
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 160
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/self-improvement",
+      "line": 5
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/character-development",
+      "line": 80
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/growth-mindset",
+      "line": 131
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/self-discipline",
+      "line": 172
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/life-stages",
+      "line": 233
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 260
+    },
+    {
+      "file": "server/routes/personal-growth.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 276
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/schools",
+      "line": 301
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/schools/:id",
+      "line": 310
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/schools/search/:name",
+      "line": 316
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/virtues",
+      "line": 324
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/virtues/cardinal",
+      "line": 332
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/virtues/strengths",
+      "line": 341
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/questions",
+      "line": 351
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/questions/:category",
+      "line": 361
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/questions/:category/random",
+      "line": 368
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 377
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 406
+    },
+    {
+      "file": "server/routes/philosophy.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 423
+    },
+    {
+      "file": "server/routes/platform-evolution.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 17
+    },
+    {
+      "file": "server/routes/post-trauma.mjs",
+      "method": "GET",
+      "localPath": "/growth-domains",
+      "line": 11
+    },
+    {
+      "file": "server/routes/post-trauma.mjs",
+      "method": "GET",
+      "localPath": "/modalities",
+      "line": 24
+    },
+    {
+      "file": "server/routes/post-trauma.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 38
+    },
+    {
+      "file": "server/routes/post-trauma.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 57
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/contemplative",
+      "line": 313
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/contemplative/:id",
+      "line": 323
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/contemplative/difficulty/:level",
+      "line": 329
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/growth",
+      "line": 336
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/growth/:id",
+      "line": 345
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/rituals",
+      "line": 352
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 362
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 391
+    },
+    {
+      "file": "server/routes/practices.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 408
+    },
+    {
+      "file": "server/routes/praxis.mjs",
+      "method": "GET",
+      "localPath": "/resistance",
+      "line": 11
+    },
+    {
+      "file": "server/routes/praxis.mjs",
+      "method": "GET",
+      "localPath": "/execution",
+      "line": 25
+    },
+    {
+      "file": "server/routes/praxis.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 39
+    },
+    {
+      "file": "server/routes/praxis.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 59
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "method": "GET",
+      "localPath": "/healing-journeys",
+      "line": 16
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "method": "GET",
+      "localPath": "/advanced-analytics",
+      "line": 29
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "method": "GET",
+      "localPath": "/ai-concierge",
+      "line": 42
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "method": "GET",
+      "localPath": "/check-access",
+      "line": 50
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 62
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 20
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/public",
+      "line": 44
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/:id",
+      "line": 59
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/slug/:slug",
+      "line": 93
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 127
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "PATCH",
+      "localPath": "/:id",
+      "line": 181
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "DELETE",
+      "localPath": "/:id",
+      "line": 233
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "POST",
+      "localPath": "/:id/purchase",
+      "line": 253
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/:id/purchases",
+      "line": 293
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "line": 16
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "method": "GET",
+      "localPath": "/achievements",
+      "line": 124
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 213
+    },
+    {
+      "file": "server/routes/prompts.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 47
+    },
+    {
+      "file": "server/routes/prompts.mjs",
+      "method": "GET",
+      "localPath": "/random",
+      "line": 62
+    },
+    {
+      "file": "server/routes/prompts.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 75
+    },
+    {
+      "file": "server/routes/prompts.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 84
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 76
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "POST",
+      "localPath": "/start",
+      "line": 125
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "GET",
+      "localPath": "/session/:id",
+      "line": 168
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "POST",
+      "localPath": "/session/:id/respond",
+      "line": 184
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "POST",
+      "localPath": "/session/:id/progress",
+      "line": 209
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "POST",
+      "localPath": "/session/:id/pause",
+      "line": 229
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "method": "GET",
+      "localPath": "/meta",
+      "line": 250
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/inner-security",
+      "line": 5
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/safety-signals",
+      "line": 84
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/resilience-factors",
+      "line": 138
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/trauma-informed-care",
+      "line": 202
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/grounding-techniques",
+      "line": 259
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 342
+    },
+    {
+      "file": "server/routes/psychological-safety.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 358
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 47
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/frameworks/:id",
+      "line": 51
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/exercises",
+      "line": 59
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/exercises/:id",
+      "line": 63
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/meaning-dimensions",
+      "line": 71
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/daily-purpose",
+      "line": 75
+    },
+    {
+      "file": "server/routes/purpose-compass.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 93
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 21
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "GET",
+      "localPath": "/list",
+      "line": 25
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "POST",
+      "localPath": "/create",
+      "line": 35
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "DELETE",
+      "localPath": "/remove/:id",
+      "line": 58
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "GET",
+      "localPath": "/:slug",
+      "line": 70
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "method": "GET",
+      "localPath": "/entries",
+      "line": 26
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "method": "POST",
+      "localPath": "/entries",
+      "line": 53
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "method": "POST",
+      "localPath": "/prompt",
+      "line": 102
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 165
+    },
+    {
+      "file": "server/routes/relational.mjs",
+      "method": "GET",
+      "localPath": "/attachment",
+      "line": 92
+    },
+    {
+      "file": "server/routes/relational.mjs",
+      "method": "GET",
+      "localPath": "/communication",
+      "line": 96
+    },
+    {
+      "file": "server/routes/relational.mjs",
+      "method": "GET",
+      "localPath": "/patterns",
+      "line": 100
+    },
+    {
+      "file": "server/routes/relational.mjs",
+      "method": "GET",
+      "localPath": "/love-languages",
+      "line": 104
+    },
+    {
+      "file": "server/routes/relational.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 108
+    },
+    {
+      "file": "server/routes/relational.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 130
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/attachment-styles",
+      "line": 130
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/love-languages",
+      "line": 139
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/four-horsemen",
+      "line": 148
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/healthy-patterns",
+      "line": 157
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/conflict-styles",
+      "line": 166
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "POST",
+      "localPath": "/analyze-pattern",
+      "line": 175
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/repair-strategies",
+      "line": 212
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 233
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/factors",
+      "line": 182
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/coping",
+      "line": 186
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/growth",
+      "line": 190
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/inoculation",
+      "line": 194
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/flexibility",
+      "line": 198
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 202
+    },
+    {
+      "file": "server/routes/resilience.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 226
+    },
+    {
+      "file": "server/routes/revenue.mjs",
+      "method": "GET",
+      "localPath": "/summary",
+      "line": 13
+    },
+    {
+      "file": "server/routes/revenue.mjs",
+      "method": "GET",
+      "localPath": "/intelligence",
+      "line": 51
+    },
+    {
+      "file": "server/routes/revenue.mjs",
+      "method": "GET",
+      "localPath": "/recommendations",
+      "line": 91
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/discipline",
+      "line": 6
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/emotional-intelligence",
+      "line": 69
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/mindset",
+      "line": 136
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/personal-power",
+      "line": 204
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/excellence",
+      "line": 264
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 322
+    },
+    {
+      "file": "server/routes/self-mastery-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 344
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/disciplines",
+      "line": 58
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/disciplines/:id",
+      "line": 62
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/archetypes",
+      "line": 70
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/archetypes/:id",
+      "line": 74
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/principles",
+      "line": 82
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/daily-focus",
+      "line": 86
+    },
+    {
+      "file": "server/routes/self-mastery.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 105
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/posts",
+      "line": 55
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/post/:id",
+      "line": 93
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post",
+      "line": 105
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "PUT",
+      "localPath": "/post/:id",
+      "line": 154
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/submit",
+      "line": 203
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/approve",
+      "line": 230
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/mark-posted",
+      "line": 294
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/signals",
+      "line": 334
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/audit",
+      "line": 406
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/themes",
+      "line": 425
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/platforms",
+      "line": 429
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/campaigns",
+      "line": 433
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/campaigns",
+      "line": 450
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "PUT",
+      "localPath": "/campaigns/:id",
+      "line": 473
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/schedule",
+      "line": 495
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/build-utm",
+      "line": 523
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/weekly-queue",
+      "line": 544
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/generate-from-blog",
+      "line": 565
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/click-stats",
+      "line": 623
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 650
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/emotional-literacy",
+      "line": 5
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/empathy-development",
+      "line": 54
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/communication-mastery",
+      "line": 122
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/social-dynamics",
+      "line": 180
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/conflict-resolution",
+      "line": 235
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/boundary-setting",
+      "line": 271
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 303
+    },
+    {
+      "file": "server/routes/social-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 319
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/channels",
+      "line": 22
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/platforms/status",
+      "line": 44
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/platforms",
+      "line": 64
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/platforms/:platformId/status",
+      "line": 80
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/post",
+      "line": 103
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/schedule",
+      "line": 146
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/scheduled",
+      "line": 180
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "DELETE",
+      "localPath": "/scheduled/:id",
+      "line": 199
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/process-scheduled",
+      "line": 218
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/drafts/:id/publish",
+      "line": 278
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 332
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 15
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "GET",
+      "localPath": "/:id",
+      "line": 39
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "line": 59
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "PATCH",
+      "localPath": "/:id",
+      "line": 94
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "DELETE",
+      "localPath": "/:id",
+      "line": 126
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "POST",
+      "localPath": "/:id/publish",
+      "line": 146
+    },
+    {
+      "file": "server/routes/social.mjs",
+      "method": "GET",
+      "localPath": "/posts",
+      "line": 14
+    },
+    {
+      "file": "server/routes/social.mjs",
+      "method": "POST",
+      "localPath": "/posts",
+      "line": 28
+    },
+    {
+      "file": "server/routes/socio-ecology.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 15
+    },
+    {
+      "file": "server/routes/socio-ecology.mjs",
+      "method": "GET",
+      "localPath": "/planetary-ethics",
+      "line": 33
+    },
+    {
+      "file": "server/routes/socio-ecology.mjs",
+      "method": "GET",
+      "localPath": "/regenerative",
+      "line": 46
+    },
+    {
+      "file": "server/routes/socio-ecology.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 61
+    },
+    {
+      "file": "server/routes/soft-launch-metrics.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 46
+    },
+    {
+      "file": "server/routes/soft-launch-metrics.mjs",
+      "method": "POST",
+      "localPath": "/funnel",
+      "line": 58
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "POST",
+      "localPath": "/refresh",
+      "line": 60
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "POST",
+      "localPath": "/logout",
+      "line": 61
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "GET",
+      "localPath": "trust proxy",
+      "line": 400
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "GET",
+      "localPath": "trust proxy",
+      "line": 403
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "GET",
+      "localPath": "trust proxy",
+      "line": 415
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "GET",
+      "localPath": "trust proxy",
+      "line": 421
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "line": 595
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "method": "GET",
+      "localPath": "/checks",
+      "line": 643
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/practices",
+      "line": 103
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/development",
+      "line": 112
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/wisdom",
+      "line": 122
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/domains",
+      "line": 131
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "POST",
+      "localPath": "/practice-recommendation",
+      "line": 140
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/random-teaching",
+      "line": 174
+    },
+    {
+      "file": "server/routes/spiritual-intelligence.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 187
+    },
+    {
+      "file": "server/routes/system.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 36
+    },
+    {
+      "file": "server/routes/system.mjs",
+      "method": "GET",
+      "localPath": "/history",
+      "line": 56
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 166
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/interventions",
+      "line": 170
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/narratives",
+      "line": 174
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/scales",
+      "line": 178
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/practices",
+      "line": 182
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 186
+    },
+    {
+      "file": "server/routes/systems-compassion.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 210
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "method": "GET",
+      "localPath": "/crisis-resources",
+      "line": 60
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "method": "POST",
+      "localPath": "/session",
+      "line": 70
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "method": "POST",
+      "localPath": "/message",
+      "line": 108
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "method": "GET",
+      "localPath": "/sessions",
+      "line": 205
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "method": "GET",
+      "localPath": "/history",
+      "line": 231
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 280
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/stages",
+      "line": 52
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/stages/:id",
+      "line": 56
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/modalities",
+      "line": 64
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/modalities/:id",
+      "line": 68
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/shadow-archetypes",
+      "line": 76
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/shadow-archetypes/:id",
+      "line": 80
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/daily-transformation",
+      "line": 88
+    },
+    {
+      "file": "server/routes/transformation-engine.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 106
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/grounding",
+      "line": 6
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/nervous-system",
+      "line": 71
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/parts-work",
+      "line": 147
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/somatic",
+      "line": 200
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/reparenting",
+      "line": 269
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/window-of-tolerance",
+      "line": 337
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 382
+    },
+    {
+      "file": "server/routes/trauma-healing-protocols.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 406
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/frameworks",
+      "line": 6
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/types",
+      "line": 73
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/headlines",
+      "line": 138
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/hooks",
+      "line": 164
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/repurpose",
+      "line": 227
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/ctas",
+      "line": 267
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 296
+    },
+    {
+      "file": "server/routes/universal-content.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 324
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "line": 97
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/activity",
+      "line": 159
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/tasks",
+      "line": 271
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "POST",
+      "localPath": "/tasks/:taskId/complete",
+      "line": 323
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/reflection/today",
+      "line": 371
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/reflections",
+      "line": 399
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "POST",
+      "localPath": "/reflection",
+      "line": 420
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 498
+    },
+    {
+      "file": "server/routes/values.mjs",
+      "method": "GET",
+      "localPath": "/core",
+      "line": 90
+    },
+    {
+      "file": "server/routes/values.mjs",
+      "method": "GET",
+      "localPath": "/exercises",
+      "line": 94
+    },
+    {
+      "file": "server/routes/values.mjs",
+      "method": "GET",
+      "localPath": "/purpose",
+      "line": 98
+    },
+    {
+      "file": "server/routes/values.mjs",
+      "method": "GET",
+      "localPath": "/meaning",
+      "line": 102
+    },
+    {
+      "file": "server/routes/values.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 106
+    },
+    {
+      "file": "server/routes/values.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 128
+    },
+    {
+      "file": "server/routes/webhook.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 54
+    },
+    {
+      "file": "server/routes/webhook.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "line": 58
+    },
+    {
+      "file": "server/routes/webhook.mjs",
+      "method": "POST",
+      "localPath": "/stripe",
+      "line": 63
+    },
+    {
+      "file": "server/routes/webhook.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 326
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/values",
+      "line": 16
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/values",
+      "line": 32
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/boundaries",
+      "line": 58
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/boundaries",
+      "line": 74
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "PATCH",
+      "localPath": "/boundaries/:id",
+      "line": 97
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "DELETE",
+      "localPath": "/boundaries/:id",
+      "line": 120
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/movement",
+      "line": 145
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/movement",
+      "line": 161
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/coherence",
+      "line": 189
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/coherence",
+      "line": 205
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/meaning-map",
+      "line": 233
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/meaning-map/latest",
+      "line": 249
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/meaning-map",
+      "line": 265
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/grief-letter",
+      "line": 292
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/grief-letter",
+      "line": 308
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "DELETE",
+      "localPath": "/grief-letter/:id",
+      "line": 333
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/weekly-reflection",
+      "line": 359
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/weekly-reflection",
+      "line": 375
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/challenge-progress",
+      "line": 405
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "POST",
+      "localPath": "/challenge-progress",
+      "line": 434
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 460
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/patterns",
+      "line": 170
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/patterns/:id",
+      "line": 178
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/traditions",
+      "line": 186
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/traditions/:id",
+      "line": 194
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/themes",
+      "line": 202
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 210
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "POST",
+      "localPath": "/synthesize",
+      "line": 225
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/cross-tradition/:theme",
+      "line": 247
+    },
+    {
+      "file": "server/routes/wisdom-engine.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 272
+    },
+    {
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "method": "GET",
+      "localPath": "/patterns",
+      "line": 156
+    },
+    {
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "method": "GET",
+      "localPath": "/extraction",
+      "line": 160
+    },
+    {
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "method": "GET",
+      "localPath": "/themes",
+      "line": 164
+    },
+    {
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "method": "GET",
+      "localPath": "/integration",
+      "line": 168
+    },
+    {
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 172
+    },
+    {
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 196
+    },
+    {
+      "file": "server/routes/wisdom-traditions.mjs",
+      "method": "GET",
+      "localPath": "/traditions",
+      "line": 204
+    },
+    {
+      "file": "server/routes/wisdom-traditions.mjs",
+      "method": "GET",
+      "localPath": "/perennial-truths",
+      "line": 208
+    },
+    {
+      "file": "server/routes/wisdom-traditions.mjs",
+      "method": "GET",
+      "localPath": "/meditation-lineages",
+      "line": 212
+    },
+    {
+      "file": "server/routes/wisdom-traditions.mjs",
+      "method": "GET",
+      "localPath": "/archetypes",
+      "line": 216
+    },
+    {
+      "file": "server/routes/wisdom-traditions.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 220
+    },
+    {
+      "file": "server/routes/wisdom-traditions.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 234
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/daily",
+      "line": 107
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/all",
+      "line": 121
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/random",
+      "line": 129
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/models",
+      "line": 135
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/models/:id",
+      "line": 144
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/models/category/:category",
+      "line": 151
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/systems",
+      "line": 158
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/systems/:id",
+      "line": 167
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/learning",
+      "line": 175
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/synthesis",
+      "line": 185
+    },
+    {
+      "file": "server/routes/wisdom.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "line": 205
+    }
+  ],
+  "internalRepairCommands": [
+    "restart-service",
+    "test-db",
+    "clear-cache",
+    "sync-schema",
+    "verify-admin-token",
+    "warm-endpoints",
+    "flush-dns",
+    "rotate-token",
+    "flush-cors",
+    "drain-connections",
+    "kill-query",
+    "throttle-ws",
+    "prune-storage",
+    "verify-tls",
+    "reindex",
+    "clear-session-store",
+    "repair-git",
+    "validate-env",
+    "health-deep-scan",
+    "prune-logs",
+    "rebuild-cache",
+    "optimize-queries",
+    "check-routes",
+    "verify-sessions",
+    "warm-all",
+    "audit-middleware",
+    "check-disk",
+    "verify-stripe",
+    "verify-resend",
+    "check-openai",
+    "vacuum-db",
+    "table-health",
+    "index-health",
+    "dependency-audit",
+    "security-headers-audit",
+    "optimize-all"
+  ]
+}

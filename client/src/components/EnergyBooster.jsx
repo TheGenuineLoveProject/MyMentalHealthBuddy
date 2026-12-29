@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Zap, Check, Sparkles, RefreshCw, Star } from 'lucide-react';
 
 const ENERGY_BOOSTERS = [
@@ -59,6 +63,7 @@ const ENERGY_BOOSTERS = [
 ];
 
 export default function EnergyBooster() {
+  const useState = usePrivateFormState("EnergyBooster", ["selectedBooster",null,null,"completed","todayBoosters","totalEnergy"]);
   const [selectedBooster, setSelectedBooster] = useState(null);
   const [isActive, setIsActive] = useState(false);
   const [timer, setTimer] = useState(0);
@@ -68,7 +73,7 @@ export default function EnergyBooster() {
 
   useEffect(() => {
     const today = new Date().toDateString();
-    const saved = localStorage.getItem("energy_booster_data");
+    const saved = readAccountText("energy_booster_data");
     if (saved) {
       const data = JSON.parse(saved);
       if (data.date === today) {
@@ -84,7 +89,7 @@ export default function EnergyBooster() {
       interval = setInterval(() => {
         setTimer((prev) => {
           if (prev <= 1) {
-            completeBooster();
+            queueMicrotask(accountAction(completeBooster));
             return 0;
           }
           return prev - 1;
@@ -101,25 +106,25 @@ export default function EnergyBooster() {
     setCompleted(false);
   };
 
-  const completeBooster = () => {
+  const completeBooster = async () => {
     setIsActive(false);
-    setCompleted(true);
     
     const today = new Date().toDateString();
     const energyGained = Math.floor(selectedBooster.duration / 10);
     const newBoosters = [...todayBoosters, selectedBooster.id];
     const newEnergy = totalEnergy + energyGained;
     
-    setTodayBoosters(newBoosters);
-    setTotalEnergy(newEnergy);
     
     try {
-      localStorage.setItem("energy_booster_data", JSON.stringify({
+      await writeAccountText("energy_booster_data", JSON.stringify({
         date: today,
         boosters: newBoosters,
         energy: newEnergy
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
+    setTodayBoosters(newBoosters);
+    setTotalEnergy(newEnergy);
+    setCompleted(true);
   };
 
   const reset = () => {
@@ -137,7 +142,7 @@ export default function EnergyBooster() {
 
   const progress = selectedBooster ? ((selectedBooster.duration - timer) / selectedBooster.duration) * 100 : 0;
 
-  return (
+  return (<> <ToolDraftStatus scope="EnergyBooster" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="energy-booster">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-orange-400/10 to-red-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -239,7 +244,7 @@ export default function EnergyBooster() {
                 Cancel
               </button>
               <button
-                onClick={completeBooster}
+                onClick={accountAction(completeBooster)}
                 className="flex-1 py-3 rounded-xl bg-emerald-500 text-white font-semibold shadow-lg"
                 data-testid="button-done"
               >
@@ -293,5 +298,5 @@ export default function EnergyBooster() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

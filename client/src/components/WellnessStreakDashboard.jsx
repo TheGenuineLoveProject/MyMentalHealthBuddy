@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Flame, Trophy, Star, TrendingUp, Award, Target, Zap, Heart, Crown } from 'lucide-react';
 
 const ACHIEVEMENTS = [
@@ -24,6 +28,7 @@ const ACTIVITY_TYPES = [
 const STORAGE_KEY = "wellness-streak-data";
 
 export default function WellnessStreakDashboard() {
+  const useState = usePrivateFormState("WellnessStreakDashboard", ["stats"]);
   const [stats, setStats] = useState({
     currentStreak: 0,
     longestStreak: 0,
@@ -36,7 +41,7 @@ export default function WellnessStreakDashboard() {
   });
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) {
       const data = JSON.parse(saved);
       
@@ -54,12 +59,12 @@ export default function WellnessStreakDashboard() {
     }
   }, []);
 
-  const saveStats = (newStats) => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(newStats)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  const saveStats = async (newStats) => {
+    await writeAccountText(STORAGE_KEY, JSON.stringify(newStats));
     setStats(newStats);
   };
 
-  const logActivity = (activityType) => {
+  const logActivity = async (activityType) => {
     const today = new Date().toDateString();
     const todayISO = new Date().toISOString();
     
@@ -102,7 +107,7 @@ export default function WellnessStreakDashboard() {
       lastActiveDate: today,
     };
     
-    saveStats(newStats);
+    await saveStats(newStats);
   };
 
   const checkAchievements = (streak, total, currentUnlocked) => {
@@ -149,7 +154,7 @@ export default function WellnessStreakDashboard() {
   const pointsInLevel = stats.totalPoints % 100;
   const weekDays = getWeekDays();
 
-  return (
+  return (<> <ToolDraftStatus scope="WellnessStreakDashboard" /> {(
     <div 
       className="min-h-[500px] bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-orange-950/30 dark:via-amber-950/30 dark:to-yellow-950/30 rounded-3xl p-6 relative overflow-hidden"
       data-testid="wellness-streak-dashboard"
@@ -254,7 +259,7 @@ export default function WellnessStreakDashboard() {
             {ACTIVITY_TYPES.map((activity) => (
               <button
                 key={activity.id}
-                onClick={() => logActivity(activity.id)}
+                onClick={accountAction(() => logActivity(activity.id))}
                 className={`p-3 rounded-xl text-center transition-all bg-gradient-to-br ${activity.color} text-white shadow-md hover:shadow-lg hover:scale-105`}
                 data-testid={`button-log-${activity.id}`}
               >
@@ -316,5 +321,5 @@ export default function WellnessStreakDashboard() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

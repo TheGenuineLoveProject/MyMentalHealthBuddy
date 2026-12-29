@@ -26,7 +26,7 @@ import { withSpan } from "../../observability/spans.mjs";
 
 import { db, schema } from "../../db.mjs";
 import { eq, desc, gte, and } from "drizzle-orm";
-import { openai } from "../../ai/openaiClient.mjs";
+import { getOpenAIClient } from "../../ai/openaiClient.mjs";
 import { logEvent } from "../../ai/aiTelemetry.mjs";
 import { AWARENESS_RULES, RULE_COUNT, ruleById } from "../rules.mjs";
 
@@ -257,7 +257,8 @@ export class LLMReasoner {
    * @returns {Promise<{tactics: Array, confidence: number, explanation: string} | null>}
    */
   async reason(text) {
-    if (!process.env.OPENAI_API_KEY) return null;
+    const openai = getOpenAIClient();
+    if (!openai) return null;
     if (!text || text.length === 0) return null;
 
     const safe = text.length > 1500 ? text.slice(0, 1500) : text;
@@ -538,7 +539,8 @@ export class AwarenessPipeline {
       layers: {
         layer1: { hits: layer1, latencyMs: layer1Ms },
         layer2: { hits: layer2, latencyMs: layer2Ms, modelLoaded: this.mlClassifier.modelLoaded },
-        layer3: { result: layer3, latencyMs: layer3Ms, ran: runLayer3 },
+        layer3: { result: layer3, latencyMs: layer3Ms, ran: !!layer3,
+          requested: runLayer3, status: layer3 ? "completed" : runLayer3 ? "unavailable" : "not_requested" },
       },
       scoreId,
       totalLatencyMs: Date.now() - startedAt,

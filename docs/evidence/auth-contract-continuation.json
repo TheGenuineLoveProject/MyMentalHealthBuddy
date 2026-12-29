@@ -1,0 +1,11 @@
+{
+  "head": "018a1d9aa297cb92659baec93de5662a0e400c52",
+  "scoped_fingerprint": "9fccc9da62fbaa86e2ca9f6cc373ffb26989106f18d6f7bca0a375bc40e12011",
+  "files": 5220,
+  "closed_fixture_ports": {
+    "6088": true,
+    "50751": true
+  },
+  "full_isolated_npm_test_exit": 0,
+  "logs": ".local/qualification/auth-reviewed"
+}

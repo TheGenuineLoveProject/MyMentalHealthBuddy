@@ -49,7 +49,7 @@ export default function Register() {
         setSubmitting(false);
         return;
       }
-      if (data?.token) login(data.token, data.user || null);
+      login(data?.token, data?.user);
       toast({ title: "Welcome to MyMentalHealthBuddy", description: "Your account is ready. Let's begin." });
       setLocation("/onboarding");
     } catch (err) {

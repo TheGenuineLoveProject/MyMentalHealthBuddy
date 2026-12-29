@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useLocation } from "wouter";
 import { ArrowRight, ArrowLeft, Check, Heart, Brain, Shield, Sparkles, Target, Sun } from "lucide-react";
 import SEO from "../../components/SEO";
@@ -29,6 +32,7 @@ const TIME_PREFERENCES = [
 ];
 
 export default function GoalOnboarding() {
+  const useState = usePrivateFormState("GoalOnboarding", ["step","selectedGoals","experience","timePreference"]);
   const [, setLocation] = useLocation();
   const [step, setStep] = useState(1);
   const [selectedGoals, setSelectedGoals] = useState([]);
@@ -50,13 +54,13 @@ export default function GoalOnboarding() {
     return true;
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     const preferences = { selectedGoals, experience, timePreference };
-    try { localStorage.setItem("glp_onboarding_preferences", JSON.stringify(preferences)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("glp_onboarding_preferences", JSON.stringify(preferences));
     setLocation("/pathways");
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="GoalOnboarding" /> {(
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <SEO 
         title="Choose Your Goals — The Genuine Love Project"
@@ -195,7 +199,7 @@ export default function GoalOnboarding() {
               </Button>
             ) : (
               <Button
-                onClick={handleComplete}
+                onClick={accountAction(handleComplete)}
                 disabled={!canProceed()}
                 data-testid="button-complete"
               >
@@ -207,5 +211,5 @@ export default function GoalOnboarding() {
         </CardContent>
       </Card>
     </div>
-  );
+  )} </>);
 }

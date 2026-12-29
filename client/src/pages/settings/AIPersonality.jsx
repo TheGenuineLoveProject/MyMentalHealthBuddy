@@ -1,5 +1,7 @@
-import { getJsonPreference, setPreference } from "../../lib/preferences/safePreferences";
-import { useState, useEffect } from "react";
+import { getJsonPreference } from "../../lib/preferences/safePreferences";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Heart, Sparkles, Brain, Shield, Save, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,6 +54,7 @@ const responseLength = [
 ];
 
 export default function AIPersonality() {
+  const useState = usePrivateFormState("AIPersonality", ["settings",null,null]);
   const { toast } = useToast();
   const [settings, setSettings] = useState({
     personality: "compassionate",
@@ -75,7 +78,7 @@ export default function AIPersonality() {
         }
       } catch {
         const cached = getJsonPreference("glp_ai_personality", {});
-        if (cached) setSettings(JSON.parse(cached));
+        if (cached) setSettings(cached);
       } finally {
         setLoading(false);
       }
@@ -91,9 +94,8 @@ export default function AIPersonality() {
       setTimeout(() => setSaved(false), 3000);
     },
     onError: () => {
-      try { setPreference("glp_ai_personality", settings); } catch (err) { console.warn("[storage-safe-write]", err); }
-      setSaved(true);
-      toast({ title: "Saved locally", description: "Settings saved to this device." });
+      setSaved(false);
+      toast({ title: "Settings update unconfirmed", description: "Keep your working fields and retry.", variant: "destructive" });
       setTimeout(() => setSaved(false), 3000);
     }
   });
@@ -106,6 +108,7 @@ export default function AIPersonality() {
 
   return (
     <div className="min-h-screen bg-background">
+      <ToolDraftStatus scope="AIPersonality" />
       <SEO title="AI Companion Settings — The Genuine Love Project" />
 
       <main className="container mx-auto px-4 py-12 max-w-3xl">

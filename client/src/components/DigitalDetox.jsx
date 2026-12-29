@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { PowerOff, Check, Clock, Trophy, Zap } from 'lucide-react';
 
 const DETOX_DURATIONS = [
@@ -32,6 +36,7 @@ const BENEFITS = [
 ];
 
 export default function DigitalDetox() {
+  const useState = usePrivateFormState("DigitalDetox", ["isDetoxing","selectedDuration",null,"completed","totalMinutes","sessionsCompleted","totalPoints"]);
   const [isDetoxing, setIsDetoxing] = useState(false);
   const [selectedDuration, setSelectedDuration] = useState(null);
   const [timeRemaining, setTimeRemaining] = useState(0);
@@ -42,7 +47,7 @@ export default function DigitalDetox() {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("digital_detox_data");
+    const saved = readAccountText("digital_detox_data");
     if (saved) {
       const data = JSON.parse(saved);
       setTotalMinutes(data.totalMinutes || 0);
@@ -56,7 +61,7 @@ export default function DigitalDetox() {
       intervalRef.current = setInterval(() => {
         setTimeRemaining((prev) => {
           if (prev <= 1) {
-            completeDetox();
+            queueMicrotask(accountAction(completeDetox));
             return 0;
           }
           return prev - 1;
@@ -73,51 +78,51 @@ export default function DigitalDetox() {
     setCompleted(false);
   };
 
-  const completeDetox = () => {
+  const completeDetox = async () => {
     clearInterval(intervalRef.current);
     setIsDetoxing(false);
-    setCompleted(true);
     
     const newMinutes = totalMinutes + selectedDuration.minutes;
     const newSessions = sessionsCompleted + 1;
     const newPoints = totalPoints + selectedDuration.points;
     
-    setTotalMinutes(newMinutes);
-    setSessionsCompleted(newSessions);
-    setTotalPoints(newPoints);
     
     try {
-      localStorage.setItem("digital_detox_data", JSON.stringify({
+      await writeAccountText("digital_detox_data", JSON.stringify({
         totalMinutes: newMinutes,
         sessions: newSessions,
         points: newPoints,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
+    setTotalMinutes(newMinutes);
+    setSessionsCompleted(newSessions);
+    setTotalPoints(newPoints);
+    setCompleted(true);
   };
 
-  const endEarly = () => {
+  const endEarly = async () => {
     clearInterval(intervalRef.current);
     const minutesCompleted = Math.floor((selectedDuration.minutes * 60 - timeRemaining) / 60);
     const partialPoints = Math.floor(selectedDuration.points * (minutesCompleted / selectedDuration.minutes));
     
     setIsDetoxing(false);
-    setCompleted(true);
     
     const newMinutes = totalMinutes + minutesCompleted;
     const newSessions = sessionsCompleted + 1;
     const newPoints = totalPoints + partialPoints;
     
-    setTotalMinutes(newMinutes);
-    setSessionsCompleted(newSessions);
-    setTotalPoints(newPoints);
     
     try {
-      localStorage.setItem("digital_detox_data", JSON.stringify({
+      await writeAccountText("digital_detox_data", JSON.stringify({
         totalMinutes: newMinutes,
         sessions: newSessions,
         points: newPoints,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
+    setTotalMinutes(newMinutes);
+    setSessionsCompleted(newSessions);
+    setTotalPoints(newPoints);
+    setCompleted(true);
   };
 
   const reset = () => {
@@ -141,7 +146,7 @@ export default function DigitalDetox() {
     ? ((selectedDuration.minutes * 60 - timeRemaining) / (selectedDuration.minutes * 60)) * 100 
     : 0;
 
-  return (
+  return (<> <ToolDraftStatus scope="DigitalDetox" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="digital-detox">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-sky-400/10 to-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -241,14 +246,14 @@ export default function DigitalDetox() {
 
             <div className="flex gap-3">
               <button
-                onClick={endEarly}
+                onClick={accountAction(endEarly)}
                 className="flex-1 py-3 rounded-xl bg-[var(--surface)] text-[var(--text)] font-medium hover:bg-[var(--surface-hover)]"
                 data-testid="button-end-early"
               >
                 End Early
               </button>
               <button
-                onClick={completeDetox}
+                onClick={accountAction(completeDetox)}
                 className="flex-1 py-3 rounded-xl bg-emerald-500 text-white font-semibold"
                 data-testid="button-complete"
               >
@@ -283,5 +288,5 @@ export default function DigitalDetox() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

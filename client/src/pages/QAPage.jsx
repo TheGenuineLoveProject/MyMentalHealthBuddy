@@ -117,7 +117,7 @@ const qaItems = [
   {
     category: "community",
     question: "Is my information private?",
-    answer: "Yes, we take privacy seriously. Personal journal entries and data are encrypted and never shared. We don't sell user data. Any community features are optional, and you control what you share publicly. Review our Privacy Policy for complete details."
+    answer: "Your entries are processed by this service, and AI features may involve third-party providers. Community sharing is optional; review your sharing choices before posting. Avoid entering information you do not want processed and review our Privacy Policy."
   },
   {
     category: "community",

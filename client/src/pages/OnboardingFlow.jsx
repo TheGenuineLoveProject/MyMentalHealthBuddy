@@ -1,4 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link, useLocation } from "wouter";
 import { Heart, Sparkles, ArrowRight, ArrowLeft } from "lucide-react";
 import { OfficialLumi } from "@/lumi-registry";
@@ -32,13 +36,13 @@ const VOICES = [
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch { return null; }
 }
 
-function saveState(state) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* noop */ }
+async function saveState(state) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(state));
 }
 
 function ProgressDots({ index, total }) {
@@ -447,6 +451,7 @@ function ScreenReturn({ onFinish, glowHex }) {
 // ---------- main ----------
 
 export default function OnboardingFlow() {
+  const useState = usePrivateFormState("OnboardingFlow", ["step","data"]);
   const [, setLocation] = useLocation();
   const initial = useRef(loadState());
   const [step, setStep] = useState(SCREENS.indexOf(initial.current?.lastStep || "welcome") || 0);
@@ -457,7 +462,7 @@ export default function OnboardingFlow() {
   });
 
   useEffect(() => {
-    saveState({ ...data, lastStep: SCREENS[step] });
+    accountAction(() => saveState({ ...data, lastStep: SCREENS[step] }))();
   }, [data, step]);
 
   // Scroll to top on each screen change for a calm reading position
@@ -469,10 +474,10 @@ export default function OnboardingFlow() {
   const back = () => setStep((s) => Math.max(s - 1, 0));
   const update = (patch) => setData((d) => ({ ...d, ...patch }));
 
-  const finish = () => {
-    saveState({ ...data, lastStep: "return", completedAt: new Date().toISOString() });
+  const finish = accountAction(async () => {
+    await saveState({ ...data, lastStep: "return", completedAt: new Date().toISOString() });
     setLocation("/dashboard");
-  };
+  });
 
   const glowHex = GLOW_COLORS.find((c) => c.id === data.glow)?.hex || "#A8C9A0";
 
@@ -489,6 +494,7 @@ export default function OnboardingFlow() {
         style={{ background: "var(--glp-paper)" }}
         data-testid="page-onboarding-flow"
       >
+        <ToolDraftStatus scope="OnboardingFlow" />
         <div className="w-full max-w-2xl">
           <div className="text-center mb-6">
             <Link href="/" className="text-sm underline" style={{ color: "var(--glp-sage-deep)", opacity: 0.75 }} data-testid="link-onboarding-skip">

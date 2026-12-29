@@ -1,5 +1,8 @@
-import { getPreference, setPreference } from "../lib/preferences/safePreferences";
-import { useState, useEffect } from "react";
+import ConversationControls from "@/components/account/ConversationControls";
+import { getPreference } from "../lib/preferences/safePreferences";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
 import { Settings as SettingsIcon, User, Bell, Palette, LogOut, Trash2, Mail, Shield, ArrowLeft, Check, Moon, Sun, Monitor, Eye, Download, FileText, Gift, Loader2, Brain } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -9,6 +12,7 @@ import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
+import { apiDownload } from "@/lib/queryClient";
 import { OfficialLumi } from "@/lumi-registry";
 // Phase 16 Reflective Memory Layer — first /settings host (v5.8.82).
 // Mounting unlocks the consent grant button which in turn activates the
@@ -39,6 +43,7 @@ const MOOD_BACKGROUNDS = [
 ];
 
 export default function Settings() {
+  const useState = usePrivateFormState("Settings", ["notifications",null,null,null,null,null,null,null,null,null]);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const { user, logout } = useAuth();
@@ -52,6 +57,9 @@ export default function Settings() {
   const [isExporting, setIsExporting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const mounted = useRef(true);
+
+  useEffect(() => () => { mounted.current = false; }, []);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -134,53 +142,31 @@ export default function Settings() {
         toast({ title: "Settings saved", description: "Your preferences are synced." });
         setMessage("Preferences saved successfully!");
       } else {
-        saveToLocalStorage();
-        toast({ title: "Saved locally", description: "Log in to sync across devices." });
-        setMessage("Saved locally");
+        throw new Error("Account preference update was not confirmed. Your working notification preference remains available.");
       }
-    } catch {
-      saveToLocalStorage();
-      toast({ title: "Saved locally", description: "Settings saved to this device." });
-      setMessage("Saved locally");
+    } catch (err) {
+      toast({ title: "Account preferences unconfirmed", description: err.message, variant: "destructive" });
+      setMessage("Account update failed. Keep or retry your working preference.");
     } finally {
       setIsSaving(false);
       setTimeout(() => setMessage(""), 3000);
     }
   }
   
-  function saveToLocalStorage() {
-    try { setPreference("theme", theme); } catch (err) { console.warn("[storage-safe-write]", err); }
-    localStorage.setItem("notifications", String(notifications));
-    localStorage.setItem("glp-affirmation-tone", affirmationTone);
-    localStorage.setItem("glp-voice-enabled", String(voiceEnabled));
-    try { localStorage.setItem("glp-mood-background", moodBackground); } catch (err) { console.warn("[storage-safe-write]", err); }
+  async function handleLogout() {
+    try { await logout(); }
+    catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
   }
 
-  function handleLogout() {
-    logout();
-  }
-
-  function handleDeleteAccount() {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed."
-    );
-    if (confirmed) {
-      logout();
-      setLocation("/");
-    }
-  }
+  function handleDeleteAccount() { setLocation('/account/delete'); }
 
   async function handleExportData() {
     setIsExporting(true);
     try {
-      const exportToken = getAuthToken();
-      const response = await fetch("/api/account/export", {
-        credentials: "include",
-        headers: exportToken ? { Authorization: `Bearer ${exportToken}` } : {},
-      });
-      if (!response.ok) throw new Error("Export failed");
-      
-      const blob = await response.blob();
+      // apiDownload fences both response headers and body consumption to the
+      // initiating session generation. An identity switch rejects the result.
+      const { blob } = await apiDownload("/api/account/export");
+      if (!mounted.current) return;
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -190,13 +176,17 @@ export default function Settings() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       
-      setMessage("Your data has been exported successfully!");
-      setTimeout(() => setMessage(""), 3000);
+      if (mounted.current) {
+        setMessage("Your data has been exported successfully!");
+        setTimeout(() => { if (mounted.current) setMessage(""); }, 3000);
+      }
     } catch (error) {
-      setMessage("Export failed. Please try again.");
-      setTimeout(() => setMessage(""), 3000);
+      if (mounted.current) {
+        setMessage("Export failed. Please try again.");
+        setTimeout(() => { if (mounted.current) setMessage(""); }, 3000);
+      }
     } finally {
-      setIsExporting(false);
+      if (mounted.current) setIsExporting(false);
     }
   }
 
@@ -235,6 +225,7 @@ export default function Settings() {
       <div data-testid="page-settings" className="min-h-screen v28-paper-bg">
         <div className="content-wrapper py-8">
           <div className="max-w-xl mx-auto">
+            <ToolDraftStatus scope="Settings" />
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20">
                 <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
@@ -510,7 +501,7 @@ export default function Settings() {
               </div>
               
               <p className="text-body-sm mb-4">
-                Your data belongs to you. Download a complete copy of all your wellness data, journal entries, mood logs, and chat history.
+                Download the reviewed account records and saved AI conversation context available through this export. Some platform records are outside its current scope.
               </p>
 
               <button
@@ -537,7 +528,7 @@ export default function Settings() {
                 <div className="flex items-start gap-2">
                   <FileText className="w-4 h-4 text-[var(--teal-500)] mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <p className="text-caption">
-                    Your export includes: profile info, mood entries, journal entries, and AI chat history in JSON format.
+                    Download reviewed account records and conversation context as JSON. The file explains which data is included and which stores remain outside its scope.
                   </p>
                 </div>
               </div>
@@ -552,9 +543,10 @@ export default function Settings() {
               </div>
 
               <p className="text-body-sm mb-4">
-                Lumi can gently remember a few preferences (greeting tone, pacing, last visit) so welcome-back messages feel less repetitive. Memory is opt-in, editable, and never stores feelings, vulnerabilities, or crisis history.
+                Optional Lumi preferences cover greeting tone, pacing, and interface choices. They are separate from saved AI conversation messages, summaries, and conversation profiles.
               </p>
 
+              <ConversationControls />
               <MemorySettingsPanel />
 
               <div className="mt-6">
@@ -589,12 +581,12 @@ export default function Settings() {
                   className="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl border-2 border-[var(--glp-blossom)]/55 bg-[var(--glp-ivory)] hover:bg-[var(--glp-blossom)]/20 hover:border-[var(--glp-blossom)] transition text-[var(--glp-deep-teal)] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)] focus-visible:ring-offset-2"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
-                  Delete Account
+                  Request Account Deletion
                 </button>
               </div>
 
               <p className="text-caption mt-4 text-center">
-                Deleting your account is permanent and cannot be undone
+                Submit, review, or cancel a saved account deletion request
               </p>
             </section>
             </>

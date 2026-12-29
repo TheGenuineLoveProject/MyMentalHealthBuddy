@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import { createSession, verifySessionToken, sessionError } from "../services/sessionBoundary.mjs";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
@@ -13,43 +13,37 @@ function getBearerToken(req) {
   return auth.slice("Bearer ".length).trim();
 }
 
-export function signUserToken(user) {
-  return jwt.sign(
-    {
-      id: user.id,
-      email: user.email,
-      role: user.role || "user"
-    },
-    JWT_SECRET,
-    { expiresIn: process.env.JWT_ACCESS_EXPIRES || "15m" }
-  );
+export async function signUserToken(user) {
+  return (await createSession({ userId: user.id })).token;
 }
 
-export function optionalAuth(req, _res, next) {
+export async function optionalAuth(req, res, next) {
   try {
     const token = getBearerToken(req);
     if (!token) return next();
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = await verifySessionToken(token);
     req.user = decoded;
     req.dbUserId = decoded.id;
     return next();
-  } catch {
-    return next();
+  } catch (error) {
+    return sessionError(res, error);
   }
 }
 
-export function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
   try {
     const token = getBearerToken(req);
     if (!token) {
       return res.status(401).json({ error: "Authentication required" });
     }
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = await verifySessionToken(token, {
+      allowExchangedAdmin: req.administratorSessionVerified === true,
+    });
     req.user = decoded;
     req.dbUserId = decoded.id;
     return next();
-  } catch {
-    return res.status(401).json({ error: "Invalid token" });
+  } catch (error) {
+    return sessionError(res, error);
   }
 }
 
@@ -79,20 +73,4 @@ export const authGuard = requireAuth;
 
 
 // ===== STRICT_JWT_CHECK =====
-export function requireAuthStrict(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Missing auth token" });
-  }
-
-  const token = authHeader.split(" ")[1];
-
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
-  } catch (err) {
-    return res.status(401).json({ error: "Invalid or expired token" });
-  }
-}
+export const requireAuthStrict = requireAuth;

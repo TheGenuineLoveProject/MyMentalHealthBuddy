@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { TrendingUp, Heart, Brain, Sparkles, Activity, ArrowUp, ArrowDown, Minus } from "lucide-react";
 
 const WELLNESS_FACTORS = [
@@ -33,11 +37,12 @@ const WELLNESS_FACTORS = [
 ];
 
 export default function WellnessScore({ moodData, journalCount, habitCompletion, meditationMinutes }) {
+  const useState = usePrivateFormState("WellnessScore", ["score","trend","breakdown"]);
   const [score, setScore] = useState(0);
   const [trend, setTrend] = useState("stable");
   const [breakdown, setBreakdown] = useState({});
 
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     const moodScore = moodData?.averageRating 
       ? (moodData.averageRating / 10) * 100 
       : 50;
@@ -66,7 +71,7 @@ export default function WellnessScore({ moodData, journalCount, habitCompletion,
 
     setScore(Math.round(totalScore));
 
-    const savedScore = typeof window !== "undefined" ? localStorage.getItem("last_wellness_score") : null;
+    const savedScore = typeof window !== "undefined" ? readAccountText("last_wellness_score") : null;
     if (savedScore) {
       const lastScore = parseInt(savedScore, 10);
       if (totalScore > lastScore + 5) {
@@ -77,8 +82,8 @@ export default function WellnessScore({ moodData, journalCount, habitCompletion,
         setTrend("stable");
       }
     }
-    try { if (typeof window !== "undefined") localStorage.setItem("last_wellness_score", Math.round(totalScore).toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
-  }, [moodData, journalCount, habitCompletion, meditationMinutes]);
+    await writeAccountText("last_wellness_score", Math.round(totalScore).toString());
+  })(); }, [moodData, journalCount, habitCompletion, meditationMinutes]);
 
   const getScoreColor = (s) => {
     if (s >= 80) return "from-emerald-400 to-teal-500";
@@ -99,7 +104,7 @@ export default function WellnessScore({ moodData, journalCount, habitCompletion,
   const TrendIcon = trend === "up" ? ArrowUp : trend === "down" ? ArrowDown : Minus;
   const trendColor = trend === "up" ? "text-emerald-500" : trend === "down" ? "text-red-500" : "text-[var(--text-muted)]";
 
-  return (
+  return (<> <ToolDraftStatus scope="WellnessScore" /> {(
     <div className="card-elevated p-8 relative overflow-hidden" data-testid="wellness-score">
       <div className={`absolute inset-0 bg-gradient-to-br ${getScoreColor(score)} opacity-5`} />
       <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-teal-400/10 to-cyan-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
@@ -189,5 +194,5 @@ export default function WellnessScore({ moodData, journalCount, habitCompletion,
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -1,0 +1,51 @@
+{
+  "assignmentId": "c9dc63c1-0b2f-422b-8e27-ef24c145e5f6",
+  "jobId": "combined-private-billing-browser:543",
+  "kind": "testing",
+  "name": "combined-private-billing-browser",
+  "screenshots": [
+    {
+      "description": "Grief Letter UI after successful save: green Saved status and “Letter saved” toast; exact whitespace preservation was additionally verified from the live input value before/after navigation.",
+      "id": "08jimm"
+    },
+    {
+      "description": "Meaning Map UI after successful save, with the statement visible and Saved state; persisted reopen comparison remains unrun.",
+      "id": "p4i14b"
+    },
+    {
+      "description": "Private History selected WeeklyReflectionTool answers document; supports the account-owned saved-record verification.",
+      "id": "4ptwyz"
+    },
+    {
+      "description": "Synthetic B’s Private History empty state after A had saved records, supporting UI-level cross-account isolation.",
+      "id": "7ezy0j"
+    },
+    {
+      "description": "Guest navigation ended at the signed-out login shell rather than displaying private-history records.",
+      "id": "ybbth9"
+    },
+    {
+      "description": "Requested /admin/login route shows the app not-found state and no secret-exchange form.",
+      "id": "dlt7dy"
+    },
+    {
+      "description": "At 320px, billing subscription table is horizontally shifted after successful Shift+ArrowRight keyboard movement.",
+      "id": "8ojeh0"
+    },
+    {
+      "description": "At 375px, the focused subscription table remains at its leftmost horizontal position with columns clipped after the tested keyboard action.",
+      "id": "x2nw10"
+    },
+    {
+      "description": "Controlled billing 503 error state with Retry button visibly focused and outlined at the narrow viewport.",
+      "id": "k5504o"
+    },
+    {
+      "description": "Billing data recovered after Retry, showing the seeded plan/status rows.",
+      "id": "scxkk4"
+    }
+  ],
+  "status": "completed",
+  "text": "## Task60 isolated full-package test — partial run, with blockers\n\nTargeted only **http://127.0.0.1:6088**. No app files, configuration, or workflows were changed/restarted; no providers were used. The disposable PostgreSQL fixture remains running for parent cleanup. I registered synthetic A and B through the actual UI. A was promoted to `role='admin'` in the isolated fixture via psql and then logged in through the real UI.\n\n### Per-surface results\n\n| Surface / flow | Result | Evidence / limits |\n|---|---|---|\n| **Grief Letter** | **PASS — save/reopen exact value** | UI save showed “Letter saved.” After navigating away and returning, `textarea-letter` exactly matched the original body, including leading/trailing spaces, Unicode/emoji, blank line, tab, and newlines. |\n| **Meaning Map** | **PARTIAL — save PASS; reopen UNRUN** | Distinct Unicode/multiline Purpose and Statement values were entered and exact live input values checked; UI showed “Meaning map saved.” I did not reopen the saved map to compare exact persisted values. |\n| **Weekly Reflection** | **PASS — final save and account-history value verified** | Completed the five-step UI flow with the unique body in Q1; final UI showed “Saved” and “Reflection saved.” In Private History, `account:field:WeeklyReflectionTool/answers` held the exact Q1 text in JSON, including whitespace, Unicode, and tab. Q2–Q5 were left unanswered. |\n| **Account switching** | **PASS, UI-level isolation only** | Both synthetic accounts were registered via UI. After A saved records and signed out, B’s Private History showed no confirmed documents or A’s Task60 content. This is not a direct backend isolation audit. |\n| **Guest denial** | **PASS, UI-level** | After signing out, direct navigation to `/account/private-history` rendered `/login`; a 401 was logged and no history document was shown. |\n| **Legacy localStorage marker** | **UNRUN** | No dedicated legacy marker was seeded or captured at baseline. The app displayed its notice that shared legacy data is preserved/not imported; later key-name-only inspection found no key matching `legacy` or `marker` and nine `private-history:` keys. I did not inspect values or claim marker preservation. |\n| **Private-editor injected write failure / retained draft / explicit retry / no auto-submit** | **UNRUN** | I did not inject failures into the three private editors. Same-page delayed completion delivered after identity switch was also **UNRUN**. |\n| **Admin account login** | **PASS** | Synthetic A’s role was promoted in the fixture, then the actual login form created a new session; authenticated navigation showed Command Center. |\n| **Admin secret exchange at `/admin/login`** | **FAIL / blocked** | Direct browser navigation to the requested route rendered the app’s not-found page (“This path leads somewhere new”), with 404 resource errors and no exchange form. No exchange was attempted. Thus the requested second administrator login method was not verified. |\n| **Admin Billing data/retry** | **PASS after fixture seed; controlled UI failure/recovery PASS** | The initially empty fixture subscriptions table had only `id`, and billing showed unavailable/503. I added the expected metadata columns and three synthetic A-owned rows in the disposable DB only (following the seed shape in `scripts/security/capture-billing-restart.py`; I did **not** run its restart behavior). UI Retry then showed 3 subscriptions / 2 active. A browser-only one-shot 503 on the billing overview produced the unavailable state; Retry was keyboard-focused with a visible 2px outline and recovered to the seeded data. MRR and Churn remained “Unavailable” (no zero estimates substituted). This is UI evidence only, not a provider test. |\n| **Billing horizontal table scroll at 320 CSS px** | **PASS with Shift+ArrowRight** | Region metrics: `scrollWidth=600`, `clientWidth=260`, `tabIndex=0`. Plain ArrowRight did not move; Shift+ArrowRight moved `scrollLeft` from 0 to 40. |\n| **Billing horizontal table scroll at 375 CSS px** | **FAIL** | Region metrics: `scrollWidth=600`, `clientWidth=315`, `tabIndex=0`. With the region focused and reset to `scrollLeft=0`, Shift+ArrowRight left it at 0. Columns remained clipped. Repro: `/admin/billing` at 375×800 → focus “Recent subscriptions table, scroll horizontally” → Shift+ArrowRight → offset remains 0. At 320px the same keystroke moved the table. Source hint: `client/src/pages/admin/BillingViewer.jsx:202` declares the focusable `overflow-x-auto` region; the browser result, not source, is the failure evidence. |\n| **Screen reader / native zoom / physical device** | **UNRUN** | Not available in this browser run. |\n\n### Highest-risk findings\n\n1. **375px Billing table keyboard scrolling fails** while it works at 320px with Shift+ArrowRight. The focused region remains at `scrollLeft=0` despite horizontal overflow, leaving columns inaccessible through the tested keyboard path.\n2. **`/admin/login` does not expose the requested synthetic exchange UI**; it renders not-found, so the second admin-authentication method and the requested two-method billing comparison remain untested.\n\nOther verification gaps are explicitly listed above; this is not a whole-app pass. No workflow restart was requested or performed.",
+  "verdict": "failure"
+}

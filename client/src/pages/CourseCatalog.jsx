@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { BookOpen, Clock, Star, Search, Lock, ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
@@ -13,6 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 const ENROLLMENT_KEY = "glp-course-enrollments";
 
 export default function CourseCatalog() {
+  const useState = usePrivateFormState("CourseCatalog", ["searchQuery","activeFilter","enrollments"]);
   const { user } = useAuth();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
@@ -21,7 +26,7 @@ export default function CourseCatalog() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(ENROLLMENT_KEY);
+      const saved = readAccountText(ENROLLMENT_KEY);
       if (saved) setEnrollments(JSON.parse(saved));
     } catch {}
   }, []);
@@ -46,14 +51,14 @@ export default function CourseCatalog() {
     }
   });
 
-  const handleEnroll = (courseId, courseTitle) => {
+  const handleEnroll = async (courseId, courseTitle) => {
     if (enrollments.includes(courseId)) return;
     
     const updatedEnrollments = [...enrollments, courseId];
     setEnrollments(updatedEnrollments);
     try {
-      localStorage.setItem(ENROLLMENT_KEY, JSON.stringify(updatedEnrollments));
-    } catch {}
+      await writeAccountText(ENROLLMENT_KEY, JSON.stringify(updatedEnrollments));
+    } catch (error) { throw error; }
 
     if (user) {
       enrollMutation.mutate(courseId);
@@ -154,7 +159,7 @@ export default function CourseCatalog() {
     return matchesSearch && matchesFilter;
   });
 
-  return (
+  return (<> <ToolDraftStatus scope="CourseCatalog" /> {(
     <div className="min-h-screen bg-background">
       <SEO
         title="Course Catalog — The Genuine Love Project"
@@ -298,8 +303,7 @@ export default function CourseCatalog() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1 text-sm" style={{ color: '#5a5550' }}>
-                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                    {course.rating}
+                    Self-guided course
                   </div>
                   <div className="flex gap-2">
                     {isEnrolled(course.id) ? (
@@ -315,7 +319,7 @@ export default function CourseCatalog() {
                           color: '#1a1917',
                           border: '1px solid #c8d9c8',
                         }}
-                        onClick={() => handleEnroll(course.id, course.title)}
+                        onClick={accountAction(() => handleEnroll(course.id, course.title))}
                         disabled={enrollMutation.isPending}
                         data-testid={`button-enroll-${course.id}`}
                       >
@@ -388,5 +392,5 @@ export default function CourseCatalog() {
 
       <SafetyFooter />
     </div>
-  );
+  )} </>);
 }

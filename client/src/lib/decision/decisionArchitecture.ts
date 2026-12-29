@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface DecisionOption {
   id: string;
   label: string;
@@ -108,9 +111,10 @@ export function createDecisionFrame(question: string): DecisionFrame {
   };
 }
 
-export function saveDecisionFrame(frame: DecisionFrame): void {
+export async function saveDecisionFrame(frame: DecisionFrame) {
   const key = "glp_decision_frames";
-  const existing: DecisionFrame[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  frame = retainAccountEntry(key, frame);
+  const existing: DecisionFrame[] = readAccountDocument(key, []);
   const idx = existing.findIndex(f => f.id === frame.id);
   const updated = { ...frame, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -118,17 +122,17 @@ export function saveDecisionFrame(frame: DecisionFrame): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 25))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(frame, await writeAccountDocument(key, existing));
 }
 
 export function getDecisionFrames(): DecisionFrame[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_decision_frames") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_decision_frames", []);
 }
 
-export function deleteDecisionFrame(id: string): void {
+export async function deleteDecisionFrame(id: string) {
   const key = "glp_decision_frames";
-  const existing: DecisionFrame[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(f => f.id !== id)));
+  const existing: DecisionFrame[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(f => f.id !== id));
 }
 
 export function getRandomPremortemPrompt(): string {

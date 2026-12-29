@@ -31,7 +31,9 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
           content: m.content,
         })),
       });
-      return response.json();
+      // apiRequest already parsed the JSON, including quota replies.
+      const data = response as unknown as { reply?: string; response?: { reply?: string } };
+      return data.response ?? data;
     },
     onSuccess: (data) => {
       if (data.reply) {

@@ -9,31 +9,22 @@
  * breaking the gate. Read is SSR-safe (returns false when window is absent).
  */
 
+import { readAccountDocument, writeAccountDocument, removeAccountDocument } from "./accountDocument";
 const FIRST_CHECKIN_KEY = "mmhb:first_checkin_completed:v1";
 
 export function hasCompletedFirstCheckin(): boolean {
   try {
     if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(FIRST_CHECKIN_KEY) === "true";
+    return readAccountDocument<boolean>(FIRST_CHECKIN_KEY, false) === true;
   } catch {
     return false;
   }
 }
 
-export function markFirstCheckinComplete(): void {
-  try {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(FIRST_CHECKIN_KEY, "true");
-  } catch {
-    /* localStorage disabled — gate stays closed, user can re-attempt */
-  }
+export async function markFirstCheckinComplete(): Promise<void> {
+  await writeAccountDocument(FIRST_CHECKIN_KEY, true);
 }
 
-export function clearFirstCheckinFlag(): void {
-  try {
-    if (typeof window === "undefined") return;
-    window.localStorage.removeItem(FIRST_CHECKIN_KEY);
-  } catch {
-    /* no-op */
-  }
+export async function clearFirstCheckinFlag(): Promise<void> {
+  await removeAccountDocument(FIRST_CHECKIN_KEY);
 }

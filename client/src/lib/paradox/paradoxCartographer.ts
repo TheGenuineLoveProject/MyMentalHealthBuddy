@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface ParadoxAxis {
   id: string;
   label: string;
@@ -103,9 +106,10 @@ export function getRandomThirdHorizonPrompt(): string {
   return THIRD_HORIZON_PROMPTS[Math.floor(Math.random() * THIRD_HORIZON_PROMPTS.length)];
 }
 
-export function saveParadoxSession(session: ParadoxSession): void {
+export async function saveParadoxSession(session: ParadoxSession) {
   const key = "glp_paradox_maps";
-  const existing: ParadoxSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  session = retainAccountEntry(key, session);
+  const existing: ParadoxSession[] = readAccountDocument(key, []);
   const idx = existing.findIndex(s => s.id === session.id);
   const updated = { ...session, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -113,15 +117,15 @@ export function saveParadoxSession(session: ParadoxSession): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 25))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(session, await writeAccountDocument(key, existing));
 }
 
 export function getParadoxSessions(): ParadoxSession[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_paradox_maps") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_paradox_maps", []);
 }
 
-export function deleteParadoxSession(id: string): void {
+export async function deleteParadoxSession(id: string) {
   const key = "glp_paradox_maps";
-  const existing: ParadoxSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(s => s.id !== id)));
+  const existing: ParadoxSession[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(s => s.id !== id));
 }

@@ -3,6 +3,7 @@ import { ArrowLeft, Heart, Shield, Leaf, Waves, Brain, Sparkles, ChevronRight, P
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { useSEO } from "../hooks/useSEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
+import "../styles/mobile-utility-controls.css";
 
 const RECOVERY_AREAS = [
   {
@@ -148,7 +149,7 @@ export default function RecoveryPage() {
   
   return (
     <WellnessPageShell>
-      <div className="min-h-screen bg-gradient-to-b from-cream-50 to-white dark:from-slate-900 dark:to-slate-800">
+      <div data-recovery-resources="" className="min-h-screen bg-gradient-to-b from-cream-50 to-white dark:from-slate-900 dark:to-slate-800">
         <div className="max-w-5xl mx-auto px-4 py-8">
           <Link href="/dashboard">
             <span className="inline-flex items-center gap-2 text-sage-600 dark:text-sage-400 hover:text-sage-700 dark:hover:text-sage-300 mb-6 cursor-pointer" data-testid="back-link">
@@ -235,11 +236,9 @@ export default function RecoveryPage() {
               Even when it doesn't feel like it, every small step matters. 
               Your presence here is an act of courage.
             </p>
-            <Link href="/crisis">
-              <button className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-sage-700 dark:text-sage-300 rounded-xl font-medium hover:shadow-md transition-all" data-testid="crisis-link">
+            <Link href="/crisis" className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-sage-700 dark:text-sage-300 rounded-xl font-medium hover:shadow-md transition-all" data-testid="crisis-link">
                 <Phone className="w-4 h-4" />
                 Access Crisis Support
-              </button>
             </Link>
           </div>
           

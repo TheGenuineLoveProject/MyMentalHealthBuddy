@@ -20,6 +20,7 @@
  *   - prefers-reduced-motion: slide-down replaced with instant appearance
  */
 import { useEffect, useState } from "react";
+import { readAccountText } from "@/lib/accountDocument";
 import { Link, useLocation } from "wouter";
 import { Heart, X, ArrowRight } from "lucide-react";
 
@@ -54,7 +55,7 @@ export default function WelcomeBackBanner() {
     // v5.6 V16: if the cross-session ReturnLoop will fire (visit count >= 2),
     // suppress this within-session banner so the two never stack.
     try {
-      const count = parseInt(window.localStorage.getItem(VISIT_COUNT_KEY) || "0", 10) || 0;
+      const count = parseInt(readAccountText(VISIT_COUNT_KEY) || "0", 10) || 0;
       if (count >= 2) return;
     } catch { /* noop */ }
 

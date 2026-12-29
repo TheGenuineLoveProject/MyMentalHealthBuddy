@@ -122,7 +122,7 @@ export function createWebSiteSchema() {
     "@type": "WebSite",
     name: SITE_NAME,
     url: BASE_URL || "https://mymentalhealthbuddy.com",
-    description: "AI-powered mental wellness platform for self-love, healing, and emotional growth",
+    description: "MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.",
     potentialAction: {
       "@type": "SearchAction",
       target: {

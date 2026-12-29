@@ -1,0 +1,147 @@
+{
+  "scope": "Disposable full server; synthetic accounts; controlled provider substitutes; status evidence, not production acceptance",
+  "firstProcess": [
+    {
+      "method": "POST",
+      "path": "/api/admin/verify-token",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/verify-session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/browser-health",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/refresh",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/browser-health",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/browser-health",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/overview",
+      "status": 403
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/verify-session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/browser-health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/dashboard-stats",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/overview",
+      "status": 500
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/subscriptions",
+      "status": 500
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/plan-distribution",
+      "status": 500
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/health-deep/export",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/verify-session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/browser-health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/dashboard-stats",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/overview",
+      "status": 500
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/subscriptions",
+      "status": 500
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/billing/plan-distribution",
+      "status": 500
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/health-deep/export",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/browser-health",
+      "status": 403
+    },
+    {
+      "method": "POST",
+      "path": "/api/journal",
+      "status": 200
+    }
+  ],
+  "secondProcess": [
+    {
+      "method": "GET",
+      "path": "/api/journal",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    }
+  ]
+}

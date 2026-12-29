@@ -57,7 +57,7 @@ const GROUNDING_STEPS = [
 ];
 
 const CRISIS_RESOURCES = [
-  { name: "National Suicide Prevention Lifeline", number: "988", available: "24/7" },
+  { name: "988 Suicide & Crisis Lifeline", number: "988", available: "24/7" },
   { name: "Crisis Text Line", number: "Text HOME to 741741", available: "24/7" },
   { name: "SAMHSA Helpline", number: "1-800-662-4357", available: "24/7" },
 ];

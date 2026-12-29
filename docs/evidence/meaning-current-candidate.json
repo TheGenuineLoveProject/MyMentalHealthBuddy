@@ -1,0 +1,19 @@
+{
+  "head": "1fa4ff434f8cf9a2a637294241fafe4095f9506f",
+  "fingerprint": "caa5ebde610158f1458e8c994beb7a962f9c51f553efcf8b57d61f17b190185c",
+  "files": 5223,
+  "scope": "sorted tracked + nonignored untracked files excluding docs/, attached_assets/, .local/, .agents/; SHA256(path NUL contents NUL)",
+  "installation": "Reused prior genuine-clean-install snapshot dependencies; not a new installation this turn. Final frontend and full package rebuilt; npm test and 5 equality tests exit0.",
+  "fixture": "/tmp/mmhb-full-7NiNCT",
+  "environment": "Node24.13.0 PostgreSQL16.10; automated Linux Chrome140",
+  "cleanup": {
+    "ports_closed": {
+      "6088": true,
+      "51781": true
+    },
+    "postgres_stopped": true,
+    "shutdown_exit": 0,
+    "restart_exit": 0,
+    "receipt": "database_stopped=true"
+  }
+}

@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useEffect } from "react";
 import {
   KNOWLEDGE_CATEGORIES,
   EDGE_TYPES,
@@ -18,6 +21,7 @@ import { Share2, Plus, Trash2, Link, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function KnowledgeWeaveMap() {
+  const useState = usePrivateFormState("KnowledgeWeaveMap", ["weaves","activeWeave","newFocus","nodeTitle","nodeCategory","nodeSummary","edgeFrom","edgeTo","edgeType","integrationPrompt"]);
   const { toast } = useToast();
   const [weaves, setWeaves] = useState<KnowledgeWeave[]>([]);
   const [activeWeave, setActiveWeave] = useState<KnowledgeWeave | null>(null);
@@ -34,44 +38,44 @@ export default function KnowledgeWeaveMap() {
     setWeaves(getKnowledgeWeaves());
   }, []);
 
-  function handleCreateWeave() {
+  async function handleCreateWeave() {
     if (!newFocus.trim()) return;
     const weave = createKnowledgeWeave(newFocus);
-    saveKnowledgeWeave(weave);
     setActiveWeave(weave);
+    await saveKnowledgeWeave(weave);
     setWeaves(getKnowledgeWeaves());
     setNewFocus("");
   }
 
-  function handleAddNode() {
+  async function handleAddNode() {
     if (!activeWeave || !nodeTitle.trim()) return;
     const node = createWeaveNode(nodeTitle, nodeCategory, nodeSummary);
     const updated = { ...activeWeave, nodes: [...activeWeave.nodes, node] };
-    saveKnowledgeWeave(updated);
     setActiveWeave(updated);
+    await saveKnowledgeWeave(updated);
     setNodeTitle("");
     setNodeSummary("");
   }
 
-  function handleAddEdge() {
+  async function handleAddEdge() {
     if (!activeWeave || !edgeFrom || !edgeTo || edgeFrom === edgeTo) return;
     const edge = createWeaveEdge(edgeFrom, edgeTo, edgeType);
     const updated = { ...activeWeave, edges: [...activeWeave.edges, edge] };
-    saveKnowledgeWeave(updated);
     setActiveWeave(updated);
+    await saveKnowledgeWeave(updated);
     setEdgeFrom("");
     setEdgeTo("");
   }
 
-  function handleDeleteNode(nodeId: string) {
+  async function handleDeleteNode(nodeId: string) {
     if (!activeWeave) return;
     const updated = {
       ...activeWeave,
       nodes: activeWeave.nodes.filter(n => n.id !== nodeId),
       edges: activeWeave.edges.filter(e => e.from !== nodeId && e.to !== nodeId)
     };
-    saveKnowledgeWeave(updated);
     setActiveWeave(updated);
+    await saveKnowledgeWeave(updated);
   }
 
   if (activeWeave) {
@@ -79,7 +83,7 @@ export default function KnowledgeWeaveMap() {
     const categoryColor = (catId: string) => 
       KNOWLEDGE_CATEGORIES.find(c => c.id === catId)?.color || "var(--glp-gray-400)";
 
-    return (
+    return (<> <ToolDraftStatus scope="KnowledgeWeaveMap" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -129,7 +133,7 @@ export default function KnowledgeWeaveMap() {
               data-testid="input-node-summary"
             />
             <button
-              onClick={handleAddNode}
+              onClick={accountAction(handleAddNode)}
               disabled={!nodeTitle.trim()}
               className="rounded-lg bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 text-sm disabled:opacity-40"
               data-testid="button-add-concept"
@@ -173,7 +177,7 @@ export default function KnowledgeWeaveMap() {
               ))}
             </select>
             <button
-              onClick={handleAddEdge}
+              onClick={accountAction(handleAddEdge)}
               disabled={!edgeFrom || !edgeTo || edgeFrom === edgeTo}
               className="rounded-lg bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 text-sm disabled:opacity-40"
               data-testid="button-add-edge"
@@ -199,7 +203,7 @@ export default function KnowledgeWeaveMap() {
                 >
                   <span className="text-sm">{node.title}</span>
                   <button
-                    onClick={() => handleDeleteNode(node.id)}
+                    onClick={accountAction(() => handleDeleteNode(node.id))}
                     className="p-1 rounded hover:bg-white/10"
                     data-testid={`button-delete-node-${node.id}`}
                   >
@@ -241,10 +245,10 @@ export default function KnowledgeWeaveMap() {
           <p className="text-sm italic">{integrationPrompt}</p>
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="KnowledgeWeaveMap" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Share2 className="h-5 w-5 text-cyan-400" />
@@ -265,7 +269,7 @@ export default function KnowledgeWeaveMap() {
           data-testid="input-weave-focus"
         />
         <button
-          onClick={handleCreateWeave}
+          onClick={accountAction(handleCreateWeave)}
           disabled={!newFocus.trim()}
           className="rounded-lg bg-cyan-500/20 border border-cyan-500/30 px-4 py-2 disabled:opacity-40"
           data-testid="button-create-weave"
@@ -291,7 +295,7 @@ export default function KnowledgeWeaveMap() {
                 <p className="text-xs opacity-50">{weave.nodes.length} concepts</p>
               </button>
               <button
-                onClick={() => { deleteKnowledgeWeave(weave.id); setWeaves(getKnowledgeWeaves()); }}
+                onClick={accountAction(async () => { if (!window.confirm("Delete this full knowledge weave?")) return; await deleteKnowledgeWeave(weave.id); setWeaves(getKnowledgeWeaves()); })}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${weave.id}`}
               >
@@ -302,5 +306,5 @@ export default function KnowledgeWeaveMap() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

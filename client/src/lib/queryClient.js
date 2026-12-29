@@ -1,17 +1,19 @@
 import { QueryClient } from "@tanstack/react-query";
+import { isExtendedAdministratorOperation } from "../../../shared/administratorPaths.mjs";
+import { readSessionItem, sessionGeneration, advanceSessionGeneration } from "./browserSession";
 
 const TOKEN_KEY = "mmhb_token";
 const CONSENT_STORAGE_KEY = "glp_age_confirmed";
 
 function getToken() {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") {
+  if (typeof window === "undefined") {
     return null;
   }
-  return localStorage.getItem(TOKEN_KEY);
+  return readSessionItem(TOKEN_KEY);
 }
 
 function getAdminSessionToken() {
-  if (typeof window === "undefined" || typeof sessionStorage === "undefined") {
+  if (typeof window === "undefined") {
     return null;
   }
   try {
@@ -22,10 +24,10 @@ function getAdminSessionToken() {
 }
 
 function hasAgeConsent() {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") {
+  if (typeof window === "undefined") {
     return false;
   }
-  return localStorage.getItem(CONSENT_STORAGE_KEY) === "true";
+  try { return localStorage.getItem(CONSENT_STORAGE_KEY) === "true"; } catch { return false; }
 }
 
 async function throwIfResNotOk(res) {
@@ -44,7 +46,7 @@ async function throwIfResNotOk(res) {
   }
 }
 
-export function getRequestHeaders(url) {
+export function getRequestHeaders(url, method = "GET") {
   const token = getToken();
   const headers = {};
   
@@ -61,7 +63,7 @@ export function getRequestHeaders(url) {
       const parsed = new URL(url, window.location.origin);
       const path = parsed.pathname;
       if (parsed.origin === window.location.origin &&
-          (path === "/api/admin" || path.startsWith("/api/admin/"))) {
+          (path === "/api/system" || path === "/api/admin" || path.startsWith("/api/admin/") || isExtendedAdministratorOperation(path, method))) {
         const session = getAdminSessionToken();
         if (session) {
           headers["x-admin-session"] = session;
@@ -82,14 +84,21 @@ export function getRequestHeaders(url) {
 
 // The deadline includes consuming the response body, not just receiving headers.
 async function requestWithDeadline(url, init, consume, { timeoutMs = 30000 } = {}) {
+  const generation = sessionGeneration();
   const controller = new AbortController();
   let timeout;
   try {
     return await Promise.race([
       (async () => {
         const res = await fetch(url, { ...init, credentials: "include", signal: controller.signal });
-        await throwIfResNotOk(res);
-        return consume(res);
+        // Chat quotas carry a displayable reply. Keep all other HTTP errors
+        // and the account-generation check on their usual paths.
+        const chatLimit = url === "/api/ai/chat" && [402, 429].includes(res.status);
+        if (!chatLimit) await throwIfResNotOk(res);
+        const result = await consume(res);
+        if (chatLimit && typeof result?.reply !== "string") throw new Error("Chat unavailable. Please try again.");
+        if (generation !== sessionGeneration()) throw new Error("The account session changed. Reload your saved history before continuing.");
+        return result;
       })(),
       new Promise((_, reject) => {
         timeout = setTimeout(() => {
@@ -113,7 +122,7 @@ async function readJson(res) {
 export async function apiRequest(method, url, data, options) {
   return requestWithDeadline(url, {
     method,
-    headers: { ...getRequestHeaders(url), "Content-Type": "application/json" },
+    headers: { ...getRequestHeaders(url, method), "Content-Type": "application/json" },
     body: data ? JSON.stringify(data) : undefined,
   }, readJson, options);
 }
@@ -153,7 +162,13 @@ export const queryClient = new QueryClient({
           return undefined;
         }
         
-        return JSON.parse(text);
+        const payload = JSON.parse(text);
+        if (url === "/api/mood" || url === "/api/moods") {
+          if (Array.isArray(payload)) return payload;
+          if (payload?.ok === true && Array.isArray(payload.data)) return payload.data;
+          throw new Error("Unexpected mood history response.");
+        }
+        return payload;
       },
       staleTime: 1000 * 60 * 5,
       retry: (failureCount, error) => {
@@ -165,6 +180,22 @@ export const queryClient = new QueryClient({
     },
     mutations: {
       retry: false,
+      // Never silently queue private writes until connectivity returns.
+      // Let fetch fail now so the editor can retain text and explain retry.
+      networkMode: "always",
     },
   },
 });
+
+export function clearPrivateQueries(client = queryClient) {
+  advanceSessionGeneration();
+  void client.cancelQueries();
+  client.clear();
+}
+
+export function invalidateMoodQueries(client = queryClient) {
+  return Promise.allSettled([
+    "/api/mood", "/api/moods", "/api/mood/stats",
+    "/api/dashboard", "/api/analytics",
+  ].map(url => client.invalidateQueries({ queryKey: [url] })));
+}

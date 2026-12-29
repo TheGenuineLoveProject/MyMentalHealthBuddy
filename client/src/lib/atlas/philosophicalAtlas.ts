@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface WisdomTradition {
   id: string;
   name: string;
@@ -226,25 +229,26 @@ export function getDailyTradition(): WisdomTradition {
   return WISDOM_TRADITIONS[dayOfYear % WISDOM_TRADITIONS.length];
 }
 
-export function saveAtlasPath(path: AtlasPath): void {
+export async function saveAtlasPath(path: AtlasPath) {
   const key = "glp_atlas_paths";
-  const existing: AtlasPath[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  path = retainAccountEntry(key, path);
+  const existing: AtlasPath[] = readAccountDocument(key, []);
   const idx = existing.findIndex(p => p.id === path.id);
   if (idx >= 0) {
     existing[idx] = path;
   } else {
     existing.unshift(path);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 50))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(path, await writeAccountDocument(key, existing));
 }
 
 export function getAtlasPaths(): AtlasPath[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_atlas_paths") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_atlas_paths", []);
 }
 
 export function createAtlasPath(traditionId: string): AtlasPath {
   return {
-    id: `path_${Date.now()}`,
+    id: crypto.randomUUID(),
     traditionId,
     startedAt: new Date().toISOString(),
     progress: [],

@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEntryIdentity } from "@/hooks/useEntryIdentity";
+import { useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Heart, BookOpen, Star, Sparkles, Check } from 'lucide-react';
 
 const SELF_COMPASSION_EXERCISES = [
@@ -76,22 +80,20 @@ const DAILY_AFFIRMATIONS = [
 ];
 
 export default function SelfCompassion() {
+  const identity = useEntryIdentity("SelfCompassion");
+  const useState = usePrivateFormState("SelfCompassion", [null,"activeExercise","currentStep","letterContent","todayAffirmation",null]);
+  const history = usePrivateHistory("self-compassion:practice");
+  const [error, setError] = useState("");
   const [activeExercise, setActiveExercise] = useState(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [letterContent, setLetterContent] = useState("");
-  const [savedLetters, setSavedLetters] = useState([]);
+  const savedLetters = history.value?.letters || [];
   const [todayAffirmation, setTodayAffirmation] = useState("");
-  const [practiceCount, setPracticeCount] = useState(0);
+  const practiceCount = history.value?.count || 0;
   const [saved, setSaved] = useState(false);
+  useUnsavedPrivateWarning(Boolean(letterContent) && !saved);
 
   useEffect(() => {
-    const saved = localStorage.getItem("self_compassion_data");
-    if (saved) {
-      const data = JSON.parse(saved);
-      setSavedLetters(data.letters || []);
-      setPracticeCount(data.count || 0);
-    }
-    
     const dayIndex = Math.floor(Date.now() / 86400000) % DAILY_AFFIRMATIONS.length;
     setTodayAffirmation(DAILY_AFFIRMATIONS[dayIndex]);
   }, []);
@@ -134,36 +136,40 @@ export default function SelfCompassion() {
     return "";
   };
 
-  const completeExercise = () => {
-    const newCount = practiceCount + 1;
-    setPracticeCount(newCount);
+  const completeExercise = async () => {
+    const completions = history.value?.completions || [];
+    const alreadyConfirmed = completions.some(item => item.id === identity.id);
+    const newCount = practiceCount + (alreadyConfirmed ? 0 : 1);
     
     const data = {
+      ...(history.value || {}),
       letters: savedLetters,
       count: newCount,
+      completions: alreadyConfirmed ? completions : [...completions, {id: identity.id, exercise: activeExercise?.id, createdAt: identity.createdAt}],
     };
     
     if (activeExercise?.id === "compassionate-letter" && letterContent.trim()) {
-      const newLetters = [...savedLetters, { content: letterContent, date: new Date().toISOString() }].slice(-10);
+      const newLetters = [...savedLetters.filter(item => item.id !== identity.id), { id: identity.id, content: letterContent, date: identity.createdAt }];
       data.letters = newLetters;
-      setSavedLetters(newLetters);
     }
     
-    try { localStorage.setItem("self_compassion_data", JSON.stringify(data)); } catch (err) { console.warn("[storage-safe-write]", err); }
-    setSaved(true);
+    try { await history.save(data); setError(""); }
+    catch (err) { setError(err.message); return; }
+    if (!identity.isCurrent({activeExercise, letterContent})) return;
+    identity.renew(); setSaved(true); setActiveExercise(null);
     setTimeout(() => {
       setSaved(false);
-      setActiveExercise(null);
     }, 2000);
   };
 
   const content = getCurrentContent();
 
-  return (
+  return (<> <ToolDraftStatus scope="SelfCompassion" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="self-compassion">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-rose-400/10 to-pink-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center shadow-lg">
@@ -299,5 +305,5 @@ export default function SelfCompassion() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

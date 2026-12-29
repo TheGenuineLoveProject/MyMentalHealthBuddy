@@ -1,0 +1,357 @@
+{
+  "scope": "synthetic full-package billing restart",
+  "checks": [
+    {
+      "method": "account",
+      "endpoint": "overview",
+      "pass": true,
+      "report_timestamps": [
+        "2026-10-09T15:51:14.688Z",
+        "2026-10-09T15:51:16.419Z"
+      ]
+    },
+    {
+      "method": "account",
+      "endpoint": "subscriptions",
+      "pass": true,
+      "report_timestamps": null
+    },
+    {
+      "method": "account",
+      "endpoint": "plan-distribution",
+      "pass": true,
+      "report_timestamps": null
+    },
+    {
+      "method": "exchange",
+      "endpoint": "overview",
+      "pass": true,
+      "report_timestamps": [
+        "2026-10-09T15:51:14.731Z",
+        "2026-10-09T15:51:16.450Z"
+      ]
+    },
+    {
+      "method": "exchange",
+      "endpoint": "subscriptions",
+      "pass": true,
+      "report_timestamps": null
+    },
+    {
+      "method": "exchange",
+      "endpoint": "plan-distribution",
+      "pass": true,
+      "report_timestamps": null
+    }
+  ],
+  "actual_login_statuses": {
+    "account": 200,
+    "exchange": 200
+  },
+  "before": {
+    "account": {
+      "overview": {
+        "ok": true,
+        "data": {
+          "totalSubscriptions": 3,
+          "activeSubscriptions": 2,
+          "mrr": null,
+          "churnRate": null,
+          "financialMetricsStatus": "unavailable",
+          "updatedAt": "2026-10-09T15:51:14.688Z"
+        }
+      },
+      "subscriptions": {
+        "ok": true,
+        "data": {
+          "subscriptions": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "active",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "plus",
+              "status": "trialing",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "canceled",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            }
+          ]
+        }
+      },
+      "plan-distribution": {
+        "ok": true,
+        "data": {
+          "distribution": [
+            {
+              "tier": "plus",
+              "status": "trialing",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "active",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "canceled",
+              "count": "1"
+            }
+          ]
+        }
+      }
+    },
+    "exchange": {
+      "overview": {
+        "ok": true,
+        "data": {
+          "totalSubscriptions": 3,
+          "activeSubscriptions": 2,
+          "mrr": null,
+          "churnRate": null,
+          "financialMetricsStatus": "unavailable",
+          "updatedAt": "2026-10-09T15:51:14.731Z"
+        }
+      },
+      "subscriptions": {
+        "ok": true,
+        "data": {
+          "subscriptions": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "active",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "plus",
+              "status": "trialing",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "canceled",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            }
+          ]
+        }
+      },
+      "plan-distribution": {
+        "ok": true,
+        "data": {
+          "distribution": [
+            {
+              "tier": "plus",
+              "status": "trialing",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "active",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "canceled",
+              "count": "1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "restart_observed": true,
+  "after": {
+    "account": {
+      "overview": {
+        "ok": true,
+        "data": {
+          "totalSubscriptions": 3,
+          "activeSubscriptions": 2,
+          "mrr": null,
+          "churnRate": null,
+          "financialMetricsStatus": "unavailable",
+          "updatedAt": "2026-10-09T15:51:16.419Z"
+        }
+      },
+      "subscriptions": {
+        "ok": true,
+        "data": {
+          "subscriptions": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "active",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "plus",
+              "status": "trialing",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "canceled",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            }
+          ]
+        }
+      },
+      "plan-distribution": {
+        "ok": true,
+        "data": {
+          "distribution": [
+            {
+              "tier": "plus",
+              "status": "trialing",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "active",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "canceled",
+              "count": "1"
+            }
+          ]
+        }
+      }
+    },
+    "exchange": {
+      "overview": {
+        "ok": true,
+        "data": {
+          "totalSubscriptions": 3,
+          "activeSubscriptions": 2,
+          "mrr": null,
+          "churnRate": null,
+          "financialMetricsStatus": "unavailable",
+          "updatedAt": "2026-10-09T15:51:16.450Z"
+        }
+      },
+      "subscriptions": {
+        "ok": true,
+        "data": {
+          "subscriptions": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "active",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "plus",
+              "status": "trialing",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            },
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "userId": "a807f412...",
+              "userEmail": "res***@***",
+              "tier": "starter",
+              "status": "canceled",
+              "currentPeriodStart": "2026-10-01 00:00:00+00",
+              "currentPeriodEnd": "2026-11-01 00:00:00+00",
+              "cancelAtPeriodEnd": false,
+              "createdAt": "2026-10-01 00:00:00+00"
+            }
+          ]
+        }
+      },
+      "plan-distribution": {
+        "ok": true,
+        "data": {
+          "distribution": [
+            {
+              "tier": "plus",
+              "status": "trialing",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "active",
+              "count": "1"
+            },
+            {
+              "tier": "starter",
+              "status": "canceled",
+              "count": "1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "result": "PASS"
+}

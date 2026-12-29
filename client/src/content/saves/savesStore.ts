@@ -1,38 +1,14 @@
-const KEY = "glp:saves:v1";
+import { privateHistoryRuntime } from "../../lib/privateHistoryClient";
 
-function read(): string[] {
-  try {
-    if (typeof window === 'undefined') return [];
-    return ((()=>{try{return JSON.parse(localStorage.getItem(KEY) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  } catch {
-    return [];
-  }
-}
-
-function write(v: string[]) {
-  try {
-    if (typeof window === 'undefined') return;
-    localStorage.setItem(KEY, JSON.stringify(v));
-  } catch {}
-}
-
-export function isSaved(routeKey: string): boolean {
-  return read().includes(routeKey);
-}
-
-export function toggleSave(routeKey: string) {
-  const v = read();
-  if (v.includes(routeKey)) write(v.filter((x) => x !== routeKey));
-  else write([routeKey, ...v].slice(0, 500));
-}
-
+const KIND = "content:saves:v1";
 export function listSaves(): string[] {
-  return read();
+  try { return privateHistoryRuntime().peek(KIND) ?? []; }
+  catch { return []; }
 }
-
-export function clearSaves() {
-  try {
-    if (typeof window === 'undefined') return;
-    localStorage.removeItem(KEY);
-  } catch {}
+export function isSaved(routeKey: string): boolean { return listSaves().includes(routeKey); }
+export async function toggleSave(routeKey: string) {
+  const client = privateHistoryRuntime();
+  const values = listSaves();
+  await client.write(KIND, values.includes(routeKey) ? values.filter(key => key !== routeKey) : [routeKey, ...values]);
 }
+export async function clearSaves() { return privateHistoryRuntime().remove(KIND); }

@@ -1,0 +1,31 @@
+{
+  "baseline": "980717bf2cf45facf266f2a3b948cfa66ae6d944",
+  "candidateFingerprint": "3effdceebea7a500d507ea81d08e72ab9ef8a0b6d8750ae0a65cbcba2d5bc6e6",
+  "definition": "SHA256 baseline + NUL, then sorted source/config delta paths + NUL + bytes + NUL; reports excluded",
+  "files": [
+    {
+      "path": ".replit",
+      "sha256": "b828c58eed956e7fb17e621793ffa3abe0baf756bbc4c35c1a8abde20b3b2976"
+    },
+    {
+      "path": "client/src/components/GratitudePrompt.jsx",
+      "sha256": "b55468c3e718abf7ea2c21642204e7802edafca349435fab0fa6237eeac7624f"
+    },
+    {
+      "path": "client/src/styles/mobile-utility-controls.css",
+      "sha256": "49cd7dfdc7ede0f1936f0c3a4a5b9c290ef6ef83d0fef96a67c69eef4fe2ac8a"
+    },
+    {
+      "path": "scripts/security/isolated-network-barrier.mjs",
+      "sha256": "890fdace156a81797eb9f4f453ecc1a7ccf91502b7397bb0966c48fd20f311c4"
+    },
+    {
+      "path": "scripts/security/probe-full-runtime.py",
+      "sha256": "d3cb367b0a6b0ff3c45ec7c36eea229800c15c5d4a9d489a769d43a90ddc071c"
+    },
+    {
+      "path": "scripts/security/qualify-full-runtime-isolated.sh",
+      "sha256": "b143ce9abfa0462149db2a091dffa3cf86b50a0f2070d045c8d8ed58e0923b57"
+    }
+  ]
+}

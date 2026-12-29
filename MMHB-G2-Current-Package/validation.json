@@ -1,0 +1,25 @@
+{
+  "scope": "Local synthetic tests of a current-package collector; not MMHB application acceptance",
+  "tests_run": 28,
+  "tests_passed": 28,
+  "tests_failed": 0,
+  "fixture": "Synthetic local Linux files; one case includes 953 generated package files and a synthetic 417-row source-manifest record",
+  "application_executed": false,
+  "database_used": false,
+  "real_replit_workspace_accessed": false,
+  "collector_sha256": "b7ae45ab966f386213f5eed029657275979e8dc5192d782cdee08b0a2fd79455",
+  "test_file_sha256": "579e3325ca6764067e684a8c1b2ce6b77f4eec3ab23f60dc083a35f115a2f0da",
+  "results_file": "local-test-results.txt",
+  "limits": [
+    "No recovered historical source/package provenance",
+    "No source-to-build linkage proved",
+    "No actual Replit execution in this session",
+    "No hostile-host attestation"
+  ],
+  "delivery_checks": {
+    "python_syntax": "PASS",
+    "shell_syntax": "PASS",
+    "inline_bytes_equal_collector": "PASS",
+    "wrong_workspace": "STOP_EXIT_2"
+  }
+}

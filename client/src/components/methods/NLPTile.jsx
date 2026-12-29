@@ -63,7 +63,7 @@ export default function NLPTile({
             className="font-semibold text-sm text-foreground"
             data-testid="text-nlp-title"
           >
-            Ethical NLP Patterns
+            Reflection Patterns
           </h3>
         </div>
         <p className="text-xs text-muted-foreground" data-testid="text-nlp-description">
@@ -95,7 +95,7 @@ export default function NLPTile({
             className="font-semibold text-foreground"
             data-testid="text-nlp-title"
           >
-            Ethical NLP Patterns
+            Reflection Patterns
           </h3>
           <p className="text-sm text-muted-foreground" data-testid="text-nlp-subtitle">
             Language-based self-awareness tools
@@ -104,13 +104,13 @@ export default function NLPTile({
       </div>
 
       <p className="text-sm mb-4 text-foreground" data-testid="text-nlp-body">
-        We use selected NLP techniques to help you notice and shift language
-        patterns—always transparently and with your consent.
+        Optional language prompts invite you to explore a different perspective.
+        They are not a validated treatment or a substitute for professional care.
       </p>
 
       <ul
         className="grid grid-cols-2 gap-3 mb-4"
-        aria-label="NLP techniques"
+        aria-label="Reflection prompts"
         data-testid="list-nlp-techniques"
       >
         {NLP_TECHNIQUES.map((technique) => {

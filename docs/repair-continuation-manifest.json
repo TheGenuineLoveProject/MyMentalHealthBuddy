@@ -1,0 +1,53 @@
+{
+  "baseline": "b03e93197c1c441f0fe8f71ebba973a2e9bb9f58",
+  "candidateFingerprint": "019e7e14854c0bc3903b638a5cbf02cd554e9b28a883e6c42b1726eb93137ce9",
+  "fingerprintDefinition": "SHA256 baseline commit plus NUL, then sorted changed code/test paths plus NUL plus file bytes plus NUL",
+  "files": [
+    {
+      "path": "client/src/components/AICompanion.jsx",
+      "sha256": "05e92e4b4f2ac76ae121956ea2fd4e41ec10e57d7a98bc48dbb1a6093a15522d"
+    },
+    {
+      "path": "client/src/components/AccessibilityToolbar.jsx",
+      "sha256": "af9f084f5bfc5763366e3069d464168733f678f122adb638667069ee7754ab52"
+    },
+    {
+      "path": "client/src/components/GratitudeJar.jsx",
+      "sha256": "4d7f29b497f117e23075c6657e67d7a1e7f5ddc8a63e215daf7df7b490e6aa03"
+    },
+    {
+      "path": "client/src/content/routes.js",
+      "sha256": "4aad9cd62df6880059aa09474a34d567918beea0ea318b0ac63abe4905d5b513"
+    },
+    {
+      "path": "client/src/pages/DailyReflection.jsx",
+      "sha256": "f8bf7b1173b51e826a22afe42837a7444f2e1f0b9fcbe085099224dd76bfd910"
+    },
+    {
+      "path": "client/src/pages/Login.jsx",
+      "sha256": "5182e0f8d8fa639d9fa39da4cdfec2edf3189fe9eec4dfecad3130dbaadc17f9"
+    },
+    {
+      "path": "client/src/styles/mobile-utility-controls.css",
+      "sha256": "220626740d739a68173a09e5d3abf647573fe8d2fb33f50de2dfa5f67ae8df3a"
+    },
+    {
+      "path": "scripts/security/inventory-private-boundaries.mjs",
+      "sha256": "79de34414bcffe74b3ab31e24f4ac1a7ad0aaca92a95160887c905e261d98d65"
+    },
+    {
+      "path": "server/middleware/adminAccess.mjs",
+      "sha256": "2cd041da3327ae5c75fb26ba1d8d84b04eef6cdea925c1b23035c70af8794dd3"
+    },
+    {
+      "path": "tests/auth/password-reset-isolated.test.mjs",
+      "sha256": "a2cb189d370f15123672edb5c8573a2d86a367c3de027eed88270bb0eb999f03"
+    },
+    {
+      "path": "tests/auth/password-reset-process.mjs",
+      "sha256": "99abfef7a63ebf791727bc9b52089b412428e121e0556cc3415c77512a131651"
+    }
+  ],
+  "frontendIndexSha256": "a6c895c76defc6dd17c85cde4f37d62b0c329a4eb80e2dcc4d3e4292fddef867",
+  "serverBundleSha256": "7d0fcd4b613f571e8588c87b74b1ac5f2c6cf64d117e12a2ea90556e99f3bc85"
+}

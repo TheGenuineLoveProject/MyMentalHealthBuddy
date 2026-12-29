@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface SystemNode {
   id: string;
   label: string;
@@ -120,9 +123,10 @@ export function createSystemModel(focus: string): SystemModel {
   };
 }
 
-export function saveSystemModel(model: SystemModel): void {
+export async function saveSystemModel(model: SystemModel) {
   const key = "glp_system_models";
-  const existing: SystemModel[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  model = retainAccountEntry(key, model);
+  const existing: SystemModel[] = readAccountDocument(key, []);
   const idx = existing.findIndex(m => m.id === model.id);
   const updated = { ...model, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -130,17 +134,17 @@ export function saveSystemModel(model: SystemModel): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 20))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(model, await writeAccountDocument(key, existing));
 }
 
 export function getSystemModels(): SystemModel[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_system_models") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_system_models", []);
 }
 
-export function deleteSystemModel(id: string): void {
+export async function deleteSystemModel(id: string) {
   const key = "glp_system_models";
-  const existing: SystemModel[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(m => m.id !== id)));
+  const existing: SystemModel[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(m => m.id !== id));
 }
 
 export function detectLoops(nodes: SystemNode[], links: SystemLink[]): { type: "reinforcing" | "balancing"; nodeIds: string[] }[] {

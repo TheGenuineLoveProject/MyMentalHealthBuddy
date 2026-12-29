@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Trophy, Star, Target, Flame, Heart, Brain, Zap, Award, Lock, CheckCircle, Sparkles } from 'lucide-react';
 import { useGamification } from "../context/GamificationContext.jsx";
 
@@ -76,19 +80,20 @@ const ACHIEVEMENT_CATEGORIES = {
 const ALL_ACHIEVEMENTS = Object.values(ACHIEVEMENT_CATEGORIES).flatMap(cat => cat.achievements);
 
 export default function AchievementSystem() {
+  const useState = usePrivateFormState("AchievementSystem", ["selectedCategory","earnedAchievements","recentlyUnlocked"]);
   const { progress } = useGamification();
   const [selectedCategory, setSelectedCategory] = useState("consistency");
   const [earnedAchievements, setEarnedAchievements] = useState([]);
   const [recentlyUnlocked, setRecentlyUnlocked] = useState(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("earned_achievements");
+    const saved = readAccountText("earned_achievements");
     if (saved) {
       setEarnedAchievements(JSON.parse(saved));
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     const newEarned = [];
     
     ALL_ACHIEVEMENTS.forEach(achievement => {
@@ -119,14 +124,14 @@ export default function AchievementSystem() {
 
     if (newEarned.length > 0) {
       const updated = [...earnedAchievements, ...newEarned];
+      await writeAccountText("earned_achievements", JSON.stringify(updated));
       setEarnedAchievements(updated);
-      try { localStorage.setItem("earned_achievements", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
       
       const lastUnlocked = ALL_ACHIEVEMENTS.find(a => a.id === newEarned[newEarned.length - 1]);
       setRecentlyUnlocked(lastUnlocked);
       setTimeout(() => setRecentlyUnlocked(null), 5000);
     }
-  }, [progress, earnedAchievements]);
+  })(); }, [progress, earnedAchievements]);
 
   const getProgress = (achievement) => {
     let currentValue = 0;
@@ -158,7 +163,7 @@ export default function AchievementSystem() {
   const category = ACHIEVEMENT_CATEGORIES[selectedCategory];
   const CategoryIcon = category.icon;
 
-  return (
+  return (<> <ToolDraftStatus scope="AchievementSystem" /> {(
     <div className="space-y-6" data-testid="achievement-system">
       <div className="text-center mb-6">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 rounded-full mb-4">
@@ -324,5 +329,5 @@ export default function AchievementSystem() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

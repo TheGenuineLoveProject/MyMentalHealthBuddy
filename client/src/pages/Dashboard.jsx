@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "../lib/queryClient";
 import { BarChart3, Smile, Notebook, MessageCircle, Settings, Heart, Sparkles, Sun, Moon, Wind, Target, LogOut, Brain, Compass, ChevronRight, Flame, BookOpen } from 'lucide-react';
 import GuardianHeartPanel from "../components/GuardianHeartPanel.tsx";
 import SEO from "../components/SEO";
@@ -37,8 +38,9 @@ export default function Dashboard() {
     queryKey: ["/api/dashboard"],
   });
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    try { await logout(); }
+    catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
   }
 
   function getGreeting() {
@@ -612,9 +614,8 @@ function ExploreCard({ href, icon: Icon, title, description, color, testId }) {
   );
 }
 
-function getReflectionStreak() {
+function getReflectionStreak(entries = []) {
   try {
-    const entries = ((()=>{try{return JSON.parse(localStorage.getItem("glp_reflections") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
     if (!entries.length) return { current: 0, reflectedToday: false, totalEntries: 0 };
     const ONE_DAY = 86400000;
     const toDay = (s) => { const d = new Date(s); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
@@ -632,8 +633,14 @@ function getReflectionStreak() {
 }
 
 function ReflectionCard() {
-  const info = getReflectionStreak();
-  const totalXp = parseInt(localStorage.getItem("glp_reflection_xp") || "0", 10);
+  const { user } = useAuth();
+  const { data } = useQuery({
+    queryKey: ["/api/reflection/entries"],
+    queryFn: () => apiRequest("GET", "/api/reflection/entries?limit=50"),
+    enabled: Boolean(user?.id),
+  });
+  const info = getReflectionStreak(data?.ok ? data.entries : []);
+  const totalXp = 0;
 
   const flameColor = info.current >= 14 ? "from-[var(--glp-gold)] to-[var(--glp-deep-teal)]"
     : info.current >= 7 ? "from-[var(--glp-gold)] to-[var(--glp-sage)]"

@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link, useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Dumbbell, Clock, Heart, Wind, Brain, Sparkles, Search, ArrowRight, Loader2, Smile, Notebook, RefreshCw, Compass, BookOpen } from 'lucide-react';
@@ -13,6 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 const FAVORITES_KEY = "glp-practice-favorites";
 
 export default function PracticeLibrary() {
+  const useState = usePrivateFormState("PracticeLibrary", ["searchQuery","activeCategory","favorites",null]);
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -23,7 +28,7 @@ export default function PracticeLibrary() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(FAVORITES_KEY);
+      const saved = readAccountText(FAVORITES_KEY);
       if (saved) setFavorites(JSON.parse(saved));
     } catch {}
   }, []);
@@ -50,7 +55,7 @@ export default function PracticeLibrary() {
     }
   });
 
-  const toggleFavorite = (practiceId, practiceTitle) => {
+  const toggleFavorite = async (practiceId, practiceTitle) => {
     const isFav = favorites.includes(practiceId);
     let updatedFavorites;
     
@@ -70,8 +75,8 @@ export default function PracticeLibrary() {
     
     setFavorites(updatedFavorites);
     try {
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(updatedFavorites));
-    } catch {}
+      await writeAccountText(FAVORITES_KEY, JSON.stringify(updatedFavorites));
+    } catch (error) { setTogglingId(null); throw error; }
 
     if (user) {
       setTogglingId(practiceId);
@@ -171,7 +176,7 @@ export default function PracticeLibrary() {
     return matchesSearch && matchesCategory;
   });
 
-  return (
+  return (<> <ToolDraftStatus scope="PracticeLibrary" /> {(
     <div className="min-h-screen bg-background">
       <SEO
         title="Practice Library — The Genuine Love Project"
@@ -341,7 +346,7 @@ export default function PracticeLibrary() {
                     <CardDescription>{practice.description}</CardDescription>
                   </div>
                   <button
-                    onClick={() => toggleFavorite(practice.id, practice.title)}
+                    onClick={accountAction(() => toggleFavorite(practice.id, practice.title))}
                     className="p-2 rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
                     aria-label={isFavorite(practice.id) ? "Remove from favorites" : "Add to favorites"}
                     aria-busy={togglingId === practice.id}
@@ -415,5 +420,5 @@ export default function PracticeLibrary() {
         </p>
       </main>
     </div>
-  );
+  )} </>);
 }

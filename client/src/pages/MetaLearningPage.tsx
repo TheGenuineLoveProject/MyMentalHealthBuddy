@@ -1,4 +1,8 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, Brain, Zap, Target, BookOpen, Clock, TrendingUp, Lightbulb, Save, RefreshCw } from "lucide-react";
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -50,18 +54,19 @@ function uid() {
 
 function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { sessions: [], totalMinutes: 0, bestTechniques: {} };
   } catch {
     return { sessions: [], totalMinutes: 0, bestTechniques: {} };
   }
 }
 
-function saveProfile(p: Profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(p: Profile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(p));
 }
 
 export default function MetaLearningPage() {
+  const useState = usePrivateFormState("MetaLearningPage", ["profile","topic","duration","selectedTechnique","retention","notes","selectedStrategy"]);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [topic, setTopic] = useState("");
   const [duration, setDuration] = useState(30);
@@ -81,7 +86,7 @@ export default function MetaLearningPage() {
     return entries.sort((a, b) => b[1] - a[1])[0];
   }, [profile.bestTechniques]);
 
-  const logSession = () => {
+  const logSession = async () => {
     if (!topic.trim() || !selectedTechnique) return;
     
     const session: LearningSession = {
@@ -96,7 +101,7 @@ export default function MetaLearningPage() {
     
     const techniqueRetention = profile.bestTechniques[selectedTechnique] || 0;
     const updated: Profile = {
-      sessions: [session, ...profile.sessions].slice(0, 200),
+      sessions: [session, ...profile.sessions],
       totalMinutes: profile.totalMinutes + duration,
       bestTechniques: {
         ...profile.bestTechniques,
@@ -105,7 +110,7 @@ export default function MetaLearningPage() {
     };
     
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
     
     setTopic("");
     setDuration(30);
@@ -122,7 +127,7 @@ export default function MetaLearningPage() {
     setNotes("");
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="MetaLearningPage" /> {(
   <WellnessPageShell
     title="MetaLearningPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -281,7 +286,7 @@ export default function MetaLearningPage() {
 
                 <div className="flex gap-3">
                   <button
-                    onClick={logSession}
+                    onClick={accountAction(logSession)}
                     disabled={!topic.trim() || !selectedTechnique}
                     className="flex-1 btn-premium py-3 disabled:opacity-50"
                     data-testid="button-log"
@@ -367,5 +372,5 @@ export default function MetaLearningPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

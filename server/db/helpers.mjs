@@ -103,13 +103,19 @@ export function mapJournalEntry(row) {
   };
 }
 
-export async function createJournalEntry({ userId, title, text, mood = "neutral" }) {
+export async function createJournalEntry({ id, userId, title, text, mood = "neutral" }) {
   const [row] = await db
     .insert(journals)
-    .values({ userId, title, text, mood })
+    .values({ ...(id ? { id } : {}), userId, title, text, mood })
+    .onConflictDoNothing()
     .returning();
 
-  return row;
+  if (row) return { ...row, newlyCreated: true };
+  const existing = id && await getJournalById({ id, userId });
+  if (existing && existing.title === title && existing.text === text && existing.mood === mood) {
+    return { ...existing, newlyCreated: false };
+  }
+  throw Object.assign(new Error("Save identifier conflicts with an existing entry. Your text has not been replaced."), { status: 409 });
 }
 
 export async function getUserJournals({ userId, limit } = {}) {

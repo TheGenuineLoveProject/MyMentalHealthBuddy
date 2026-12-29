@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Target, Plus, Check, Trash2, Flame, TrendingUp, Calendar } from "lucide-react";
 
 const DEFAULT_HABITS = [
@@ -10,46 +12,23 @@ const DEFAULT_HABITS = [
 ];
 
 export default function HabitTracker() {
-  const [habits, setHabits] = useState([]);
-  const [completedToday, setCompletedToday] = useState({});
+  const useState = usePrivateFormState("HabitTracker", [null,"showAddForm","newHabit"]);
+  const account = usePrivateHistory("habits:state");
+  const [error, setError] = useState("");
+  const habits = account.value?.habits || DEFAULT_HABITS;
+  const today = new Date().toDateString();
+  const completedToday = account.value?.days?.[today] || {};
   const [showAddForm, setShowAddForm] = useState(false);
   const [newHabit, setNewHabit] = useState({ name: "", icon: "✨" });
-  const [streaks, setStreaks] = useState({});
+  const streaks = account.value?.streaks || {};
+  useUnsavedPrivateWarning(Boolean(newHabit.name));
 
-  useEffect(() => {
-    const savedHabits = localStorage.getItem("wellness_habits");
-    const savedCompleted = localStorage.getItem("habits_completed_today");
-    const savedStreaks = localStorage.getItem("habit_streaks");
-    const lastDate = localStorage.getItem("habits_last_date");
-    const today = new Date().toDateString();
-
-    if (savedHabits) {
-      setHabits(JSON.parse(savedHabits));
-    } else {
-      setHabits(DEFAULT_HABITS);
-      try { localStorage.setItem("wellness_habits", JSON.stringify(DEFAULT_HABITS)); } catch (err) { console.warn("[storage-safe-write]", err); }
-    }
-
-    if (savedStreaks) {
-      setStreaks(JSON.parse(savedStreaks));
-    }
-
-    if (lastDate === today && savedCompleted) {
-      setCompletedToday(JSON.parse(savedCompleted));
-    } else {
-      try { localStorage.setItem("habits_last_date", today); } catch (err) { console.warn("[storage-safe-write]", err); }
-      localStorage.setItem("habits_completed_today", JSON.stringify({}));
-    }
-  }, []);
-
-  const toggleHabit = (habitId) => {
+  const toggleHabit = async (habitId) => {
     const wasCompleted = completedToday[habitId];
     const updated = {
       ...completedToday,
       [habitId]: !wasCompleted,
     };
-    setCompletedToday(updated);
-    try { localStorage.setItem("habits_completed_today", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
 
     const newStreaks = { ...streaks };
     if (!wasCompleted) {
@@ -57,36 +36,39 @@ export default function HabitTracker() {
     } else {
       newStreaks[habitId] = Math.max(0, (newStreaks[habitId] || 0) - 1);
     }
-    setStreaks(newStreaks);
-    try { localStorage.setItem("habit_streaks", JSON.stringify(newStreaks)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try {
+      await account.save({ ...(account.value || {}), habits, days: { ...(account.value?.days || {}), [today]: updated }, streaks: newStreaks });
+      setError("");
+    } catch (err) { setError(err.message); }
   };
 
-  const addHabit = () => {
+  const addHabit = async () => {
     if (!newHabit.name.trim()) return;
 
     const habit = {
-      id: Date.now().toString(),
-      name: newHabit.name.trim(),
+      id: crypto.randomUUID(),
+      name: newHabit.name,
       icon: newHabit.icon || "✨",
       color: "from-purple-400 to-pink-500",
     };
 
     const updated = [...habits, habit];
-    setHabits(updated);
-    try { localStorage.setItem("wellness_habits", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await account.save({ ...(account.value || {}), habits: updated }); setError(""); }
+    catch (err) { setError(err.message); return; }
     setNewHabit({ name: "", icon: "✨" });
     setShowAddForm(false);
   };
 
-  const removeHabit = (habitId) => {
+  const removeHabit = async (habitId) => {
+    if (!confirm("Remove this habit? Prior day logs remain preserved.")) return;
     const updated = habits.filter((h) => h.id !== habitId);
-    setHabits(updated);
-    try { localStorage.setItem("wellness_habits", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
 
     const updatedCompleted = { ...completedToday };
     delete updatedCompleted[habitId];
-    setCompletedToday(updatedCompleted);
-    try { localStorage.setItem("habits_completed_today", JSON.stringify(updatedCompleted)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try {
+      await account.save({ ...(account.value || {}), habits: updated, days: { ...(account.value?.days || {}), [today]: updatedCompleted } });
+      setError("");
+    } catch (err) { setError(err.message); }
   };
 
   const completedCount = Object.values(completedToday).filter(Boolean).length;
@@ -94,11 +76,12 @@ export default function HabitTracker() {
 
   const EMOJI_OPTIONS = ["✨", "🧘", "💪", "💧", "📚", "🎯", "💤", "🥗", "🌿", "🎨", "🎵", "💼"];
 
-  return (
+  return (<> <ToolDraftStatus scope="HabitTracker" /> {(
     <div className="card-elevated p-8 relative overflow-hidden" data-testid="habit-tracker">
       <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-emerald-400/10 to-teal-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg">
@@ -258,5 +241,5 @@ export default function HabitTracker() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

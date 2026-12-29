@@ -12,6 +12,7 @@ import {
 } from "../engine/therapyIntelligence.mjs";
 import { chatCompletion, isConfigured as aiConfigured, getOpenAIClient } from "../utils/aiClient.mjs";
 import { orchestrateAIRequest } from "../ai/orchestrator.mjs";
+import { conversationStore, readConversationSnapshot, exportDurableConversation, normalizeConversationUserId } from "../account/conversationStore.mjs";
 // v2.0 Prompt 3.2 gap closure: read-only Layer-1 awareness scan attached to req.
 // Never blocks the response path — purely instrumentation. The detection event
 // is later written by /api/awareness/detect; this middleware only enriches
@@ -20,7 +21,20 @@ import { scanLayer1Middleware } from "../awareness/detection/pipeline.mjs";
 import { withCriticalSpan, setObservabilityBaggage } from "../observability/spans.mjs";
 import { alertCrisisPipelineFailure } from "../observability/safetyAlerts.mjs";
 
+import { createChatQuota } from "../utils/chatQuota.mjs";
+
 const router = express.Router();
+const reserveChat = createChatQuota();
+
+async function activePro(id) {
+  const { rows } = await db.execute(sql`
+    SELECT subscription_status, subscription_expires_at FROM users WHERE id = ${id} LIMIT 1
+  `);
+  const account = rows?.[0];
+  // Match the existing Pro entitlement, including legacy higher-tier accounts.
+  return ["pro", "elite"].includes(account?.subscription_status) &&
+    (account.subscription_expires_at == null || new Date(account.subscription_expires_at) > new Date());
+}
 const SYSTEM_PROMPT = `
 You are a gentle, supportive mental health companion.
 Rules:
@@ -34,24 +48,7 @@ Always end with:
 "Take what serves you. You know yourself best."
 `.trim();
 
-const guestHistory = new Map();
-// Expose for session-boundary upgrade-history endpoint (read + clear only).
-globalThis.__guestHistory__ = guestHistory;
-
-function getGuestId(req) {
-  const raw = req.headers?.["x-guest-id"];
-  if (!raw || typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  if (!trimmed || trimmed.length > 100) return null;
-  return trimmed;
-}
-
-async function ensureAiMessagesTable() {
-  // ai_messages table is managed by Drizzle schema:
-  // id text NOT NULL (no default), user_id uuid NOT NULL, etc.
-  // No-op here to avoid schema collision.
-  return;
-}
+// Guests are stateless. Headers cannot select persisted account context.
 
 // Lightweight GET probe so browser hits don't show "Cannot GET"
 router.get("/chat", (req, res) => {
@@ -60,20 +57,34 @@ router.get("/chat", (req, res) => {
 
 router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", attach: "awareness" }), async (req, res) => {
   try {
+    const accountId = req.dbUserId || req.user?.id;
+    const userId = normalizeConversationUserId(accountId);
+    let metered = false;
+    let snapshot;
+    res.set("Cache-Control", "no-store");
     const result = await orchestrateAIRequest({
       route: "/api/ai/chat",
       message: req.body?.message || "",
       openai: req.app.locals.openai || getOpenAIClient(),
-      userKey: req.dbUserId || getGuestId(req) || "anonymous"
+      userKey: userId,
+      beforeChatModel: async () => {
+        if (res.locals.chatBurstLimited) return { ok: false, error: "rate_limit", reply: "Please wait a moment before sending another message." };
+        if (accountId && await activePro(accountId)) return null;
+        metered = true;
+        return reserveChat({ userId: accountId, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") });
+      },
+      onConversationSnapshot: value => { snapshot = value; }
     });
+
+    if (result.stage === "usage") return res.status(result.status).json(result.response);
 
     // Soft paywall hint: only on successful, non-crisis responses.
     try {
       const isCrisis = Boolean(result?.response?.isCrisis);
       const hasReply = Boolean(result?.response?.reply);
-      if (result?.ok && !isCrisis && hasReply) {
+      if (metered && userId && result?.ok && !isCrisis && hasReply) {
         const identity =
-          req.dbUserId || getGuestId(req) || "anonymous";
+          userId;
         const usage = await incrementSuccessfulSession(identity);
         const decisionInput = {
           isCrisis,
@@ -90,6 +101,7 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
       console.error("paywall hint failed:", e?.message || e);
     }
 
+    if(userId && snapshot && result?.ok && !result?.response?.isCrisis && !(await (await conversationStore()).current(userId,snapshot))) return res.status(409).json({ok:false,response:{error:"Your conversation changed. Please send your message again.",code:"CONVERSATION_CHANGED"}});
     return res.status(result.status || 200).json(result);
 
   } catch (err) {
@@ -101,70 +113,23 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
   }
 });
 
-router.get("/history", optionalAuth, async (req, res) => {
+router.get('/history', optionalAuth, async (req,res)=>{
+  res.set('Cache-Control','private, no-store');
   try {
-    await ensureAiMessagesTable();
-
-    const userId = req.dbUserId || null;
-    const guestId = userId ? null : getGuestId(req);
-
-    if (userId) {
-      const result = await db.execute(sql`
-        SELECT role, content
-        FROM ai_messages
-        WHERE user_id = ${userId}
-        ORDER BY created_at ASC
-        LIMIT 50
-      `);
-
-      return res.json({
-        ok: true,
-        source: "db",
-        messages: result.rows || []
-      });
-    }
-
-    if (guestId) {
-      return res.json({
-        ok: true,
-        source: "guest",
-        messages: guestHistory.get(guestId) || []
-      });
-    }
-
-    return res.json({ ok: true, source: "none", messages: [] });
-  } catch (err) {
-    console.error("AI history error:", err);
-    return res.status(500).json({ error: "Failed to load history" });
-  }
+    const owner=normalizeConversationUserId(req.dbUserId);
+    if(!owner)return res.json({ok:true,messages:[],persisted:false,source:'stateless_guest'});
+    const context=await exportDurableConversation(owner);
+    return res.json({ok:true,messages:context.messages,persisted:true,source:'conversation_store'});
+  }catch{return res.status(503).json({ok:false,code:'CONVERSATION_UNAVAILABLE',error:'History could not be loaded.'});}
 });
-
-router.delete("/history", optionalAuth, async (req, res) => {
+router.delete('/history', optionalAuth, async (req,res)=>{
+  res.set('Cache-Control','private, no-store');
   try {
-    await ensureAiMessagesTable();
-
-    const userId = req.dbUserId || null;
-    const guestId = userId ? null : getGuestId(req);
-
-    if (userId) {
-      await db.execute(sql`
-        DELETE FROM ai_messages
-        WHERE user_id = ${userId}
-      `);
-
-      return res.json({ ok: true, cleared: "user" });
-    }
-
-    if (guestId) {
-      guestHistory.delete(guestId);
-      return res.json({ ok: true, cleared: "guest" });
-    }
-
-    return res.json({ ok: true, cleared: "none" });
-  } catch (err) {
-    console.error("AI history delete error:", err);
-    return res.status(500).json({ error: "Failed to clear history" });
-  }
+    const owner=normalizeConversationUserId(req.dbUserId);
+    if(!owner)return res.json({ok:true,cleared:'stateless_guest',persisted:false});
+    const result=await (await conversationStore()).clear(owner);
+    return res.status(result.cleanupPending?202:200).json({ok:true,cleared:'user',...result});
+  }catch{return res.status(503).json({ok:false,code:'CONVERSATION_CLEAR_UNAVAILABLE',error:'Complete clearing could not be confirmed. Please retry.'});}
 });
 
 /**
@@ -282,7 +247,7 @@ router.get("/insights", requireAuth, requireAdmin, async (_req, res) => {
   return res.json({
     ok: true,
     insights: {
-      guestBuckets: guestHistory.size,
+      guestBuckets: 0,
       mode: "minimal"
     }
   });

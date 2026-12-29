@@ -1,0 +1,439 @@
+{
+  "status": "COMBINED_QUALIFICATION_PASS",
+  "run": "/home/runner/mmhb-combined-369-xkek59xr",
+  "work": "/tmp/mmhb-q-2u7cocvm",
+  "stages": [
+    {
+      "name": "dependency-patches",
+      "status": "PASS",
+      "seconds": 0.61,
+      "log": "/tmp/mmhb-q-9o4z9do0/dependency-patches.log"
+    },
+    {
+      "name": "native-dependencies",
+      "status": "PASS",
+      "seconds": 0.11,
+      "log": "/tmp/mmhb-q-9o4z9do0/native-dependencies.log"
+    },
+    {
+      "name": "runtime-regression",
+      "status": "PASS",
+      "seconds": 0.21,
+      "log": "/tmp/mmhb-q-9o4z9do0/runtime-regression.log"
+    },
+    {
+      "name": "frontend-build",
+      "status": "PASS",
+      "seconds": 19.07,
+      "log": "/tmp/mmhb-q-9o4z9do0/frontend-build.log"
+    },
+    {
+      "name": "server-package",
+      "status": "PASS",
+      "seconds": 0.72,
+      "log": "/tmp/mmhb-q-9o4z9do0/server-package.log"
+    },
+    {
+      "name": "postgres-lifecycle",
+      "status": "PASS",
+      "seconds": 4.44,
+      "log": "/tmp/mmhb-q-9o4z9do0/postgres-lifecycle.log"
+    }
+  ],
+  "activeApplicationModified": false,
+  "deploymentPerformed": false,
+  "source": {
+    "sourceCount": 3018,
+    "activeSourceUnchanged": true,
+    "head": "b665534d63b331be84321520a20e3842cc67cf70"
+  },
+  "startedAt": 1794702125.5615277,
+  "lifecycle": {
+    "checks": [
+      {
+        "name": "additive migration can be rerun without losing records",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy messages, summary and profile import once into durable storage",
+        "status": "PASS"
+      },
+      {
+        "name": "conversation snapshots isolate owner A from owner B",
+        "status": "PASS"
+      },
+      {
+        "name": "clear commits empty context, SQL removal and pending file cleanup together",
+        "status": "PASS"
+      },
+      {
+        "name": "delayed provider write cannot restore context cleared in another request",
+        "status": "PASS"
+      },
+      {
+        "name": "new service instance retries persisted cleanup failures without exposing old context",
+        "status": "PASS"
+      },
+      {
+        "name": "concurrent writes use revision checks and cannot silently overwrite each other",
+        "status": "PASS"
+      },
+      {
+        "name": "SQL cleanup failure rolls back both content and generation",
+        "status": "PASS"
+      },
+      {
+        "name": "concurrent retries and distinct keys produce one active durable deletion receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "owner B cannot list or cancel owner A deletion requests",
+        "status": "PASS"
+      },
+      {
+        "name": "request cancellation is durable and retry-safe",
+        "status": "PASS"
+      },
+      {
+        "name": "a cancelled request permits a new request with a new receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "database failure never acknowledges or leaves an invented receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "existing private-history route saves only the authenticated owner after its missing tables are supplied",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history retries preserve one durable operation receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history conflicting retries and stale edits are refused",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history ownership injection and unauthenticated access are refused",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history receipt failure rolls back the saved content",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history deletion records a durable tombstone",
+        "status": "PASS"
+      },
+      {
+        "name": "real HTTP session list shows durable families and the actual current session",
+        "status": "PASS"
+      },
+      {
+        "name": "revoking another owned session rejects bearer and refresh credentials; retries remain safe",
+        "status": "PASS"
+      },
+      {
+        "name": "anonymous account lifecycle requests are rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "request API rejects caller-supplied owner and extra fields",
+        "status": "PASS"
+      },
+      {
+        "name": "real HTTP request returns the saved receipt and reload retrieves the same status",
+        "status": "PASS"
+      },
+      {
+        "name": "unsafe legacy direct-delete route cannot partially erase an account",
+        "status": "PASS"
+      },
+      {
+        "name": "real authenticated export includes only this owner and excludes password material",
+        "status": "PASS"
+      },
+      {
+        "name": "same-IP export and deletion-request budget exhaustion cannot block session revocation",
+        "status": "PASS"
+      },
+      {
+        "name": "refresh racing with revocation cannot leave a usable credential after revocation completes",
+        "status": "PASS"
+      },
+      {
+        "name": "revocation throttling follows the authenticated owner across IP changes and does not consume another owner budget",
+        "status": "PASS"
+      },
+      {
+        "name": "password recovery consumes one token and revokes existing access and refresh sessions",
+        "status": "PASS"
+      },
+      {
+        "name": "login with a password checked before recovery cannot issue a stale session",
+        "status": "PASS"
+      },
+      {
+        "name": "expired recovery tokens are refused",
+        "status": "PASS"
+      },
+      {
+        "name": "password change atomically revokes every existing session",
+        "status": "PASS"
+      },
+      {
+        "name": "fresh process retains request receipt, cleared context and session revocation",
+        "status": "PASS"
+      },
+      {
+        "name": "real restore verifier refuses a backup missing durable conversation state",
+        "status": "PASS"
+      },
+      {
+        "name": "full synthetic schema dump restores lifecycle receipts, empty context, sessions and constraints",
+        "status": "PASS"
+      }
+    ],
+    "syntheticUsers": 2,
+    "liveProviderCalls": 0,
+    "realUserRecordsRead": 0,
+    "status": "ACCOUNT_LIFECYCLE_POSTGRES_PASS",
+    "clusterStopped": true,
+    "applicationDatabaseAccessed": false,
+    "checkedAt": "2026-11-15T00:14:47.145Z"
+  },
+  "reusedCompletedStages": {
+    "receipt": "/home/runner/mmhb-combined-369-xkek59xr/combined-receipt.json.before-tcp6",
+    "sha256": "4a9a230e29d4b9cbbc3aa3ecc01b7b624a4ed728efefdf9184a99ef083ca64bd",
+    "sourceAndDependencyTreeReverified": true,
+    "entirePackagedTreeReverified": true
+  },
+  "packagedReceiptPath": "/tmp/mmhb-full-l444lm6g/receipt.json",
+  "packaged": {
+    "status": "PACKAGED_RUNTIME_QUALIFICATION_PASS",
+    "fixture": "/tmp/mmhb-full-l444lm6g",
+    "build": "/tmp/mmhb-owner-resume-369-uAyc9K/build",
+    "identityProvider": "MOCKED_OIDC_DISCOVERY_ONLY",
+    "externalProviders": "BLOCKED",
+    "database": "FRESH_SYNTHETIC_TLS_POSTGRES",
+    "applicationDatabaseAccessed": false,
+    "allArtifactsRequired": [
+      "server.mjs",
+      "schema.canonical.sql",
+      "20261008_revocable_sessions.sql",
+      "package-manifest.json",
+      "client/dist/index.html"
+    ],
+    "accountLifecycle36": "SEPARATE_GATE_REQUIRED",
+    "activeApplicationModified": false,
+    "deploymentPerformed": false,
+    "startedAt": 1794702125.5754132,
+    "packageTreeSha256": "5be33db70dd2ef4e8624a8ae918642723b83ccabbb5368169dde12d78cb20c4d",
+    "artifacts": {
+      "server.mjs": "57e3de5483a7b103caa7d67938498f1984831952712b77519f0adc06da4b8a04",
+      "schema.canonical.sql": "e92e18c4d6bbfdf6faef7760e1116aa786b7b9dddc266db37c2f03998913e712",
+      "20261008_revocable_sessions.sql": "d66927c4463a55a25959f94d364b8286f2b21a3f4e1352cb7f4208689a7e013c",
+      "package-manifest.json": "eb0212d4ef1213a6b82b4c4aba4397cda8858d5f1d63497192651f360f2052a1",
+      "client/dist/index.html": "ede74f6e2d9b6e84c7723cbd0e5f150a74e7954d888270e9a693c5b7baa35e2b"
+    },
+    "schemas": [
+      {
+        "source": "server/db/schema.canonical.sql",
+        "sha256": "e92e18c4d6bbfdf6faef7760e1116aa786b7b9dddc266db37c2f03998913e712",
+        "copy": "/tmp/mmhb-full-l444lm6g/schemas/00.sql"
+      },
+      {
+        "source": "migrations/manual/20261008_revocable_sessions.sql",
+        "sha256": "d66927c4463a55a25959f94d364b8286f2b21a3f4e1352cb7f4208689a7e013c",
+        "copy": "/tmp/mmhb-full-l444lm6g/schemas/01.sql"
+      },
+      {
+        "source": "server/db/migrations/private-history-additive.sql",
+        "sha256": "64694f79fd5662c01b0e6aba24ac5d18e778c4637be27fa54e9588b05c33923e",
+        "copy": "/tmp/mmhb-full-l444lm6g/schemas/02.sql"
+      },
+      {
+        "source": "migrations/manual/20261114_account_lifecycle.sql",
+        "sha256": "79334be5074d84afef960b8e002d3222f8234f107688f9b88abfe9156b06174c",
+        "copy": "/tmp/mmhb-full-l444lm6g/schemas/03.sql"
+      }
+    ],
+    "barrierSha256": "59590e746c50f832a5e66126831704f938ee19e00e4a738f9614a7f4c549b7ee",
+    "postgresBinding": {
+      "pid": 14257,
+      "startTicks": "1235015",
+      "inode": "45368",
+      "address": "127.0.0.1",
+      "port": 49141
+    },
+    "tlsVerified": true,
+    "packagedBinding": {
+      "pid": 14276,
+      "startTicks": "1235103",
+      "inode": "47168",
+      "address": "127.0.0.1",
+      "port": 53981
+    },
+    "smokeBeforeTests": [
+      {
+        "route": "/readyz",
+        "status": 200,
+        "bytes": 28
+      },
+      {
+        "route": "/ready",
+        "status": 200,
+        "bytes": 28
+      },
+      {
+        "route": "/api/health",
+        "status": 200,
+        "bytes": 155
+      },
+      {
+        "route": "/",
+        "status": 200,
+        "bytes": 10352
+      },
+      {
+        "route": "/api/account/export",
+        "status": 401,
+        "bytes": 35
+      },
+      {
+        "route": "/api/account/sessions",
+        "status": 401,
+        "bytes": 35
+      }
+    ],
+    "npmTest": {
+      "status": "PASS",
+      "VERIFY_BASE_URL": "http://127.0.0.1:53981",
+      "pretestIncluded": true,
+      "foundationIncluded": true,
+      "configuredDatabaseOrProviderCredentialsInherited": false
+    },
+    "smokeAfterTests": [
+      {
+        "route": "/readyz",
+        "status": 200,
+        "bytes": 28
+      },
+      {
+        "route": "/ready",
+        "status": 200,
+        "bytes": 28
+      },
+      {
+        "route": "/api/health",
+        "status": 200,
+        "bytes": 155
+      },
+      {
+        "route": "/",
+        "status": 200,
+        "bytes": 10352
+      },
+      {
+        "route": "/api/account/export",
+        "status": 401,
+        "bytes": 35
+      },
+      {
+        "route": "/api/account/sessions",
+        "status": 401,
+        "bytes": 35
+      }
+    ],
+    "cleanup": {
+      "status": "PASS",
+      "processes": [
+        {
+          "leaderPid": 14242,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14243,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14244,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14264,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14266,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14268,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14270,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14272,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14274,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14289,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14276,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        },
+        {
+          "leaderPid": 14257,
+          "stopped": true,
+          "signalsUsedPidfds": true,
+          "unreapedSessionAnchorUsed": true
+        }
+      ],
+      "errors": [],
+      "postgresCleanShutdown": true
+    },
+    "finishedAt": 1794702145.6751604
+  },
+  "dependencyReceiptSha256": "da059adbe7d9cc981e7e81d0be37d284cfd5f2a2ab8f3dec681a6fcca053fcad",
+  "dependencyFingerprint": "b097dd586f8eef88964f9e3ac8ac74eff9206b070eab480cb5f57f18793806e9",
+  "cleanup": {
+    "status": "PASS",
+    "processes": [],
+    "errors": [],
+    "remainingLifecycleClusters": []
+  },
+  "finishedAt": 1794702173.6194549
+}

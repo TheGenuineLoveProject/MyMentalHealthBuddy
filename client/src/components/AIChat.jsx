@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { sendAIMessage } from "../lib/aiChat";
 
-export default function AIChat({ userId }) {
+export default function AIChat() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
 
@@ -15,27 +16,12 @@ export default function AIChat({ userId }) {
     setText("");
 
     try {
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          userId,
-          message: trimmed,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error(`AI chat request failed: ${res.status}`);
-      }
-
-      const data = await res.json();
+      const data = await sendAIMessage(trimmed);
+      if (!data?.response?.reply && !data?.reply && !data?.message) throw new Error("Missing chat reply");
 
       const botMsg = {
         role: "assistant",
-        content: data.reply || data.message || "I’m here with you.",
+        content: data.response?.reply || data.reply || data.message,
       };
 
       setMessages((m) => [...m, botMsg]);

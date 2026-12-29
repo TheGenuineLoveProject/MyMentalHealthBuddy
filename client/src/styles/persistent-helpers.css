@@ -1,0 +1,47 @@
+/* Explicit positions: generated utility spacing is not reliable in this build. */
+[data-testid="accessibility-toolbar"] {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+}
+[data-testid="button-open-a11y"],
+[data-testid="button-open-companion"],
+[data-testid="button-open-feedback"] {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+[data-testid="button-open-companion"] {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(80px + env(safe-area-inset-bottom));
+}
+[data-testid="button-open-feedback"] {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+[data-testid="accessibility-toolbar"] [role="dialog"] {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  padding: 12px;
+}
+[data-testid="accessibility-toolbar"] button:focus-visible {
+  outline: 3px solid #163b30;
+  outline-offset: 3px;
+}
+[data-testid="accessibility-toolbar"] [role="switch"] {
+  min-width: 48px;
+  min-height: 28px;
+}
+/* Consent choices must not be obscured by the persistent helpers. */
+body:has([aria-label="Cookie consent"])
+  :is([data-testid="accessibility-toolbar"], [data-testid="button-open-companion"], [data-testid="button-open-feedback"]) {
+  visibility: hidden;
+}
+@media (max-width: 640px) {
+  body { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+}

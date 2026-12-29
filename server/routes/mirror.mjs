@@ -1,6 +1,6 @@
 // server/routes/mirror.mjs
 import express from "express";
-import OpenAI from "openai";
+import { createLazyOpenAI, providerUnavailable } from "../ai/lazyOpenAI.mjs";
 import rateLimit from "express-rate-limit";
 import { logger } from "../utils/logger.mjs";
 
@@ -15,10 +15,10 @@ const mirrorLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const openai = new OpenAI({
+const getOpenAIClient = createLazyOpenAI(() => ({
   apiKey: process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || undefined,
-});
+}));
 
 function safeTrim(s) {
   return String(s ?? "").replace(/\s+/g, " ").trim();
@@ -72,8 +72,8 @@ function selectFramework(text) {
 }
 
 async function generateAIReflection(text, mode = "gentle") {
-  const apiKey = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-  if (!apiKey) return null;
+  const openai = getOpenAIClient();
+  if (!openai) return null;
 
   const framework = selectFramework(text);
   
@@ -191,6 +191,7 @@ function extractInsightCards(text, _reflection) {
 
 router.post("/", mirrorLimiter, async (req, res) => {
   try {
+    if (!getOpenAIClient()) return providerUnavailable(res);
     const text = safeTrim(req.body?.text);
     const mode = req.body?.mode || "gentle";
 
@@ -205,6 +206,7 @@ router.post("/", mirrorLimiter, async (req, res) => {
     }
 
     const aiResult = await generateAIReflection(text, mode);
+    if (!aiResult?.reflection) return providerUnavailable(res);
     const reflection = aiResult?.reflection || buildLocalReflection(text);
     const responseMode = aiResult ? "ai" : "local_fallback";
     const insightCards = extractInsightCards(text, reflection);
@@ -221,14 +223,7 @@ router.post("/", mirrorLimiter, async (req, res) => {
     });
   } catch (e) {
     logger.error("Mirror error", { error: e?.message || e });
-    return res.json({
-      ok: true,
-      reflection: buildLocalReflection(req.body?.text),
-      mode: "local_fallback",
-      insightCards: [],
-      title: "Gentle Mirror",
-      note: "Journaling support only — not medical advice.",
-    });
+    return providerUnavailable(res);
   }
 });
 

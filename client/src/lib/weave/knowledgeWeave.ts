@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface WeaveNode {
   id: string;
   title: string;
@@ -101,9 +104,10 @@ export function createKnowledgeWeave(focus: string): KnowledgeWeave {
   };
 }
 
-export function saveKnowledgeWeave(weave: KnowledgeWeave): void {
+export async function saveKnowledgeWeave(weave: KnowledgeWeave) {
   const key = "glp_knowledge_weaves";
-  const existing: KnowledgeWeave[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  weave = retainAccountEntry(key, weave);
+  const existing: KnowledgeWeave[] = readAccountDocument(key, []);
   const idx = existing.findIndex(w => w.id === weave.id);
   const updated = { ...weave, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -111,17 +115,17 @@ export function saveKnowledgeWeave(weave: KnowledgeWeave): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 15))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(weave, await writeAccountDocument(key, existing));
 }
 
 export function getKnowledgeWeaves(): KnowledgeWeave[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_knowledge_weaves") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_knowledge_weaves", []);
 }
 
-export function deleteKnowledgeWeave(id: string): void {
+export async function deleteKnowledgeWeave(id: string) {
   const key = "glp_knowledge_weaves";
-  const existing: KnowledgeWeave[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(w => w.id !== id)));
+  const existing: KnowledgeWeave[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(w => w.id !== id));
 }
 
 export function findClusters(nodes: WeaveNode[], edges: WeaveEdge[]): WeaveNode[][] {

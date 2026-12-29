@@ -5,6 +5,7 @@ import { leads } from "../db/schema.mjs";
 import { success, badRequest } from "../utils/response.mjs";
 import { authRateLimit } from "../middleware/rateLimit.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { requireVerifiedAdministrator as isAdmin } from "../middleware/adminAccess.mjs";
 import { logger } from "../utils/logger.mjs";
 import { z } from "zod";
 
@@ -29,7 +30,7 @@ router.post("/", authRateLimit, async (req, res) => {
   try {
     const validation = leadSchema.safeParse(req.body);
     if (!validation.success) {
-      return badRequest(res, validation.error.errors[0].message);
+      return badRequest(res, validation.error.issues[0].message);
     }
 
     let { email, consent, interests, source, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, utmTimestamp } = validation.data;
@@ -91,22 +92,6 @@ router.post("/", authRateLimit, async (req, res) => {
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });
-
-const isAdmin = (req, res, next) => {
-  const adminToken = process.env.ADMIN_TOKEN;
-  const authHeader = req.headers.authorization;
-  
-  if (!adminToken || !authHeader) {
-    return res.status(401).json({ ok: false, message: "Unauthorized" });
-  }
-  
-  const token = authHeader.replace("Bearer ", "");
-  if (token !== adminToken) {
-    return res.status(403).json({ ok: false, message: "Forbidden" });
-  }
-  
-  next();
-};
 
 router.get("/export", isAdmin, async (req, res) => {
   try {

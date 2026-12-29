@@ -1,0 +1,33 @@
+test_01_success_flags_and_saved_manifest (__main__.Case.test_01_success_flags_and_saved_manifest) ... ok
+test_02_repeat_is_read_only (__main__.Case.test_02_repeat_is_read_only) ... ok
+test_03_wrong_count_no_archive (__main__.Case.test_03_wrong_count_no_archive) ... ok
+test_04_wrong_digest_no_archive (__main__.Case.test_04_wrong_digest_no_archive) ... ok
+test_05_changed_source_manifest_rejected (__main__.Case.test_05_changed_source_manifest_rejected) ... ok
+test_06_receipt_disagreement_rejected (__main__.Case.test_06_receipt_disagreement_rejected) ... ok
+test_07_changed_report_rejected (__main__.Case.test_07_changed_report_rejected) ... ok
+test_08_missing_root_no_alternate_search (__main__.Case.test_08_missing_root_no_alternate_search) ... ok
+test_09_root_symlink_refused (__main__.Case.test_09_root_symlink_refused) ... ok
+test_10_package_file_symlink_refused (__main__.Case.test_10_package_file_symlink_refused) ... ok
+test_11_package_fifo_refused (__main__.Case.test_11_package_fifo_refused) ... ok
+test_12_private_file_refused (__main__.Case.test_12_private_file_refused) ... ok
+test_13_output_conflict_preserved (__main__.Case.test_13_output_conflict_preserved) ... ok
+test_14_partial_output_not_repaired (__main__.Case.test_14_partial_output_not_repaired) ... ok
+test_15_output_symlink_refused (__main__.Case.test_15_output_symlink_refused) ... ok
+test_16_raw_binary_and_crlf_preserved (__main__.Case.test_16_raw_binary_and_crlf_preserved) ... ok
+test_17_utf16_sort (__main__.Case.test_17_utf16_sort) ... ok
+test_18_stability_detects_change_between_observations (__main__.Case.test_18_stability_detects_change_between_observations) ... ok
+test_19_preservation_detects_change_before_receipt (__main__.Case.test_19_preservation_detects_change_before_receipt) ... ok
+test_20_json_duplicates_rejected (__main__.Case.test_20_json_duplicates_rejected) ... ok
+test_21_large_sparse_file_refused (__main__.Case.test_21_large_sparse_file_refused) ... ok
+test_22_missing_root_server_entry_rejected (__main__.Case.test_22_missing_root_server_entry_rejected) ... ok
+test_23_full_953_synthetic_file_capture (__main__.Case.test_23_full_953_synthetic_file_capture) ... ok
+test_24_source_and_reports_bytes_preserved (__main__.Case.test_24_source_and_reports_bytes_preserved) ... ok
+test_25_output_permissions (__main__.Case.test_25_output_permissions) ... ok
+test_26_modified_receipt_not_overwritten (__main__.Case.test_26_modified_receipt_not_overwritten) ... ok
+test_27_control_character_path_refused (__main__.Case.test_27_control_character_path_refused) ... ok
+test_28_package_mode_change_detected (__main__.Case.test_28_package_mode_change_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.518s
+
+OK

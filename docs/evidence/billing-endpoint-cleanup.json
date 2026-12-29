@@ -1,0 +1,27 @@
+{
+  "base_head": "0cd04cd1566432c7d021b038940cdb70412e2f80",
+  "fingerprint": "4222f574ee49d1100a7ca718d5c15419c5820332fcf3e5e9e30312bcc7d118ad",
+  "scope": "sorted tracked + nonignored untracked file paths; exclude docs/, attached_assets/, .local/, .agents/; hash path NUL contents NUL",
+  "file_count": 5221,
+  "fixtures": [
+    {
+      "fixture": "mmhb-full-StX35h",
+      "port_closed": true,
+      "postgres_stopped": true,
+      "supervisor_cleanup": "database_stopped=true"
+    },
+    {
+      "fixture": "mmhb-full-SQAeyK",
+      "port_closed": true,
+      "postgres_stopped": true,
+      "supervisor_cleanup": "database_stopped=true"
+    },
+    {
+      "fixture": "mmhb-full-V2JqVW",
+      "port_closed": true,
+      "postgres_stopped": true,
+      "supervisor_cleanup": "database_stopped=true"
+    }
+  ],
+  "application_port_closed": true
+}

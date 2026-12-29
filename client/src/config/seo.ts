@@ -5,7 +5,7 @@
 
 export const SITE_NAME = 'MyMentalHealthBuddy by The Genuine Love Project';
 export const SITE_TAGLINE = 'Self-Love, Healing & Emotional Growth';
-export const DEFAULT_DESCRIPTION = 'A trauma-informed mental wellness platform offering AI-assisted emotional guidance, mood tracking, journaling, and evidence-based healing tools.';
+export const DEFAULT_DESCRIPTION = 'MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.';
 
 export const topicPillars = [
   {

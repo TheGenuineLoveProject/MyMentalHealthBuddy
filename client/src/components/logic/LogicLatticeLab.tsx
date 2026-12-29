@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import {
   LOGICAL_FALLACIES,
   NODE_PROMPTS,
@@ -23,6 +26,7 @@ const NODE_COLORS: Record<LogicNode["type"], string> = {
 };
 
 export default function LogicLatticeLab() {
+  const useState = usePrivateFormState("LogicLatticeLab", ["sessions","activeSession","showFallacies","newTopic"]);
   const { toast } = useToast();
   const [sessions, setSessions] = useState<LogicSession[]>([]);
   const [activeSession, setActiveSession] = useState<LogicSession | null>(null);
@@ -33,48 +37,49 @@ export default function LogicLatticeLab() {
     setSessions(getLogicSessions());
   }, []);
 
-  function handleCreateSession() {
+  async function handleCreateSession() {
     if (!newTopic.trim()) return;
     const session = createLogicSession(newTopic);
     session.nodes.push(createLogicNode("claim"));
-    saveLogicSession(session);
     setActiveSession(session);
+    await saveLogicSession(session);
     setSessions(getLogicSessions());
     setNewTopic("");
   }
 
-  function handleAddNode(type: LogicNode["type"]) {
+  async function handleAddNode(type: LogicNode["type"]) {
     if (!activeSession) return;
     const updated = {
       ...activeSession,
       nodes: [...activeSession.nodes, createLogicNode(type)]
     };
-    saveLogicSession(updated);
     setActiveSession(updated);
+    await saveLogicSession(updated);
   }
 
-  function handleUpdateNode(nodeId: string, updates: Partial<LogicNode>) {
+  async function handleUpdateNode(nodeId: string, updates: Partial<LogicNode>) {
     if (!activeSession) return;
     const updated = {
       ...activeSession,
       nodes: activeSession.nodes.map(n => n.id === nodeId ? { ...n, ...updates } : n)
     };
-    saveLogicSession(updated);
     setActiveSession(updated);
+    await saveLogicSession(updated);
   }
 
-  function handleDeleteNode(nodeId: string) {
+  async function handleDeleteNode(nodeId: string) {
     if (!activeSession) return;
     const updated = {
       ...activeSession,
       nodes: activeSession.nodes.filter(n => n.id !== nodeId)
     };
-    saveLogicSession(updated);
     setActiveSession(updated);
+    await saveLogicSession(updated);
   }
 
-  function handleDeleteSession(id: string) {
-    deleteLogicSession(id);
+  async function handleDeleteSession(id: string) {
+    if (!window.confirm("Delete this full logic session?")) return;
+    await deleteLogicSession(id);
     setSessions(getLogicSessions());
     if (activeSession?.id === id) setActiveSession(null);
   }
@@ -82,7 +87,7 @@ export default function LogicLatticeLab() {
   if (activeSession) {
     const analysis = analyzeArgumentStrength(activeSession.nodes);
 
-    return (
+    return (<> <ToolDraftStatus scope="LogicLatticeLab" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -102,7 +107,7 @@ export default function LogicLatticeLab() {
           {(["claim", "premise", "evidence", "counter", "inference"] as const).map(type => (
             <button
               key={type}
-              onClick={() => handleAddNode(type)}
+              onClick={accountAction(() => handleAddNode(type))}
               className={`rounded-lg px-3 py-1.5 text-xs capitalize border ${NODE_COLORS[type]}`}
               data-testid={`button-add-${type}`}
             >
@@ -117,7 +122,7 @@ export default function LogicLatticeLab() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs uppercase opacity-70">{node.type}</span>
                 <button
-                  onClick={() => handleDeleteNode(node.id)}
+                  onClick={accountAction(() => handleDeleteNode(node.id))}
                   className="p-1 rounded hover:bg-white/10"
                   data-testid={`button-delete-node-${node.id}`}
                 >
@@ -127,7 +132,7 @@ export default function LogicLatticeLab() {
               <p className="text-xs opacity-50 mb-2">{NODE_PROMPTS[node.type]}</p>
               <textarea
                 value={node.text}
-                onChange={(e) => handleUpdateNode(node.id, { text: e.target.value })}
+                onChange={accountAction((e) => handleUpdateNode(node.id, { text: e.target.value }))}
                 placeholder="Enter your reasoning..."
                 className="w-full rounded-lg border border-white/10 bg-black/20 p-3 min-h-[80px] text-sm"
                 data-testid={`input-node-${node.id}`}
@@ -139,7 +144,7 @@ export default function LogicLatticeLab() {
                   min="0"
                   max="100"
                   value={node.confidence}
-                  onChange={(e) => handleUpdateNode(node.id, { confidence: parseInt(e.target.value) })}
+                  onChange={accountAction((e) => handleUpdateNode(node.id, { confidence: parseInt(e.target.value) }))}
                   className="flex-1"
                   data-testid={`input-confidence-${node.id}`}
                 />
@@ -190,10 +195,10 @@ export default function LogicLatticeLab() {
           </div>
         )}
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="LogicLatticeLab" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Network className="h-5 w-5 text-blue-400" />
@@ -215,7 +220,7 @@ export default function LogicLatticeLab() {
           data-testid="input-logic-topic"
         />
         <button
-          onClick={handleCreateSession}
+          onClick={accountAction(handleCreateSession)}
           disabled={!newTopic.trim()}
           className="rounded-lg bg-blue-500/20 border border-blue-500/30 px-4 py-2 disabled:opacity-40"
           data-testid="button-create-logic"
@@ -241,7 +246,7 @@ export default function LogicLatticeLab() {
                 <p className="text-xs opacity-50">{session.nodes.length} nodes</p>
               </button>
               <button
-                onClick={() => handleDeleteSession(session.id)}
+                onClick={accountAction(() => handleDeleteSession(session.id))}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${session.id}`}
               >
@@ -252,5 +257,5 @@ export default function LogicLatticeLab() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

@@ -34,9 +34,9 @@ export default function AliasRedirectRoutes() {
               <Route path="/mentalhealth">{() => <Redirect to="/mental-health" />}</Route>
               <Route path="/ground">{() => <Redirect to="/grounding" />}</Route>
               <Route path="/routine">{() => <Redirect to="/routines" />}</Route>
-              <Route path="/explore">{() => <Redirect to="/wellness-tools" />}</Route>
-              <Route path="/discover">{() => <Redirect to="/wellness-tools" />}</Route>
-              <Route path="/toolkit">{() => <Redirect to="/wellness-tools" />}</Route>
+              <Route path="/explore">{() => <Redirect to="/wellness-hub" />}</Route>
+              <Route path="/discover">{() => <Redirect to="/wellness-hub" />}</Route>
+              <Route path="/toolkit">{() => <Redirect to="/wellness-hub" />}</Route>
               <Route path="/breathe">{() => <Redirect to="/breathing" />}</Route>
               <Route path="/technique">{() => <Redirect to="/practices" />}</Route>
               <Route path="/techniques">{() => <Redirect to="/practices" />}</Route>

@@ -1,5 +1,7 @@
-import { getJsonPreference, setPreference } from "../../lib/preferences/safePreferences";
-import { useState, useEffect } from "react";
+import { getJsonPreference } from "../../lib/preferences/safePreferences";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { useMutation } from "@tanstack/react-query";
 import { Mail, Clock, Check, Save, Loader2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -9,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function EmailDigest() {
+  const useState = usePrivateFormState("EmailDigest", ["settings",null,null]);
   const { toast } = useToast();
   const [settings, setSettings] = useState({
     digestEnabled: true,
@@ -36,7 +39,7 @@ export default function EmailDigest() {
         }
       } catch {
         const cached = getJsonPreference("glp_email_digest", {});
-        if (cached) setSettings(JSON.parse(cached));
+        if (cached) setSettings(cached);
       } finally {
         setLoading(false);
       }
@@ -62,10 +65,8 @@ export default function EmailDigest() {
       setTimeout(() => setSaved(false), 3000);
     },
     onError: () => {
-      try { setPreference("glp_email_digest", settings); } catch (err) { console.warn("[storage-safe-write]", err); }
-      setSaved(true);
-      toast({ title: "Saved locally", description: "Settings saved to this device." });
-      setTimeout(() => setSaved(false), 3000);
+      setSaved(false);
+      toast({ title: "Settings update unconfirmed", description: "Your working fields remain editable. Retry the settings save.", variant: "destructive" });
     }
   });
 
@@ -83,6 +84,7 @@ export default function EmailDigest() {
 
   return (
     <div className="min-h-screen bg-background">
+      <ToolDraftStatus scope="EmailDigest" />
       <SEO title="Email Digest Settings — The Genuine Love Project" />
 
       <main className="container mx-auto px-4 py-12 max-w-2xl">

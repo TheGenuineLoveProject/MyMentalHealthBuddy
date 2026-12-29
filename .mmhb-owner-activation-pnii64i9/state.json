@@ -1,0 +1,101 @@
+{
+  "afterGitDiffSha256": "62b93847cbc2e4deaf7db36ee72d152c865cc0859c81ceb937fb792e502144fc",
+  "applicationRestarted": false,
+  "completed": [
+    "node_modules",
+    "server/app.mjs",
+    "package-lock.json",
+    "dist",
+    "client/dist"
+  ],
+  "completedAt": 1794706716.0242183,
+  "databaseMigrationPerformed": false,
+  "deploymentPerformed": false,
+  "manifestSha256": "791609e5fa8177ba6ca51ccf69488cf29c3bc995f732ad1d0f5d36abf22b7cc4",
+  "plannedTargets": [
+    {
+      "after": {
+        "mode": 493,
+        "sha256": "b097dd586f8eef88964f9e3ac8ac74eff9206b070eab480cb5f57f18793806e9",
+        "type": "directory"
+      },
+      "before": {
+        "backupHardlinkGroups": [
+          {
+            "bytes": 11427952,
+            "ctimeNs": 1793815510377007098,
+            "device": 126,
+            "inode": 16612484,
+            "links": 3,
+            "mode": 493,
+            "mtimeNs": 1787616940589887946,
+            "paths": [
+              ".ignored/esbuild/bin/esbuild",
+              "@esbuild/linux-x64/bin/esbuild",
+              "esbuild/bin/esbuild"
+            ],
+            "sha256": "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100"
+          }
+        ],
+        "backupTreePolicy": "CLOSED_INTERNAL_HARDLINKS_V1",
+        "mode": 493,
+        "sha256": "a70c8a46707fe285680a6373f4335dd93f193163e1c378a25bdc6ce43a33576f",
+        "type": "directory"
+      },
+      "path": "node_modules"
+    },
+    {
+      "after": {
+        "mode": 420,
+        "sha256": "bd8599afd95fc9fa60efd150515aec5f040c1db69f6c408ea03b9a707991c186",
+        "type": "file"
+      },
+      "before": {
+        "mode": 420,
+        "sha256": "e677acbbdacc3574ee042a48ec0e92b8e472359908ca7e78744cc4e2a599c6e4",
+        "type": "file"
+      },
+      "path": "server/app.mjs"
+    },
+    {
+      "after": {
+        "mode": 420,
+        "sha256": "2a9881c946c5621554ff5244621f13df820379a0dd07b3b2f8423ec4cdfdf0f4",
+        "type": "file"
+      },
+      "before": {
+        "mode": 420,
+        "sha256": "fb7c2647c102f326739c170475eb32469b984648cda7114a2050c87639023345",
+        "type": "file"
+      },
+      "path": "package-lock.json"
+    },
+    {
+      "after": {
+        "mode": 493,
+        "sha256": "b2e0f7e0375797034acdb488c1dd003d45ef5af626f5a5f081c6e774119cffc5",
+        "type": "directory"
+      },
+      "before": {
+        "mode": 493,
+        "sha256": "27f73472bc2da7a7b0f183a2e82d56a19f74dbf621656359f2b174ddcf9a0da8",
+        "type": "directory"
+      },
+      "path": "dist"
+    },
+    {
+      "after": {
+        "mode": 493,
+        "sha256": "aa9272b0df62d116e1c714aa2060ed4f0ebea71f88a83815409be71659b7382a",
+        "type": "directory"
+      },
+      "before": {
+        "mode": 493,
+        "sha256": "5d9ec8dd79a9d33c5b760255fa33afd89047b08c8c74fe9a31c613a37b8f02a5",
+        "type": "directory"
+      },
+      "path": "client/dist"
+    }
+  ],
+  "status": "APPLIED_PREVIEW_RESTART_REQUIRED"
+}

@@ -10,7 +10,11 @@
  * The previous CelebrationRitual (sacred-visuals, longer ritual) lives
  * at /celebration/ritual to preserve any inbound links.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import SEO from "@/components/SEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
@@ -45,14 +49,15 @@ function usePrefersReducedMotion() {
 }
 
 export default function CelebrationFlow() {
+  const useState = usePrivateFormState("CelebrationFlow", ["phase","streak"]);
   const reducedMotion = usePrefersReducedMotion();
   const [phase, setPhase] = useState(1);
   const [streak, setStreak] = useState(0);
 
   // Bump completion counter (lightweight localStorage streak).
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     try {
-      const raw = window.localStorage.getItem("mmhb-completion-streak");
+      const raw = readAccountText("mmhb-completion-streak");
       const parsed = raw ? JSON.parse(raw) : null;
       const today = new Date().toISOString().slice(0, 10);
       let count = 1;
@@ -62,14 +67,14 @@ export default function CelebrationFlow() {
         count = parsed.date === yesterday ? (parsed.count || 0) + 1 : 1;
       }
       try {
-        window.localStorage.setItem(
+        await writeAccountText(
           "mmhb-completion-streak",
           JSON.stringify({ date: today, count }),
         );
-      } catch (err) { console.warn("[storage-safe-write]", err); }
+      } catch (err) { throw err; }
       setStreak(count);
-    } catch { setStreak(1); }
-  }, []);
+    } catch (error) { throw error; }
+  })(); }, []);
 
   // 3-phase auto-advance.
   useEffect(() => {
@@ -91,7 +96,7 @@ export default function CelebrationFlow() {
     [],
   );
 
-  return (
+  return (<> <ToolDraftStatus scope="CelebrationFlow" /> {(
     <div
       className="celebration-polish min-h-screen bg-gradient-to-b from-amber-50 via-rose-50 to-amber-50 relative overflow-hidden"
       data-phase={phase}
@@ -262,5 +267,5 @@ export default function CelebrationFlow() {
         }
       `}</style>
     </div>
-  );
+  )} </>);
 }

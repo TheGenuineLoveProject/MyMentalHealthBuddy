@@ -2,6 +2,13 @@
   --a11y-font-scale: 1;
 }
 
+/* Measured authored sizes include fixed-pixel text and form controls. The root
+   size stays unchanged, so rem spacing does not double-scale along with text. */
+html[data-a11y-text-scale] [data-a11y-text] {
+  font-size: calc(var(--a11y-authored-font-size) * var(--a11y-font-scale)) !important;
+  line-height: calc(var(--a11y-authored-line-height) * var(--a11y-font-scale)) !important;
+}
+
 body.high-contrast {
   --glp-paper: #ffffff;
   --glp-ink: #000000;
@@ -94,7 +101,7 @@ body.dyslexia-font h6 {
 }
 
 body.focus-indicators *:focus-visible {
-  outline: 3px solid var(--glp-sage, #8FBF9F) !important;
+  outline: 3px solid #173f3c !important;
   outline-offset: 2px !important;
 }
 
@@ -103,7 +110,7 @@ body.focus-indicators a:focus-visible,
 body.focus-indicators input:focus-visible,
 body.focus-indicators select:focus-visible,
 body.focus-indicators textarea:focus-visible {
-  outline: 3px solid var(--glp-sage, #8FBF9F) !important;
+  outline: 3px solid #173f3c !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 6px rgba(143, 191, 159, 0.3) !important;
 }

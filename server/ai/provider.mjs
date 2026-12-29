@@ -3,6 +3,29 @@ import { logAICall } from "./aiTelemetry.mjs";
 import { formatProfileForPrompt } from "./profileStore.mjs";
 import { MODULE_REGISTRY } from "./moduleRouter.mjs";
 import { getEmotionHint } from "./emotionPhrases.mjs";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+// Base system prompt: the reviewed safety + UX prompt (not therapy; 988 / 741741 / 911
+// escalation). Loaded once at startup. If the file is missing, the short prompt below is used.
+const BASE_PROMPT_FALLBACK = "You are a supportive, emotionally intelligent assistant.";
+function loadBaseSystemPrompt() {
+        const candidates = [];
+        try {
+                candidates.push(path.join(path.dirname(fileURLToPath(import.meta.url)), "system-prompts", "mental-health-ux.txt"));
+        } catch {}
+        candidates.push(path.join(process.cwd(), "server", "ai", "system-prompts", "mental-health-ux.txt"));
+        for (const file of candidates) {
+                try {
+                        const text = readFileSync(file, "utf8").trim();
+                        if (text.length > 200) return text;
+                } catch {}
+        }
+        console.warn("[ai/provider] mental-health-ux.txt not found; using the short fallback system prompt");
+        return BASE_PROMPT_FALLBACK;
+}
+const BASE_SYSTEM_PROMPT = loadBaseSystemPrompt();
 
 const DEFAULT_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 const FALLBACK_MODEL = "gpt-4o-mini"; // safe fallback
@@ -65,8 +88,8 @@ export async function callAIProvider({
 
         const systemPrompt =
                 mode === "crisis"
-                        ? "You are a calm, supportive crisis assistant. Be brief, grounding, and prioritize safety."
-                        : "You are a supportive, emotionally intelligent assistant.";
+                        ? "You are a calm, supportive crisis assistant. Be brief, grounding, and prioritize safety.\n\n" + BASE_SYSTEM_PROMPT
+                        : BASE_SYSTEM_PROMPT;
 
         // Sanitize history → only well-formed {role, content} entries
         const safeHistory = Array.isArray(history)

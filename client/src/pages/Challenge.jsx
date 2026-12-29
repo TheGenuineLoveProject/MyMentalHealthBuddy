@@ -1,4 +1,7 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useState, useEffect, useCallback } from "react";
+import { usePrivateHistory } from "../hooks/usePrivateHistory";
+import { apiRequest } from "../lib/queryClient";
 import { Link } from "wouter";
 import { ArrowLeft, CheckCircle, Sparkles, ChevronRight, Loader2 } from 'lucide-react';
 import SEO from "../components/SEO";
@@ -62,9 +65,10 @@ const CHALLENGE_DAYS = [
   },
 ];
 
-const STORAGE_KEY = "glp-challenge-progress";
 
 export default function Challenge() {
+  const useState = usePrivateFormState("Challenge", ["progress",null,null]);
+  const account = usePrivateHistory("challenge:state");
   const { toast } = useToast();
   const [progress, setProgress] = useState({});
   const [loading, setLoading] = useState(true);
@@ -73,22 +77,11 @@ export default function Challenge() {
   useEffect(() => {
     const loadProgress = async () => {
       try {
-        const res = await fetch("/api/wellness-tools/challenge-progress", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.progress && Object.keys(data.progress).length > 0) {
-            setProgress(data.progress);
-          } else {
-            const cached = localStorage.getItem(STORAGE_KEY);
-            if (cached) setProgress(JSON.parse(cached));
-          }
-        } else {
-          const cached = localStorage.getItem(STORAGE_KEY);
-          if (cached) setProgress(JSON.parse(cached));
-        }
-      } catch {
-        const cached = localStorage.getItem(STORAGE_KEY);
-        if (cached) setProgress(JSON.parse(cached));
+        if (account.value) { setProgress(account.value.progress || {}); return; }
+        const data = await apiRequest("GET", "/api/wellness-tools/challenge-progress");
+        setProgress(data.progress || data.data?.progress || {});
+      } catch (err) {
+        toast({ title: "Progress could not be loaded", description: err.message, variant: "destructive" });
       } finally {
         setLoading(false);
       }
@@ -99,31 +92,23 @@ export default function Challenge() {
   const saveProgress = useCallback(async (newProgress) => {
     setSaving(true);
     try {
-      const res = await fetch("/api/wellness-tools/challenge-progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ progress: newProgress })
-      });
-      
-      if (res.ok) {
+      await account.save({ ...(account.value || {}), progress: newProgress });
+      setProgress(newProgress);
+      {
         toast({ title: "Progress saved", description: "Your challenge progress is synced." });
         queryClient.invalidateQueries({ queryKey: ['/api/user/stats'] });
         queryClient.invalidateQueries({ queryKey: ['/api/user/activity'] });
-      } else {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(newProgress)); } catch (err) { console.warn("[storage-safe-write]", err); }
       }
-    } catch {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newProgress));
+    } catch (err) {
+      toast({ title: "Account progress not confirmed", description: err.message, variant: "destructive" });
     } finally {
       setSaving(false);
     }
-  }, [toast]);
+  }, [toast, account.save, account.value]);
 
   const toggleDay = (day) => {
     if (loading || saving) return;
     const newProgress = { ...progress, [day]: !progress[day] };
-    setProgress(newProgress);
     saveProgress(newProgress);
   };
 

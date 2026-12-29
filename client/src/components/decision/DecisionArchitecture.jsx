@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import {
   DECISION_FRAMEWORKS,
   createDecisionFrame,
@@ -12,6 +15,7 @@ import {
 import { Scale, Plus, Trash2, RefreshCw, ThumbsUp, ThumbsDown } from "lucide-react";
 
 export default function DecisionArchitecture() {
+  const useState = usePrivateFormState("DecisionArchitecture", ["frames","activeFrame","newQuestion","newOptionLabel","premortemPrompt","showFrameworks"]);
   const [frames, setFrames] = useState([]);
   const [activeFrame, setActiveFrame] = useState(null);
   const [newQuestion, setNewQuestion] = useState("");
@@ -23,35 +27,35 @@ export default function DecisionArchitecture() {
     setFrames(getDecisionFrames());
   }, []);
 
-  function handleCreateFrame() {
+  async function handleCreateFrame() {
     if (!newQuestion.trim()) return;
     const frame = createDecisionFrame(newQuestion);
-    saveDecisionFrame(frame);
     setActiveFrame(frame);
+    await saveDecisionFrame(frame);
     setFrames(getDecisionFrames());
     setNewQuestion("");
   }
 
-  function handleAddOption() {
+  async function handleAddOption() {
     if (!activeFrame || !newOptionLabel.trim()) return;
     const option = createDecisionOption(newOptionLabel);
     const updated = { ...activeFrame, options: [...activeFrame.options, option] };
-    saveDecisionFrame(updated);
     setActiveFrame(updated);
+    await saveDecisionFrame(updated);
     setNewOptionLabel("");
   }
 
-  function handleUpdateOption(optionId, updates) {
+  async function handleUpdateOption(optionId, updates) {
     if (!activeFrame) return;
     const updated = {
       ...activeFrame,
       options: activeFrame.options.map(o => o.id === optionId ? { ...o, ...updates } : o)
     };
-    saveDecisionFrame(updated);
     setActiveFrame(updated);
+    await saveDecisionFrame(updated);
   }
 
-  function handleAddProCon(optionId, type, value) {
+  async function handleAddProCon(optionId, type, value) {
     if (!activeFrame || !value.trim()) return;
     const option = activeFrame.options.find(o => o.id === optionId);
     if (!option) return;
@@ -61,20 +65,21 @@ export default function DecisionArchitecture() {
         o.id === optionId ? { ...o, [type]: [...o[type], value] } : o
       )
     };
-    saveDecisionFrame(updated);
     setActiveFrame(updated);
+    await saveDecisionFrame(updated);
   }
 
-  function handleUpdateFrame(updates) {
+  async function handleUpdateFrame(updates) {
     if (!activeFrame) return;
     const updated = { ...activeFrame, ...updates };
-    saveDecisionFrame(updated);
     setActiveFrame(updated);
+    await saveDecisionFrame(updated);
   }
 
   if (activeFrame) {
     return (
       <div className="space-y-6" role="main" aria-label={`Decision analysis: ${activeFrame.question}`}>
+        <ToolDraftStatus scope="DecisionArchitecture" />
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold">{activeFrame.question}</h2>
@@ -102,7 +107,7 @@ export default function DecisionArchitecture() {
             data-testid="input-option-label"
           />
           <button
-            onClick={handleAddOption}
+            onClick={accountAction(handleAddOption)}
             disabled={!newOptionLabel.trim()}
             className="rounded-lg bg-indigo-500/20 border border-indigo-500/30 px-4 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label="Add option"
@@ -125,7 +130,7 @@ export default function DecisionArchitecture() {
                     <select
                       id={`reversibility-${option.id}`}
                       value={option.reversibility}
-                      onChange={(e) => handleUpdateOption(option.id, { reversibility: e.target.value })}
+                      onChange={accountAction((e) => handleUpdateOption(option.id, { reversibility: e.target.value }))}
                       className="rounded border border-white/10 bg-black/20 px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                       data-testid={`select-reversibility-${option.id}`}
                     >
@@ -154,12 +159,13 @@ export default function DecisionArchitecture() {
                       type="text"
                       placeholder="Add benefit..."
                       className="w-full mt-2 rounded border border-white/10 bg-black/20 px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-                      onKeyDown={(e) => {
+                      onKeyDown={accountAction(async (e) => {
                         if (e.key === "Enter" && e.currentTarget.value) {
-                          handleAddProCon(option.id, "pros", e.currentTarget.value);
-                          e.currentTarget.value = "";
+                          const input = e.currentTarget;
+                          await handleAddProCon(option.id, "pros", input.value);
+                          input.value = "";
                         }
-                      }}
+                      })}
                       data-testid={`input-pro-${option.id}`}
                     />
                   </div>
@@ -179,12 +185,13 @@ export default function DecisionArchitecture() {
                       type="text"
                       placeholder="Add drawback..."
                       className="w-full mt-2 rounded border border-white/10 bg-black/20 px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-                      onKeyDown={(e) => {
+                      onKeyDown={accountAction(async (e) => {
                         if (e.key === "Enter" && e.currentTarget.value) {
-                          handleAddProCon(option.id, "cons", e.currentTarget.value);
-                          e.currentTarget.value = "";
+                          const input = e.currentTarget;
+                          await handleAddProCon(option.id, "cons", input.value);
+                          input.value = "";
                         }
-                      }}
+                      })}
                       data-testid={`input-con-${option.id}`}
                     />
                   </div>
@@ -211,7 +218,7 @@ export default function DecisionArchitecture() {
           <textarea
             id="premortem-notes"
             value={activeFrame.premortemNotes}
-            onChange={(e) => handleUpdateFrame({ premortemNotes: e.target.value })}
+            onChange={accountAction((e) => handleUpdateFrame({ premortemNotes: e.target.value }))}
             placeholder="What could go wrong? What are you not seeing?"
             className="w-full rounded-lg border border-white/10 bg-black/20 p-3 min-h-[100px] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             data-testid="input-premortem"
@@ -244,6 +251,7 @@ export default function DecisionArchitecture() {
 
   return (
     <div className="space-y-6" role="main" aria-label="Decision Architecture - Structure complex decisions">
+      <ToolDraftStatus scope="DecisionArchitecture" />
       <div className="flex items-center gap-2">
         <Scale className="h-5 w-5 text-indigo-400" aria-hidden="true" />
         <h2 className="text-xl font-semibold">Decision Architecture</h2>
@@ -266,7 +274,7 @@ export default function DecisionArchitecture() {
           data-testid="input-decision-question"
         />
         <button
-          onClick={handleCreateFrame}
+          onClick={accountAction(handleCreateFrame)}
           disabled={!newQuestion.trim()}
           className="rounded-lg bg-indigo-500/20 border border-indigo-500/30 px-4 py-2 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           aria-label="Create decision frame"
@@ -296,7 +304,7 @@ export default function DecisionArchitecture() {
                   <p className="text-xs opacity-50">{frame.options.length} options</p>
                 </button>
                 <button
-                  onClick={() => { deleteDecisionFrame(frame.id); setFrames(getDecisionFrames()); }}
+                  onClick={accountAction(async () => { if (!window.confirm("Delete this full decision?")) return; await deleteDecisionFrame(frame.id); setFrames(getDecisionFrames()); })}
                   className="p-2 rounded hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                   aria-label={`Delete decision: ${frame.question}`}
                   data-testid={`button-delete-${frame.id}`}

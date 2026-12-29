@@ -9,7 +9,7 @@ const seoContentLinks = [
   { to: "/how-to-guides", label: "How-To Guides", description: "Step-by-step support tools" },
   { to: "/qa", label: "Q&A", description: "Common questions answered clearly" },
   { to: "/examples", label: "Examples", description: "Concrete examples for understanding" },
-  { to: "/health", label: "Health", description: "Whole-person wellness education" },
+  { to: "/wellness-hub", label: "Wellness Hub", description: "Whole-person wellness education" },
   { to: "/calming-scenes", label: "Calming Scenes", description: "Gentle visual regulation support" },
 ];
 

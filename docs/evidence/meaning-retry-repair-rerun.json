@@ -1,0 +1,27 @@
+{
+  "assignmentId": "f546e0aa-3185-4e91-bffa-fafa8483b3ba",
+  "jobId": "remaining-private-billing-checks:587",
+  "kind": "testing",
+  "name": "remaining-private-billing-checks",
+  "screenshots": [
+    {
+      "description": "Controlled 503 state: MeaningMap retains the editable draft and reports that the account save is unconfirmed.",
+      "id": "fzyct4"
+    },
+    {
+      "description": "After the explicit retry’s 200 receipt, the MeaningMap save area visibly shows a green check and Saved with no stale error.",
+      "id": "fvkdw1"
+    },
+    {
+      "description": "Private account history shows the exact multiline Unicode Purpose text in the reopened revision-3 JSON.",
+      "id": "cnr0pt"
+    },
+    {
+      "description": "After receipt, the newer Connection text is visibly edited without saving; the prior Unicode Purpose payload remains intact.",
+      "id": "68sgh9"
+    }
+  ],
+  "status": "completed",
+  "text": "Completed the requested MeaningMap-only post-repair flow on the restarted 6088 package using the existing next-a session. I did not repeat billing checks or ordinary saves.\n\n- Edited Purpose to the exact multiline Unicode text `To listen closely—without rushing.\\nTo honor every voice: “one at a time” is also care.\\nI can begin again 🌱 — with curiosity, courage, and warmth.` The form preserved the exact newlines and Unicode characters.\n- Intercepted exactly one actual UI-triggered encoded `PUT /api/private-history/tool%3Ameaning-map` and fulfilled it with a controlled **503**. The captured body had operationId `8af13f47-c61f-458f-bd06-28491ae6ebe5`, expectedRevision 2, and the exact edited payload. The UI retained the draft and offered **Retry exact save**.\n- Clicked that explicit UI retry. The un-intercepted request reached the fixture backend with the same operationId and payload and returned **200**. The repaired UI then displayed **Saved** and cleared the stale account-history error (error-text count 0).\n- Reopened `tool:meaning-map · revision 3` in `/account/private-history`; its JSON contained the exact multiline Unicode Purpose text.\n- After the receipt, edited only Connection to `New unsaved draft after receipt — no second save. 🌿` and did not save. The **Saved** indicator disappeared (count 0), the old error remained absent (count 0), and no tool-level MeaningMap PUT was emitted by that edit.\n\nThe optional in-flight race (“newer edit while the old retry finishes”) was not exercised: the retry had already returned 200 before the post-receipt edit, and staging another delayed retry would require an additional failure/write beyond the requested single controlled 503. The controlled 503 was browser-injected as authorized; it was not a backend outage. I made no source, billing, or database changes in this retest.",
+  "verdict": "success"
+}

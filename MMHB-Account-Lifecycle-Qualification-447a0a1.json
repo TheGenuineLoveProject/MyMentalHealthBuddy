@@ -1,0 +1,231 @@
+{
+  "head": "447a0a15e002ad57eddbadb6e77cc231997ad171",
+  "manifestSha256": "65a134ed3689b04fff5b5ab1355983a44b9db39f16a6617f836c6b9b72b2ed2e",
+  "tests": {
+    "checks": [
+      {
+        "name": "additive migration can be rerun without losing records",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy messages, summary and profile import once into durable storage",
+        "status": "PASS"
+      },
+      {
+        "name": "conversation snapshots isolate owner A from owner B",
+        "status": "PASS"
+      },
+      {
+        "name": "clear commits empty context, SQL removal and pending file cleanup together",
+        "status": "PASS"
+      },
+      {
+        "name": "delayed provider write cannot restore context cleared in another request",
+        "status": "PASS"
+      },
+      {
+        "name": "new service instance retries persisted cleanup failures without exposing old context",
+        "status": "PASS"
+      },
+      {
+        "name": "concurrent writes use revision checks and cannot silently overwrite each other",
+        "status": "PASS"
+      },
+      {
+        "name": "SQL cleanup failure rolls back both content and generation",
+        "status": "PASS"
+      },
+      {
+        "name": "concurrent retries and distinct keys produce one active durable deletion receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "owner B cannot list or cancel owner A deletion requests",
+        "status": "PASS"
+      },
+      {
+        "name": "request cancellation is durable and retry-safe",
+        "status": "PASS"
+      },
+      {
+        "name": "a cancelled request permits a new request with a new receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "database failure never acknowledges or leaves an invented receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "existing private-history route saves only the authenticated owner after its missing tables are supplied",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history retries preserve one durable operation receipt",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history conflicting retries and stale edits are refused",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history ownership injection and unauthenticated access are refused",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history receipt failure rolls back the saved content",
+        "status": "PASS"
+      },
+      {
+        "name": "private-history deletion records a durable tombstone",
+        "status": "PASS"
+      },
+      {
+        "name": "real HTTP session list shows durable families and the actual current session",
+        "status": "PASS"
+      },
+      {
+        "name": "revoking another owned session rejects bearer and refresh credentials; retries remain safe",
+        "status": "PASS"
+      },
+      {
+        "name": "anonymous account lifecycle requests are rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "request API rejects caller-supplied owner and extra fields",
+        "status": "PASS"
+      },
+      {
+        "name": "real HTTP request returns the saved receipt and reload retrieves the same status",
+        "status": "PASS"
+      },
+      {
+        "name": "unsafe legacy direct-delete route cannot partially erase an account",
+        "status": "PASS"
+      },
+      {
+        "name": "real authenticated export includes only this owner and excludes password material",
+        "status": "PASS"
+      },
+      {
+        "name": "password recovery consumes one token and revokes existing access and refresh sessions",
+        "status": "PASS"
+      },
+      {
+        "name": "login with a password checked before recovery cannot issue a stale session",
+        "status": "PASS"
+      },
+      {
+        "name": "expired recovery tokens are refused",
+        "status": "PASS"
+      },
+      {
+        "name": "password change atomically revokes every existing session",
+        "status": "PASS"
+      },
+      {
+        "name": "fresh process retains request receipt, cleared context and session revocation",
+        "status": "PASS"
+      },
+      {
+        "name": "real restore verifier refuses a backup missing durable conversation state",
+        "status": "PASS"
+      },
+      {
+        "name": "full synthetic schema dump restores lifecycle receipts, empty context, sessions and constraints",
+        "status": "PASS"
+      }
+    ],
+    "syntheticUsers": 2,
+    "liveProviderCalls": 0,
+    "realUserRecordsRead": 0,
+    "status": "ACCOUNT_LIFECYCLE_POSTGRES_PASS",
+    "clusterStopped": true,
+    "applicationDatabaseAccessed": false,
+    "checkedAt": "2026-11-14T06:27:50.444Z"
+  },
+  "publicationPerformed": false,
+  "install": {
+    "head": "447a0a15e002ad57eddbadb6e77cc231997ad171",
+    "status": "SOURCE_INSTALL_VERIFIED",
+    "changes": [
+      "client/src/components/account/ConversationControls.jsx",
+      "client/src/lumi-memory/components/MemorySettingsPanel.tsx",
+      "client/src/lumi-memory/components/MemoryTransparencyView.tsx",
+      "client/src/pages/Settings.jsx",
+      "client/src/pages/account/DeleteAccount.jsx",
+      "client/src/pages/account/Sessions.jsx",
+      "migrations/manual/20261114_account_lifecycle.sql",
+      "package.json",
+      "scripts/db/verify-restore.sh",
+      "scripts/security/account-data-inventory.test.mjs",
+      "scripts/security/verify-account-data-inventory.mjs",
+      "scripts/security/verify-auth-session-contracts.mjs",
+      "server/account/accountDataInventory.reviewed.json",
+      "server/account/accountExportPolicy.mjs",
+      "server/account/conversationStore.mjs",
+      "server/account/deletionRequests.mjs",
+      "server/ai/memory.mjs",
+      "server/ai/orchestrator.mjs",
+      "server/app.mjs",
+      "server/routes/account.mjs",
+      "server/routes/ai.mjs",
+      "server/routes/auth.mjs",
+      "server/services/sessionBoundary.mjs",
+      "tests/security/account-export-schema.fixture.json",
+      "tests/security/account-export-v2.test.mjs",
+      "tests/security/account-lifecycle-postgres.mjs",
+      "tests/security/conversation-compaction.test.mjs",
+      "tests/security/restore-lifecycle.test.mjs"
+    ],
+    "checks": [
+      {
+        "command": "verify:account-data-export",
+        "status": "PASS"
+      },
+      {
+        "command": "verify:auth-session-contracts",
+        "status": "PASS"
+      },
+      {
+        "command": "verify:account-lifecycle",
+        "status": "PASS"
+      }
+    ],
+    "deployed": false,
+    "backup": "/home/runner/workspace/MMHB-account-lifecycle-backup-aYQQTQ",
+    "checkedAt": "2026-11-14T06:30:23.174Z"
+  },
+  "migrations": [
+    {
+      "file": "server/db/migrations/private-history-additive.sql",
+      "sha256": "64694f79fd5662c01b0e6aba24ac5d18e778c4637be27fa54e9588b05c33923e",
+      "status": "APPLIED_ADDITIVE"
+    },
+    {
+      "file": "migrations/manual/20261114_account_lifecycle.sql",
+      "sha256": "79334be5074d84afef960b8e002d3222f8234f107688f9b88abfe9156b06174c",
+      "status": "APPLIED_ADDITIVE"
+    }
+  ],
+  "database": {
+    "tables": [
+      "account_deletion_requests",
+      "account_conversation_state",
+      "private_history_items",
+      "private_history_operations"
+    ],
+    "columnsVerified": 28,
+    "existingUserRowsModified": false
+  },
+  "frontend": {
+    "sha256": "437055e1d97317c9a8056eb5c80ab84812868f5f851fb9bc7dcc042d2569b1a8",
+    "previous": "/home/runner/workspace/MMHB-account-lifecycle-backup-aYQQTQ/client-dist"
+  },
+  "preview": {
+    "pid": 13597,
+    "ready": true
+  },
+  "status": "OWNER_PREVIEW_LIFECYCLE_ACTIVE",
+  "checkedAt": "2026-11-14T06:30:43.265Z"
+}

@@ -1,4 +1,7 @@
-import { useState, useMemo } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { isCurrentToolFields } from "@/lib/fieldSnapshot";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import JournalSharingOptions from "../components/JournalSharingOptions.jsx";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { deriveGovernance } from "@/governance/interactions/deriveGovernance";
@@ -92,11 +95,27 @@ function JournalPrompts({ onSelectPrompt }) {
 }
 
 export default function JournalPage() {
-  const [showForm, setShowForm] = useState(false);
+  const useState = usePrivateFormState("JournalPage", ["showForm","expandedId","title","content",null,"saveId","reflectionCardOpen","selectedEntryForCard","currentMood","shareWithCommunity","shareAnonymously"]);
+  const draft = usePrivateHistory("draft:journal");
+  const restored = draft.pending?.body?.payload || draft.value;
+  const [showForm, setShowForm] = useState(Boolean(restored && !restored.completed));
   const [expandedId, setExpandedId] = useState(null);
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [title, setTitle] = useState(restored && !restored.completed ? restored.title || "" : "");
+  const [content, setContent] = useState(restored && !restored.completed ? restored.content || "" : "");
   const [error, setError] = useState("");
+  const [saveId, setSaveId] = useState(() => restored && !restored.completed ? restored.saveId || crypto.randomUUID() : crypto.randomUUID());
+  const draftSaveRef = useRef(draft.save);
+  draftSaveRef.current = draft.save;
+  const submittingRef = useRef(false);
+  useUnsavedPrivateWarning(Boolean(title || content));
+  useEffect(() => {
+    if (!(title || content) || submittingRef.current) return;
+    const timer = setTimeout(() => {
+      if (submittingRef.current) return;
+      draftSaveRef.current({ title, content, saveId, completed: false }).catch(err => setError(`Draft not confirmed: ${err.message}`));
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [title, content, saveId]);
   const [reflectionCardOpen, setReflectionCardOpen] = useState(false);
   const [selectedEntryForCard, setSelectedEntryForCard] = useState(null);
   const [currentMood, setCurrentMood] = useState("neutral");
@@ -112,13 +131,14 @@ export default function JournalPage() {
     setShowForm(true);
   };
 
-  const { data: entries = [], isLoading } = useQuery({
-    queryKey: ["/api/journal"],
+  const { data: entries = [], isLoading, error: historyError } = useQuery({
+    queryKey: ["/api/journal", user?.id],
+    enabled: Boolean(user?.id),
     select: (data) => {
       if (Array.isArray(data)) return data;
       if (data?.journals && Array.isArray(data.journals)) return data.journals;
       if (data?.data && Array.isArray(data.data)) return data.data;
-      return [];
+      throw new Error("Unexpected journal history response.");
     },
   });
 
@@ -132,25 +152,46 @@ export default function JournalPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => apiRequest("POST", "/api/journal", data),
-    onSuccess: () => {
+    mutationFn: async (data) => {
+      await draft.save({ title: data.title, content: data.content, saveId: data.id, completed: false, request: data });
+      const result = await apiRequest("POST", "/api/journal", data);
+      if (result?.ok !== true || result?.data?.id !== data.id ||
+          result.data.title !== data.title || result.data.content !== data.content ||
+          result.data.userId !== user?.id) {
+        throw new Error("Save was not confirmed. Your text is still here; retry or check saved history.");
+      }
+      if (data.shareWithCommunity && result.communityShare?.confirmed !== true) {
+        throw new Error("Journal saved, but community sharing was not confirmed. Your text is retained; retry the same save to finish sharing without duplicating the journal.");
+      }
+      await draft.save({ title: data.title, content: data.content, saveId: data.id, completed: true, request: data });
+      return result;
+    },
+    onSuccess: (_result, request) => {
       queryClient.invalidateQueries({ queryKey: ["/api/journal"] });
       queryClient.invalidateQueries({ queryKey: ["/api/journals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
-      awardXp("journal-entry", 180, { type: "journaling" }).catch(() => {});
+      // Awards require server-side idempotency; do not award per HTTP retry.
+      setSaveId(crypto.randomUUID());
+      submittingRef.current = false;
+      if (!isCurrentToolFields("JournalPage", {title: request.title, content: request.content})) return;
       setTitle("");
       setContent("");
       setShowForm(false);
       setError("");
+      submittingRef.current = false;
     },
     onError: (err) => {
       setError(err.message || "Failed to save entry");
+      submittingRef.current = false;
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => apiRequest("DELETE", `/api/journal/${id}`),
     onSuccess: () => {
+      setExpandedId(null);
+      setSelectedEntryForCard(null);
+      setReflectionCardOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/journal"] });
       queryClient.invalidateQueries({ queryKey: ["/api/journals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
@@ -162,12 +203,16 @@ export default function JournalPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (createMutation.isPending) return;
+    if (!user?.id) { setError("Sign in before saving to your account. Your text has not been saved."); return; }
     if (!title.trim() || !content.trim()) {
       setError("Title and content are required");
       return;
     }
     setError("");
+    submittingRef.current = true;
     createMutation.mutate({ 
+      id: saveId,
       title, 
       content,
       shareWithCommunity,
@@ -290,9 +335,9 @@ export default function JournalPage() {
 
       {!showForm && <JournalPrompts onSelectPrompt={handleSelectPrompt} />}
           
-      {error && (
+      {(error || historyError) && (
         <div className="mb-6 p-4 rounded-2xl bg-[var(--glp-blossom)]/20 border border-[var(--glp-blossom)]/60 text-[var(--glp-deep-teal)] text-sm flex items-center justify-between shadow-sm" role="alert" data-testid="text-error">
-          <span>{error}</span>
+          <span>{error || "Saved history could not be loaded. No records have been removed."}</span>
           <button 
             onClick={() => setError("")} 
             className="p-1 hover:bg-[var(--glp-blossom)]/35 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glp-gold)]"

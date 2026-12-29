@@ -1,0 +1,15 @@
+{
+  "assignmentId": "258c8a4c-db7d-4a14-86d8-2d9988cf1407",
+  "jobId": "private-failure-matrix-current:578",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "Post-restart Grief Letter footer area after the single Save click: the draft/final guidance, Saved status, success receipt toast, and safety footer are visible.",
+      "id": "5dj04p"
+    }
+  ],
+  "status": "completed",
+  "text": "The requested post-restart C smoke passed. Reloading `/tools/grief-letter` preserved the exact Mira letter text, and the signed-in C session was active (`Sign out` visible). I clicked **Save Letter** once. It returned HTTP 200 for operation `ac78b324-e1b4-4db8-809a-1ef78702fc74`, updating the final record to revision 3; the receipt’s `user_id` (`7d979311-549d-4963-9f7e-c6216b0d24ac`) matched C’s prior confirmed receipt. The UI showed **Saved** and “Letter saved — Your account save was confirmed,” with no auth error.\n\nThe updated guidance is visible: **“A draft is not a saved letter. Look for account-save confirmation after choosing Save Letter.”** The signed-in practice notice also clarifies that unconfirmed drafts are not saved letters. No other routes, accounts, failure injections, or retries were used in this smoke.",
+  "verdict": "success"
+}

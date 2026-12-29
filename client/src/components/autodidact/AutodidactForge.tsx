@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import {
   HORIZON_LABELS,
   EXPERIMENT_TEMPLATES,
@@ -19,6 +22,7 @@ import { Flame, Trash2, Beaker, RefreshCw } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 export default function AutodidactForge() {
+  const useState = usePrivateFormState("AutodidactForge", ["plans","activePlan","newIdentity","inquiryPrompt","newQuestion","newHorizon","showExperimentTemplates","selectedInquiry","newHypothesis"]);
   const { toast } = useToast();
   const [plans, setPlans] = useState<AutodidactPlan[]>([]);
   const [activePlan, setActivePlan] = useState<AutodidactPlan | null>(null);
@@ -34,60 +38,60 @@ export default function AutodidactForge() {
     setPlans(getAutodidactPlans());
   }, []);
 
-  function handleCreatePlan() {
+  async function handleCreatePlan() {
     if (!newIdentity.trim()) return;
     const plan = createAutodidactPlan(newIdentity);
-    saveAutodidactPlan(plan);
     setActivePlan(plan);
+    await saveAutodidactPlan(plan);
     setPlans(getAutodidactPlans());
     setNewIdentity("");
   }
 
-  function handleAddInquiry() {
+  async function handleAddInquiry() {
     if (!activePlan || !newQuestion.trim()) return;
     const inquiry = createLearningInquiry(newQuestion, newHorizon);
     const updated = { ...activePlan, inquiries: [...activePlan.inquiries, inquiry] };
-    saveAutodidactPlan(updated);
     setActivePlan(updated);
+    await saveAutodidactPlan(updated);
     setNewQuestion("");
   }
 
-  function handleAddExperiment() {
+  async function handleAddExperiment() {
     if (!activePlan || !selectedInquiry || !newHypothesis.trim()) return;
     const experiment = createLearningExperiment(selectedInquiry, newHypothesis);
     const updated = { ...activePlan, experiments: [...activePlan.experiments, experiment] };
-    saveAutodidactPlan(updated);
     setActivePlan(updated);
+    await saveAutodidactPlan(updated);
     setNewHypothesis("");
     setShowExperimentTemplates(false);
     toast({ title: "Experiment added" });
   }
 
-  function handleUpdateInquiryStatus(inquiryId: string, status: LearningInquiry["status"]) {
+  async function handleUpdateInquiryStatus(inquiryId: string, status: LearningInquiry["status"]) {
     if (!activePlan) return;
     const updated = {
       ...activePlan,
       inquiries: activePlan.inquiries.map(i => i.id === inquiryId ? { ...i, status } : i)
     };
-    saveAutodidactPlan(updated);
     setActivePlan(updated);
+    await saveAutodidactPlan(updated);
   }
 
-  function handleDeleteInquiry(inquiryId: string) {
+  async function handleDeleteInquiry(inquiryId: string) {
     if (!activePlan) return;
     const updated = {
       ...activePlan,
       inquiries: activePlan.inquiries.filter(i => i.id !== inquiryId),
       experiments: activePlan.experiments.filter(e => e.inquiryId !== inquiryId)
     };
-    saveAutodidactPlan(updated);
     setActivePlan(updated);
+    await saveAutodidactPlan(updated);
   }
 
   if (activePlan) {
     const momentum = calculateLearningMomentum(activePlan);
 
-    return (
+    return (<> <ToolDraftStatus scope="AutodidactForge" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -153,7 +157,7 @@ export default function AutodidactForge() {
             ))}
           </div>
           <button
-            onClick={handleAddInquiry}
+            onClick={accountAction(handleAddInquiry)}
             disabled={!newQuestion.trim()}
             className="rounded-lg bg-amber-500/20 border border-amber-500/30 px-4 py-2 text-sm disabled:opacity-40"
             data-testid="button-add-inquiry"
@@ -183,7 +187,7 @@ export default function AutodidactForge() {
                       </span>
                     </div>
                     <button
-                      onClick={() => handleDeleteInquiry(inquiry.id)}
+                      onClick={accountAction(() => handleDeleteInquiry(inquiry.id))}
                       className="p-1 rounded hover:bg-white/10"
                       data-testid={`button-delete-inquiry-${inquiry.id}`}
                     >
@@ -196,7 +200,7 @@ export default function AutodidactForge() {
                     {(["exploring", "active", "integrated", "dormant"] as const).map(s => (
                       <button
                         key={s}
-                        onClick={() => handleUpdateInquiryStatus(inquiry.id, s)}
+                        onClick={accountAction(() => handleUpdateInquiryStatus(inquiry.id, s))}
                         className={`text-xs px-2 py-1 rounded ${inquiry.status === s ? "bg-white/20" : "bg-white/5"}`}
                         data-testid={`button-status-${inquiry.id}-${s}`}
                       >
@@ -263,7 +267,7 @@ export default function AutodidactForge() {
             />
 
             <button
-              onClick={handleAddExperiment}
+              onClick={accountAction(handleAddExperiment)}
               disabled={!newHypothesis.trim()}
               className="rounded-lg bg-purple-500/20 border border-purple-500/30 px-4 py-2 text-sm disabled:opacity-40"
               data-testid="button-create-experiment"
@@ -273,10 +277,10 @@ export default function AutodidactForge() {
           </div>
         )}
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="AutodidactForge" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Flame className="h-5 w-5 text-amber-400" />
@@ -301,7 +305,7 @@ export default function AutodidactForge() {
           data-testid="input-identity"
         />
         <button
-          onClick={handleCreatePlan}
+          onClick={accountAction(handleCreatePlan)}
           disabled={!newIdentity.trim()}
           className="rounded-lg bg-amber-500/20 border border-amber-500/30 px-4 py-2 disabled:opacity-40"
           data-testid="button-create-plan"
@@ -329,7 +333,7 @@ export default function AutodidactForge() {
                 </p>
               </button>
               <button
-                onClick={() => { deleteAutodidactPlan(plan.id); setPlans(getAutodidactPlans()); }}
+                onClick={accountAction(async () => { if (!window.confirm("Delete this full learning plan?")) return; await deleteAutodidactPlan(plan.id); setPlans(getAutodidactPlans()); })}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${plan.id}`}
               >
@@ -340,5 +344,5 @@ export default function AutodidactForge() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

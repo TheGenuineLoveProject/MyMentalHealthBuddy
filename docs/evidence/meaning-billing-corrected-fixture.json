@@ -1,0 +1,35 @@
+{
+  "assignmentId": "f8d8a4fc-51b5-463d-8b97-d678784d36f4",
+  "jobId": "remaining-private-billing-checks:584",
+  "kind": "testing",
+  "name": "remaining-private-billing-checks",
+  "screenshots": [
+    {
+      "description": "After the injected 503, MeaningMap says the save is unconfirmed and the editable work remains; the layout snapshot also showed the explicit Retry exact save control.",
+      "id": "e9jsbp"
+    },
+    {
+      "description": "After the UI Retry request returned 200, MeaningMap still displayed the unconfirmed error and did not show a success receipt.",
+      "id": "ybr7xf"
+    },
+    {
+      "description": "The reopened `tool:meaning-map` revision 2 JSON editor shows the exact marked Purpose draft persisted.",
+      "id": "4viko4"
+    },
+    {
+      "description": "At 320px, PlanDistribution is visible at the leftmost horizontal position after keyboard ArrowLeft.",
+      "id": "qfd1rb"
+    },
+    {
+      "description": "At 375px, PlanDistribution is horizontally shifted after keyboard ArrowRight, with the measured scrollLeft near its maximum.",
+      "id": "2ajgd4"
+    },
+    {
+      "description": "At 375px, keyboard ArrowLeft returned PlanDistribution to its leftmost horizontal position.",
+      "id": "hdefty"
+    }
+  ],
+  "status": "completed",
+  "text": "Follow-up retest completed on the isolated `127.0.0.1:6088` package.\n\n**Correction to my prior report:** I incorrectly said my notebook DDL/seed had applied to `/tmp/mmhb-full-7NiNCT:51781`. That was not true. The parent’s confirmed `psql ON_ERROR_STOP` ALTER/three-row seed is the verified fixture setup. After it, the existing exchanged-admin UI showed the three subscription rows. I ran no SQL during this follow-up.\n\n- **`/admin/billing` PlanDistribution — PASS at 320px and 375px.** Fresh loading in the existing exchanged-admin session showed 3 subscriptions, 2 active, and rows for plus/trialing, starter/active, and starter/canceled. The PlanDistribution region was keyboard-focused and horizontally overflowed at both widths. At 320px (`clientWidth=260`, `scrollWidth=360`) ArrowRight moved `scrollLeft` 0→40 and ArrowLeft returned it to 0. At 375px (`clientWidth=315`, `scrollWidth=360`) the same 0→40→0 movement occurred. **Billing Retry control:** after the successful fresh load there was no error state and `button-retry` count was 0, so no billing Retry button was available to click. MRR and churn remained explicitly Unavailable.\n\n- **MeaningMap controlled 503 → UI Retry — request/persistence verified, UI receipt is broken.** On `/tools/meaning-map`, I changed only Purpose to `Making small, useful things. [controlled retry test]`. With the authorized one-shot browser route interception, the real UI generated `PUT /api/private-history/tool%3Ameaning-map` with operationId `745e06a8-34fb-46e6-af1e-704ca67f9fe0`, expectedRevision 1, and the exact marked payload; that request received the injected **503**. The UI showed the unconfirmed-save message, retained the editable draft, and exposed **Retry exact save**. I clicked that UI control; the interception was already disarmed, and the matching request reached the fixture backend with the **same operationId and payload** and returned **200**. The exact marked content was then reopened from the account-history UI as `tool:meaning-map · revision 2`.\n\n  **Failure:** even after that 200 and the revision-2 record was stored, the MeaningMap page still displayed “Account history is unavailable. Your save is not confirmed,” and no visible success/receipt appeared; leaving also triggered “This page has unconfirmed changes. Leave without saving?” The retry wait helper timed out, but the request/response trace subsequently confirmed the retry’s HTTP 200, and the reopened revision-2 editor confirmed persistence. This is a UI state/receipt inconsistency, not a backend 503: the first 503 was the explicitly controlled browser interception. The retry was explicit; I did not simulate reconnect/autosubmission or claim callback survival across identity change.\n\nNo source files were changed, no workflow was restarted, and no real provider/message/payment action occurred. The parent’s fixture rows/schema remain for parent cleanup. Screenshots: controlled 503 and editable-work toast (`e9jsbp`), stale unconfirmed UI after the 200 (`ybr7xf`), exact reopened revision-2 payload (`4viko4`), PlanDistribution at 320px (`qfd1rb`) and 375px rightward scroll (`2ajgd4`) / leftmost return (`hdefty`).",
+  "verdict": "failure"
+}

@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useEffect } from "react";
 import {
   SYNTHESIS_LENSES,
   ARTIFACT_TYPES,
@@ -18,6 +21,7 @@ import { Zap, Plus, Trash2, Shuffle, Sparkles } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 export default function SynthesisCollider() {
+  const useState = usePrivateFormState("SynthesisCollider", ["sessions","activeSession","newIntent","artifactType","artifactLabel","artifactPayload","selectedArtifacts","selectedLens","blendNarrative"]);
   const { toast } = useToast();
   const [sessions, setSessions] = useState<ColliderSession[]>([]);
   const [activeSession, setActiveSession] = useState<ColliderSession | null>(null);
@@ -33,21 +37,21 @@ export default function SynthesisCollider() {
     setSessions(getColliderSessions());
   }, []);
 
-  function handleCreateSession() {
+  async function handleCreateSession() {
     if (!newIntent.trim()) return;
     const session = createColliderSession(newIntent);
-    saveColliderSession(session);
     setActiveSession(session);
+    await saveColliderSession(session);
     setSessions(getColliderSessions());
     setNewIntent("");
   }
 
-  function handleAddArtifact() {
+  async function handleAddArtifact() {
     if (!activeSession || !artifactLabel.trim()) return;
     const artifact = createColliderArtifact(artifactType, artifactLabel, artifactPayload);
     const updated = { ...activeSession, artifacts: [...activeSession.artifacts, artifact] };
-    saveColliderSession(updated);
     setActiveSession(updated);
+    await saveColliderSession(updated);
     setArtifactLabel("");
     setArtifactPayload("");
   }
@@ -60,33 +64,33 @@ export default function SynthesisCollider() {
     }
   }
 
-  function handleCreateBlend() {
+  async function handleCreateBlend() {
     if (!activeSession || selectedArtifacts.length < 2 || !blendNarrative.trim()) return;
     const blend = createColliderBlend(selectedArtifacts, selectedLens.id);
     blend.narrative = blendNarrative;
     const updated = { ...activeSession, blends: [...activeSession.blends, blend] };
-    saveColliderSession(updated);
     setActiveSession(updated);
+    await saveColliderSession(updated);
     setSelectedArtifacts([]);
     setBlendNarrative("");
     toast({ title: "Synthesis created" });
   }
 
-  function handleDeleteArtifact(id: string) {
+  async function handleDeleteArtifact(id: string) {
     if (!activeSession) return;
     const updated = {
       ...activeSession,
       artifacts: activeSession.artifacts.filter(a => a.id !== id)
     };
-    saveColliderSession(updated);
     setActiveSession(updated);
+    await saveColliderSession(updated);
     setSelectedArtifacts(selectedArtifacts.filter(a => a !== id));
   }
 
   if (activeSession) {
     const selectedArtifactObjects = activeSession.artifacts.filter(a => selectedArtifacts.includes(a.id));
 
-    return (
+    return (<> <ToolDraftStatus scope="SynthesisCollider" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -134,7 +138,7 @@ export default function SynthesisCollider() {
             data-testid="input-artifact-payload"
           />
           <button
-            onClick={handleAddArtifact}
+            onClick={accountAction(handleAddArtifact)}
             disabled={!artifactLabel.trim()}
             className="rounded-lg bg-orange-500/20 border border-orange-500/30 px-4 py-2 text-sm disabled:opacity-40"
             data-testid="button-add-artifact"
@@ -163,7 +167,7 @@ export default function SynthesisCollider() {
                   <span className="text-xs opacity-50 uppercase">{artifact.sourceType[0]}</span>
                   {artifact.label}
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleDeleteArtifact(artifact.id); }}
+                    onClick={accountAction((e) => { e.stopPropagation(); return handleDeleteArtifact(artifact.id); })}
                     className="p-1 rounded hover:bg-white/10"
                     data-testid={`button-delete-${artifact.id}`}
                   >
@@ -216,7 +220,7 @@ export default function SynthesisCollider() {
             />
 
             <button
-              onClick={handleCreateBlend}
+              onClick={accountAction(handleCreateBlend)}
               disabled={!blendNarrative.trim()}
               className="flex items-center gap-2 rounded-lg bg-orange-500/20 border border-orange-500/30 px-4 py-2 text-sm disabled:opacity-40"
               data-testid="button-create-blend"
@@ -245,10 +249,10 @@ export default function SynthesisCollider() {
           </div>
         )}
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="SynthesisCollider" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Zap className="h-5 w-5 text-orange-400" />
@@ -270,7 +274,7 @@ export default function SynthesisCollider() {
           data-testid="input-collider-intent"
         />
         <button
-          onClick={handleCreateSession}
+          onClick={accountAction(handleCreateSession)}
           disabled={!newIntent.trim()}
           className="rounded-lg bg-orange-500/20 border border-orange-500/30 px-4 py-2 disabled:opacity-40"
           data-testid="button-create-collider"
@@ -298,7 +302,7 @@ export default function SynthesisCollider() {
                 </p>
               </button>
               <button
-                onClick={() => { deleteColliderSession(session.id); setSessions(getColliderSessions()); }}
+                onClick={accountAction(async () => { if (!window.confirm("Delete this full synthesis?")) return; await deleteColliderSession(session.id); setSessions(getColliderSessions()); })}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${session.id}`}
               >
@@ -309,5 +313,5 @@ export default function SynthesisCollider() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

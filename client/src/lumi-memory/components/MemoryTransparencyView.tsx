@@ -6,7 +6,11 @@
  */
 
 import { useMemo } from "react";
-import { MMHBCard, colors, spacing, typography, radius } from "@/design-system";
+import { MMHBCard } from "@/design-system";
+import { colors } from "@/design-system/tokens/colors";
+import { spacing } from "@/design-system/tokens/spacing";
+import { typography } from "@/design-system/tokens/typography";
+import { radius } from "@/design-system/tokens/radius";
 import {
   useMemoryAudit,
   useMemoryConsent,
@@ -61,7 +65,7 @@ export function MemoryTransparencyView({ nowMs }: MemoryTransparencyViewProps) {
           What Lumi remembers
         </h3>
         <p style={styles.note}>
-          Memory is opt-in and editable. Nothing about feelings, vulnerabilities, or crisis history is stored.
+          These optional interface preferences are editable. This view does not list saved AI conversation messages, summaries, or conversation profiles.
         </p>
 
         <div style={{ marginTop: spacing.md }}>

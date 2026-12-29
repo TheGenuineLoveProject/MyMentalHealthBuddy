@@ -1,4 +1,8 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, Brain, Lightbulb, Layers, Sparkles, BookOpen, Target, Zap, Save, RefreshCw } from "lucide-react";
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -46,15 +50,15 @@ function uid() {
 
 function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { entries: [], totalSyntheses: 0 };
   } catch {
     return { entries: [], totalSyntheses: 0 };
   }
 }
 
-function saveProfile(p: Profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(p: Profile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(p));
 }
 
 function extractPatterns(text: string): string[] {
@@ -130,6 +134,7 @@ function generateActionable(text: string): string {
 }
 
 export default function WisdomSynthesisPage() {
+  const useState = usePrivateFormState("WisdomSynthesisPage", ["profile","inputText","currentEntry","selectedPrompt"]);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [inputText, setInputText] = useState("");
   const [currentEntry, setCurrentEntry] = useState<SynthesisEntry | null>(null);
@@ -154,16 +159,16 @@ export default function WisdomSynthesisPage() {
     setCurrentEntry(entry);
   };
 
-  const saveEntry = () => {
+  const saveEntry = async () => {
     if (!currentEntry) return;
     
     const updated: Profile = {
-      entries: [currentEntry, ...profile.entries].slice(0, 100),
+      entries: [currentEntry, ...profile.entries.filter(item => item.id !== currentEntry.id)],
       totalSyntheses: profile.totalSyntheses + 1,
     };
     
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
     setInputText("");
     setCurrentEntry(null);
   };
@@ -173,7 +178,7 @@ export default function WisdomSynthesisPage() {
     setCurrentEntry(null);
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="WisdomSynthesisPage" /> {(
   <WellnessPageShell
     title="WisdomSynthesisPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -363,7 +368,7 @@ export default function WisdomSynthesisPage() {
                   </div>
 
                   <button
-                    onClick={saveEntry}
+                    onClick={accountAction(saveEntry)}
                     className="w-full py-3 rounded-xl bg-sage-100 border border-sage-300 text-teal-700 hover:bg-sage-200 transition-all font-medium"
                     data-testid="button-save"
                   >
@@ -407,5 +412,5 @@ export default function WisdomSynthesisPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

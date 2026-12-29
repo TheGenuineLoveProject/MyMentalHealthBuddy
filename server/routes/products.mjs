@@ -9,6 +9,24 @@ import { logger } from "../utils/logger.mjs";
 
 const router = express.Router();
 
+// Public metadata only: never expand this to a whole-row selection.
+const publicProductFields = {
+  id: digitalProducts.id,
+  title: digitalProducts.title,
+  slug: digitalProducts.slug,
+  description: digitalProducts.description,
+  longDescription: digitalProducts.longDescription,
+  type: digitalProducts.type,
+  price: digitalProducts.price,
+  coverImage: digitalProducts.coverImage,
+  previewUrl: digitalProducts.previewUrl,
+  status: digitalProducts.status,
+  featured: digitalProducts.featured,
+  category: digitalProducts.category,
+  tags: digitalProducts.tags,
+  createdAt: digitalProducts.createdAt,
+};
+
 function generateSlug(title) {
   return title
     .toLowerCase()
@@ -44,7 +62,7 @@ router.get("/", requireAuth, requireAdmin, async (req, res) => {
 router.get("/public", async (req, res) => {
   try {
     const products = await db
-      .select()
+      .select(publicProductFields)
       .from(digitalProducts)
       .where(eq(digitalProducts.status, "published"))
       .orderBy(desc(digitalProducts.featured), desc(digitalProducts.createdAt));
@@ -60,21 +78,7 @@ router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
     const [product] = await db
-      .select({
-        id: digitalProducts.id,
-        title: digitalProducts.title,
-        slug: digitalProducts.slug,
-        description: digitalProducts.description,
-        longDescription: digitalProducts.longDescription,
-        type: digitalProducts.type,
-        price: digitalProducts.price,
-        coverImage: digitalProducts.coverImage,
-        previewUrl: digitalProducts.previewUrl,
-        status: digitalProducts.status,
-        category: digitalProducts.category,
-        tags: digitalProducts.tags,
-        createdAt: digitalProducts.createdAt,
-      })
+      .select(publicProductFields)
       .from(digitalProducts)
       .where(and(eq(digitalProducts.id, id), eq(digitalProducts.status, "published")))
       .limit(1);
@@ -94,21 +98,7 @@ router.get("/slug/:slug", async (req, res) => {
   try {
     const { slug } = req.params;
     const [product] = await db
-      .select({
-        id: digitalProducts.id,
-        title: digitalProducts.title,
-        slug: digitalProducts.slug,
-        description: digitalProducts.description,
-        longDescription: digitalProducts.longDescription,
-        type: digitalProducts.type,
-        price: digitalProducts.price,
-        coverImage: digitalProducts.coverImage,
-        previewUrl: digitalProducts.previewUrl,
-        status: digitalProducts.status,
-        category: digitalProducts.category,
-        tags: digitalProducts.tags,
-        createdAt: digitalProducts.createdAt,
-      })
+      .select(publicProductFields)
       .from(digitalProducts)
       .where(and(eq(digitalProducts.slug, slug), eq(digitalProducts.status, "published")))
       .limit(1);
@@ -253,40 +243,54 @@ router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
 router.post("/:id/purchase", requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const { paymentMethod, transactionId } = req.body;
-    
-    const [product] = await db
-      .select()
-      .from(digitalProducts)
-      .where(eq(digitalProducts.id, id))
-      .limit(1);
-    
-    if (!product) {
-      return badRequest(res, "Product not found", 404);
+    if (!req.dbUserId) {
+      return res.status(401).json({ ok: false, message: "Sign in to claim a product." });
     }
-    
-    const [purchase] = await db
-      .insert(productPurchases)
-      .values({
-        productId: id,
-        userId: req.dbUserId,
-        pricePaid: product.price,
-        paymentMethod: paymentMethod || null,
-        transactionId: transactionId || null,
-      })
-      .returning();
-    
-    await db
-      .update(digitalProducts)
-      .set({
-        salesCount: sql`${digitalProducts.salesCount} + 1`,
-      })
-      .where(eq(digitalProducts.id, id));
-    
-    return success(res, { purchase, downloadUrl: product.downloadUrl }, 201);
+    // This endpoint does not verify provider payments. Ignore all body fields;
+    // neither payment assertions nor an existing purchase unlock a paid item.
+    const result = await db.transaction(async (tx) => {
+      // Serialize claims (including retries) and price/status changes on the
+      // product row. No schema change or reassignment of legacy claims needed.
+      const [product] = await tx.select().from(digitalProducts)
+        .where(eq(digitalProducts.id, id)).limit(1).for("update");
+      if (!product || product.status !== "published") return { status: 404 };
+      if (product.price !== 0) return { status: 403 };
+
+      const [existing] = await tx.select().from(productPurchases)
+        .where(and(eq(productPurchases.productId, id),
+          eq(productPurchases.userId, req.dbUserId)))
+        .orderBy(productPurchases.createdAt, productPurchases.id).limit(1);
+      let purchase = existing;
+      if (!purchase) {
+        [purchase] = await tx.insert(productPurchases).values({
+          productId: id, userId: req.dbUserId, pricePaid: 0,
+          paymentMethod: null, transactionId: null,
+        }).returning();
+        if (!purchase) throw new Error("Claim insert was not confirmed");
+        const updated = await tx.update(digitalProducts).set({
+          salesCount: sql`COALESCE(${digitalProducts.salesCount}, 0) + 1`,
+        }).where(eq(digitalProducts.id, id)).returning({ id: digitalProducts.id });
+        if (updated.length !== 1) throw new Error("Claim counter was not confirmed");
+      }
+      return {
+        status: existing ? 200 : 201,
+        data: {
+          purchase: { id: purchase.id, productId: purchase.productId,
+            pricePaid: purchase.pricePaid, createdAt: purchase.createdAt },
+          downloadUrl: product.downloadUrl,
+        },
+      };
+    });
+    if (result.status === 404) {
+      return res.status(404).json({ ok: false, message: "Product not available." });
+    }
+    if (result.status === 403) {
+      return res.status(403).json({ ok: false, message: "Paid products require verified payment. This endpoint only claims free products." });
+    }
+    return success(res, result.data, null, result.status);
   } catch (error) {
     logger.error("Failed to process purchase:", error);
-    return badRequest(res, "Failed to process purchase");
+    return res.status(503).json({ ok: false, message: "Claim could not be confirmed. Please retry." });
   }
 });
 

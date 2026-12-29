@@ -16,7 +16,7 @@ export const EDUCATIONAL_ONLY_NOTICE =
   "Educational wellness tools. Not medical advice or treatment.";
 
 export const CRISIS_RESOURCES = [
-  { name: "National Suicide Prevention Lifeline", phone: "988", country: "US" },
+  { name: "988 Suicide & Crisis Lifeline", phone: "988", country: "US" },
   { name: "Crisis Text Line", phone: "Text HOME to 741741", country: "US" },
   { name: "International Association for Suicide Prevention", url: "https://www.iasp.info/resources/Crisis_Centres/" },
 ];

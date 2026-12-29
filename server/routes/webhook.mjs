@@ -6,7 +6,7 @@ import { users, webhookEvents } from "../../shared/schema.mjs";
 import { eq } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
-import { sendUpgradeConfirmation, sendCancellationAcknowledgment } from "../services/email.mjs";
+import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder } from "../services/email.mjs";
 import { alertWebhookSignatureFailure } from "../observability/safetyAlerts.mjs";
 import {
   mapSubscriptionToPlan,
@@ -164,7 +164,8 @@ router.post(
             logger.info("Subscription activated via checkout", { customer: session.customer, status: checkoutPlan });
             increment("subscription_transition", { plan: `free_to_${checkoutPlan}` });
           }
-          sendUpgradeConfirmation(customerEmail, session.customer_details?.name || "").catch(err => {
+          const trialDays = Number.parseInt(authoritativeSession?.metadata?.trialDays || "0", 10) || 0;
+          sendUpgradeConfirmation(customerEmail, session.customer_details?.name || "", { trialDays }).catch(err => {
             logger.warn("Failed to send upgrade email", { error: err.message });
           });
           break;
@@ -209,6 +210,38 @@ router.post(
             logger.warn(`${event.type}: no user found for stripeCustomerId`, { customer: subscription.customer, stripeStatus: subscription.status });
           } else {
             logger.info("Subscription status synced", { customer: subscription.customer, stripeStatus: subscription.status, canonicalStatus });
+          }
+          break;
+        }
+
+        case "customer.subscription.trial_will_end": {
+          // Stripe sends this 3 days before a trial ends. It only arrives if the
+          // webhook endpoint in Stripe is subscribed to this event.
+          const subscription = event.data.object;
+          if (!subscription.customer) {
+            logger.warn("customer.subscription.trial_will_end missing customer field", { subscriptionId: subscription.id });
+            break;
+          }
+          if (subscription.status !== "trialing") {
+            logger.info("trial_will_end ignored: subscription is not trialing", { stripeStatus: subscription.status });
+            break;
+          }
+          const trialUsers = await db.select({ email: users.email, username: users.username })
+            .from(users)
+            .where(eq(users.stripeCustomerId, subscription.customer));
+          const trialUser = trialUsers?.[0];
+          if (!trialUser?.email) {
+            logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
+            break;
+          }
+          // Awaited so a provider failure is logged before the event is marked processed.
+          // Never fails the webhook: Stripe would otherwise retry and could resend.
+          const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.username || "", {
+            trialEnd: subscription.trial_end || null,
+            cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+          });
+          if (!reminder?.success) {
+            logger.warn("Trial ending reminder was not sent", { error: reminder?.error });
           }
           break;
         }

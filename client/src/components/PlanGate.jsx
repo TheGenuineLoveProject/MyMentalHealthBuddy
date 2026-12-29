@@ -3,12 +3,6 @@ import { Sparkles, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { PLAN_HIERARCHY } from "../config/featureAccess";
 
-const PLAN_LABELS = {
-  starter: "Starter",
-  pro: "Pro",
-  elite: "Elite",
-};
-
 export default function PlanGate({ 
   requiredPlan = "pro",
   feature = "this feature",
@@ -36,7 +30,9 @@ export default function PlanGate({
     return null;
   }
 
-  const planLabel = PLAN_LABELS[requiredPlan] || "Pro";
+  // Do not offer an upgrade for a feature unavailable to new subscribers.
+  if (requiredPlan === "elite") return null;
+  const planLabel = "Pro";
 
   return (
     <div 

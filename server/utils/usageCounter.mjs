@@ -3,6 +3,7 @@
 // Identity = dbUserId for authed users, x-guest-id for guests.
 
 import fs from "fs";
+import { chatDay } from "./chatQuota.mjs";
 import path from "path";
 import { withLock } from "./asyncLock.mjs";
 
@@ -21,7 +22,7 @@ function getFile(id) {
 }
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10);
+  return chatDay();
 }
 
 function emptyUsage() {

@@ -1,7 +1,7 @@
 /**
  * PricingFAQ — accordion of subscription-related questions.
  *
- * Five questions covering plan switching, free-tier permanence, Starter vs Pro,
+ * Five questions covering plan switching, Free vs Pro,
  * refunds, and cancellation grace. Pure client-side accordion (no popovers, no
  * portals) so it works inside any host shell.
  *
@@ -11,24 +11,25 @@
  *   - prefers-reduced-motion: chevron rotation collapses to instant
  */
 import { useState } from "react";
+import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { ChevronDown } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
     q: "Can I switch between plans?",
-    a: "Yes, anytime. Upgrade and your new features unlock immediately. Downgrade takes effect at your next billing cycle.",
+    a: "Yes, anytime. When you upgrade, unlimited AI companion messages start right away. If you cancel, Pro stays on until the end of the period you paid for, then you're back on Free.",
   },
   {
     q: "Is the free tier really free forever?",
-    a: "Absolutely. The core experience — mood tracking, journaling, daily reflections, crisis resources, and community tools — is free forever. No trial, no expiration.",
+    a: "Absolutely. The core experience — mood tracking, journaling, daily reflections, crisis resources, and community tools — is free forever. It never expires.",
   },
   {
-    q: "What's the difference between Starter and Pro?",
-    a: "Starter is a one-time $9.99 unlock with more daily chat sessions and guided exercises. Pro is unlimited everything — unlimited AI coaching, advanced insights, healing journeys, analytics, and priority support.",
+    q: "What does Pro add to Free?",
+    a: "Pro is $12.99/month and removes the daily AI companion limit: unlimited messages instead of 3 per day. Everything else, including mood tracking, journaling, guided journaling, daily reflections and crisis resources, stays free.",
   },
   {
     q: "Do you offer refunds?",
-    a: "Yes. Pro and Elite have a 30-day money-back guarantee, no questions asked. Starter ($9.99 one-time) is also refundable within 30 days.",
+    a: "Yes. Your first Pro payment is covered by a 30-day money-back guarantee. See the refund policy for details.",
   },
   {
     q: "What happens if I cancel Pro?",
@@ -38,6 +39,16 @@ const FAQ_ITEMS = [
 
 export default function PricingFAQ({ className = "" }) {
   const [open, setOpen] = useState(null);
+  const proTrialDays = useProTrialDays();
+  const items = proTrialDays > 0
+    ? [
+        ...FAQ_ITEMS,
+        {
+          q: "Is there a free period for Pro?",
+          a: `Yes, for new Pro members: ${formatTrialLength(proTrialDays)} (${proTrialDays} days) free, then $12.99/month (plus any tax) until you cancel. A card is required, but you won't be charged until the free period ends. Cancel anytime before the free period ends in Account → Billing → Manage Subscription and you won't be charged. One free period per person.`,
+        },
+      ]
+    : FAQ_ITEMS;
 
   return (
     <section
@@ -52,7 +63,7 @@ export default function PricingFAQ({ className = "" }) {
         <p className="pf-sub">Everything you might be wondering — answered honestly.</p>
 
         <ul className="pf-list" role="list">
-          {FAQ_ITEMS.map((item, i) => {
+          {items.map((item, i) => {
             const isOpen = open === i;
             const qid = `pf-q-${i}`;
             const aid = `pf-a-${i}`;

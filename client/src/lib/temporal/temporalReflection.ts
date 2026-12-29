@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface TemporalLens {
   id: "past" | "present" | "future";
   name: string;
@@ -93,13 +94,13 @@ export function getIntegrationPrompt(): string {
   return INTEGRATION_PROMPTS[Math.floor(Math.random() * INTEGRATION_PROMPTS.length)];
 }
 
-export function saveTemporalIntegration(integration: TemporalIntegration): void {
+export async function saveTemporalIntegration(integration: TemporalIntegration) {
   const key = "glp_temporal_integrations";
-  const existing = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify([integration, ...existing].slice(0, 30)));
+  const existing = readAccountDocument<TemporalIntegration[]>(key, []);
+  return writeAccountDocument(key, [integration, ...existing]);
 }
 
 export function getTemporalIntegrations(): TemporalIntegration[] {
   const key = "glp_temporal_integrations";
-  return ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument<TemporalIntegration[]>(key, []);
 }

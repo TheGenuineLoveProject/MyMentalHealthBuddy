@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import {
   RELATIONSHIP_TYPES,
   CORE_CONCEPT_CATEGORIES,
@@ -15,6 +18,7 @@ import {
 import { Type, Plus, Trash2, RefreshCw, Link } from "lucide-react";
 
 export default function SemanticMapping() {
+  const useState = usePrivateFormState("SemanticMapping", ["maps","activeMap","newFocus","newWord","newMeaning","connectionFrom","connectionTo","connectionType","meaningPrompt"]);
   const [maps, setMaps] = useState<SemanticMap[]>([]);
   const [activeMap, setActiveMap] = useState<SemanticMap | null>(null);
   const [newFocus, setNewFocus] = useState("");
@@ -29,61 +33,61 @@ export default function SemanticMapping() {
     setMaps(getSemanticMaps());
   }, []);
 
-  function handleCreateMap() {
+  async function handleCreateMap() {
     if (!newFocus.trim()) return;
     const map = createSemanticMap(newFocus);
-    saveSemanticMap(map);
     setActiveMap(map);
+    await saveSemanticMap(map);
     setMaps(getSemanticMaps());
     setNewFocus("");
   }
 
-  function handleAddWord() {
+  async function handleAddWord() {
     if (!activeMap || !newWord.trim() || !newMeaning.trim()) return;
     const node = createSemanticNode(newWord, newMeaning);
     const updated = { ...activeMap, nodes: [...activeMap.nodes, node] };
-    saveSemanticMap(updated);
     setActiveMap(updated);
+    await saveSemanticMap(updated);
     setNewWord("");
     setNewMeaning("");
   }
 
-  function handleAddConnection() {
+  async function handleAddConnection() {
     if (!activeMap || !connectionFrom || !connectionTo || connectionFrom === connectionTo) return;
     const relType = RELATIONSHIP_TYPES.find(r => r.id === connectionType);
     const connection = { from: connectionFrom, to: connectionTo, relationship: relType?.label || connectionType };
     const updated = { ...activeMap, connections: [...activeMap.connections, connection] };
-    saveSemanticMap(updated);
     setActiveMap(updated);
+    await saveSemanticMap(updated);
     setConnectionFrom("");
     setConnectionTo("");
   }
 
-  function handleUpdateNodeValence(nodeId: string, valence: number) {
+  async function handleUpdateNodeValence(nodeId: string, valence: number) {
     if (!activeMap) return;
     const updated = {
       ...activeMap,
       nodes: activeMap.nodes.map(n => n.id === nodeId ? { ...n, emotionalValence: valence } : n)
     };
-    saveSemanticMap(updated);
     setActiveMap(updated);
+    await saveSemanticMap(updated);
   }
 
-  function handleDeleteNode(nodeId: string) {
+  async function handleDeleteNode(nodeId: string) {
     if (!activeMap) return;
     const updated = {
       ...activeMap,
       nodes: activeMap.nodes.filter(n => n.id !== nodeId),
       connections: activeMap.connections.filter(c => c.from !== nodeId && c.to !== nodeId)
     };
-    saveSemanticMap(updated);
     setActiveMap(updated);
+    await saveSemanticMap(updated);
   }
 
   if (activeMap) {
     const density = calculateSemanticDensity(activeMap);
 
-    return (
+    return (<> <ToolDraftStatus scope="SemanticMapping" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -133,7 +137,7 @@ export default function SemanticMapping() {
             data-testid="input-meaning"
           />
           <button
-            onClick={handleAddWord}
+            onClick={accountAction(handleAddWord)}
             disabled={!newWord.trim() || !newMeaning.trim()}
             className="rounded-lg bg-teal-500/20 border border-teal-500/30 px-4 py-2 text-sm disabled:opacity-40"
             data-testid="button-add-word"
@@ -180,7 +184,7 @@ export default function SemanticMapping() {
               </select>
             </div>
             <button
-              onClick={handleAddConnection}
+              onClick={accountAction(handleAddConnection)}
               disabled={!connectionFrom || !connectionTo || connectionFrom === connectionTo}
               className="rounded-lg bg-teal-500/20 border border-teal-500/30 px-4 py-2 text-sm disabled:opacity-40"
               data-testid="button-add-connection"
@@ -199,7 +203,7 @@ export default function SemanticMapping() {
                 <div className="flex items-start justify-between mb-2">
                   <span className="font-medium text-lg">{node.word}</span>
                   <button
-                    onClick={() => handleDeleteNode(node.id)}
+                    onClick={accountAction(() => handleDeleteNode(node.id))}
                     className="p-1 rounded hover:bg-white/10"
                     data-testid={`button-delete-${node.id}`}
                   >
@@ -214,7 +218,7 @@ export default function SemanticMapping() {
                     min="0"
                     max="100"
                     value={node.emotionalValence}
-                    onChange={(e) => handleUpdateNodeValence(node.id, parseInt(e.target.value))}
+                    onChange={accountAction((e) => handleUpdateNodeValence(node.id, parseInt(e.target.value)))}
                     className="flex-1"
                     data-testid={`slider-valence-${node.id}`}
                   />
@@ -227,10 +231,10 @@ export default function SemanticMapping() {
           </div>
         )}
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="SemanticMapping" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Type className="h-5 w-5 text-teal-400" />
@@ -265,7 +269,7 @@ export default function SemanticMapping() {
           data-testid="input-focus"
         />
         <button
-          onClick={handleCreateMap}
+          onClick={accountAction(handleCreateMap)}
           disabled={!newFocus.trim()}
           className="rounded-lg bg-teal-500/20 border border-teal-500/30 px-4 py-2 disabled:opacity-40"
           data-testid="button-create-map"
@@ -291,7 +295,7 @@ export default function SemanticMapping() {
                 <p className="text-xs opacity-50">{map.nodes.length} words</p>
               </button>
               <button
-                onClick={() => { deleteSemanticMap(map.id); setMaps(getSemanticMaps()); }}
+                onClick={accountAction(async () => { if (!window.confirm("Delete this full semantic map?")) return; await deleteSemanticMap(map.id); setMaps(getSemanticMaps()); })}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${map.id}`}
               >
@@ -302,5 +306,5 @@ export default function SemanticMapping() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

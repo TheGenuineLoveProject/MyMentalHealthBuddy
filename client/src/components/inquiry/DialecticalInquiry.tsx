@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { 
   DIALECTICAL_STEPS, 
   INQUIRY_DOMAINS,
@@ -10,6 +12,7 @@ import { Scale, ArrowRight, Sparkles, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function DialecticalInquiry() {
+  const useState = usePrivateFormState("DialecticalInquiry", ["topic","currentPhase","responses","isComplete","editingId","editingRevision"]);
   const { toast } = useToast();
   const [topic, setTopic] = useState("");
   const [currentPhase, setCurrentPhase] = useState<DialecticalStep["phase"]>("thesis");
@@ -20,21 +23,25 @@ export default function DialecticalInquiry() {
     integration: ""
   });
   const [isComplete, setIsComplete] = useState(false);
+  const [editingId, setEditingId] = useState(() => crypto.randomUUID());
+  const [editingRevision, setEditingRevision] = useState<number | null>(null);
 
   const currentStep = DIALECTICAL_STEPS.find(s => s.phase === currentPhase)!;
   const phaseIndex = DIALECTICAL_STEPS.findIndex(s => s.phase === currentPhase);
 
-  function handleNext() {
+  async function handleNext() {
     if (phaseIndex < DIALECTICAL_STEPS.length - 1) {
       const nextPhase = DIALECTICAL_STEPS[phaseIndex + 1].phase;
       setCurrentPhase(nextPhase);
     } else {
-      setIsComplete(true);
-      saveDialecticalSession({
+      await saveDialecticalSession({
+        id: editingId,
+        __accountHistoryRevision: editingRevision ?? undefined,
         topic,
         ...responses,
         timestamp: new Date().toISOString()
       });
+      setIsComplete(true);
       toast({
         title: "Inquiry complete",
         description: "Your dialectical exploration has been saved."
@@ -48,6 +55,7 @@ export default function DialecticalInquiry() {
   }
 
   function handleReset() {
+    setEditingId(crypto.randomUUID()); setEditingRevision(null);
     setTopic("");
     setCurrentPhase("thesis");
     setResponses({ thesis: "", antithesis: "", synthesis: "", integration: "" });
@@ -55,7 +63,7 @@ export default function DialecticalInquiry() {
   }
 
   if (isComplete) {
-    return (
+    return (<> <ToolDraftStatus scope="DialecticalInquiry" /> {(
       <div className="space-y-6">
         <div className="flex items-center gap-2">
           <Scale className="h-5 w-5 text-purple-400" />
@@ -85,10 +93,10 @@ export default function DialecticalInquiry() {
           Start new inquiry
         </button>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="DialecticalInquiry" /> {(
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -186,7 +194,7 @@ export default function DialecticalInquiry() {
               </button>
             )}
             <button
-              onClick={handleNext}
+              onClick={accountAction(handleNext)}
               disabled={!responses[currentPhase].trim()}
               className="ml-auto flex items-center gap-2 rounded-lg bg-purple-500/20 border border-purple-500/30 px-4 py-2 text-sm hover:bg-purple-500/30 disabled:opacity-40"
               data-testid="button-next"
@@ -198,5 +206,5 @@ export default function DialecticalInquiry() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

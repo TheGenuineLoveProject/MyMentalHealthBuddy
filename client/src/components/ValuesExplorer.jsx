@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText, removeAccountDocument } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Compass, Star, ChevronRight, Heart, RefreshCw } from 'lucide-react';
 
 const VALUES_LIST = [
@@ -38,6 +42,7 @@ const REFLECTION_PROMPTS = [
 ];
 
 export default function ValuesExplorer() {
+  const useState = usePrivateFormState("ValuesExplorer", ["selectedValues","topValues","step","reflectionIndex","reflections","currentReflection"]);
   const [selectedValues, setSelectedValues] = useState([]);
   const [topValues, setTopValues] = useState([]);
   const [step, setStep] = useState("select");
@@ -46,7 +51,7 @@ export default function ValuesExplorer() {
   const [currentReflection, setCurrentReflection] = useState("");
 
   useEffect(() => {
-    const saved = localStorage.getItem("values_explorer_data");
+    const saved = readAccountText("values_explorer_data");
     if (saved) {
       const data = JSON.parse(saved);
       setTopValues(data.topValues || []);
@@ -82,21 +87,21 @@ export default function ValuesExplorer() {
     }
   };
 
-  const finishRanking = () => {
+  const finishRanking = async () => {
     const top5 = selectedValues.slice(0, 5);
     setTopValues(top5);
     setStep("reflect");
     setReflectionIndex(0);
     
     try {
-      localStorage.setItem("values_explorer_data", JSON.stringify({
+      await writeAccountText("values_explorer_data", JSON.stringify({
         topValues: top5,
         reflections: reflections,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
 
-  const saveReflection = () => {
+  const saveReflection = async () => {
     if (!currentReflection.trim()) return;
     
     const valueId = topValues[reflectionIndex];
@@ -112,26 +117,27 @@ export default function ValuesExplorer() {
     } else {
       setStep("review");
       try {
-        localStorage.setItem("values_explorer_data", JSON.stringify({
+        await writeAccountText("values_explorer_data", JSON.stringify({
           topValues,
           reflections: newReflections,
         }));
-      } catch (err) { console.warn("[storage-safe-write]", err); }
+      } catch (err) { throw err; }
     }
   };
 
-  const startOver = () => {
+  const startOver = async () => {
+    if (!window.confirm("Remove this values exploration and start again?")) return;
     setStep("select");
     setSelectedValues([]);
     setTopValues([]);
     setReflections({});
     setCurrentReflection("");
-    try { localStorage.removeItem("values_explorer_data"); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await removeAccountDocument("values_explorer_data");
   };
 
   const getValue = (id) => VALUES_LIST.find((v) => v.id === id);
 
-  return (
+  return (<> <ToolDraftStatus scope="ValuesExplorer" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="values-explorer">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-emerald-400/10 to-teal-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -225,7 +231,7 @@ export default function ValuesExplorer() {
               })}
             </div>
             <button
-              onClick={finishRanking}
+              onClick={accountAction(finishRanking)}
               className="w-full py-4 rounded-xl btn-gradient font-semibold shadow-lg"
               data-testid="button-finish-ranking"
             >
@@ -256,7 +262,7 @@ export default function ValuesExplorer() {
               aria-label="Value reflection"
             />
             <button
-              onClick={saveReflection}
+              onClick={accountAction(saveReflection)}
               disabled={!currentReflection.trim()}
               className="w-full py-4 rounded-xl btn-gradient font-semibold shadow-lg disabled:opacity-50"
               data-testid="button-save-reflection"
@@ -298,7 +304,7 @@ export default function ValuesExplorer() {
               })}
             </div>
             <button
-              onClick={startOver}
+              onClick={accountAction(startOver)}
               className="w-full py-3 rounded-xl bg-[var(--surface)] text-[var(--text)] font-medium hover:bg-[var(--surface-hover)] flex items-center justify-center gap-2"
               data-testid="button-start-over"
             >
@@ -309,5 +315,5 @@ export default function ValuesExplorer() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useEffect } from "react";
 import {
   ARCHETYPE_PATTERNS,
   NODE_TYPES,
@@ -17,6 +20,7 @@ import { GitBranch, Plus, Trash2, ArrowRight, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SystemsResonance() {
+  const useState = usePrivateFormState("SystemsResonance", ["models","activeModel","newFocus","showArchetypes","newNodeType","newNodeLabel","linkFrom","linkTo","linkPolarity"]);
   const { toast } = useToast();
   const [models, setModels] = useState<SystemModel[]>([]);
   const [activeModel, setActiveModel] = useState<SystemModel | null>(null);
@@ -32,50 +36,50 @@ export default function SystemsResonance() {
     setModels(getSystemModels());
   }, []);
 
-  function handleCreateModel() {
+  async function handleCreateModel() {
     if (!newFocus.trim()) return;
     const model = createSystemModel(newFocus);
-    saveSystemModel(model);
     setActiveModel(model);
+    await saveSystemModel(model);
     setModels(getSystemModels());
     setNewFocus("");
   }
 
-  function handleAddNode() {
+  async function handleAddNode() {
     if (!activeModel || !newNodeLabel.trim()) return;
     const node = createSystemNode(newNodeType, newNodeLabel);
     const updated = { ...activeModel, nodes: [...activeModel.nodes, node] };
-    saveSystemModel(updated);
     setActiveModel(updated);
+    await saveSystemModel(updated);
     setNewNodeLabel("");
   }
 
-  function handleAddLink() {
+  async function handleAddLink() {
     if (!activeModel || !linkFrom || !linkTo || linkFrom === linkTo) return;
     const link = createSystemLink(linkFrom, linkTo, linkPolarity);
     const updated = { ...activeModel, links: [...activeModel.links, link] };
-    saveSystemModel(updated);
     setActiveModel(updated);
+    await saveSystemModel(updated);
     setLinkFrom("");
     setLinkTo("");
   }
 
-  function handleDeleteNode(nodeId: string) {
+  async function handleDeleteNode(nodeId: string) {
     if (!activeModel) return;
     const updated = {
       ...activeModel,
       nodes: activeModel.nodes.filter(n => n.id !== nodeId),
       links: activeModel.links.filter(l => l.from !== nodeId && l.to !== nodeId)
     };
-    saveSystemModel(updated);
     setActiveModel(updated);
+    await saveSystemModel(updated);
   }
 
-  function handleDeleteLink(linkId: string) {
+  async function handleDeleteLink(linkId: string) {
     if (!activeModel) return;
     const updated = { ...activeModel, links: activeModel.links.filter(l => l.id !== linkId) };
-    saveSystemModel(updated);
     setActiveModel(updated);
+    await saveSystemModel(updated);
   }
 
   if (activeModel) {
@@ -83,7 +87,7 @@ export default function SystemsResonance() {
     const reinforcing = loops.filter(l => l.type === "reinforcing").length;
     const balancing = loops.filter(l => l.type === "balancing").length;
 
-    return (
+    return (<> <ToolDraftStatus scope="SystemsResonance" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -126,7 +130,7 @@ export default function SystemsResonance() {
                 data-testid="input-node-label"
               />
               <button
-                onClick={handleAddNode}
+                onClick={accountAction(handleAddNode)}
                 disabled={!newNodeLabel.trim()}
                 className="rounded bg-green-500/20 border border-green-500/30 px-3 disabled:opacity-40"
                 data-testid="button-add-node"
@@ -170,7 +174,7 @@ export default function SystemsResonance() {
               </select>
             </div>
             <button
-              onClick={handleAddLink}
+              onClick={accountAction(handleAddLink)}
               disabled={!linkFrom || !linkTo || linkFrom === linkTo}
               className="w-full rounded bg-blue-500/20 border border-blue-500/30 py-2 text-sm disabled:opacity-40"
               data-testid="button-add-link"
@@ -192,7 +196,7 @@ export default function SystemsResonance() {
                   <span className="text-xs opacity-50 uppercase">{node.type[0]}</span>
                   <span className="text-sm">{node.label}</span>
                   <button
-                    onClick={() => handleDeleteNode(node.id)}
+                    onClick={accountAction(() => handleDeleteNode(node.id))}
                     className="p-1 rounded hover:bg-white/10"
                     data-testid={`button-delete-node-${node.id}`}
                   >
@@ -222,7 +226,7 @@ export default function SystemsResonance() {
                   <ArrowRight className="h-4 w-4 opacity-40" />
                   <span className="text-sm">{toNode?.label}</span>
                   <button
-                    onClick={() => handleDeleteLink(link.id)}
+                    onClick={accountAction(() => handleDeleteLink(link.id))}
                     className="ml-auto p-1 rounded hover:bg-white/10"
                     data-testid={`button-delete-link-${link.id}`}
                   >
@@ -267,10 +271,10 @@ export default function SystemsResonance() {
           </div>
         )}
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="SystemsResonance" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <GitBranch className="h-5 w-5 text-green-400" />
@@ -292,7 +296,7 @@ export default function SystemsResonance() {
           data-testid="input-system-focus"
         />
         <button
-          onClick={handleCreateModel}
+          onClick={accountAction(handleCreateModel)}
           disabled={!newFocus.trim()}
           className="rounded-lg bg-green-500/20 border border-green-500/30 px-4 py-2 disabled:opacity-40"
           data-testid="button-create-system"
@@ -318,7 +322,7 @@ export default function SystemsResonance() {
                 <p className="text-xs opacity-50">{model.nodes.length} elements</p>
               </button>
               <button
-                onClick={() => { deleteSystemModel(model.id); setModels(getSystemModels()); }}
+                onClick={accountAction(async () => { if (!window.confirm("Delete this full system model?")) return; await deleteSystemModel(model.id); setModels(getSystemModels()); })}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${model.id}`}
               >
@@ -329,5 +333,5 @@ export default function SystemsResonance() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

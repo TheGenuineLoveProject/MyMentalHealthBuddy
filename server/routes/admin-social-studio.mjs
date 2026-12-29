@@ -7,7 +7,7 @@ import { success, badRequest } from "../utils/response.mjs";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { adminAiLimiter, adminImageLimiter, adminBulkLimiter } from "../middleware/admin-rate-limit.mjs";
 import { logger } from "../utils/logger.mjs";
-import OpenAI from "openai";
+import { createLazyOpenAI, providerUnavailable } from "../ai/lazyOpenAI.mjs";
 
 const PLATFORM_KEYS = [
   "instagram","tiktok","youtube","x","threads","facebook","linkedin","pinterest"
@@ -73,10 +73,21 @@ function validate(schema, req, res) {
   return parsed.data;
 }
 
-const openai = new OpenAI({
+const getOpenAIClient = createLazyOpenAI(() => ({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+}));
+
+function requireProvider(req, res, next) {
+  try {
+    const client = getOpenAIClient();
+    if (!client) return providerUnavailable(res);
+    req.aiProvider = client;
+    return next();
+  } catch {
+    return providerUnavailable(res);
+  }
+}
 
 const PLATFORM_SPECS = {
   instagram: { maxChars: 2200, hashtagLimit: 30, bestTimes: ["9am", "12pm", "7pm"], format: "Square/Vertical" },
@@ -568,7 +579,7 @@ router.get("/analytics/content-calendar", requireAuth, requireAdmin, async (req,
  * AI CONTENT GENERATION
  * ===================================================== */
 
-router.post("/generate", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
+router.post("/generate", requireAuth, requireAdmin, adminAiLimiter, requireProvider, async (req, res) => {
   try {
     const data = validate(zGenerateBody, req, res);
     if (!data) return;
@@ -610,7 +621,7 @@ OUTPUT FORMAT (JSON):
   "contentNotes": "Brief note on trauma-informed considerations"
 }`;
 
-    const response = await openai.chat.completions.create({
+    const response = await req.aiProvider.chat.completions.create({
       model: "gpt-5.1",
       messages: [
         { role: "system", content: systemPrompt },
@@ -635,7 +646,7 @@ OUTPUT FORMAT (JSON):
   }
 });
 
-router.post("/generate/repurpose", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
+router.post("/generate/repurpose", requireAuth, requireAdmin, adminAiLimiter, requireProvider, async (req, res) => {
   try {
     const data = validate(zRepurposeBody, req, res);
     if (!data) return;
@@ -646,7 +657,7 @@ router.post("/generate/repurpose", requireAuth, requireAdmin, adminAiLimiter, as
     for (const platform of targetPlatforms) {
       const spec = PLATFORM_SPECS[platform] || PLATFORM_SPECS.instagram;
       
-      const response = await openai.chat.completions.create({
+      const response = await req.aiProvider.chat.completions.create({
         model: "gpt-5.1",
         messages: [
           { 
@@ -744,13 +755,13 @@ router.post("/compliance/check", requireAuth, requireAdmin, async (req, res) => 
   }
 });
 
-router.post("/compliance/rewrite", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
+router.post("/compliance/rewrite", requireAuth, requireAdmin, adminAiLimiter, requireProvider, async (req, res) => {
   try {
     const data = validate(zComplianceRewriteBody, req, res);
     if (!data) return;
     const { text, issues } = data;
 
-    const response = await openai.chat.completions.create({
+    const response = await req.aiProvider.chat.completions.create({
       model: "gpt-5.1",
       messages: [
         { 
@@ -785,7 +796,7 @@ OUTPUT JSON: { "rewritten": "...", "changes": ["list of key changes made"] }`
  * IMAGE GENERATION
  * ===================================================== */
 
-router.post("/generate/image", requireAuth, requireAdmin, adminImageLimiter, async (req, res) => {
+router.post("/generate/image", requireAuth, requireAdmin, adminImageLimiter, requireProvider, async (req, res) => {
   try {
     const data = validate(zImageBody, req, res);
     if (!data) return;
@@ -817,7 +828,7 @@ REQUIREMENTS:
 - Soothing color palette that evokes safety and warmth
 - Subtle, calming visual elements`;
 
-    const response = await openai.images.generate({
+    const response = await req.aiProvider.images.generate({
       model: "gpt-image-1",
       prompt: imagePrompt,
       n: 1,
@@ -843,7 +854,7 @@ REQUIREMENTS:
  * BATCH CONTENT GENERATION
  * ===================================================== */
 
-router.post("/generate/batch", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
+router.post("/generate/batch", requireAuth, requireAdmin, adminAiLimiter, requireProvider, async (req, res) => {
   try {
     const data = validate(zBatchBody, req, res);
     if (!data) return;
@@ -857,7 +868,7 @@ router.post("/generate/batch", requireAuth, requireAdmin, adminAiLimiter, async 
     
     for (const theme of themes) {
       try {
-        const response = await openai.chat.completions.create({
+        const response = await req.aiProvider.chat.completions.create({
           model: "gpt-5.1",
           messages: [
             { 
@@ -899,7 +910,7 @@ OUTPUT JSON: { "hook": "...", "caption": "...", "cta": "...", "hashtags": "...",
  * CONTENT ENHANCEMENT SUGGESTIONS
  * ===================================================== */
 
-router.post("/enhance", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
+router.post("/enhance", requireAuth, requireAdmin, adminAiLimiter, requireProvider, async (req, res) => {
   try {
     const data = validate(zEnhanceBody, req, res);
     if (!data) return;
@@ -913,7 +924,7 @@ router.post("/enhance", requireAuth, requireAdmin, adminAiLimiter, async (req, r
       crisis: "Suggest appropriate crisis resources and safety disclaimers to add"
     };
     
-    const response = await openai.chat.completions.create({
+    const response = await req.aiProvider.chat.completions.create({
       model: "gpt-5.1",
       messages: [
         { 

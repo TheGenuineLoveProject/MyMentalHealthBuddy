@@ -3,13 +3,13 @@ export const PLAN_HIERARCHY = ["free", "starter", "pro", "elite"];
 export const FEATURE_ACCESS = {
   aiChat: {
     requiredPlan: "free",
-    freeLimit: 5,
+    freeLimit: 3,
     starterLimit: 25,
     proLimit: null,
     eliteLimit: null,
     label: "AI Wellness Chat",
     description: "Talk with your AI wellness companion",
-    limitLabel: "daily sessions",
+    limitLabel: "messages per day",
   },
 
   moodTracking: {
@@ -100,12 +100,6 @@ export const FEATURE_ACCESS = {
     requiredPlan: "elite",
     label: "Voice Affirmations",
     description: "Personalized audio affirmations for daily practice",
-  },
-
-  oneOnOneOnboarding: {
-    requiredPlan: "elite",
-    label: "1-on-1 Onboarding",
-    description: "Personalized onboarding session to set up your practice",
   },
 
   earlyAccess: {

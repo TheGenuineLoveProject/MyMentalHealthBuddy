@@ -3,12 +3,12 @@ import { detectCrisis, CRISIS_RESPONSE } from "./crisis.mjs";
 import { clampText } from "./sanitize.mjs";
 
 export function safetyGuardInput(userText = "") {
-  const msg = clampText(userText, AI_POLICY.maxUserChars);
-
-  // Crisis always wins
-  if (detectCrisis(msg)) {
+  // Check the entire input before truncating the provider prompt.
+  if (detectCrisis(userText)) {
     return { blocked: true, crisis: true, response: CRISIS_RESPONSE };
   }
+
+  const msg = clampText(userText, AI_POLICY.maxUserChars);
 
   // Blocked request patterns
   for (const re of AI_POLICY.blockedPatterns) {

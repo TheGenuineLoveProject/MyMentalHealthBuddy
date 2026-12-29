@@ -105,7 +105,7 @@ router.post('/subscribe', rateLimit, async (req, res) => {
         ok: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Invalid input'
+          message: error.issues[0]?.message || 'Invalid input'
         }
       });
     }
@@ -168,7 +168,7 @@ router.post('/unsubscribe', rateLimit, async (req, res) => {
         ok: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Invalid input'
+          message: error.issues[0]?.message || 'Invalid input'
         }
       });
     }

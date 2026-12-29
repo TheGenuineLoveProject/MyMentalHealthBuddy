@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
+import { isCurrentToolFields } from "../lib/fieldSnapshot";
 import { Calendar, ChevronLeft, ChevronRight, Sparkles, Save, Star, TrendingUp, Heart, Zap, Share2 } from "lucide-react";
 import ReflectionCardExport from "./ReflectionCardExport";
 
@@ -49,6 +53,9 @@ const WEEK_RATINGS = [
 ];
 
 export default function WeeklyReflection() {
+  const useState = usePrivateFormState("WeeklyReflection", [null,"currentWeek","reflection",null,"activeSection","reflectionCardOpen"]);
+  const history = usePrivateHistory("weekly:reflections", {});
+  const [error, setError] = useState("");
   const [currentWeek, setCurrentWeek] = useState(getWeekStart(new Date()));
   const [reflection, setReflection] = useState({
     rating: 3,
@@ -59,7 +66,7 @@ export default function WeeklyReflection() {
     intentions: "",
   });
   const [saved, setSaved] = useState(false);
-  const [reflections, setReflections] = useState({});
+  const reflections = history.value;
   const [activeSection, setActiveSection] = useState("wins");
   const [reflectionCardOpen, setReflectionCardOpen] = useState(false);
 
@@ -76,16 +83,7 @@ export default function WeeklyReflection() {
     return d.toISOString().split("T")[0];
   }
 
-  useEffect(() => {
-    const saved = localStorage.getItem("weekly_reflections");
-    if (saved) {
-      const data = JSON.parse(saved);
-      setReflections(data);
-      if (data[currentWeek]) {
-        setReflection(data[currentWeek]);
-      }
-    }
-  }, []);
+  useUnsavedPrivateWarning(!saved && ["wins", "challenges", "gratitude", "growth", "intentions"].some(key => Boolean(reflection[key])));
 
   useEffect(() => {
     if (reflections[currentWeek]) {
@@ -101,9 +99,11 @@ export default function WeeklyReflection() {
       });
     }
     setSaved(false);
-  }, [currentWeek, reflections]);
+  }, [currentWeek]);
 
   const navigateWeek = (direction) => {
+    if (!saved && ["wins", "challenges", "gratitude", "growth", "intentions"].some(key => Boolean(reflection[key])) &&
+        !confirm("Change weeks without saving these edits?")) return;
     const d = new Date(currentWeek);
     d.setDate(d.getDate() + (direction * 7));
     const newWeek = d.toISOString().split("T")[0];
@@ -115,16 +115,22 @@ export default function WeeklyReflection() {
     setCurrentWeek(newWeek);
   };
 
-  const saveReflection = () => {
+  const saveReflection = async () => {
+    const submittedWeek = currentWeek;
+    const submittedReflection = structuredClone(reflection);
     const updated = {
       ...reflections,
-      [currentWeek]: {
-        ...reflection,
+      [submittedWeek]: {
+        ...submittedReflection,
         savedAt: new Date().toISOString(),
       },
     };
-    setReflections(updated);
-    try { localStorage.setItem("weekly_reflections", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await history.save(updated); setError(""); }
+    catch (err) { setError(err.message); return; }
+    if (!isCurrentToolFields("WeeklyReflection", {
+      currentWeek: submittedWeek,
+      reflection: submittedReflection,
+    })) return;
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -145,11 +151,12 @@ export default function WeeklyReflection() {
   const hasContent = Object.values(reflection).some(v => v && v !== 3);
   const completedSections = Object.keys(REFLECTION_PROMPTS).filter(key => reflection[key]?.trim()).length;
 
-  return (
+  return (<> <ToolDraftStatus scope="WeeklyReflection" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="weekly-reflection">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-indigo-400/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center shadow-lg">
@@ -337,5 +344,5 @@ export default function WeeklyReflection() {
         source="weekly-reflection"
       />
     </div>
-  );
+  )} </>);
 }

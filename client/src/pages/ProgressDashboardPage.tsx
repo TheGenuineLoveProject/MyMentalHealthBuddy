@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { readAccountDocument } from "../lib/accountDocument";
 import { Link } from "wouter";
 import { ArrowLeft, TrendingUp, Flame, Target, Calendar, Award, BarChart3, Heart, Brain, Sparkles, ChevronRight } from "lucide-react";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
@@ -34,8 +35,7 @@ interface ThemeCount {
 
 const loadJSON = (key: string, defaultValue: any = null) => {
   try {
-    const stored = localStorage.getItem(key);
-    return stored ? JSON.parse(stored) : defaultValue;
+    return readAccountDocument(key, defaultValue);
   } catch {
     return defaultValue;
   }

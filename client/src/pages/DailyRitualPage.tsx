@@ -1,4 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useState, useMemo } from "react";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { reflectionModes, getRandomQuestion } from "@/lib/reflectionModes";
 import BenefitsBlock from "@/components/BenefitsBlock";
 import ClarityCard from "@/components/content/ClarityCard";
@@ -121,7 +123,6 @@ import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { SEO } from "@/components/SEO";
 
-const STORAGE_KEY = "glp_daily_ritual";
 
 const iconMap: Record<string, typeof BookOpen> = {
   BookOpen,
@@ -144,6 +145,9 @@ interface StateValues {
 }
 
 export default function DailyRitualPage() {
+  const useState = usePrivateFormState("DailyRitualPage", [null,"step","stateValues","selectedMode","reflectionText","currentQuestion"]);
+  const account = usePrivateHistory<any[]>("ritual:daily", []);
+  const [saveError, setSaveError] = useState("");
   const [step, setStep] = useState<RitualStep>("state");
   const [stateValues, setStateValues] = useState<StateValues>({
     energy: 3,
@@ -175,8 +179,10 @@ export default function DailyRitualPage() {
     setCurrentQuestion(getRandomQuestion(selectedMode));
   };
 
-  const saveToLocal = () => {
+  useUnsavedPrivateWarning(Boolean(reflectionText));
+  const saveToAccount = async () => {
     const ritual = {
+      id: crypto.randomUUID(),
       date: new Date().toISOString().split("T")[0],
       state: stateValues,
       mode: selectedMode,
@@ -184,13 +190,12 @@ export default function DailyRitualPage() {
       insightTags: [],
       savedAt: new Date().toISOString(),
     };
-    const existing = ((()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-    existing.push(ritual);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+    await account.save([...account.value, ritual]);
   };
 
-  const handleComplete = () => {
-    saveToLocal();
+  const handleComplete = async () => {
+    try { await saveToAccount(); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setStep("complete");
   };
 
@@ -235,7 +240,7 @@ export default function DailyRitualPage() {
   return (
   <WellnessPageShell
     title="DailyRitualPage"
-    subtitle="Educational reflection tools. Choose what feels safe and supportive."
+    subtitle={saveError || "Educational reflection tools. Choose what feels safe and supportive."}
     benefits={pickBenefits(["agency","calm","clarity","selfRespect","meaning"], 5)}
     clarity={{
       what: "A self-paced reflection tool you control.",

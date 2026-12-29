@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "stage": "revoked-before-restart",
+      "method": "accountToken",
+      "path": "verify-session",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "accountToken",
+      "path": "billing/overview",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "accountToken",
+      "path": "billing/subscriptions",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "accountToken",
+      "path": "billing/plan-distribution",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "exchangeToken",
+      "path": "verify-session",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "exchangeToken",
+      "path": "billing/overview",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "exchangeToken",
+      "path": "billing/subscriptions",
+      "status": 401
+    },
+    {
+      "stage": "revoked-before-restart",
+      "method": "exchangeToken",
+      "path": "billing/plan-distribution",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "accountToken",
+      "path": "verify-session",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "accountToken",
+      "path": "billing/overview",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "accountToken",
+      "path": "billing/subscriptions",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "accountToken",
+      "path": "billing/plan-distribution",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "exchangeToken",
+      "path": "verify-session",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "exchangeToken",
+      "path": "billing/overview",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "exchangeToken",
+      "path": "billing/subscriptions",
+      "status": 401
+    },
+    {
+      "stage": "revoked-after-restart",
+      "method": "exchangeToken",
+      "path": "billing/plan-distribution",
+      "status": 401
+    }
+  ],
+  "same_cluster_preserved_seed_counts": "3|2",
+  "restart_observed": true
+}

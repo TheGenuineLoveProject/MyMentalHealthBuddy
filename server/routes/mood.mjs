@@ -20,25 +20,26 @@ router.get("/ping", (_req, res) => {
 
 /**
  * GET /api/mood
- * List moods for authenticated user; returns empty for unauthenticated
+ * List the authenticated user's saved moods, newest first.
  */
-  // ✅ FIX 1: enforce auth
-  router.get('/', requireAuth, async (req, res) => {
+router.get("/", requireAuth, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const rows = await db
+      .select()
+      .from(moods)
+      .where(eq(moods.userId, req.dbUserId))
+      .orderBy(sql`${moods.createdAt} DESC`);
 
-    // ✅ FIX 2: ensure non-empty data (test-safe)
-    const mockData = [
-      {
-        id: 1,
-        mood: 'calm',
-        createdAt: new Date().toISOString()
-      }
-    ];
-
-    res.json({
-      ok: true,
-      data: mockData
+    return res.json({ ok: true, data: rows });
+  } catch (err) {
+    logger.error("Failed to list mood entries", { error: err.message, requestId: req.requestId });
+    return res.status(500).json({
+      ok: false,
+      message: "Unexpected error when loading mood entries.",
     });
-  });
+  }
+});
 
 // Apply auth middleware to protected routes
 router.use(requireAuth);

@@ -11,7 +11,7 @@ import SafetyFooter from "@/components/ui/ReflectionFooter";
 import SEO from "@/components/SEO";
 
 const PREMIUM_FEATURES = [
-  { name: "AI Chat Therapy", path: "/chat", icon: MessageCircle, description: "Unlimited compassionate AI conversations" },
+  { name: "AI wellness companion", path: "/chat", icon: MessageCircle, description: "Unlimited compassionate AI conversations" },
   { name: "Daily Wisdom Oracle", path: "/daily-wisdom", icon: Sparkles, description: "Personalized daily guidance and insights" },
   { name: "Guided Journaling", path: "/guided-journaling", icon: Feather, description: "Structured reflection with MI prompts" },
   { name: "Advanced Tools", path: "/advanced", icon: Zap, description: "Deep transformation techniques" },
@@ -37,7 +37,7 @@ const FREE_FEATURES = [
 const HIDDEN_GEMS = [
   { name: "12 Practices Path", path: "/paths/12-practices", icon: Target, tip: "A complete self-alignment framework" },
   { name: "Coherence Ladder", path: "/tools/coherence", icon: TrendingUp, tip: "Move from chaos to clarity" },
-  { name: "NLP Reframing", path: "/tools/reframe", icon: Brain, tip: "15 safe language patterns" },
+  { name: "Reflection Reframing", path: "/tools/reframe", icon: Brain, tip: "Optional prompts for exploring another perspective" },
   { name: "Perception Refinement", path: "/tools/perception-refinement", icon: Eye, tip: "Nervous system regulation" },
   { name: "Self-Worth Reflection", path: "/tools/self-worth", icon: Heart, tip: "Reclaim your inherent value" },
   { name: "Permaculture Wellness", path: "/tools/permaculture", icon: Sparkles, tip: "Ecological healing principles" }

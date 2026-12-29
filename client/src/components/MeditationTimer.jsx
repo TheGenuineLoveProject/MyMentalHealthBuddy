@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Play, Pause, RotateCcw, VolumeX, Moon, Sun, Waves, CloudRain, Wind, Trees } from 'lucide-react';
 import ZenScape from "./zen/ZenScape";
 
@@ -20,6 +24,7 @@ const DURATION_OPTIONS = [
 ];
 
 export default function MeditationTimer({ onComplete }) {
+  const useState = usePrivateFormState("MeditationTimer", ["duration",null,null,"selectedSound","phase","sessionsCompleted"]);
   const [duration, setDuration] = useState(5);
   const [timeLeft, setTimeLeft] = useState(duration * 60);
   const [isActive, setIsActive] = useState(false);
@@ -29,7 +34,7 @@ export default function MeditationTimer({ onComplete }) {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("meditation_sessions");
+    const saved = readAccountText("meditation_sessions");
     if (saved) {
       setSessionsCompleted(parseInt(saved, 10));
     }
@@ -48,11 +53,13 @@ export default function MeditationTimer({ onComplete }) {
           if (prev <= 1) {
             clearInterval(intervalRef.current);
             setIsActive(false);
-            setPhase("complete");
+            setPhase("confirming");
             const newCount = sessionsCompleted + 1;
-            setSessionsCompleted(newCount);
-            try { localStorage.setItem("meditation_sessions", newCount.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
-            if (onComplete) onComplete(duration);
+            queueMicrotask(accountAction(async () => {
+              await writeAccountText("meditation_sessions", newCount.toString());
+              setSessionsCompleted(newCount); setPhase("complete");
+              if (onComplete) await onComplete(duration);
+            }));
             return 0;
           }
           return prev - 1;
@@ -95,7 +102,7 @@ export default function MeditationTimer({ onComplete }) {
   const sound = AMBIENT_SOUNDS.find((s) => s.id === selectedSound);
   const SoundIcon = sound?.icon || VolumeX;
 
-  return (
+  return (<> <ToolDraftStatus scope="MeditationTimer" /> {(
     <ZenScape
       buddyState={isActive ? "encouraged" : phase === "complete" ? "celebrate" : "calm"}
       buddySize={150}
@@ -293,5 +300,5 @@ export default function MeditationTimer({ onComplete }) {
       </div>
     </div>
     </ZenScape>
-  );
+  )} </>);
 }

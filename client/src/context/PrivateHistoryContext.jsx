@@ -1,0 +1,151 @@
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useAuth } from "./AuthContext";
+import AccountMemoryBridge from "../components/AccountMemoryBridge";
+import { sessionGeneration } from "../lib/browserSession";
+import { getRequestHeaders } from "../lib/queryClient";
+import { privateHistoryRequest } from "../lib/privateHistoryRequest";
+import { createPrivateHistoryClient, PrivateHistoryError, setPrivateHistoryRuntime } from "../lib/privateHistoryClient";
+
+const Context = createContext(null);
+
+export function PrivateHistoryProvider({ children }) {
+  const { user, isLoading } = useAuth();
+  const [epoch, setEpoch] = useState(0);
+  const [failure, setFailure] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const generation = sessionGeneration();
+  const client = useMemo(() => user?.id && !isLoading ? createPrivateHistoryClient({
+    owner: user.id,
+    generation,
+    currentGeneration: sessionGeneration,
+    storage: {
+      getItem: key => window.localStorage.getItem(key),
+      setItem: (key, value) => window.localStorage.setItem(key, value),
+      removeItem: key => window.localStorage.removeItem(key),
+      listKeys: prefix => {
+        const keys = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const key = window.localStorage.key(i);
+          if (key?.startsWith(prefix)) keys.push(key);
+        }
+        return keys;
+      },
+    },
+    async request(method, url, body) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      try {
+        return await privateHistoryRequest(method, url, body, {
+          signal: controller.signal,
+          headers: getRequestHeaders(url, method),
+          assertActive: () => {
+            if (generation !== sessionGeneration()) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+          },
+        });
+      } finally { clearTimeout(timer); }
+    },
+    notify(message) {
+      if (typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel("private-history:changed:v1");
+        channel.postMessage(message);
+        channel.close();
+      }
+    },
+  }) : null, [user?.id, isLoading, generation, epoch]);
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailure(null);
+    setPrivateHistoryRuntime(null);
+    if (!client) return;
+    // Verified-owner pending drafts remain possible while rollout returns 503.
+    // The runtime's read accessor still requires confirmed hydration.
+    setPrivateHistoryRuntime(client);
+    let alive = true;
+    client.initialize().then(() => {
+      if (alive) { setPrivateHistoryRuntime(client); setLoaded(true); }
+    }).catch(err => { if (alive) setFailure(err.message); });
+    const revalidate = () => {
+      if (generation !== sessionGeneration()) {
+        setPrivateHistoryRuntime(null);
+        client.dispose();
+        setEpoch(n => n + 1);
+        return;
+      }
+      client.refresh().then(() => { if (alive) { setLoaded(true); setFailure(null); } }).catch(err => { if (alive) setFailure(err.message); });
+    };
+    const storage = event => {
+      if (["mmhb_token", "mmhb_user", null].includes(event.key)) {
+        // The AuthContext listener owns validation/generation advancement.
+        // Run after it; same-owner token rotation must not destroy an editor.
+        queueMicrotask(() => {
+          if (!alive) return;
+          if (generation !== sessionGeneration() || !event.newValue) {
+            setPrivateHistoryRuntime(null);
+            client.dispose();
+            setLoaded(false);
+            setEpoch(n => n + 1);
+          } else revalidate();
+        });
+      } else if (event.key?.startsWith(`private-history:pending:v1:${client.owner}:`)) revalidate();
+    };
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("private-history:changed:v1") : null;
+    if (channel) channel.onmessage = event => { if (event.data?.owner === client.owner) revalidate(); };
+    window.addEventListener("storage", storage);
+    window.addEventListener("focus", revalidate);
+    return () => {
+      alive = false;
+      client.dispose();
+      setPrivateHistoryRuntime(null);
+      channel?.close();
+      window.removeEventListener("storage", storage);
+      window.removeEventListener("focus", revalidate);
+    };
+  }, [client, generation]);
+
+  if (client && !loaded && !failure) return (
+    <div className="container mx-auto p-6" role={failure ? "alert" : "status"}>
+      <p>{failure || "Loading your account history…"}</p>
+      {failure && <button className="mt-3 underline" onClick={() => setEpoch(n => n + 1)}>Retry account history</button>}
+    </div>
+  );
+  return <Context.Provider value={client}>
+    <AccountMemoryBridge client={client} />
+    {failure && <aside className="border border-amber-300 bg-amber-50 text-amber-950 p-4" role="alert">
+      <p>Account history is unavailable. Practice controls remain usable, but saves are not confirmed. Keep your editable text here.</p>
+      <button className="mt-2 underline" onClick={() => setEpoch(n => n + 1)}>Retry account history</button>
+    </aside>}
+    {client && <PrivateHistoryStatus client={client} />}<div key={client ? `${client.owner}:${generation}` : "guest"}>{children}</div>
+  </Context.Provider>;
+}
+
+function PrivateHistoryStatus({ client }) {
+  useSyncExternalStore(client.subscribe, client.snapshot, client.snapshot);
+  const [error, setError] = useState("");
+  const pending = client.pending;
+  useEffect(() => {
+    const warn = event => {
+      if (client.pending.length) { event.preventDefault(); event.returnValue = ""; }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [client]);
+  if (!pending.length && !client.error && !client.draftWarnings.length) return null;
+  return <aside className="border border-amber-300 bg-amber-50 text-amber-950 p-4" aria-label="Unconfirmed private work">
+    <p role="alert">{error || client.error?.message || "Account saves are unconfirmed. Your pending work is not saved history."}</p>
+    {client.draftWarnings.map(([kind, message]) => <p key={kind}>{kind}: {message}</p>)}
+    {pending.map(([kind, op]) => <div key={op.body.operationId} className="mt-2 flex gap-3 flex-wrap">
+      <span>{kind}{op.conflict ? " — conflict: review the latest version" : " — unconfirmed"}</span>
+      {!op.conflict && <button className="underline" onClick={() => client.retry(kind, op.body.operationId).catch(err => setError(err.message))}>Retry exact save</button>}
+      <a className="underline" href="/account/private-history">Review full content</a>
+    </div>)}
+  </aside>;
+}
+
+export function usePrivateHistoryClient() {
+  const client = useContext(Context);
+  if (!client) throw new PrivateHistoryError("Sign in to save private account history.", "SIGNED_OUT");
+  return client;
+}
+
+export function useOptionalPrivateHistoryClient() { return useContext(Context); }

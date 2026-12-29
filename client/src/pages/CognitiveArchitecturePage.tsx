@@ -1,4 +1,8 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, Brain, Search, Star, Lightbulb, Target, Layers, Grid3X3, List } from 'lucide-react';
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -97,18 +101,19 @@ const CATEGORIES = [...new Set(MENTAL_MODELS.map(m => m.category))];
 
 function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { favorites: [], practiced: [], notes: {} };
   } catch {
     return { favorites: [], practiced: [], notes: {} };
   }
 }
 
-function saveProfile(p: Profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(p: Profile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(p));
 }
 
 export default function CognitiveArchitecturePage() {
+  const useState = usePrivateFormState("CognitiveArchitecturePage", ["profile","search","selectedCategory","selectedModel","viewMode"]);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -126,7 +131,7 @@ export default function CognitiveArchitecturePage() {
     });
   }, [search, selectedCategory]);
 
-  const toggleFavorite = (id: string) => {
+  const toggleFavorite = async (id: string) => {
     const updated = {
       ...profile,
       favorites: profile.favorites.includes(id)
@@ -134,20 +139,20 @@ export default function CognitiveArchitecturePage() {
         : [...profile.favorites, id],
     };
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
   };
 
-  const markPracticed = (id: string) => {
+  const markPracticed = async (id: string) => {
     if (profile.practiced.includes(id)) return;
     const updated = {
       ...profile,
       practiced: [...profile.practiced, id],
     };
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="CognitiveArchitecturePage" /> {(
   <WellnessPageShell
     title="CognitiveArchitecturePage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -298,7 +303,7 @@ export default function CognitiveArchitecturePage() {
               </div>
               <div className="flex gap-2">
                 <button
-                  onClick={() => toggleFavorite(selectedModel.id)}
+                  onClick={accountAction(() => toggleFavorite(selectedModel.id))}
                   className={`p-2 rounded-lg transition ${profile.favorites.includes(selectedModel.id) ? "bg-gold-100 text-gold-600" : "bg-white border border-sage-200 hover:bg-sage-50 text-teal-600"}`}
                   data-testid="button-favorite"
                 >
@@ -335,7 +340,7 @@ export default function CognitiveArchitecturePage() {
                 ))}
               </div>
               <button
-                onClick={() => { markPracticed(selectedModel.id); setSelectedModel(null); }}
+                onClick={accountAction(async () => { await markPracticed(selectedModel.id); setSelectedModel(null); })}
                 className="w-full btn-premium py-3"
                 data-testid="button-practice"
               >
@@ -383,5 +388,5 @@ export default function CognitiveArchitecturePage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

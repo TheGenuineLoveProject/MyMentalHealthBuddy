@@ -1,0 +1,160 @@
+{
+  "changes": [
+    {
+      "path": "client/src/components/GlobalSearch.jsx",
+      "existed": true,
+      "sha256": "2920bf9c3fda42e4d130f368fdd6a942478ed406d9e944c97a7308a8b42c2179",
+      "mode": 420
+    },
+    {
+      "path": "client/src/components/GratitudePrompt.jsx",
+      "existed": true,
+      "sha256": "25d3a2eaab0b73d702bace7bfdd0de87d8cb954c24d04a64760662517ba5dc62",
+      "mode": 420
+    },
+    {
+      "path": "client/src/components/KeyboardShortcuts.jsx",
+      "existed": true,
+      "sha256": "44fd60db38c90b55cafb8e3204be70f91e8ac917945db089dcd02cdd0223de72",
+      "mode": 420
+    },
+    {
+      "path": "client/src/components/WeeklyReflection.jsx",
+      "existed": true,
+      "sha256": "764bd1d392e1fd6869709d714bb2bf4a34ae20aeac42a7b232f09e5122aa85f3",
+      "mode": 420
+    },
+    {
+      "path": "client/src/components/consciousness/SilenceMode.tsx",
+      "existed": true,
+      "sha256": "0d996c2d10fc6d22a7cd44764b9a603c31b6d647f74b6d3b687361206de875ff",
+      "mode": 420
+    },
+    {
+      "path": "client/src/context/AuthContext.jsx",
+      "existed": true,
+      "sha256": "792fb477b3dee8819e175d505375f1e902e47b63006f0cf8f72fb98598941917",
+      "mode": 420
+    },
+    {
+      "path": "client/src/hooks/useAccountDraft.js",
+      "existed": true,
+      "sha256": "585158d31b085e566dcb274e72968b74fc6c73dd46140ce136752e49d1220a2a",
+      "mode": 420
+    },
+    {
+      "path": "client/src/pages/JournalPage.jsx",
+      "existed": true,
+      "sha256": "8936e1ac1c0efe033207fcbdd059aaa95c44c160f0c315a9bef3cc305a8c70b1",
+      "mode": 420
+    },
+    {
+      "path": "client/src/pages/Reflection.jsx",
+      "existed": true,
+      "sha256": "8df812c30068d10bcec86c8932d0910de3473c06d6d49de1083c8f040caba57f",
+      "mode": 420
+    },
+    {
+      "path": "client/src/pages/Settings.jsx",
+      "existed": true,
+      "sha256": "6710b1b6f41151b47326f6519d74cfb3a084ea1fbafee437d9bd9cae86ac86e7",
+      "mode": 420
+    },
+    {
+      "path": "client/src/pages/admin/RevenueAdmin.jsx",
+      "existed": true,
+      "sha256": "471917d32d5e07c95881c437968a8fb3e97b3d5a58562d75210787eac963cebc",
+      "mode": 420
+    },
+    {
+      "path": "client/src/pages/admin/billingRead.test.js",
+      "existed": true,
+      "sha256": "2853601be187bef759dafe6c575f30478b4b05201a8e7b033491d897288c852b",
+      "mode": 420
+    },
+    {
+      "path": "client/src/pages/tools/GriefLetter.jsx",
+      "existed": true,
+      "sha256": "88ea581bd962da9bae57c1435515a913072994c2af160fafb656c0d493ed176a",
+      "mode": 420
+    },
+    {
+      "path": "docs/codex-direct-qualification-2026-10-10.md",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-account-draft-confirmation.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-account-draft-react.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-account-export-session-fence.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-auth-provider-react.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-auth-response-fences.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-modal-focus-contracts.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-private-history-delivery.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-private-save-completion-fences.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "scripts/security/test-revenue-admin-contract.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    },
+    {
+      "path": "server/app.mjs",
+      "existed": true,
+      "sha256": "62bb32c90a848cd3d26cb08c8794b11a3544781a23ff5eed030a38b08d84eb6a",
+      "mode": 420
+    },
+    {
+      "path": "server/routes/journal.mjs",
+      "existed": true,
+      "sha256": "9c7a45840c21b729241f010fa50673bf1e5c4e35870aadd901c3984967d9b7aa",
+      "mode": 420
+    },
+    {
+      "path": "server/utils/communityShare.mjs",
+      "existed": false,
+      "sha256": null,
+      "mode": 420
+    }
+  ]
+}

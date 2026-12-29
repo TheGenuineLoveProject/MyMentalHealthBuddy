@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface DeepWorkSession {
   id: string;
   date: string;
@@ -92,8 +93,8 @@ export const STORAGE_KEY = "glp_mastery_profile";
 
 export function loadMasteryProfile(): MasteryProfile {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<MasteryProfile | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return {
     deepWorkSessions: [],
@@ -104,6 +105,6 @@ export function loadMasteryProfile(): MasteryProfile {
   };
 }
 
-export function saveMasteryProfile(profile: MasteryProfile): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveMasteryProfile(profile: MasteryProfile) {
+  return writeAccountDocument(STORAGE_KEY, profile);
 }

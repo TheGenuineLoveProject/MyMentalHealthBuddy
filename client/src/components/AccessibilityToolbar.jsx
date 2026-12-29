@@ -1,11 +1,15 @@
 import { useState, useEffect, useRef } from "react";
+import { containUtilityDialogTab } from "./utilityDialogFocus";
 import { Accessibility, Type, Eye, Zap, X } from 'lucide-react';
+import "../styles/mobile-utility-controls.css";
+import { installUtilityTextScale, setUtilityTextScale } from "./utilityTextScale";
 
 const FONT_SIZES = [
   { id: "small", label: "Small", scale: 0.9 },
   { id: "medium", label: "Medium", scale: 1 },
   { id: "large", label: "Large", scale: 1.15 },
-  { id: "xlarge", label: "Extra Large", scale: 1.3 }
+  { id: "xlarge", label: "Extra Large", scale: 1.3 },
+  { id: "double", label: "200%", scale: 2 }
 ];
 
 const DEFAULT_A11Y_SETTINGS = {
@@ -19,39 +23,42 @@ const DEFAULT_A11Y_SETTINGS = {
 export default function AccessibilityToolbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_A11Y_SETTINGS);
-  const toolbarRef = useRef(null);
+  const [saved, setSaved] = useState(true);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem("glp-a11y-settings");
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      setSettings(parsed);
-      applySettings(parsed);
+    const stopTextScale = installUtilityTextScale();
+    try {
+      const stored = localStorage.getItem("glp-a11y-settings");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const next = { ...DEFAULT_A11Y_SETTINGS };
+        for (const key of ["highContrast", "reduceMotion", "dyslexiaFont", "focusIndicators"])
+          if (typeof parsed?.[key] === "boolean") next[key] = parsed[key];
+        if (FONT_SIZES.some(size => size.id === parsed?.fontSize)) next.fontSize = parsed.fontSize;
+        setSettings(next);
+        applySettings(next);
+      }
+    } catch { setSaved(false); }
+    return stopTextScale;
+  }, []);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (isOpen && panel && !panel.open) {
+      panel.showModal();
+      panel.querySelector("button")?.focus();
     }
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (toolbarRef.current && !toolbarRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
+  const closePanel = () => {
+    // Remove native modal inertness before returning focus to the launcher.
+    panelRef.current?.close();
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
 
   const applySettings = (s) => {
-    const root = document.documentElement;
     const body = document.body;
 
     body.classList.toggle("high-contrast", s.highContrast);
@@ -60,27 +67,27 @@ export default function AccessibilityToolbar() {
     body.classList.toggle("focus-indicators", s.focusIndicators);
 
     const fontScale = FONT_SIZES.find(f => f.id === s.fontSize)?.scale || 1;
-    root.style.setProperty("--a11y-font-scale", fontScale.toString());
-    root.style.fontSize = `${fontScale * 100}%`;
+    setUtilityTextScale(fontScale);
   };
 
   const updateSetting = (key, value) => {
     const newSettings = { ...settings, [key]: value };
     setSettings(newSettings);
-    try { localStorage.setItem("glp-a11y-settings", JSON.stringify(newSettings)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { localStorage.setItem("glp-a11y-settings", JSON.stringify(newSettings)); setSaved(true); } catch { setSaved(false); }
     applySettings(newSettings);
   };
 
   const resetSettings = () => {
     setSettings(DEFAULT_A11Y_SETTINGS);
-    try { localStorage.setItem("glp-a11y-settings", JSON.stringify(DEFAULT_A11Y_SETTINGS)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { localStorage.setItem("glp-a11y-settings", JSON.stringify(DEFAULT_A11Y_SETTINGS)); setSaved(true); } catch { setSaved(false); }
     applySettings(DEFAULT_A11Y_SETTINGS);
   };
 
   return (
-    <div ref={toolbarRef} className="fixed bottom-6 right-6 z-50" style={{ pointerEvents: 'auto' }} data-testid="accessibility-toolbar">
+    <div className="fixed bottom-6 right-6 z-50" style={{ pointerEvents: 'auto' }} data-testid="accessibility-toolbar">
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        ref={triggerRef}
+        onClick={() => isOpen ? closePanel() : setIsOpen(true)}
         className="w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 focus:outline-none focus:ring-4"
         style={{ 
           background: 'linear-gradient(135deg, var(--glp-sage), var(--glp-sage-deep))',
@@ -88,16 +95,24 @@ export default function AccessibilityToolbar() {
         }}
         aria-label="Open accessibility settings"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? "utility-accessibility-panel" : undefined}
+        aria-haspopup="dialog"
         data-testid="button-open-a11y"
       >
         <Accessibility className="w-6 h-6 text-white" />
       </button>
 
-      {isOpen && (
-        <div 
-          className="absolute bottom-16 right-0 w-80 rounded-2xl shadow-2xl overflow-hidden"
+        <dialog
+          ref={panelRef}
+          id="utility-accessibility-panel"
+          tabIndex={-1}
+          onKeyDownCapture={containUtilityDialogTab}
+          onCancel={(event) => { event.preventDefault(); closePanel(); }}
+          onClose={() => { setIsOpen(false); triggerRef.current?.focus(); }}
+          className="utility-accessibility-dialog rounded-2xl shadow-2xl"
           style={{ background: 'var(--glp-paper)', border: '1px solid var(--glp-sage-15)' }}
           role="dialog"
+          aria-modal="true"
           aria-label="Accessibility options"
         >
           <div className="p-4 flex items-center justify-between" style={{ background: 'var(--glp-sage-10)' }}>
@@ -106,7 +121,7 @@ export default function AccessibilityToolbar() {
               Accessibility
             </h3>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={closePanel}
               className="p-1 rounded-lg hover:bg-[var(--glp-sage-20)] transition-colors"
               aria-label="Close accessibility panel"
               data-testid="button-close-a11y"
@@ -125,6 +140,7 @@ export default function AccessibilityToolbar() {
                 onClick={() => updateSetting("highContrast", !settings.highContrast)}
                 className={`w-12 h-6 rounded-full transition-all relative ${settings.highContrast ? 'bg-[var(--glp-sage)]' : 'bg-gray-300'}`}
                 role="switch"
+                aria-label="High contrast"
                 aria-checked={settings.highContrast}
                 data-testid="toggle-high-contrast"
               >
@@ -141,6 +157,7 @@ export default function AccessibilityToolbar() {
                 onClick={() => updateSetting("reduceMotion", !settings.reduceMotion)}
                 className={`w-12 h-6 rounded-full transition-all relative ${settings.reduceMotion ? 'bg-[var(--glp-sage)]' : 'bg-gray-300'}`}
                 role="switch"
+                aria-label="Reduce motion"
                 aria-checked={settings.reduceMotion}
                 data-testid="toggle-reduce-motion"
               >
@@ -157,6 +174,7 @@ export default function AccessibilityToolbar() {
                 onClick={() => updateSetting("dyslexiaFont", !settings.dyslexiaFont)}
                 className={`w-12 h-6 rounded-full transition-all relative ${settings.dyslexiaFont ? 'bg-[var(--glp-sage)]' : 'bg-gray-300'}`}
                 role="switch"
+                aria-label="Dyslexia font"
                 aria-checked={settings.dyslexiaFont}
                 data-testid="toggle-dyslexia-font"
               >
@@ -169,10 +187,11 @@ export default function AccessibilityToolbar() {
                 <Type className="w-4 h-4" style={{ color: 'var(--glp-sage)' }} />
                 Font Size
               </label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="utility-font-options grid grid-cols-2 gap-2" role="group" aria-label="Font size">
                 {FONT_SIZES.map(size => (
                   <button
                     key={size.id}
+                    aria-pressed={settings.fontSize === size.id}
                     onClick={() => updateSetting("fontSize", size.id)}
                     className={`px-2 py-2 rounded-lg text-xs font-medium transition-all ${
                       settings.fontSize === size.id 
@@ -198,11 +217,10 @@ export default function AccessibilityToolbar() {
             </button>
           </div>
 
-          <div className="p-3 text-xs text-center" style={{ background: 'var(--glp-sage-10)', color: 'var(--glp-ink)', opacity: 0.7 }}>
-            Settings saved automatically
+          <div className="p-3 text-xs text-center" style={{ background: 'var(--glp-sage-10)', color: 'var(--glp-ink)' }}>
+            <span role="status">{saved ? "Settings saved on this device" : "Settings apply for this visit; device storage is unavailable"}</span>
           </div>
-        </div>
-      )}
+        </dialog>
     </div>
   );
 }

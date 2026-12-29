@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Trophy, Star, Clock, CheckCircle2, Circle, Flame, Target, Calendar, ChevronRight, Sparkles, Heart } from "lucide-react";
 
 const CHALLENGES = {
@@ -29,6 +33,7 @@ const CHALLENGES = {
 const STORAGE_KEY = "mindfulness-challenges";
 
 export default function MindfulnessChallenges() {
+  const useState = usePrivateFormState("MindfulnessChallenges", ["selectedType","completedChallenges","totalPoints","currentStreak","level"]);
   const [selectedType, setSelectedType] = useState("daily");
   const [completedChallenges, setCompletedChallenges] = useState({});
   const [totalPoints, setTotalPoints] = useState(0);
@@ -36,7 +41,7 @@ export default function MindfulnessChallenges() {
   const [level, setLevel] = useState(1);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) {
       const data = JSON.parse(saved);
       setCompletedChallenges(data.completed || {});
@@ -46,18 +51,18 @@ export default function MindfulnessChallenges() {
     }
   }, []);
 
-  const saveProgress = (completed, points, streak) => {
+  const saveProgress = async (completed, points, streak) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      await writeAccountText(STORAGE_KEY, JSON.stringify({
         completed,
         totalPoints: points,
         streak,
         lastActive: new Date().toISOString(),
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
 
-  const toggleChallenge = (challenge) => {
+  const toggleChallenge = async (challenge) => {
     const today = new Date().toDateString();
     const key = `${challenge.id}-${today}`;
     
@@ -75,7 +80,7 @@ export default function MindfulnessChallenges() {
     setCompletedChallenges(newCompleted);
     setTotalPoints(newPoints);
     setLevel(Math.floor(newPoints / 500) + 1);
-    saveProgress(newCompleted, newPoints, currentStreak);
+    await saveProgress(newCompleted, newPoints, currentStreak);
   };
 
   const isCompletedToday = (challengeId) => {
@@ -108,7 +113,7 @@ export default function MindfulnessChallenges() {
   const todayProgress = getTodayProgress();
   const pointsToNextLevel = (level * 500) - totalPoints;
 
-  return (
+  return (<> <ToolDraftStatus scope="MindfulnessChallenges" /> {(
     <div 
       className="min-h-[500px] bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-emerald-950/30 dark:via-teal-950/30 dark:to-cyan-950/30 rounded-3xl p-6 relative overflow-hidden"
       data-testid="mindfulness-challenges"
@@ -200,7 +205,7 @@ export default function MindfulnessChallenges() {
             return (
               <button
                 key={challenge.id}
-                onClick={() => toggleChallenge(challenge)}
+                onClick={accountAction(() => toggleChallenge(challenge))}
                 className={`w-full p-4 rounded-xl text-left transition-all ${
                   isCompleted
                     ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg"
@@ -270,5 +275,5 @@ export default function MindfulnessChallenges() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

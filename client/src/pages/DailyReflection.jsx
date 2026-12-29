@@ -256,8 +256,8 @@ export default function DailyReflection() {
             </div>
             <p className="text-xs text-[var(--glp-ink)]/65 leading-relaxed">
               {sharedToCommunity
-                ? "Your reflection will appear anonymously on the Community Affirmation Wall. Only the content is shared — your name and details stay private."
-                : "This reflection is completely private. You can choose to share it anonymously anytime."}
+                ? "Sharing sends your reflection text to the community. Text can identify you even when your name is omitted. Remove details you do not want others to see."
+                : "Sharing is off. Avoid details you do not want stored, and review the privacy policy for how information is handled."}
             </p>
           </section>
 

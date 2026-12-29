@@ -1,21 +1,22 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Lightbulb, Shuffle, Plus } from 'lucide-react';
 import {
   CREATIVE_TECHNIQUES,
-  loadCreativeProfile, saveCreativeProfile
+  loadCreativeProfile
 } from "@/lib/creative/creativeProblemSolving";
 
 export default function CreativeProblemSolver() {
-  const [profile, setProfile] = useState(() => loadCreativeProfile());
+  const useState = usePrivateFormState("CreativeProblemSolver", ["activeTab","activeTechnique","problem","ideas","newIdea","randomPrompt"]);
+  const [profile, setProfile, draft] = useAccountDraft("glp_creative_problems", loadCreativeProfile);
   const [activeTab, setActiveTab] = useState("techniques");
   const [activeTechnique, setActiveTechnique] = useState("SCAMPER");
   const [problem, setProblem] = useState({ title: "", description: "" });
   const [ideas, setIdeas] = useState([]);
   const [newIdea, setNewIdea] = useState("");
 
-  useEffect(() => {
-    saveCreativeProfile(profile);
-  }, [profile]);
 
   const divergentTechnique = CREATIVE_TECHNIQUES.divergent.find(t => t.name === activeTechnique);
   const convergentTechnique = CREATIVE_TECHNIQUES.convergent.find(t => t.name === activeTechnique);
@@ -62,8 +63,9 @@ export default function CreativeProblemSolver() {
 
   const [randomPrompt, setRandomPrompt] = useState(() => getRandomPrompt());
 
-  return (
+  return (<> <ToolDraftStatus scope="CreativeProblemSolver" /> {(
     <div className="space-y-6" role="main" aria-label="Creative Problem-Solving tools">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Lightbulb className="h-5 w-5 text-yellow-400" aria-hidden="true" />
         <h2 className="text-xl font-semibold">Creative Problem-Solving</h2>
@@ -275,5 +277,5 @@ export default function CreativeProblemSolver() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

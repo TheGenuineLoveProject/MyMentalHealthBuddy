@@ -1,49 +1,46 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { DollarSign, TrendingUp, Users, CreditCard, Calendar, RefreshCw, ArrowLeft, PieChart } from 'lucide-react';
 import SEO from "../../components/SEO";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import SafetyFooter from "../../components/ui/ReflectionFooter";
 import { AdminErrorBanner } from "../../components/admin/AdminQueryStates";
+import { billingQueryOptions } from "./billingRead";
 
 export default function RevenueAdmin() {
-  const [period, setPeriod] = useState("month");
-
-  const { data: overviewData, isLoading, isError, refetch, isRefetching } = useQuery({
-    queryKey: ["/api/admin/billing/overview"],
-    retry: 2,
-    retryDelay: 1000,
-    staleTime: 1000 * 60 * 5
-  });
-
-  const { data: planData, isError: planError } = useQuery({
-    queryKey: ["/api/admin/billing/plan-distribution"],
-    retry: 2,
-    retryDelay: 1000,
-    staleTime: 1000 * 60 * 5
-  });
+  const {
+    data: overviewData,
+    isLoading,
+    isError,
+    refetch,
+    isRefetching,
+  } = useQuery(billingQueryOptions("overview"));
+  const {
+    data: planData,
+    isError: planError,
+    isLoading: planLoading,
+    refetch: refetchPlans,
+    isRefetching: plansRefetching,
+  } = useQuery(billingQueryOptions("plan-distribution"));
 
   const hasError = isError || planError;
 
   const stats = {
-    mrr: overviewData?.data?.mrr ? Math.round(overviewData.data.mrr / 100) : 0,
-    subscribers: overviewData?.data?.activeSubscriptions || 0,
-    churnRate: overviewData?.data?.churnRate?.toFixed(1) || 0,
-    totalRevenue: overviewData?.data?.totalRevenue ? Math.round(overviewData.data.totalRevenue / 100) : 0,
+    mrr: typeof overviewData?.mrr === "number" ? overviewData.mrr / 100 : null,
+    subscribers: overviewData?.activeSubscriptions,
+    churnRate: overviewData?.churnRate?.toFixed(1) ?? null,
   };
 
-  const planDistribution = (planData?.data?.distribution || [])
+  const planDistribution = (planData?.distribution || [])
     .filter(p => p.status === 'active')
     .map(p => ({
-      plan: p.tier?.charAt(0).toUpperCase() + p.tier?.slice(1) || "Unknown",
-      count: parseInt(p.count) || 0
+      plan: p.tier.charAt(0).toUpperCase() + p.tier.slice(1),
+      count: Number(p.count)
     }));
 
   const totalPlanUsers = planDistribution.reduce((sum, p) => sum + p.count, 0);
 
-  if (isLoading) {
+  if (isLoading || planLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center" role="status" aria-busy="true" data-testid="loading-state">
         <div className="text-center">
@@ -54,23 +51,23 @@ export default function RevenueAdmin() {
     );
   }
 
-  if (hasError) return <AdminErrorBanner title="Unable to load revenue data" message="The billing service may be temporarily unavailable." onRetry={refetch} />;
+  if (hasError) return <AdminErrorBanner title="Unable to load revenue data" message="Billing data could not be verified. No revenue estimates are substituted." onRetry={() => { refetch(); refetchPlans(); }} />;
 
   const revenueCards = [
-    { label: "MRR", value: `$${stats.mrr.toLocaleString()}`, icon: TrendingUp, desc: "Monthly Recurring Revenue", testId: "card-mrr" },
+    { label: "MRR", value: stats.mrr === null ? "Unavailable" : `$${stats.mrr.toLocaleString()}`, icon: TrendingUp, desc: "Verified recurring revenue only", testId: "card-mrr" },
     { label: "Subscribers", value: stats.subscribers, icon: Users, desc: "Active subscriptions", testId: "card-subscribers" },
-    { label: "Churn Rate", value: `${stats.churnRate}%`, icon: CreditCard, desc: "Monthly average", testId: "card-churn" },
+    { label: "Churn Rate", value: stats.churnRate === null ? "Unavailable" : `${stats.churnRate}%`, icon: CreditCard, desc: "Requires a verified period baseline", testId: "card-churn" },
     { label: "Total Plans", value: planDistribution.length, icon: Calendar, desc: "Active plan types", testId: "card-plans" },
   ];
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO 
+      <SEO
         title="Revenue Dashboard — The Genuine Love Project"
         description="Admin revenue and subscription analytics."
         noindex
       />
-      
+
       <main className="container mx-auto px-4 py-8 max-w-6xl">
         <Link href="/admin" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#8A9A5B', textDecoration: 'none', fontSize: '14px', marginBottom: '1rem' }} data-testid="link-back-command-center">
           <ArrowLeft size={16} /> Back to Command Center
@@ -90,31 +87,16 @@ export default function RevenueAdmin() {
               </p>
             </div>
             <button
-              onClick={() => refetch()}
-              disabled={isRefetching}
+              onClick={() => { refetch(); refetchPlans(); }}
+              disabled={isRefetching || plansRefetching}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-sm hover:bg-muted transition-colors"
               data-testid="button-refresh-revenue"
             >
-              <RefreshCw className={`w-4 h-4 ${isRefetching ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isRefetching || plansRefetching ? 'animate-spin' : ''}`} />
               Refresh
             </button>
           </div>
         </header>
-
-        <div className="flex gap-2 mb-6" data-testid="panel-period-selector">
-          {["week", "month", "quarter", "year"].map(p => (
-            <Button
-              key={p}
-              variant={period === p ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPeriod(p)}
-              className="capitalize"
-              data-testid={`period-${p}`}
-            >
-              {p}
-            </Button>
-          ))}
-        </div>
 
         <div className="grid gap-4 md:grid-cols-4 mb-8" data-testid="panel-revenue-cards">
           {revenueCards.map((card) => (
@@ -146,7 +128,7 @@ export default function RevenueAdmin() {
                 planDistribution.map(item => {
                   const pct = totalPlanUsers > 0 ? Math.round((item.count / totalPlanUsers) * 100) : 0;
                   return (
-                    <div 
+                    <div
                       key={item.plan}
                       className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
                       data-testid={`plan-row-${item.plan.toLowerCase()}`}

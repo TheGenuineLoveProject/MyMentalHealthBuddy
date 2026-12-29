@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import {
   PHILOSOPHICAL_QUESTIONS,
   DOMAIN_LABELS,
   createStancePosition,
   createPhilosophicalProfile,
-  savePhilosophicalProfile,
   getPhilosophicalProfile,
   getQuestionById,
   inferWorldview,
@@ -16,17 +18,14 @@ import {
 import { MapPin, ChevronRight } from "lucide-react";
 
 export default function PhilosophicalStanceMapper() {
-  const [profile, setProfile] = useState<PhilosophicalProfile | null>(null);
+  const useState = usePrivateFormState("PhilosophicalStanceMapper", ["activeQuestion","selectedDomain","currentPosition","currentConfidence","currentReasoning"]);
+  const [profile, setProfile, draft] = useAccountDraft<PhilosophicalProfile>("glp_philosophical_profile", () => getPhilosophicalProfile() || createPhilosophicalProfile());
   const [activeQuestion, setActiveQuestion] = useState<PhilosophicalQuestion | null>(null);
   const [selectedDomain, setSelectedDomain] = useState<PhilosophicalQuestion["domain"] | null>(null);
   const [currentPosition, setCurrentPosition] = useState(50);
   const [currentConfidence, setCurrentConfidence] = useState(50);
   const [currentReasoning, setCurrentReasoning] = useState("");
 
-  useEffect(() => {
-    const stored = getPhilosophicalProfile();
-    setProfile(stored || createPhilosophicalProfile());
-  }, []);
 
   function handleSavePosition() {
     if (!profile || !activeQuestion || !currentReasoning.trim()) return;
@@ -44,7 +43,6 @@ export default function PhilosophicalStanceMapper() {
       : [...profile.positions, position];
     
     const updated = { ...profile, positions: updatedPositions };
-    savePhilosophicalProfile(updated);
     setProfile(updated);
     setActiveQuestion(null);
     setCurrentPosition(50);
@@ -78,7 +76,7 @@ export default function PhilosophicalStanceMapper() {
   if (activeQuestion) {
     const existingPosition = profile.positions.find(p => p.questionId === activeQuestion.id);
 
-    return (
+    return (<> <ToolDraftStatus scope="PhilosophicalStanceMapper" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -151,11 +149,12 @@ export default function PhilosophicalStanceMapper() {
           </div>
         )}
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="PhilosophicalStanceMapper" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-2">
         <MapPin className="h-5 w-5 text-violet-400" />
         <h2 className="text-xl font-semibold">Philosophical Stance Mapper</h2>
@@ -237,5 +236,5 @@ export default function PhilosophicalStanceMapper() {
         })}
       </div>
     </div>
-  );
+  )} </>);
 }

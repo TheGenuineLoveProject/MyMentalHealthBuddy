@@ -36,6 +36,7 @@ export const SubscriberBenefitsPage = lazy(() => import("../pages/SubscriberBene
 export const Admin = lazy(() => import("../pages/Admin.jsx"));
 export const Contact = lazy(() => import("../pages/Contact.jsx"));
 export const FAQPage = lazy(() => import("../pages/FAQPage.jsx"));
+export const Disclaimer = lazy(() => import("../pages/Disclaimer.tsx"));
 export const Privacy = lazy(() => import("../pages/Privacy.jsx"));
 export const Invite = lazy(() => import("../pages/Invite.jsx"));
 export const Upgrade = lazy(() => import("../pages/Upgrade.jsx"));
@@ -237,6 +238,7 @@ export const CommunityCheckin = lazy(() => import("../pages/tools/CommunityCheck
 // Batch 11 - Admin & Content (P221-P240)
 export const ContentStudioAdmin = lazy(() => import("../pages/admin/ContentStudioAdmin.jsx"));
 export const SocialStudioAdmin = lazy(() => import("../pages/admin/SocialStudioAdmin.jsx"));
+export const ContactMessages = lazy(() => import("../pages/admin/ContactMessages.jsx"));
 export const NewsletterAdmin = lazy(() => import("../pages/admin/NewsletterAdmin.jsx"));
 export const AdminPublishing = lazy(() => import("../pages/admin/AdminPublishing.jsx"));
 export const AdminPublishingToday = lazy(() => import("../pages/admin/AdminPublishingToday.jsx"));

@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface SemanticNode {
   id: string;
   word: string;
@@ -93,9 +96,10 @@ export function createSemanticMap(focus: string): SemanticMap {
   };
 }
 
-export function saveSemanticMap(map: SemanticMap): void {
+export async function saveSemanticMap(map: SemanticMap) {
   const key = "glp_semantic_maps";
-  const existing: SemanticMap[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  map = retainAccountEntry(key, map);
+  const existing: SemanticMap[] = readAccountDocument(key, []);
   const idx = existing.findIndex(m => m.id === map.id);
   const updated = { ...map, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -103,17 +107,17 @@ export function saveSemanticMap(map: SemanticMap): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 20))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(map, await writeAccountDocument(key, existing));
 }
 
 export function getSemanticMaps(): SemanticMap[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_semantic_maps") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_semantic_maps", []);
 }
 
-export function deleteSemanticMap(id: string): void {
+export async function deleteSemanticMap(id: string) {
   const key = "glp_semantic_maps";
-  const existing: SemanticMap[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(m => m.id !== id)));
+  const existing: SemanticMap[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(m => m.id !== id));
 }
 
 export function getRandomMeaningPrompt(): string {

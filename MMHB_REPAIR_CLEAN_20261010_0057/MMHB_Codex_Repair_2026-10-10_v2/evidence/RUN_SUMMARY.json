@@ -1,0 +1,44 @@
+{
+  "scope": "isolated uploaded-source copy; controlled fixtures and source contracts; not full application or production acceptance",
+  "node": "v24.19.0",
+  "candidate_code_inventory_sha256": "8e5db388335f15fe8be8c1e5a370b4432c6f76f869945a3033b796718702b694",
+  "focused_application_tests": {
+    "passed": 89,
+    "failed": 0,
+    "suites": [
+      {"name": "account draft module", "passed": 12},
+      {"name": "mounted draft and document guards", "passed": 8},
+      {"name": "authentication response fences", "passed": 34},
+      {"name": "mounted authentication provider", "passed": 9},
+      {"name": "account export session fence", "passed": 3},
+      {"name": "delivered private-history responses", "passed": 6},
+      {"name": "private-save completion fences", "passed": 8},
+      {"name": "modal focus source contracts", "passed": 2},
+      {"name": "revenue dashboard source contracts", "passed": 2},
+      {"name": "semantic JSON equality", "passed": 5}
+    ]
+  },
+  "security_path_checks": {"passed": 165, "failed": 0},
+  "static_contracts_passed": [
+    "authentication session hashes and exact pipeline wiring",
+    "rate-limit forwarded-IP spoof prevention",
+    "session verifier inventory",
+    "wellness safety guardrails",
+    "Stripe source contract",
+    "PostgreSQL TLS policy"
+  ],
+  "package_checks": {
+    "installer_synthetic_cases_passed": 20,
+    "collector_synthetic_cases_passed": 76,
+    "pristine_handoff_preview_apply_repeat": "PASS",
+    "earlier_patch_preview_apply_repeat": "PASS",
+    "both_resulting_candidate_fingerprints_match": true
+  },
+  "known_blocked_or_failed_checks": [
+    {"check": "registry schemas", "status": "FAIL_MISSING_INPUT", "missing": "platform/schemas/registry/manifest.json"},
+    {"check": "clinical safety taxonomy", "status": "FAIL_MISSING_INPUT", "missing": "platform/clinical-safety/psychopathology-education.taxonomy.json"},
+    {"check": "dependency patch verification", "status": "BLOCKED", "reason": "application dependency tree and local vendor/braces source absent"},
+    {"check": "full npm test, typecheck, build, package and boot", "status": "BLOCKED", "reason": "handoff lacks required build resources and installed application dependencies"},
+    {"check": "native browser and production acceptance", "status": "UNRUN", "reason": "requires complete runtime and reserved production access decisions"}
+  ]
+}

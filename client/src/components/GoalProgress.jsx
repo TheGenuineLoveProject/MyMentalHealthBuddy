@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Target, Plus, Check, Trash2, ChevronRight, Trophy, Star, Calendar, TrendingUp } from "lucide-react";
 
 const GOAL_TEMPLATES = [
@@ -22,24 +26,25 @@ const CATEGORY_COLORS = {
 };
 
 export default function GoalProgress() {
+  const useState = usePrivateFormState("GoalProgress", ["goals","showAdd","newGoal","selectedGoal"]);
   const [goals, setGoals] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
   const [newGoal, setNewGoal] = useState({ name: "", category: "mental", targetDays: 30 });
   const [selectedGoal, setSelectedGoal] = useState(null);
 
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("wellness_goals") : null;
+    const saved = typeof window !== "undefined" ? readAccountText("wellness_goals") : null;
     if (saved) {
       setGoals(JSON.parse(saved));
     }
   }, []);
 
-  const saveGoals = (updatedGoals) => {
+  const saveGoals = async (updatedGoals) => {
     setGoals(updatedGoals);
-    try { if (typeof window !== "undefined") localStorage.setItem("wellness_goals", JSON.stringify(updatedGoals)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("wellness_goals", JSON.stringify(updatedGoals));
   };
 
-  const addGoal = () => {
+  const addGoal = async () => {
     if (!newGoal.name.trim()) return;
     
     const goal = {
@@ -51,7 +56,7 @@ export default function GoalProgress() {
       milestones: [7, 14, 30, 60, 90].filter(m => m <= newGoal.targetDays),
     };
     
-    saveGoals([...goals, goal]);
+    await saveGoals([...goals, goal]);
     setNewGoal({ name: "", category: "mental", targetDays: 30 });
     setShowAdd(false);
   };
@@ -64,7 +69,7 @@ export default function GoalProgress() {
     });
   };
 
-  const markToday = (goalId) => {
+  const markToday = async (goalId) => {
     const today = new Date().toISOString().split("T")[0];
     const updatedGoals = goals.map(g => {
       if (g.id === goalId) {
@@ -80,11 +85,12 @@ export default function GoalProgress() {
       }
       return g;
     });
-    saveGoals(updatedGoals);
+    await saveGoals(updatedGoals);
   };
 
-  const deleteGoal = (goalId) => {
-    saveGoals(goals.filter(g => g.id !== goalId));
+  const deleteGoal = async (goalId) => {
+    if (!window.confirm("Delete this goal and its completed days?")) return;
+    await saveGoals(goals.filter(g => g.id !== goalId));
     if (selectedGoal?.id === goalId) setSelectedGoal(null);
   };
 
@@ -126,7 +132,7 @@ export default function GoalProgress() {
     return goal.milestones.find(m => goal.completedDays.length < m) || goal.targetDays;
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="GoalProgress" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="goal-progress">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-amber-400/10 to-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -214,7 +220,7 @@ export default function GoalProgress() {
             </div>
 
             <button
-              onClick={addGoal}
+              onClick={accountAction(addGoal)}
               disabled={!newGoal.name.trim()}
               className="w-full btn-gradient py-3 rounded-xl font-semibold disabled:opacity-50"
               data-testid="button-create-goal"
@@ -248,7 +254,7 @@ export default function GoalProgress() {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3 flex-1">
                     <button
-                      onClick={() => markToday(goal.id)}
+                      onClick={accountAction(() => markToday(goal.id))}
                       className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
                         todayDone
                           ? `bg-gradient-to-br ${color} text-white shadow-md`
@@ -282,7 +288,7 @@ export default function GoalProgress() {
                       <ChevronRight className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${selectedGoal?.id === goal.id ? "rotate-90" : ""}`} />
                     </button>
                     <button
-                      onClick={() => deleteGoal(goal.id)}
+                      onClick={accountAction(() => deleteGoal(goal.id))}
                       className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-[var(--text-muted)] hover:text-red-500 transition-colors"
                       data-testid={`button-delete-${goal.id}`}
                       aria-label="Delete goal"
@@ -351,5 +357,5 @@ export default function GoalProgress() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

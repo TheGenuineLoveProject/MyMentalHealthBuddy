@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Smile, Frown, Meh, Sun, Moon, Zap, Check, Sparkles, Calendar, TrendingUp, ChevronDown, ChevronUp, X } from "lucide-react";
-import { apiRequest, queryClient } from "../lib/queryClient.js";
+import { apiRequest, queryClient, invalidateMoodQueries } from "../lib/queryClient.js";
 import SEO from "../components/SEO";
 import { useGamification } from "../context/GamificationContext.jsx";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
@@ -210,9 +210,7 @@ export default function MoodPage() {
   const saveMutation = useMutation({
     mutationFn: (data) => apiRequest("POST", "/api/mood", data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mood"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+      void invalidateMoodQueries(queryClient);
       awardXp("mood-checkin", 60, { type: "mood_tracking" }).catch(() => {});
       setRating(5);
       setEmotion("");

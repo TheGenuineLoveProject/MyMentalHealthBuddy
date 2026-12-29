@@ -1,0 +1,2 @@
+client/src/pages/PageNotFound.jsx
+client/src/lib/umami.js

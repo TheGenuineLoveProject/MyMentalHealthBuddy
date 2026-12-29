@@ -557,9 +557,9 @@ export const HEALING_CONCEPTS = [
   {
     id: "quantum",
     letter: "Q",
-    title: "Quantum-Inspired Reflection",
-    description: "Metaphors for uncertainty and possibility",
-    approach: "Philosophical",
+    title: "Questions About Possibility",
+    description: "Reflection on uncertainty and possible next steps, not quantum science or treatment",
+    approach: "Reflective metaphor",
     prompts: [
       "Uncertainty can be okay.",
       "Attention changes experience.",

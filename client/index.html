@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MyMentalHealthBuddy by The Genuine Love Project — Live in Genuine Love</title>
-    <meta name="description" content="Free emotional wellness companion. Gentle check-ins, breathing exercises, and a warm AI companion. Private. No judgment. Always free." />
+    <title>MyMentalHealthBuddy | AI wellness companion</title>
+    <meta name="description" content="MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins." />
     <meta name="author" content="MyMentalHealthBuddy by The Genuine Love Project" />
-    <meta name="keywords" content="mental wellness, self-love, healing, emotional growth, AI therapy, mood tracking, journaling, mindfulness, trauma recovery, self-care, MyMentalHealthBuddy" />
+    <meta name="keywords" content="mental wellness, self-love, healing, emotional growth, AI wellness companion, mood tracking, journaling, mindfulness, trauma recovery, self-care, MyMentalHealthBuddy" />
     <meta name="application-name" content="MyMentalHealthBuddy" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,8 +14,8 @@
     <meta name="apple-mobile-web-app-title" content="MyMentalHealthBuddy" />
     <meta name="mobile-web-app-capable" content="yes" />
     
-    <meta property="og:title" content="MyMentalHealthBuddy by The Genuine Love Project — Live in Genuine Love" />
-    <meta property="og:description" content="A safe space to track your mood, journal your thoughts, and connect with compassionate AI support." />
+    <meta property="og:title" content="MyMentalHealthBuddy | AI wellness companion" />
+    <meta property="og:description" content="MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://mymentalhealthbuddy.com/brand/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -26,8 +26,8 @@
     <meta property="og:locale" content="en_US" />
     
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MyMentalHealthBuddy by The Genuine Love Project" />
-    <meta name="twitter:description" content="A safe, private space for healing, reflection, and genuine love." />
+    <meta name="twitter:title" content="MyMentalHealthBuddy | AI wellness companion" />
+    <meta name="twitter:description" content="MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins." />
     <meta name="twitter:image" content="https://mymentalhealthbuddy.com/brand/og-image.png" />
     <meta name="twitter:image:alt" content="MyMentalHealthBuddy by The Genuine Love Project - Mental Wellness Platform" />
     <meta name="twitter:creator" content="@genuineloveproj" />
@@ -74,7 +74,7 @@
       "@type": "WebApplication",
       "name": "MyMentalHealthBuddy",
       "alternateName": "MMHB by The Genuine Love Project",
-      "description": "An AI-powered mental wellness platform for self-love, healing, and emotional growth.",
+      "description": "MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.",
       "url": "https://mymentalhealthbuddy.com",
       "applicationCategory": "HealthApplication",
       "applicationSubCategory": "Mental Wellness",
@@ -82,20 +82,6 @@
       "browserRequirements": "Requires JavaScript",
       "softwareVersion": "1.0.0",
       "inLanguage": "en-US",
-      "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD",
-        "availability": "https://schema.org/InStock"
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "ratingCount": "150",
-        "bestRating": "5",
-        "worstRating": "1"
-      },
       "author": {
         "@type": "Organization",
         "name": "The Genuine Love Project",
@@ -113,14 +99,15 @@
         "Wellness tools",
         "Trauma-informed care"
       ],
-      "keywords": "mental wellness, self-love, healing, emotional growth, AI therapy, mood tracking, MyMentalHealthBuddy"
+      "keywords": "mental wellness, self-love, healing, emotional growth, AI wellness companion, mood tracking, MyMentalHealthBuddy"
     }
     </script>
   </head>
   <body>
     <script>
       (function() {
-        var mode = localStorage.getItem('glp-mode') || '';
+        var mode = '';
+        try { mode = localStorage.getItem('glp-mode') || ''; } catch (_) { /* storage may be denied */ }
         if (mode && mode !== 'default') document.documentElement.dataset.mode = mode;
       })();
     </script>
@@ -165,7 +152,7 @@
         <li><strong>Text HOME to <a href="sms:741741&amp;body=HOME">741741</a></strong> — Crisis Text Line (US, 24/7)</li>
         <li><strong>Dial <a href="tel:911">911</a></strong> — for an immediate emergency in the US</li>
       </ul>
-      <p class="note">MyMentalHealthBuddy is an educational wellness companion. It does not diagnose, assess suicidality, or replace emergency services. If you are in danger, please contact the resources above.</p>
+      <p class="note">MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. It does not diagnose, assess suicidality, or replace emergency services. If you are in danger, please contact the resources above.</p>
     </aside>
     <script type="module" src="/src/main.jsx"></script>
   </body>

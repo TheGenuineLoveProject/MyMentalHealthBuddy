@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Flame, RefreshCw, Heart, Bookmark, Sparkles, Star } from 'lucide-react';
 
 const MOTIVATION_QUOTES = [
@@ -47,6 +51,7 @@ const MICRO_CHALLENGES = [
 ];
 
 export default function MotivationBooster() {
+  const useState = usePrivateFormState("MotivationBooster", ["currentQuote","favorites","powerPhrase","todayChallenge","challengeComplete","totalPoints","showFavorites"]);
   const [currentQuote, setCurrentQuote] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [powerPhrase, setPowerPhrase] = useState("");
@@ -56,7 +61,7 @@ export default function MotivationBooster() {
   const [showFavorites, setShowFavorites] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("motivation_booster_data");
+    const saved = readAccountText("motivation_booster_data");
     if (saved) {
       const data = JSON.parse(saved);
       setFavorites(data.favorites || []);
@@ -84,40 +89,40 @@ export default function MotivationBooster() {
     setCurrentQuote(newQuote);
   };
 
-  const toggleFavorite = () => {
+  const toggleFavorite = async () => {
     if (!currentQuote) return;
     
     const isFav = favorites.some((f) => f.text === currentQuote.text);
     const newFavorites = isFav
       ? favorites.filter((f) => f.text !== currentQuote.text)
-      : [...favorites, currentQuote].slice(-20);
+      : [...favorites, currentQuote];
     
     setFavorites(newFavorites);
-    saveData({ favorites: newFavorites, points: totalPoints });
+    await saveData({ favorites: newFavorites, points: totalPoints });
   };
 
-  const completeChallenge = () => {
+  const completeChallenge = async () => {
     if (!todayChallenge || challengeComplete) return;
     
     const newPoints = totalPoints + todayChallenge.points;
-    setTotalPoints(newPoints);
-    setChallengeComplete(true);
     
-    saveData({ 
+    await saveData({ 
       favorites, 
       points: newPoints, 
       lastChallengeDate: new Date().toDateString(),
       challengeComplete: true,
     });
+    setTotalPoints(newPoints);
+    setChallengeComplete(true);
   };
 
-  const saveData = (data) => {
-    try { localStorage.setItem("motivation_booster_data", JSON.stringify(data)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  const saveData = async (data) => {
+    await writeAccountText("motivation_booster_data", JSON.stringify(data));
   };
 
   const isFavorite = currentQuote && favorites.some((f) => f.text === currentQuote.text);
 
-  return (
+  return (<> <ToolDraftStatus scope="MotivationBooster" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="motivation-booster">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-amber-400/10 to-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -163,7 +168,7 @@ export default function MotivationBooster() {
                 
                 <div className="flex justify-center gap-3 mt-6">
                   <button
-                    onClick={toggleFavorite}
+                    onClick={accountAction(toggleFavorite)}
                     className={`p-3 rounded-xl ${isFavorite ? "bg-white text-amber-500" : "bg-white/20 text-white hover:bg-white/30"} transition-colors`}
                     data-testid="button-favorite"
                     aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
@@ -196,7 +201,7 @@ export default function MotivationBooster() {
                   </div>
                   {!challengeComplete ? (
                     <button
-                      onClick={completeChallenge}
+                      onClick={accountAction(completeChallenge)}
                       className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-medium text-sm"
                       data-testid="button-complete-challenge"
                     >
@@ -249,5 +254,5 @@ export default function MotivationBooster() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -1,0 +1,19 @@
+{
+  "installer": {
+    "filename": "MMHB_Roots_Fix.mjs",
+    "sha256": "37fd0a426315fa3fd5a3a4fe108555f5148010018c39a47e94c2baa8ce2ee427"
+  },
+  "buildAnchor": "6c3536f15a387597f75f8b50d565ca8fb4fe222831032940144d09b0e1698c03",
+  "files": [
+    {
+      "path": "scripts/runtime-package.mjs",
+      "before": "c153dcef90c9c71de89ed31c1090b56f7a91e4415383c7bb346bed9cd09279f3",
+      "after": "0e66289befdd0bb0c0464082fcc87ddb344e5d676e0683922ad4362535d784a1"
+    },
+    {
+      "path": "scripts/test-runtime-package.mjs",
+      "before": "9da61965d71830c4a0259ac9a460c03af3e7433825657b07cdf978e79a380289",
+      "after": "92c8252c16aadd2cb162587b92c63f86f87ae6939369acdd2a81d7c77b4fc7b0"
+    }
+  ]
+}

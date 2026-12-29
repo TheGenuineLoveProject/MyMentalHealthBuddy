@@ -1,23 +1,24 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Compass, ChevronRight, Save } from "lucide-react";
 import {
   ExistentialProfile, ExistentialReflection,
   EXISTENTIAL_THEMES,
-  loadExistentialProfile, saveExistentialProfile
+  loadExistentialProfile
 } from "@/lib/existential/existentialInquiry";
 
 type ThemeKey = keyof typeof EXISTENTIAL_THEMES;
 
 export default function ExistentialInquiry() {
-  const [profile, setProfile] = useState<ExistentialProfile>(() => loadExistentialProfile());
+  const useState = usePrivateFormState("ExistentialInquiry", ["activeTheme","selectedQuestion","response","mood"]);
+  const [profile, setProfile, draft] = useAccountDraft<ExistentialProfile>("glp_existential_profile", loadExistentialProfile);
   const [activeTheme, setActiveTheme] = useState<ThemeKey>("meaning");
   const [selectedQuestion, setSelectedQuestion] = useState<string | null>(null);
   const [response, setResponse] = useState("");
   const [mood, setMood] = useState<ExistentialReflection["mood"]>("curious");
 
-  useEffect(() => {
-    saveExistentialProfile(profile);
-  }, [profile]);
 
   const theme = EXISTENTIAL_THEMES[activeTheme];
 
@@ -41,8 +42,9 @@ export default function ExistentialInquiry() {
   const themeReflections = profile.reflections.filter(r => r.themeId === activeTheme);
   const moods: ExistentialReflection["mood"][] = ["anxious", "curious", "peaceful", "conflicted", "resolved"];
 
-  return (
+  return (<> <ToolDraftStatus scope="ExistentialInquiry" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Compass className="h-5 w-5 text-violet-400" />
         <h2 className="text-xl font-semibold">Existential Inquiry</h2>
@@ -168,5 +170,5 @@ export default function ExistentialInquiry() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

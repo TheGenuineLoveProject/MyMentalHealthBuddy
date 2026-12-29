@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface MoralDilemma {
   id: string;
   title: string;
@@ -91,12 +92,12 @@ export const STORAGE_KEY = "glp_moral_dilemmas";
 
 export function loadMoralDilemmas(): MoralDilemma[] {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<MoralDilemma[] | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return [];
 }
 
-export function saveMoralDilemmas(dilemmas: MoralDilemma[]): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dilemmas)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveMoralDilemmas(dilemmas: MoralDilemma[]) {
+  return writeAccountDocument(STORAGE_KEY, dilemmas);
 }

@@ -1,3 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { readAccountDocument } from "../../lib/accountDocument";
+import { useUnsavedPrivateWarning } from "../../hooks/usePrivateHistory";
 import { useState, useEffect } from "react";
 import { 
   STATE_DIMENSIONS,
@@ -27,18 +30,20 @@ const TREND_COLORS = {
 };
 
 export default function InsightPatternLab() {
+  const useState = usePrivateFormState("InsightPatternLab", ["windowDays","patterns","insights","userNotes","suggestedExperiment"]);
   const { toast } = useToast();
   const [windowDays, setWindowDays] = useState(7);
   const [patterns, setPatterns] = useState<StatePattern[]>([]);
   const [insights, setInsights] = useState<PatternInsight[]>([]);
   const [userNotes, setUserNotes] = useState("");
+  useUnsavedPrivateWarning(Boolean(userNotes));
   const [suggestedExperiment, setSuggestedExperiment] = useState(() => getRandomExperiment());
 
   useEffect(() => {
-    const stateHistoryRaw = localStorage.getItem("glp_state_history");
-    if (stateHistoryRaw) {
+    const stateHistory = readAccountDocument<any[]>("glp_state_history", []);
+    if (stateHistory.length) {
       try {
-        const history = JSON.parse(stateHistoryRaw);
+        const history = stateHistory;
         const analyzed = analyzePatterns(history, windowDays);
         setPatterns(analyzed);
         setInsights(generateInsights(analyzed));
@@ -53,15 +58,18 @@ export default function InsightPatternLab() {
     setSuggestedExperiment(getRandomExperiment());
   }
 
-  function handleSaveSession() {
-    savePatternLabSession({
-      id: `pattern_${Date.now()}`,
+  async function handleSaveSession() {
+    try { await savePatternLabSession({
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       windowDays,
       patterns,
       insights,
       userNotes
-    });
+    }); } catch (err) {
+      toast({ title: "Account save not confirmed", description: (err as Error).message, variant: "destructive" });
+      return;
+    }
     toast({ title: "Pattern observation saved" });
     setUserNotes("");
   }

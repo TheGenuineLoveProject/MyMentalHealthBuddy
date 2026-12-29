@@ -136,16 +136,16 @@ export default function CrisisResources() {
             Back to Home
           </Link>
 
-          <div style={{ background: 'var(--glp-rose-15)', border: '1px solid var(--glp-blush)', borderRadius: '1rem', padding: '1.5rem', marginBottom: '2rem' }}>
+          <div style={{ background: '#f2e6e4', border: '1px solid var(--glp-blush)', borderRadius: '1rem', padding: '1.5rem', marginBottom: '2rem' }}>
             <div className="flex items-start" style={{ gap: '1rem' }}>
               <div 
                 className="flex items-center justify-center flex-shrink-0"
-                style={{ background: 'var(--glp-rose-20)', color: 'var(--glp-rose-dark)', width: '3rem', height: '3rem', borderRadius: '0.75rem' }}
+                style={{ background: '#e9d2d2', color: '#a32e2e', width: '3rem', height: '3rem', borderRadius: '0.75rem' }}
               >
                 <AlertTriangle style={ic('1.5rem')} />
               </div>
               <div>
-                <h2 className="text-heading-md" style={{ color: 'var(--glp-rose-dark)', marginBottom: '0.5rem' }}>In immediate danger?</h2>
+                <h2 className="text-heading-md" style={{ color: '#a32e2e', marginBottom: '0.5rem' }}>In immediate danger?</h2>
                 <p className="text-body-sm" style={{ color: 'var(--glp-ink)' }}>
                   Call 911 or go to your nearest emergency room. Your safety is the priority.
                 </p>
@@ -210,7 +210,7 @@ export default function CrisisResources() {
                       {hotline.text && (
                         <span 
                           className="inline-flex items-center"
-                          style={{ ...actionBtnStyle, background: 'linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))', color: 'var(--glp-sage-deep)' }}
+                          style={{ ...actionBtnStyle, background: 'linear-gradient(135deg, #f3e6b2, #e7cb6a)', color: '#2f5d5d' }}
                           aria-label={`Text support: ${hotline.text}`}
                         >
                           <MessageSquare style={ic('1rem')} aria-hidden="true" />
@@ -223,7 +223,7 @@ export default function CrisisResources() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center transition-all hover:opacity-80"
-                          style={{ ...actionBtnStyle, boxShadow: 'none', background: 'var(--glp-paper)', border: '1px solid var(--glp-sage-20)', color: 'var(--glp-sage-deep)' }}
+                          style={{ ...actionBtnStyle, boxShadow: 'none', background: 'var(--glp-paper)', border: '1px solid #627c71', color: 'var(--glp-sage-deep)' }}
                           data-testid={`link-website-${idx}`}
                         >
                           <Globe style={ic('1rem')} aria-hidden="true" />
@@ -292,15 +292,38 @@ export default function CrisisResources() {
               Reaching out is a sign of strength, not weakness. You matter, and your life has value.
             </p>
             <div className="flex flex-wrap justify-center" style={{ gap: '1rem' }}>
-              <Link
-                href="/chat"
+              <a
+                href="tel:988"
                 className="inline-flex items-center transition-all hover:opacity-90"
-                style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 500, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
-                data-testid="link-chat"
+                style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 600, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
+                data-testid="link-call-988"
+              >
+                <Phone style={ic('1.25rem')} aria-hidden="true" />
+                Call 988
+              </a>
+              <a
+                href="sms:988"
+                className="inline-flex items-center transition-all hover:opacity-90"
+                style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 600, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
+                data-testid="link-text-988"
               >
                 <MessageSquare style={ic('1.25rem')} aria-hidden="true" />
-                Talk to Wellness Companion
-              </Link>
+                Text 988
+              </a>
+              <a
+                href="sms:741741"
+                className="inline-flex items-center transition-all hover:opacity-90"
+                style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 600, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
+                data-testid="link-text-741741"
+              >
+                <MessageSquare style={ic('1.25rem')} aria-hidden="true" />
+                Text HOME to 741741
+              </a>
+            </div>
+            <p className="mx-auto" style={{ color: 'var(--glp-sage-deep)', marginTop: '1rem', maxWidth: '36rem', lineHeight: 1.625, fontWeight: 600 }}>
+              In immediate danger? Call <a href="tel:911" className="underline" data-testid="link-call-911">911</a>.
+            </p>
+            <div className="flex flex-wrap justify-center" style={{ gap: '1rem', marginTop: '1.5rem' }}>
               <Link
                 href="/journal"
                 className="inline-flex items-center transition-all hover:opacity-80"
@@ -310,6 +333,11 @@ export default function CrisisResources() {
                 Write in Journal
               </Link>
             </div>
+            <p className="mx-auto" style={{ color: 'var(--glp-sage-deep)', marginTop: '1rem', maxWidth: '36rem', fontSize: '0.875rem', lineHeight: 1.625, opacity: 0.85 }} data-testid="text-chat-not-emergency">
+              Feeling safer and want to reflect?{" "}
+              <Link href="/chat" className="underline" data-testid="link-chat">Open the AI wellness companion</Link>.
+              It is not for emergencies and is not a crisis service.
+            </p>
           </section>
 
           <SafetyFooter variant="prominent" />

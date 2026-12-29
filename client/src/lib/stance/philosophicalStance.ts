@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface PhilosophicalQuestion {
   id: string;
   domain: "metaphysics" | "epistemology" | "ethics" | "politics" | "aesthetics" | "mind" | "meaning";
@@ -147,7 +148,7 @@ export function createStancePosition(questionId: string, position: number, confi
 
 export function createPhilosophicalProfile(): PhilosophicalProfile {
   return {
-    id: `philprofile_${Date.now()}`,
+    id: crypto.randomUUID(),
     positions: [],
     coreCommitments: [],
     openQuestions: [],
@@ -157,15 +158,13 @@ export function createPhilosophicalProfile(): PhilosophicalProfile {
   };
 }
 
-export function savePhilosophicalProfile(profile: PhilosophicalProfile): void {
+export async function savePhilosophicalProfile(profile: PhilosophicalProfile) {
   const key = "glp_philosophical_profile";
-  const updated = { ...profile, updatedAt: new Date().toISOString() };
-  try { localStorage.setItem(key, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  return writeAccountDocument(key, profile);
 }
 
 export function getPhilosophicalProfile(): PhilosophicalProfile | null {
-  const stored = localStorage.getItem("glp_philosophical_profile");
-  return stored ? JSON.parse(stored) : null;
+  return readAccountDocument<PhilosophicalProfile | null>("glp_philosophical_profile", null);
 }
 
 export function getQuestionById(id: string): PhilosophicalQuestion | undefined {

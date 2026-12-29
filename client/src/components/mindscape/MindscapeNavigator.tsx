@@ -1,15 +1,19 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Map, ChevronRight, Plus, Clock } from "lucide-react";
 import {
   MindscapeMap, MindState, StateTransition,
   ARCHETYPAL_STATES, TRANSITION_METHODS,
-  loadMindscapeMap, saveMindscapeMap
+  loadMindscapeMap
 } from "@/lib/mindscape/mindscapeNavigator";
 
 type StateKey = keyof typeof ARCHETYPAL_STATES;
 
 export default function MindscapeNavigator() {
-  const [mindscape, setMindscape] = useState<MindscapeMap>(() => loadMindscapeMap());
+  const useState = usePrivateFormState("MindscapeNavigator", ["activeTab","selectedState","currentState","context","transitionFrom","transitionTo","transitionMethod","transitionNotes"]);
+  const [mindscape, setMindscape, draft] = useAccountDraft<MindscapeMap>("glp_mindscape_map", loadMindscapeMap);
   const [activeTab, setActiveTab] = useState<"states" | "transitions" | "log">("states");
   const [selectedState, setSelectedState] = useState<StateKey | null>(null);
   const [currentState, setCurrentState] = useState("");
@@ -19,9 +23,6 @@ export default function MindscapeNavigator() {
   const [transitionMethod, setTransitionMethod] = useState("");
   const [transitionNotes, setTransitionNotes] = useState("");
 
-  useEffect(() => {
-    saveMindscapeMap(mindscape);
-  }, [mindscape]);
 
   const logState = () => {
     if (!currentState.trim()) return;
@@ -58,8 +59,9 @@ export default function MindscapeNavigator() {
 
   const state = selectedState ? ARCHETYPAL_STATES[selectedState] : null;
 
-  return (
+  return (<> <ToolDraftStatus scope="MindscapeNavigator" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Map className="h-5 w-5 text-teal-400" />
         <h2 className="text-xl font-semibold">Mindscape Navigator</h2>
@@ -281,7 +283,7 @@ export default function MindscapeNavigator() {
                 No states logged yet. Track your inner landscape over time.
               </p>
             ) : (
-              mindscape.stateLog.slice().reverse().slice(0, 10).map((log, i) => (
+              mindscape.stateLog.slice().reverse().map((log, i) => (
                 <div key={i} className="p-3 rounded-xl border border-white/10 bg-white/5 flex items-center gap-3">
                   <Clock className="h-4 w-4 opacity-50" />
                   <div className="flex-1">
@@ -304,5 +306,5 @@ export default function MindscapeNavigator() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

@@ -1,4 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
@@ -164,7 +168,7 @@ const LEARNING_PATHS = [
 
 function loadProfile(): AtlasProfile {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) return JSON.parse(saved);
   } catch {}
   return {
@@ -176,18 +180,19 @@ function loadProfile(): AtlasProfile {
   };
 }
 
-function saveProfile(profile: AtlasProfile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(profile: AtlasProfile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(profile));
 }
 
 export default function AtlasDashboard() {
+  const useState = usePrivateFormState("AtlasDashboard", ["profile","activeCategory","showPaths"]);
   const [profile, setProfile] = useState<AtlasProfile>(loadProfile);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [showPaths, setShowPaths] = useState(false);
 
   useEffect(() => {
     const updated = { ...profile, lastVisit: new Date().toISOString() };
-    saveProfile(updated);
+    accountAction(() => saveProfile(updated))();
   }, []);
 
   const totalTools = TOOL_CATEGORIES.reduce((sum, cat) => sum + cat.tools.length, 0);
@@ -199,7 +204,7 @@ export default function AtlasDashboard() {
       const updated = p.favoriteTools.includes(toolId)
         ? { ...p, favoriteTools: p.favoriteTools.filter(t => t !== toolId) }
         : { ...p, favoriteTools: [...p.favoriteTools, toolId] };
-      saveProfile(updated);
+      accountAction(() => saveProfile(updated))();
       return updated;
     });
   };
@@ -207,7 +212,7 @@ export default function AtlasDashboard() {
   const selectPath = (pathId: string) => {
     setProfile(p => {
       const updated = { ...p, currentPath: pathId };
-      saveProfile(updated);
+      accountAction(() => saveProfile(updated))();
       return updated;
     });
     setShowPaths(false);
@@ -286,7 +291,7 @@ export default function AtlasDashboard() {
   );
   const categoriesRegulatedCount = categoryGovernance.filter((c) => c.regulated).length;
 
-  return (
+  return (<> <ToolDraftStatus scope="AtlasDashboard" /> {(
   <WellnessPageShell
     title="AtlasDashboard"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -509,5 +514,5 @@ export default function AtlasDashboard() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

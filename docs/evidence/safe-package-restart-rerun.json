@@ -1,0 +1,22 @@
+{
+  "fixture": "/tmp/mmhb-full-fBLz47",
+  "registration": 200,
+  "account_login": 200,
+  "exchange": 200,
+  "before_restart": [
+    200,
+    200
+  ],
+  "restart_exit": 0,
+  "after_restart": [
+    200,
+    200
+  ],
+  "result": "PASS",
+  "shutdown_exit": 0,
+  "cleanup": "database_stopped=true",
+  "ports_closed": {
+    "6088": true,
+    "44783": true
+  }
+}

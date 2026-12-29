@@ -7,6 +7,7 @@ import { apiRequest } from "../lib/queryClient.js";
 import { passwordResetErrorMessage } from "../lib/passwordResetError.js";
 import { CheckCircle, AlertCircle, Lock, Eye, EyeOff, Shield, ArrowRight } from 'lucide-react';
 import { useMemo, useState } from "react";
+import "../styles/mobile-utility-controls.css";
 import SEO from "../components/SEO";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
 import SafetyFooter from "../components/SafetyFooter.jsx";
@@ -91,7 +92,7 @@ export default function ResetPassword() {
           description="This password reset link is invalid or has expired."
           noindex
         />
-        <div className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
+        <div data-auth-recovery="" className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
           <div className="decorative-orb decorative-orb-blush w-[400px] h-[400px] -top-20 -left-20 absolute" aria-hidden="true" />
           <div className="decorative-orb decorative-orb-sage w-[300px] h-[300px] bottom-10 -right-10 absolute" aria-hidden="true" />
           
@@ -146,7 +147,7 @@ export default function ResetPassword() {
           description="Your password has been successfully reset."
           noindex
         />
-        <div className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
+        <div data-auth-recovery="" className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
           <div className="decorative-orb decorative-orb-sage w-[400px] h-[400px] -top-20 -left-20 absolute" aria-hidden="true" />
           <div className="decorative-orb decorative-orb-gold w-[250px] h-[250px] bottom-10 -right-10 absolute" aria-hidden="true" />
           
@@ -205,9 +206,11 @@ export default function ResetPassword() {
         description="Create a new password for your MyMentalHealthBuddy account."
         noindex
       />
-      <div className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
-        <div className="decorative-orb decorative-orb-sage w-[400px] h-[400px] -top-20 -left-20 absolute" aria-hidden="true" />
-        <div className="decorative-orb decorative-orb-blush w-[350px] h-[350px] bottom-10 -right-20 absolute" aria-hidden="true" />
+      <div data-auth-recovery="" className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+          <div className="decorative-orb decorative-orb-sage w-[400px] h-[400px] -top-20 -left-20 absolute" />
+          <div className="decorative-orb decorative-orb-blush w-[350px] h-[350px] bottom-10 -right-20 absolute" />
+        </div>
         
         <div className="w-full relative z-10 animate-fade-in-up" style={{ maxWidth: '28rem' }}>
           <Link 
@@ -230,10 +233,10 @@ export default function ResetPassword() {
                 data-testid="lumi-reset"
               />
             </span>
-            <span className="font-display font-semibold text-lg text-[var(--text)]">MyMentalHealthBuddy</span>
+            <span className="font-display font-semibold text-lg text-[var(--text)]">My<wbr />Mental<wbr />Health<wbr />Buddy</span>
           </Link>
           
-          <div className="shadow-2xl" style={{ background: 'var(--glp-white, #FFFFFF)', border: '1px solid var(--glp-sage-15)', borderRadius: '1.5rem', padding: '2rem' }}>
+          <div data-auth-recovery-card="" className="shadow-2xl" style={{ background: 'var(--glp-white, #FFFFFF)', border: '1px solid var(--glp-sage-15)', borderRadius: '1.5rem', padding: '2rem' }}>
             <div className="text-center" style={{ marginBottom: '1.5rem' }}>
               <div className="w-16 h-16 flex items-center justify-center mx-auto shadow-lg" style={{ background: 'linear-gradient(135deg, #4A7E72 0%, #A8C9A0 100%)', borderRadius: '1rem', marginBottom: '1rem' }}>
                 <Lock className="w-8 h-8 text-white" aria-hidden="true" />

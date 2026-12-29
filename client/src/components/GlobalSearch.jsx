@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Search, X, FileText, HelpCircle, BookOpen, Newspaper, Wrench, ArrowRight } from "lucide-react";
 import { searchContent } from "../content/searchIndex.ts";
+import { useFocusTrap } from "../hooks/useFocusTrap";
 
 const TYPE_ICONS = {
   Tool: Wrench,
@@ -28,27 +29,52 @@ export default function GlobalSearch() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [, setLocation] = useLocation();
   const inputRef = useRef(null);
-  const modalRef = useRef(null);
+  const triggerRef = useRef(null);
+  const returnFocusRef = useRef(null);
+  const restoreFocusRef = useRef(false);
+  const modalRef = useFocusTrap(isOpen);
+
+  const openSearch = useCallback(() => {
+    returnFocusRef.current = document.activeElement;
+    restoreFocusRef.current = true;
+    setIsOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setIsOpen(false);
+    setQuery("");
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(e) {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setIsOpen(true);
+        if (!isOpen) openSearch();
       }
       if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-        setQuery("");
+        e.preventDefault();
+        closeSearch();
       }
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [closeSearch, isOpen, openSearch]);
 
   useEffect(() => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus();
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen || !restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    const frame = requestAnimationFrame(() => {
+      const previous = returnFocusRef.current;
+      if (previous?.isConnected && typeof previous.focus === "function") previous.focus();
+      else triggerRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
   useEffect(() => {
@@ -58,6 +84,7 @@ export default function GlobalSearch() {
   }, [query]);
 
   const handleSelect = useCallback((path) => {
+    restoreFocusRef.current = false;
     setLocation(path);
     setIsOpen(false);
     setQuery("");
@@ -84,7 +111,8 @@ export default function GlobalSearch() {
   if (!isOpen) {
     return (
       <button
-        onClick={() => setIsOpen(true)}
+        ref={triggerRef}
+        onClick={openSearch}
         data-testid="button-global-search"
         className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] hover:border-[var(--glp-sage)] transition text-[var(--text-2)] text-sm"
         aria-label="Open search (Ctrl+K)"
@@ -103,8 +131,7 @@ export default function GlobalSearch() {
       className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
-          setIsOpen(false);
-          setQuery("");
+          closeSearch();
         }
       }}
       role="dialog"
@@ -132,8 +159,7 @@ export default function GlobalSearch() {
           />
           <button
             onClick={() => {
-              setIsOpen(false);
-              setQuery("");
+              closeSearch();
             }}
             className="p-1 rounded hover:bg-[var(--surface-2)] transition"
             aria-label="Close search"

@@ -80,7 +80,7 @@ export const marketingRoutes = [
           { icon: 'Heart', title: 'Compassion', text: 'We approach every user with warmth and understanding.' },
           { icon: 'Lock', title: 'Privacy', text: 'Your journey is yours alone. We protect it fiercely.' },
           { icon: 'Sparkles', title: 'Accessibility', text: 'Quality wellness tools should be available to everyone.' },
-          { icon: 'Brain', title: 'Integrity', text: 'We only share what is backed by research and wisdom.' }
+          { icon: 'Brain', title: 'Integrity', text: 'We share research-informed information, cite trusted sources, and say so when evidence is limited.' }
         ]
       }
     ]
@@ -96,7 +96,7 @@ export const marketingRoutes = [
         title: 'How We Help',
         subtitle: 'Simple, gentle tools for real healing.',
         bulletPoints: [
-          'We focus on what works, backed by research',
+          'We favor approaches with research support and say so when evidence is limited',
           'Everything is designed to feel safe',
           'You are always in control of your experience',
           'Your one next step: Try a breathing exercise'
@@ -157,7 +157,7 @@ export const marketingRoutes = [
     category: 'landing',
     pageLabel: 'Platform Features',
     title: 'Features — The Genuine Love Project',
-    description: 'Discover the full suite of wellness tools, AI-powered therapy, journaling, mood tracking, and healing resources available on The Genuine Love Project platform.',
+    description: 'Discover wellness tools, a supportive AI wellness companion (not therapy), journaling, mood tracking, and healing resources on The Genuine Love Project platform.',
     contentLevels: {
       beginner: {
         title: 'What You Can Do Here',
@@ -171,9 +171,9 @@ export const marketingRoutes = [
       },
       intermediate: {
         title: 'Your Wellness Toolkit',
-        subtitle: 'Evidence-based tools for deeper exploration.',
+        subtitle: 'Research-informed tools for deeper exploration.',
         bulletPoints: [
-          'AI-powered chat for emotional support',
+          'Supportive AI chat for reflection (not therapy)',
           'Personalized healing recommendations',
           'Progress tracking and streak rewards',
           'Your one next step: Explore the dashboard'
@@ -183,7 +183,7 @@ export const marketingRoutes = [
         title: 'Premium Features',
         subtitle: 'Advanced tools for your transformation.',
         bulletPoints: [
-          'Access to 500+ specialized wellness modules',
+          'A growing library of wellness tools and guides',
           'Deep-dive healing protocols and frameworks',
           'Priority AI support with enhanced context',
           'Your one next step: Upgrade your experience'
@@ -194,12 +194,12 @@ export const marketingRoutes = [
       eyebrow: 'Platform Features',
       title: 'Everything you need',
       titleHighlight: 'to heal and grow.',
-      subtitle: 'From simple breathing exercises to AI-powered therapy, our platform offers a comprehensive toolkit designed to support your unique journey toward genuine self-love.',
+      subtitle: 'From simple breathing exercises to a supportive AI wellness companion, our platform offers a toolkit designed to support your unique journey toward genuine self-love. It is educational support, not therapy.',
       primaryCta: { label: 'Get Started Free', href: '/register' },
       secondaryCta: { label: 'View Pricing', href: '/pricing' }
     },
     modules: [
-      { icon: 'MessageCircle', title: 'AI Therapy Chat', description: 'Compassionate, trauma-informed AI support available 24/7.' },
+      { icon: 'MessageCircle', title: 'AI Wellness Companion', description: 'Supportive AI chat for reflection, available 24/7. Not therapy and not for emergencies.' },
       { icon: 'BookOpen', title: 'Journaling', description: 'Private space to process thoughts and emotions.' },
       { icon: 'Activity', title: 'Mood Tracking', description: 'Understand your emotional patterns over time.' },
       { icon: 'Brain', title: 'Wellness Tools', description: 'Breathing, grounding, and somatic exercises.' },
@@ -227,7 +227,7 @@ export const marketingRoutes = [
         subtitle: 'Unlock the full power of the platform with a subscription.',
         variant: 'pattern',
         cards: [
-          { icon: 'MessageCircle', title: 'Unlimited AI Chat', text: 'No limits on your therapeutic conversations.' },
+          { icon: 'MessageCircle', title: 'Unlimited AI Chat', text: 'No daily limit on reflection chats with your AI wellness companion.' },
           { icon: 'Target', title: 'Personalized Paths', text: 'Custom healing journeys based on your needs.' },
           { icon: 'Zap', title: 'Elite Tools', text: 'Advanced cognitive and emotional exercises.' },
           { icon: 'Star', title: 'Priority Support', text: 'Enhanced AI responses and faster processing.' }
@@ -240,11 +240,11 @@ export const marketingRoutes = [
     category: 'landing',
     pageLabel: 'Testimonials',
     title: 'Testimonials — The Genuine Love Project',
-    description: 'Real stories from real people who have experienced healing and growth through The Genuine Love Project platform.',
+    description: 'Example experiences (illustrative) showing how people might use The Genuine Love Project tools. These are not reviews from real members.',
     contentLevels: {
       beginner: {
         title: 'Stories of Hope',
-        subtitle: 'Hear from others who started exactly where you are.',
+        subtitle: 'Illustrative examples of how someone might begin.',
         bulletPoints: [
           'Every journey begins with a single step',
           'You are not alone in what you are feeling',
@@ -257,7 +257,7 @@ export const marketingRoutes = [
         subtitle: 'Discover how others have used these tools.',
         bulletPoints: [
           'Learn which features helped others most',
-          'See real progress from consistent practice',
+          'Small, consistent practice is often easier to keep up',
           'Find inspiration in shared experiences',
           'Your one next step: Consider starting your own journey'
         ]
@@ -267,17 +267,17 @@ export const marketingRoutes = [
         subtitle: 'In-depth accounts of personal growth and healing.',
         bulletPoints: [
           'Deep dives into individual healing journeys',
-          'Insights from long-term platform users',
-          'Evidence of sustainable emotional wellness',
+          'Examples of how tools can fit into daily life',
+          'Ideas for building gentle, sustainable habits',
           'Your one next step: Join our community of growth'
         ]
       }
     },
     hero: {
-      eyebrow: 'Stories of Healing',
-      title: 'Real people.',
-      titleHighlight: 'Real transformation.',
-      subtitle: 'These are the voices of people who have walked the path of healing. Their stories remind us that change is possible, one gentle step at a time.',
+      eyebrow: 'Example Experiences (illustrative)',
+      title: 'How people might',
+      titleHighlight: 'use these tools.',
+      subtitle: 'These are illustrative examples written by our team, not reviews from real members. We will share real stories here only with permission. Everyone’s experience is different.',
       primaryCta: { label: 'Try It Free', href: '/register' },
       secondaryCta: { label: 'Explore Features', href: '/features' }
     },
@@ -290,27 +290,27 @@ export const marketingRoutes = [
       {
         id: 'featured-stories',
         eyebrow: 'Featured Stories',
-        title: 'Voices from our community',
-        subtitle: 'Each story is unique, yet they all share a common thread of hope and resilience.',
+        title: 'Illustrative examples',
+        subtitle: 'Composite examples to show how the tools can be used. They are not real member reviews, and results vary.',
         variant: 'glow',
         cards: [
-          { icon: 'Quote', title: 'Finding Peace', text: '"I never thought I could feel calm again. The breathing exercises changed everything for me."' },
-          { icon: 'Quote', title: 'Learning Self-Compassion', text: '"The AI companion helped me see myself the way a loving friend would. That perspective shift was everything."' },
-          { icon: 'Quote', title: 'Daily Practice', text: '"Journaling every morning has become my sanctuary. I finally have a safe space to process my thoughts."' },
-          { icon: 'Quote', title: 'Reconnecting', text: '"Through inner child work, I reconnected with parts of myself I had forgotten. Healing is real."' }
+          { icon: 'Quote', title: 'Finding Peace', text: 'Example: someone who feels tense after work tries a two-minute breathing exercise and notices a little more calm.' },
+          { icon: 'Quote', title: 'Learning Self-Compassion', text: 'Example: someone uses the AI companion to practice speaking to themselves the way a kind friend would.' },
+          { icon: 'Quote', title: 'Daily Practice', text: 'Example: someone writes three lines in their private journal each morning to sort through their thoughts.' },
+          { icon: 'Quote', title: 'Reconnecting', text: 'Example: someone uses gentle reflection prompts to notice old patterns, and brings what comes up to a therapist.' }
         ]
       },
       {
         id: 'impact',
-        eyebrow: 'Our Impact',
-        title: 'The ripple effect of healing',
-        subtitle: 'When one person heals, it touches everyone around them.',
+        eyebrow: 'What the tools offer',
+        title: 'Gentle support, at your pace',
+        subtitle: 'What you can find here, free to start.',
         variant: 'pattern',
         bullets: [
-          'Thousands of journal entries written in safe, private spaces',
-          'Countless moments of calm found through breathing exercises',
-          'Daily check-ins helping people understand their emotional patterns',
-          'A growing community supporting each other in healing'
+          'A private journal for your thoughts',
+          'Breathing and grounding exercises you can use any time',
+          'Daily check-ins to notice your emotional patterns',
+          'Crisis resources always one tap away (call or text 988)'
         ]
       }
     ]

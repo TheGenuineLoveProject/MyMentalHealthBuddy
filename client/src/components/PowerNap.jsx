@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Moon, Play, Pause, RotateCcw, Volume2, VolumeX, Coffee, Sparkles, Clock, Zap } from "lucide-react";
 import { useGamification } from "../context/GamificationContext.jsx";
 
@@ -53,6 +57,7 @@ const WAKE_SOUNDS = [
 ];
 
 export default function PowerNap() {
+  const useState = usePrivateFormState("PowerNap", ["selectedPreset",null,null,"isComplete","ambientSound","wakeSound","isMuted","showSettings","napCount"]);
   const { recordSession } = useGamification();
   const [selectedPreset, setSelectedPreset] = useState(NAP_PRESETS[0]);
   const [timeLeft, setTimeLeft] = useState(NAP_PRESETS[0].duration * 60);
@@ -66,7 +71,7 @@ export default function PowerNap() {
   const startTimeRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("nap_count");
+    const saved = readAccountText("nap_count");
     if (saved) {
       const data = JSON.parse(saved);
       if (data.date === new Date().toDateString()) {
@@ -82,23 +87,22 @@ export default function PowerNap() {
         setTimeLeft((prev) => prev - 1);
       }, 1000);
     } else if (timeLeft === 0 && isRunning) {
-      handleComplete();
+      accountAction(handleComplete)();
     }
     return () => clearInterval(interval);
   }, [isRunning, timeLeft]);
 
   const handleComplete = async () => {
     setIsRunning(false);
-    setIsComplete(true);
     
     const newCount = napCount + 1;
-    setNapCount(newCount);
     try {
-      localStorage.setItem("nap_count", JSON.stringify({
+      await writeAccountText("nap_count", JSON.stringify({
         date: new Date().toDateString(),
         count: newCount,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
+    setNapCount(newCount); setIsComplete(true);
 
     await recordSession("power_nap", selectedPreset.duration * 60, {
       preset: selectedPreset.name,
@@ -137,7 +141,7 @@ export default function PowerNap() {
 
   const progressPercent = ((selectedPreset.duration * 60 - timeLeft) / (selectedPreset.duration * 60)) * 100;
 
-  return (
+  return (<> <ToolDraftStatus scope="PowerNap" /> {(
     <div className="space-y-6" data-testid="power-nap">
       <div className="text-center mb-6">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-full mb-4">
@@ -399,5 +403,5 @@ export default function PowerNap() {
         </p>
       </div>
     </div>
-  );
+  )} </>);
 }

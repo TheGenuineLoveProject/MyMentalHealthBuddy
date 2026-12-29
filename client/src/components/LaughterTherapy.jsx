@@ -1,4 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Smile, Play, Pause, RotateCcw, Timer, Sparkles, Heart } from 'lucide-react';
 
 const LAUGHTER_EXERCISES = [
@@ -104,13 +108,14 @@ const LAUGHTER_BENEFITS = [
 ];
 
 export default function LaughterTherapy({ onComplete, onXpEarned }) {
+  const useState = usePrivateFormState("LaughterTherapy", ["selectedExercise",null,null,"currentInstruction","completedExercises","totalLaughMinutes","startTime"]);
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [isActive, setIsActive] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [currentInstruction, setCurrentInstruction] = useState(0);
   const [completedExercises, setCompletedExercises] = useState([]);
   const [totalLaughMinutes, setTotalLaughMinutes] = useState(() => {
-    const saved = localStorage.getItem("laughterMinutes");
+    const saved = readAccountText("laughterMinutes");
     return saved ? parseInt(saved, 10) : 0;
   });
   const [startTime, setStartTime] = useState(null);
@@ -154,7 +159,7 @@ export default function LaughterTherapy({ onComplete, onXpEarned }) {
     setStartTime(Date.now());
   };
 
-  const handleExerciseComplete = useCallback(() => {
+  const handleExerciseComplete = useCallback(accountAction(async () => {
     setIsActive(false);
     if (selectedExercise) {
       if (!completedExercises.includes(selectedExercise)) {
@@ -163,12 +168,12 @@ export default function LaughterTherapy({ onComplete, onXpEarned }) {
       const ex = LAUGHTER_EXERCISES.find(e => e.id === selectedExercise);
       const newMinutes = totalLaughMinutes + Math.ceil(ex.duration / 60);
       setTotalLaughMinutes(newMinutes);
-      try { localStorage.setItem("laughterMinutes", newMinutes.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
+      await writeAccountText("laughterMinutes", newMinutes.toString());
     }
     const duration = startTime ? Math.floor((Date.now() - startTime) / 1000) : 30;
     if (onXpEarned) onXpEarned("Laughter Therapy", duration);
     if (onComplete) onComplete();
-  }, [selectedExercise, completedExercises, totalLaughMinutes, startTime, onXpEarned, onComplete]);
+  }), [selectedExercise, completedExercises, totalLaughMinutes, startTime, onXpEarned, onComplete]);
 
   const togglePause = () => {
     setIsActive(!isActive);
@@ -184,7 +189,7 @@ export default function LaughterTherapy({ onComplete, onXpEarned }) {
   const progress = exercise ? ((exercise.duration - timeRemaining) / exercise.duration) * 100 : 0;
 
   if (selectedExercise && exercise) {
-    return (
+    return (<> <ToolDraftStatus scope="LaughterTherapy" /> {(
       <div 
         className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50"
         data-testid="laughter-exercise-active"
@@ -261,10 +266,10 @@ export default function LaughterTherapy({ onComplete, onXpEarned }) {
           </div>
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="LaughterTherapy" /> {(
     <div 
       className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50"
       data-testid="laughter-therapy"
@@ -351,5 +356,5 @@ export default function LaughterTherapy({ onComplete, onXpEarned }) {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface Prediction {
   id: string;
   statement: string;
@@ -60,7 +61,7 @@ export const SOURCE_QUALITY_LABELS: Record<BeliefAudit["sourceQuality"], string>
 
 export function createPrediction(statement: string, confidence: number, domain: Prediction["domain"], timeframe: string): Prediction {
   return {
-    id: `pred_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: crypto.randomUUID(),
     statement,
     domain,
     confidence: Math.max(0, Math.min(100, confidence)),
@@ -71,7 +72,7 @@ export function createPrediction(statement: string, confidence: number, domain: 
 
 export function createBeliefAudit(belief: string, certainty: number, sourceQuality: BeliefAudit["sourceQuality"]): BeliefAudit {
   return {
-    id: `belief_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: crypto.randomUUID(),
     belief,
     certainty: Math.max(0, Math.min(100, certainty)),
     sourceQuality,
@@ -84,7 +85,7 @@ export function createBeliefAudit(belief: string, certainty: number, sourceQuali
 
 export function createEpistemicProfile(): EpistemicProfile {
   return {
-    id: `epistemic_${Date.now()}`,
+    id: crypto.randomUUID(),
     predictions: [],
     beliefAudits: [],
     calibrationNotes: [],
@@ -93,15 +94,13 @@ export function createEpistemicProfile(): EpistemicProfile {
   };
 }
 
-export function saveEpistemicProfile(profile: EpistemicProfile): void {
+export async function saveEpistemicProfile(profile: EpistemicProfile) {
   const key = "glp_epistemic_profile";
-  const updated = { ...profile, updatedAt: new Date().toISOString() };
-  try { localStorage.setItem(key, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  return writeAccountDocument(key, profile);
 }
 
 export function getEpistemicProfile(): EpistemicProfile | null {
-  const stored = localStorage.getItem("glp_epistemic_profile");
-  return stored ? JSON.parse(stored) : null;
+  return readAccountDocument<EpistemicProfile | null>("glp_epistemic_profile", null);
 }
 
 export function calculateCalibration(predictions: Prediction[]): { 

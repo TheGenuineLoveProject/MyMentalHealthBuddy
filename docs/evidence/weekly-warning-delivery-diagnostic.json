@@ -1,0 +1,27 @@
+{
+  "assignmentId": "94c4d30b-89af-4f1c-af69-1847a55c5fc3",
+  "jobId": "weekly-and-delivered-response:599",
+  "kind": "testing",
+  "name": "weekly-and-delivered-response",
+  "screenshots": [
+    {
+      "description": "Fresh B’s normal save reached the completion review with a disabled Saved control and a visible confirmation toast, before the unexpected Reopen-link confirm.",
+      "id": "aixswv"
+    },
+    {
+      "description": "After accepting the unexpected confirm, the app navigated to Private account history; the observed console stack identifies the document-level click guard.",
+      "id": "6hyatc"
+    },
+    {
+      "description": "A’s original Weekly Reflection document immediately before the account-switch attempt: the unique A answer is present and Save is held at “Saving…”.",
+      "id": "i6xlow"
+    },
+    {
+      "description": "After the second-tab sign-out, A’s original page is now the login document; its prior window nonce/fetch observer had disappeared, so the held-response cell was stopped as UNRUN.",
+      "id": "m60swl"
+    }
+  ],
+  "status": "completed",
+  "text": "## Leave-warning diagnostic — confirmed repro\n\nIn a fresh browser context signed in as synthetic B, I started with no `private-history:editor` answer/current-step slots. After completing and normally saving a five-answer reflection, the one final weekly-reflection PUT observed by the request tracker returned HTTP 200; its `requestfinished` event fired, `inflightPrivate` was 0, the review showed disabled **Saved**, and localStorage had no keys matching `pending:v1`.\n\nClicking the exact **Reopen full reflections** link nevertheless opened a native dialog: `confirm — “This page has unconfirmed changes. Leave without saving?”`. I recorded it rather than guessing: the wrapped `window.confirm` stack was `HTMLDocument.o (http://127.0.0.1:6088/assets/index-BVB5SeAf.js:2:47609)`. No `beforeunload` event was recorded. Read-only source inspection identifies this as the document-level capture-phase anchor-click guard installed by `useUnsavedPrivateWarning` (`client/src/hooks/usePrivateHistory.js:91-100`), which calls `window.confirm` at line 93. The WeeklyReflection caller is at `client/src/pages/tools/WeeklyReflection.jsx:37`; the hook’s `dirtyRef` is what the guard evaluates. The clicked route was `/account/private-history`. The browser-level stack identifies the global click guard and the source location; it does not identify which mounted hook instance supplied the `dirtyRef === true` value. The saved/disabled control and empty `pending:v1` key set make this an incorrect/stale warning state to investigate. I accepted the prompt only after recording that settled Saved/no-pending state so the requested route could be observed.\n\n**Settling coverage gap:** request tracking began immediately before the final Save click, after the five fields had been entered. It proves the final weekly-reflection PUT settled, but does not independently enumerate earlier account-field PUTs during form entry. At the leave click, however, the Save control remained disabled **Saved** and `pending:v1` keys were still empty. The fresh context’s `private-history:editor-writer:v2` session key was present as an opaque writer identifier, not a pending:v1 key.\n\n## Held A-response probe — UNRUN, stopped per instruction\n\nIn one new shared multi-tab context, I signed in as A, changed the intention to a unique A marker, installed a nonce and `window.fetch` observer on A’s original window **before** saving, and held a real A PUT: `/api/private-history/weekly-reflection%3Ade990106-6321-470c-b78e-2d0a2da67c84`, operationId `34e5c843-9b64-4b0a-b61a-d2bf09201ea3`. Before the account switch, A’s nonce/timeOrigin were present, the observer reported the fetch unsettled, and the A review showed “Saving…”. A second tab inherited A’s session. On its sign-out action, a blank-message `beforeunload` dialog appeared; after it was accepted for this deliberate switch, **both tabs navigated to `/login`**. Reading A’s original window then returned only the new `/login` href: its nonce, timeOrigin, and fetch observer were gone. That is evidence of full-document navigation, not an inference from component unmount.\n\nI stopped immediately as instructed: I did not enter B credentials, create a B draft, or treat any response as handled. I released the single synthetic 503 only for cleanup; no matching response event was observed and the original-window observer was unavailable. Therefore no A-response callback, B-token/draft/error isolation, or cross-identity cell passed; this remains **UNRUN**. I made no repeated destroyed-callback attempt.\n\nNo source, service, or workflow changes were made. The clean-B save created fixture private-history data; leave it for the fixture parent’s cleanup.",
+  "verdict": "failure"
+}

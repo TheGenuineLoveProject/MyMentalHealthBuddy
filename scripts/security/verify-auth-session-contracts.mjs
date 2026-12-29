@@ -1,20 +1,22 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 
+// Reviewed baseline: docs/authentication-contract-baseline-review.md.
+// Literal pins, never derived from the source being verified.
 const EXPECTED = Object.freeze({
   "server/routes/auth.mjs":
-    "fd4d9d7cfc75e23fc60dde5df5139ffb1fc826a338acf3c9cc7c2faba4ce362c",
+    "bf101d8f1ab461b37f99e8ba5f1cfeb585e35357ae6feb8ade69dc7a5228ee60",
   "server/services/refreshTokens.service.mjs":
-    "5a9756caa3c772ac8c70f4a7860372dd42895e7df47c4e0956e42fa041528e8e",
+    "55b990487b353d0f2534e35891a5ee73320013d45522d3914bf50d840e89b049",
   "server/routes/account.mjs":
-    "665a3747fe926d1384c92c26e4457cee4b35bffd3864b75d675cdb65550a1752",
+    "c47829aa319c58aa9ad74d336e958db958a0a364feabc83e3e7a7a92de0589f3",
 });
 
 const VERIFY_COMMAND =
   "node scripts/security/verify-auth-session-contracts.mjs";
 
 const EXPECTED_TEST_PIPELINE =
-  "npm run typecheck && npm run verify:auth-session-contracts && npm run verify:safety-guardrails && npm run verify:stripe-contract && npm run verify:rate-limit && npm run verify:healthkit && npm run verify:foundation";
+  "npm run typecheck && npm run verify:auth-session-contracts && npm run verify:safety-guardrails && npm run verify:stripe-contract && npm run verify:rate-limit && npm run verify:healthkit && npm run verify:account-data-export && npm run verify:account-lifecycle && npm run verify:foundation";
 
 function digest(value) {
   return crypto.createHash("sha256").update(value).digest("hex");

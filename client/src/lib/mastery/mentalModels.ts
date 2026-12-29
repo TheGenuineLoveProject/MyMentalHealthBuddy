@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface MentalModel {
   id: string;
   name: string;
@@ -139,12 +140,12 @@ export const STORAGE_KEY = "glp_mental_models_library";
 
 export function loadModelLibrary(): ModelLibrary {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<ModelLibrary | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return { applications: [], favoriteModels: [], practiceLog: [] };
 }
 
-export function saveModelLibrary(library: ModelLibrary): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(library)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveModelLibrary(library: ModelLibrary) {
+  return writeAccountDocument(STORAGE_KEY, library);
 }

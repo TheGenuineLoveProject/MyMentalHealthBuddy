@@ -87,7 +87,7 @@ export default function AdminPublishing() {
   const { data: registryData, isLoading: regLoading, error: publishError, refetch: refetchRegistry } = useQuery({ queryKey: ["/api/admin/publishing/registry"] });
   const { data: draftsData, isLoading: draftsLoading } = useQuery({ queryKey: ["/api/admin/publishing/drafts"] });
   const { data: calendarData, isLoading: calLoading } = useQuery({ queryKey: ["/api/admin/publishing/calendar"] });
-  const { data: signalsData, isLoading: sigLoading } = useQuery({ queryKey: ["/api/admin/publishing/signals/summary"] });
+  const { data: signalsData, isLoading: sigLoading, error: signalsError, refetch: refetchSignals } = useQuery({ queryKey: ["/api/admin/publishing/signals/summary"] });
   const { data: pipelineData, isLoading: pipeLoading } = useQuery({
     queryKey: ["/api/blog/admin/stats"],
     enabled: activeTab === "pipeline",
@@ -661,11 +661,21 @@ export default function AdminPublishing() {
             <h2 className="text-lg font-semibold mb-4">Publishing Signals (Last 7 Days)</h2>
             {sigLoading ? (
               <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin" /></div>
+            ) : signalsError ? (
+              <div role="alert">
+                <p>Unable to load signal events. The summary is unavailable.</p>
+                <button type="button" onClick={() => refetchSignals()}>Retry</button>
+              </div>
             ) : (
               <div className="space-y-6">
+                {signals.partial && (
+                  <p role="alert">
+                    This summary is incomplete: {signals.skippedRecords} unreadable log records were skipped. Counts include only readable records.
+                  </p>
+                )}
                 <div className="text-center p-4 bg-amber-50 dark:bg-amber-950/30 rounded-lg">
                   <div className="text-2xl sm:text-3xl font-bold text-amber-700 dark:text-amber-300">{signals.totalEvents || 0}</div>
-                  <div className="text-sm text-[var(--glp-deep-teal)] dark:text-[var(--glp-sage)]">Total Events</div>
+                  <div className="text-sm text-[var(--glp-deep-teal)] dark:text-[var(--glp-sage)]">{signals.partial ? "Readable Events (Incomplete)" : "Total Events"}</div>
                 </div>
 
                 {(signals.byEvent || []).length > 0 && (
@@ -696,7 +706,7 @@ export default function AdminPublishing() {
                   </div>
                 )}
 
-                {(signals.totalEvents || 0) === 0 && (
+                {(signals.totalEvents || 0) === 0 && !signals.partial && (
                   <p className="text-center text-[color-mix(in_srgb,var(--glp-deep-teal)_72%,var(--glp-charcoal))] dark:text-[var(--glp-sage)] py-4">
                     No signal events recorded yet. Events will appear as users interact with blog, newsletter, and pricing pages.
                   </p>

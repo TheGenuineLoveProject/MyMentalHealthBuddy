@@ -1,0 +1,1084 @@
+diff --git a/server/ai/openaiClient.mjs b/server/ai/openaiClient.mjs
+index 061a83cb..9080faba 100644
+--- a/server/ai/openaiClient.mjs
++++ b/server/ai/openaiClient.mjs
+@@ -1,5 +1,7 @@
+ import OpenAI from "openai";
+ 
+-export const openai = new OpenAI({
+-  apiKey: process.env.OPENAI_API_KEY
+-});
+\ No newline at end of file
++// Awareness analysis is optional; importing the application must also work
++// without a model credential. Its caller already skips this layer when absent.
++export const openai = process.env.OPENAI_API_KEY
++  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
++  : null;
+diff --git a/server/replit_integrations/auth/replitAuth.mjs b/server/replit_integrations/auth/replitAuth.mjs
+index 511c2777..db2a56ad 100644
+--- a/server/replit_integrations/auth/replitAuth.mjs
++++ b/server/replit_integrations/auth/replitAuth.mjs
+@@ -86,7 +86,15 @@ export async function setupAuth(app) {
+   app.use(passport.initialize());
+   app.use(passport.session());
+ 
+-  const config = await getOidcConfig();
++  // Local password/JWT authentication also uses this session middleware.
++  // A non-Replit host must not depend on discovery for an unconfigured provider.
++  // When configured, discovery errors still fail startup instead of silently
++  // disabling the identity provider.
++  const config = process.env.REPL_ID?.trim() ? await getOidcConfig() : null;
++  const providerUnavailable = (res) => {
++    res.set("Cache-Control", "no-store");
++    return res.status(503).json({ error: "Replit sign-in is not configured" });
++  };
+ 
+   const verify = async (tokens, verified) => {
+     const user = {};
+@@ -118,6 +126,7 @@ export async function setupAuth(app) {
+   passport.deserializeUser((user, cb) => cb(null, user));
+ 
+   app.get("/api/login", (req, res, next) => {
++    if (!config) return providerUnavailable(res);
+     ensureStrategy(req.hostname);
+     passport.authenticate(`replitauth:${req.hostname}`, {
+       prompt: "login consent",
+@@ -126,6 +135,7 @@ export async function setupAuth(app) {
+   });
+ 
+   app.get("/api/callback", (req, res, next) => {
++    if (!config) return providerUnavailable(res);
+     ensureStrategy(req.hostname);
+     passport.authenticate(`replitauth:${req.hostname}`, (err, user, info) => {
+       if (err) {
+@@ -199,10 +209,10 @@ export async function setupAuth(app) {
+     let endSessionUrl;
+     try {
+       // Prepare the existing provider redirect before changing the session.
+-      endSessionUrl = client.buildEndSessionUrl(config, {
++      endSessionUrl = config ? client.buildEndSessionUrl(config, {
+         client_id: process.env.REPL_ID,
+         post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
+-      }).href;
++      }).href : "/";
+       req.logout((logoutErr) => {
+         if (logoutErr) return failLogout();
+         try {
+@@ -229,6 +239,7 @@ export async function setupAuth(app) {
+ }
+ 
+ export async function refreshUserToken(user, req) {
++  if (!process.env.REPL_ID?.trim()) return false;
+   const refreshToken = user.refresh_token;
+   if (!refreshToken) {
+     return false;
+@@ -250,6 +261,9 @@ export async function refreshUserToken(user, req) {
+ }
+ 
+ export const isAuthenticated = async (req, res, next) => {
++  if (!process.env.REPL_ID?.trim()) {
++    return res.status(401).json({ message: "Unauthorized" });
++  }
+   // Check for passport user or backup userData in session
+   let user = req.user;
+   
+diff --git a/server/routes/admin-social-studio.mjs b/server/routes/admin-social-studio.mjs
+index dac26928..e46d6968 100644
+--- a/server/routes/admin-social-studio.mjs
++++ b/server/routes/admin-social-studio.mjs
+@@ -73,10 +73,19 @@ function validate(schema, req, res) {
+   return parsed.data;
+ }
+ 
+-const openai = new OpenAI({
+-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY,
++const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY;
++const openai = apiKey ? new OpenAI({
++  apiKey,
+   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+-});
++}) : null;
++
++function requireAi(_req, res, next) {
++  if (!openai) {
++    res.set("Cache-Control", "no-store");
++    return res.status(503).json({ ok: false, error: "AI generation is not configured" });
++  }
++  return next();
++}
+ 
+ const PLATFORM_SPECS = {
+   instagram: { maxChars: 2200, hashtagLimit: 30, bestTimes: ["9am", "12pm", "7pm"], format: "Square/Vertical" },
+@@ -568,7 +577,7 @@ router.get("/analytics/content-calendar", requireAuth, requireAdmin, async (req,
+  * AI CONTENT GENERATION
+  * ===================================================== */
+ 
+-router.post("/generate", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
++router.post("/generate", requireAuth, requireAdmin, requireAi, adminAiLimiter, async (req, res) => {
+   try {
+     const data = validate(zGenerateBody, req, res);
+     if (!data) return;
+@@ -635,7 +644,7 @@ OUTPUT FORMAT (JSON):
+   }
+ });
+ 
+-router.post("/generate/repurpose", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
++router.post("/generate/repurpose", requireAuth, requireAdmin, requireAi, adminAiLimiter, async (req, res) => {
+   try {
+     const data = validate(zRepurposeBody, req, res);
+     if (!data) return;
+@@ -744,7 +753,7 @@ router.post("/compliance/check", requireAuth, requireAdmin, async (req, res) =>
+   }
+ });
+ 
+-router.post("/compliance/rewrite", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
++router.post("/compliance/rewrite", requireAuth, requireAdmin, requireAi, adminAiLimiter, async (req, res) => {
+   try {
+     const data = validate(zComplianceRewriteBody, req, res);
+     if (!data) return;
+@@ -785,7 +794,7 @@ OUTPUT JSON: { "rewritten": "...", "changes": ["list of key changes made"] }`
+  * IMAGE GENERATION
+  * ===================================================== */
+ 
+-router.post("/generate/image", requireAuth, requireAdmin, adminImageLimiter, async (req, res) => {
++router.post("/generate/image", requireAuth, requireAdmin, requireAi, adminImageLimiter, async (req, res) => {
+   try {
+     const data = validate(zImageBody, req, res);
+     if (!data) return;
+@@ -843,7 +852,7 @@ REQUIREMENTS:
+  * BATCH CONTENT GENERATION
+  * ===================================================== */
+ 
+-router.post("/generate/batch", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
++router.post("/generate/batch", requireAuth, requireAdmin, requireAi, adminAiLimiter, async (req, res) => {
+   try {
+     const data = validate(zBatchBody, req, res);
+     if (!data) return;
+@@ -899,7 +908,7 @@ OUTPUT JSON: { "hook": "...", "caption": "...", "cta": "...", "hashtags": "...",
+  * CONTENT ENHANCEMENT SUGGESTIONS
+  * ===================================================== */
+ 
+-router.post("/enhance", requireAuth, requireAdmin, adminAiLimiter, async (req, res) => {
++router.post("/enhance", requireAuth, requireAdmin, requireAi, adminAiLimiter, async (req, res) => {
+   try {
+     const data = validate(zEnhanceBody, req, res);
+     if (!data) return;
+diff --git a/server/routes/mirror.mjs b/server/routes/mirror.mjs
+index a444e073..1690f2f1 100644
+--- a/server/routes/mirror.mjs
++++ b/server/routes/mirror.mjs
+@@ -15,10 +15,11 @@ const mirrorLimiter = rateLimit({
+   legacyHeaders: false,
+ });
+ 
+-const openai = new OpenAI({
+-  apiKey: process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
++const apiKey = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
++const openai = apiKey ? new OpenAI({
++  apiKey,
+   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || undefined,
+-});
++}) : null;
+ 
+ function safeTrim(s) {
+   return String(s ?? "").replace(/\s+/g, " ").trim();
+@@ -72,8 +73,7 @@ function selectFramework(text) {
+ }
+ 
+ async function generateAIReflection(text, mode = "gentle") {
+-  const apiKey = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+-  if (!apiKey) return null;
++  if (!openai) return null;
+ 
+   const framework = selectFramework(text);
+   
+diff --git a/scripts/qualification/cloud-runtime.mjs b/scripts/qualification/cloud-runtime.mjs
+new file mode 100644
+index 00000000..105303d4
+--- /dev/null
++++ b/scripts/qualification/cloud-runtime.mjs
+@@ -0,0 +1,266 @@
++// Opt-in, disposable PostgreSQL + actual application HTTP qualification.
++// No inherited application credentials, external providers, or live database.
++import { spawn, spawnSync } from "node:child_process";
++import { createHash, createDecipheriv, randomBytes } from "node:crypto";
++import { mkdtemp, mkdir, writeFile, readFile, unlink } from "node:fs/promises";
++import { existsSync, openSync, closeSync } from "node:fs";
++import { once } from "node:events";
++import { createServer } from "node:net";
++import { createRequire } from "node:module";
++import { join, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++import pg from "pg";
++import { hasExited, stopChild } from "./process-lifecycle.mjs";
++
++const root = fileURLToPath(new URL("../../", import.meta.url));
++const require = createRequire(import.meta.url);
++const speakeasy = require("speakeasy");
++const bcrypt = require("bcrypt");
++const bin = process.env.MMHB_POSTGRES_BIN;
++if (!bin || !["initdb", "pg_ctl", "postgres"].every(name => existsSync(join(bin, name)))) {
++  throw new Error("Set MMHB_POSTGRES_BIN to the directory containing PostgreSQL binaries");
++}
++if (!existsSync(join(root, "client", "dist", "index.html"))) {
++  throw new Error("Build the client into client/dist or link the verified cloud build there first");
++}
++
++const directory = await mkdtemp("/tmp/mmhb-cloud-");
++const data = join(directory, "data");
++const socket = join(directory, "socket");
++await mkdir(socket, { mode: 0o700 });
++const log = join(directory, "runtime.log");
++const logFd = openSync(log, "ax", 0o600);
++const report = {
++  observedAt: new Date().toISOString(),
++  nodeVersion: process.version,
++  postgresVersion: spawnSync(join(bin, "postgres"), ["--version"], { encoding: "utf8" }).stdout.trim(),
++  scope: "Disposable PostgreSQL, NODE_ENV=test, real application HTTP; no external services",
++  commit: spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim(),
++  sourceHashes: {}, checks: [], cleanup: {}, releaseQualified: false,
++};
++for (const file of ["server/app.mjs", "server/replit_integrations/auth/replitAuth.mjs",
++  "server/ai/openaiClient.mjs", "server/routes/mirror.mjs", "server/routes/admin-social-studio.mjs",
++  "server/routes/auth.mjs", "server/routes/account.mjs", "server/routes/journal.mjs",
++  "server/auth/mfa.service.mjs", "server/services/mfaRecoveryLogin.service.mjs",
++  "server/db/schema.canonical.sql", "scripts/qualification/cloud-runtime.mjs"]) {
++  report.sourceHashes[file] = createHash("sha256").update(await readFile(join(root, file))).digest("hex");
++}
++for (const file of ["scripts/qualification/process-lifecycle.mjs",
++  "server/tests/auth-provider-config.test.mjs", "server/tests/optional-ai-startup.test.mjs",
++  "server/tests/qualification-process-cleanup.test.mjs"]) {
++  report.sourceHashes[file] = createHash("sha256").update(await readFile(join(root, file))).digest("hex");
++}
++const toolEnv = { PATH: process.env.PATH || "/usr/bin:/bin", LANG: "C.UTF-8" };
++const password = randomBytes(24).toString("hex");
++const pwfile = join(directory, "postgres-password");
++await writeFile(pwfile, password, { mode: 0o600 });
++const emptyEnv = join(directory, "empty.env");
++await writeFile(emptyEnv, "", { mode: 0o600 });
++let activeGate = "initialize", databaseStarted = false, app, pool;
++function check(name, condition) {
++  activeGate = name;
++  if (!condition) throw new Error("Qualification gate failed");
++  report.checks.push({ name, result: "passed" });
++  console.log(`PASS ${name}`);
++}
++function tool(name, args) {
++  const result = spawnSync(join(bin, name), args, {
++    env: toolEnv, stdio: ["ignore", logFd, logFd], timeout: name === "initdb" ? 120000 : 30000,
++  });
++  if (result.status !== 0) throw new Error(`PostgreSQL ${name} failed`);
++}
++async function freePort() {
++  const server = createServer();
++  server.listen(0, "127.0.0.1");
++  await once(server, "listening");
++  const port = server.address().port;
++  await new Promise(resolveClose => server.close(resolveClose));
++  return port;
++}
++const port = await freePort();
++const base = `http://127.0.0.1:${port}`;
++const sessionSecret = randomBytes(32).toString("hex");
++const dbUrl = new URL("postgresql://mmhb_app@localhost/mmhb_cloud_fixture");
++dbUrl.password = password;
++dbUrl.searchParams.set("host", socket);
++const appEnv = {
++  ...toolEnv, NODE_ENV: "test", PORT: String(port), DATABASE_URL: dbUrl.href,
++  DATABASE_SSL: "false", JWT_SECRET: randomBytes(32).toString("hex"),
++  SESSION_SECRET: sessionSecret, DOTENV_CONFIG_PATH: emptyEnv,
++};
++async function api(path, { method = "GET", body, token, cookie } = {}) {
++  const response = await fetch(base + path, {
++    method, redirect: "manual", signal: AbortSignal.timeout(10000),
++    headers: {
++      Origin: base, "Sec-Fetch-Site": "same-origin",
++      ...(body ? { "Content-Type": "application/json" } : {}),
++      ...(token ? { Authorization: `Bearer ${token}` } : {}),
++      ...(cookie ? { Cookie: cookie } : {}),
++    },
++    ...(body ? { body: JSON.stringify(body) } : {}),
++  });
++  const text = await response.text();
++  let json; try { json = JSON.parse(text); } catch { json = null; }
++  return { status: response.status, headers: response.headers, body: json };
++}
++async function boot() {
++  activeGate = "application_startup";
++  app = spawn(process.execPath, ["server/app.mjs"], {
++    cwd: root, env: appEnv, stdio: ["ignore", logFd, logFd],
++  });
++  let spawnError;
++  app.once("error", error => { spawnError = error; });
++  const until = Date.now() + 60000;
++  while (Date.now() < until) {
++    if (spawnError || hasExited(app)) throw new Error("Application exited before readiness");
++    try {
++      const response = await api("/readyz");
++      if (response.status === 200 && response.body?.ok === true) return;
++    } catch { /* Wait for the server and its real schema bootstrap. */ }
++    await new Promise(resolveWait => setTimeout(resolveWait, 250));
++  }
++  throw new Error("Application readiness timeout");
++}
++async function stopApp() {
++  await stopChild(app);
++}
++
++try {
++  activeGate = "initialize_postgres";
++  tool("initdb", ["-D", data, "-U", "mmhb_fixture_admin", "--pwfile", pwfile,
++    "--auth=scram-sha-256", "--no-locale", "--encoding=UTF8"]);
++  databaseStarted = true;
++  tool("pg_ctl", ["-D", data, "-l", join(directory, "postgres.log"), "-w", "-t", "20",
++    "-o", `-h '' -k '${socket}' -c unix_socket_permissions=0700`, "start"]);
++  pool = new pg.Pool({ host: socket, user: "mmhb_fixture_admin", password, database: "postgres", ssl: false });
++  const isolation = (await pool.query("SELECT current_setting('data_directory') AS data, current_setting('listen_addresses') AS listeners")).rows[0];
++  check("private_socket_database_identity", resolve(isolation.data) === resolve(data) && isolation.listeners === "");
++  // Password is random hex generated above, never inherited and never logged.
++  await pool.query(`CREATE ROLE mmhb_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${password}'`);
++  await pool.query("CREATE DATABASE mmhb_cloud_fixture OWNER mmhb_app");
++  await pool.end();
++  pool = new pg.Pool({ connectionString: dbUrl.href, ssl: false });
++  await boot();
++  check("full_app_schema_startup_ready", true);
++  check("database_dependency_readiness", (await api("/api/health/ready")).status === 200);
++  check("public_crisis_route", (await api("/api/crisis")).status === 200);
++  check("unconfigured_provider_explicit_503", (await api("/api/login")).status === 503 && (await api("/api/callback")).status === 503);
++  check("private_journal_requires_auth", (await api("/api/journal")).status === 401);
++  const credentials = { email: "cloud-owner@example.invalid", password: "Synthetic-cloud-password-24!" };
++  const owner = await api("/api/auth/register", { method: "POST", body: credentials });
++  check("registration_returns_user_access", owner.status === 200 && typeof owner.body?.token === "string" && typeof owner.body?.user?.id === "string");
++  const other = await api("/api/auth/register", { method: "POST", body: { ...credentials, email: "cloud-other@example.invalid" } });
++  check("second_independent_account", other.status === 200 && typeof other.body?.token === "string");
++  const ownerId = owner.body.user.id;
++  let token = owner.body.token;
++  const otherToken = other.body.token;
++  const storedUser = (await pool.query("SELECT password_hash FROM users WHERE id=$1", [ownerId])).rows[0];
++  check("native_bcrypt_persists_password_hash", storedUser.password_hash !== credentials.password && await bcrypt.compare(credentials.password, storedUser.password_hash));
++  check("public_identity_excludes_password_hash", !Object.hasOwn(owner.body.user, "password_hash") && !Object.hasOwn(owner.body.user, "passwordHash"));
++  check("incorrect_password_rejected", (await api("/api/auth/login", { method: "POST", body: { ...credentials, password: "wrong" } })).status === 401);
++  const created = await api("/api/journal", { method: "POST", token, body: { title: "Cloud fixture", content: "Synthetic qualification entry." } });
++  check("journal_create_persists", created.status === 200 && typeof created.body?.data?.id === "string");
++  const journalId = created.body.data.id;
++  check("owner_can_read_journal", (await api(`/api/journal/${journalId}`, { token })).status === 200);
++  check("other_user_cannot_read_journal", (await api(`/api/journal/${journalId}`, { token: otherToken })).status === 400);
++  check("other_user_cannot_update_journal", (await api(`/api/journal/${journalId}`, { method: "PUT", token: otherToken, body: { title: "foreign" } })).status === 400);
++  check("other_user_cannot_delete_journal", (await api(`/api/journal/${journalId}`, { method: "DELETE", token: otherToken })).status === 400);
++  const setup = await api("/api/account/2fa/setup", { method: "POST", token, body: { currentPassword: credentials.password } });
++  check("mfa_enrollment_generates_real_qr", setup.status === 200 && /^data:image\/png;base64,/.test(setup.body?.qrCode || "") && !setup.body.secret);
++  const pending = (await pool.query("SELECT mfa_secret, mfa_enabled, mfa_backup_codes FROM users WHERE id=$1", [ownerId])).rows[0];
++  check("mfa_pending_not_enabled_or_recoverable", pending.mfa_enabled === false && pending.mfa_backup_codes === null);
++  const [iv, tag, ciphertext] = pending.mfa_secret.split(":");
++  const decipher = createDecipheriv("aes-256-gcm", createHash("sha256").update(sessionSecret).digest(), Buffer.from(iv, "hex"));
++  decipher.setAuthTag(Buffer.from(tag, "hex"));
++  const secret = decipher.update(ciphertext, "hex", "utf8") + decipher.final("utf8");
++  check("mfa_secret_encrypted_at_rest", secret !== pending.mfa_secret && /^[A-Z2-7]+$/.test(secret));
++  const code = () => speakeasy.totp({ secret, encoding: "base32" });
++  const enabled = await api("/api/account/2fa/verify", { method: "POST", token, body: { currentPassword: credentials.password, code: code() } });
++  check("real_totp_enables_mfa_and_recovery", enabled.status === 200 && enabled.body?.backupCodes?.length === 6);
++  const recovery = enabled.body.backupCodes[0];
++  const challenge = await api("/api/auth/login", { method: "POST", body: credentials });
++  check("password_alone_cannot_issue_mfa_access", challenge.status === 200 && challenge.body?.mfaRequired === true && !challenge.body.token);
++  check("mfa_challenge_is_not_access_token", (await api("/api/journal", { token: challenge.body.challenge })).status === 401);
++  let wrongCode = "000000";
++  while (speakeasy.totp.verify({ secret, encoding: "base32", token: wrongCode, window: 1 })) wrongCode = String(Number(wrongCode) + 1).padStart(6, "0");
++  check("invalid_totp_rejected", (await api("/api/auth/mfa/verify", { method: "POST", body: { challenge: challenge.body.challenge, code: wrongCode } })).status === 401);
++  const verificationBody = { challenge: challenge.body.challenge, code: code() };
++  const verified = await api("/api/auth/mfa/verify", { method: "POST", body: verificationBody });
++  check("valid_totp_issues_access", verified.status === 200 && typeof verified.body?.token === "string");
++  token = verified.body.token;
++  check("consumed_challenge_cannot_replay", (await api("/api/auth/mfa/verify", { method: "POST", body: verificationBody })).status === 401);
++  const secondChallenge = await api("/api/auth/login", { method: "POST", body: credentials });
++  const concurrentBody = { challenge: secondChallenge.body.challenge, code: code() };
++  const concurrent = await Promise.all([api("/api/auth/mfa/verify", { method: "POST", body: concurrentBody }), api("/api/auth/mfa/verify", { method: "POST", body: concurrentBody })]);
++  check("concurrent_challenge_has_one_winner", concurrent.map(r => r.status).sort().join(",") === "200,401");
++  const thirdChallenge = await api("/api/auth/login", { method: "POST", body: credentials });
++  const recoveryResult = await api("/api/auth/mfa/verify", { method: "POST", body: { challenge: thirdChallenge.body.challenge, recoveryCode: recovery } });
++  check("recovery_login_consumes_one_code", recoveryResult.status === 200 && recoveryResult.body?.remainingRecoveryCodes === 5);
++  const fourthChallenge = await api("/api/auth/login", { method: "POST", body: credentials });
++  check("recovery_code_reuse_rejected_with_fresh_challenge", (await api("/api/auth/mfa/verify", { method: "POST", body: { challenge: fourthChallenge.body.challenge, recoveryCode: recovery } })).status === 401);
++  const refreshCookie = recoveryResult.headers.getSetCookie().find(c => c.startsWith("refresh_token="))?.split(";")[0];
++  check("real_refresh_cookie_issued", !!refreshCookie);
++  check("logout_revokes_persisted_refresh", (await api("/api/auth/logout", { method: "POST", cookie: refreshCookie })).status === 200);
++  const refresh = await api("/api/auth/refresh", { method: "POST", cookie: refreshCookie });
++  check("revoked_refresh_cannot_issue_access", !refresh.body?.token && !refresh.body?.refreshed);
++  await stopApp();
++  await boot();
++  check("journal_survives_application_restart", (await api(`/api/journal/${journalId}`, { token })).body?.data?.title === "Cloud fixture");
++  check("mfa_survives_application_restart", (await api("/api/auth/login", { method: "POST", body: credentials })).body?.mfaRequired === true);
++  check("owner_can_delete_journal", (await api(`/api/journal/${journalId}`, { method: "DELETE", token })).status === 200);
++  check("deleted_journal_stays_unavailable", (await api(`/api/journal/${journalId}`, { token })).status === 400);
++  activeGate = "repository_test_pipeline";
++  const tests = spawn("npm", ["test", "--cache", "/workspace/.npm-cache"], {
++    cwd: root, env: { ...appEnv, CI: "true", VERIFY_BASE_URL: base },
++    stdio: ["ignore", logFd, logFd], detached: true,
++  });
++  let timeout;
++  let testCode;
++  try {
++    testCode = await new Promise((resolveExit, rejectExit) => {
++      let timedOut = false;
++      tests.once("error", rejectExit);
++      tests.once("exit", code => { if (!timedOut) resolveExit(code); });
++      timeout = setTimeout(() => {
++        timedOut = true;
++        stopChild(tests, {
++          // Only this command's process group, including npm-script children.
++          signal: name => {
++            try { process.kill(-tests.pid, name); }
++            catch (error) { if (error.code !== "ESRCH") throw error; }
++          },
++        }).then(() => resolveExit(null), rejectExit);
++      }, 600000);
++    });
++  }
++  finally { clearTimeout(timeout); }
++  check("repository_npm_test_with_real_ready_server", testCode === 0);
++  activeGate = "source_identity_unchanged";
++  for (const [file, expected] of Object.entries(report.sourceHashes)) {
++    if (createHash("sha256").update(await readFile(join(root, file))).digest("hex") !== expected) {
++      throw new Error("Qualified source changed during the run");
++    }
++  }
++  report.sourceIdentityUnchanged = true;
++  report.result = "passed";
++} catch (error) {
++  report.result = "failed";
++  report.failure = { gate: activeGate, code: error.code || error.name };
++  process.exitCode = 1;
++} finally {
++  try { await stopApp(); report.cleanup.applicationStopped = true; }
++  catch { report.cleanup.applicationStopped = false; process.exitCode = 1; }
++  try { if (pool) await pool.end(); }
++  catch { process.exitCode = 1; }
++  if (databaseStarted) {
++    try { tool("pg_ctl", ["-D", data, "-w", "-t", "20", "-m", "fast", "stop"]); report.cleanup.databaseStopped = true; }
++    catch { report.cleanup.databaseStopped = false; process.exitCode = 1; }
++  }
++  await unlink(pwfile).catch(() => {});
++  closeSync(logFd);
++  const output = join(directory, "result.json");
++  await writeFile(output, JSON.stringify(report, null, 2) + "\n", { mode: 0o600 });
++  console.log(JSON.stringify({ result: report.result, checksPassed: report.checks.length,
++    failure: report.failure, cleanup: report.cleanup, evidence: output, privateLog: log,
++    productionReleaseQualified: false }));
++}
+diff --git a/scripts/qualification/process-lifecycle.mjs b/scripts/qualification/process-lifecycle.mjs
+new file mode 100644
+index 00000000..c1f2887c
+--- /dev/null
++++ b/scripts/qualification/process-lifecycle.mjs
+@@ -0,0 +1,28 @@
++export function hasExited(child) {
++  return !child || !child.pid || child.exitCode !== null || child.signalCode !== null;
++}
++
++async function waitForExit(child, timeoutMs) {
++  if (hasExited(child)) return true;
++  return new Promise(resolve => {
++    const finish = exited => {
++      clearTimeout(timer);
++      child.removeListener("exit", onExit);
++      resolve(exited);
++    };
++    const onExit = () => finish(true);
++    const timer = setTimeout(() => finish(false), timeoutMs);
++    child.once("exit", onExit);
++    if (hasExited(child)) finish(true);
++  });
++}
++
++export async function stopChild(child, {
++  graceMs = 10000, killMs = 5000, signal = name => child.kill(name),
++} = {}) {
++  if (hasExited(child)) return;
++  signal("SIGTERM");
++  if (await waitForExit(child, graceMs)) return;
++  signal("SIGKILL");
++  if (!await waitForExit(child, killMs)) throw new Error("Child shutdown timeout");
++}
+diff --git a/server/tests/auth-provider-config.test.mjs b/server/tests/auth-provider-config.test.mjs
+new file mode 100644
+index 00000000..39c3db57
+--- /dev/null
++++ b/server/tests/auth-provider-config.test.mjs
+@@ -0,0 +1,117 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import express from "express";
++import request from "supertest";
++
++const provider = vi.hoisted(() => ({
++  discovery: vi.fn(),
++  buildEndSessionUrl: vi.fn(),
++  refreshTokenGrant: vi.fn(),
++}));
++
++// Real Express, Passport and session lifecycle; external provider and storage
++// are fixtures. These checks must never open the configured live database.
++vi.mock("openid-client", () => provider);
++vi.mock("openid-client/passport", () => ({
++  Strategy: class {
++    constructor(options) { this.name = options.name; }
++    authenticate() { this.redirect("https://provider.example.invalid/authorize"); }
++  },
++}));
++vi.mock("connect-pg-simple", () => ({ default: session => session.MemoryStore }));
++vi.mock("../replit_integrations/auth/storage.mjs", () => ({
++  authStorage: { getUserByReplitId: vi.fn(), upsertUser: vi.fn() },
++}));
++vi.mock("../services/email.mjs", () => ({ sendWelcomeEmail: vi.fn() }));
++
++beforeEach(() => {
++  vi.resetModules();
++  vi.clearAllMocks();
++  vi.stubEnv("REPL_ID", "");
++  vi.stubEnv("ISSUER_URL", "https://replit.com/oidc");
++  vi.stubEnv("SESSION_SECRET", "isolated-provider-config-test-session-secret");
++  provider.discovery.mockResolvedValue({ fixture: true });
++  provider.buildEndSessionUrl.mockReturnValue(new URL("https://provider.example.invalid/logout"));
++});
++afterEach(() => vi.unstubAllEnvs());
++
++async function application() {
++  const auth = await import("../replit_integrations/auth/replitAuth.mjs");
++  const app = express();
++  await auth.setupAuth(app);
++  app.get("/fixture/session", (req, res) => res.json({ active: !!req.session.userId }));
++  app.post("/fixture/session", (req, res) => {
++    req.session.userId = "synthetic-session-user";
++    req.session.save(() => res.sendStatus(204));
++  });
++  app.get("/fixture/protected", auth.isAuthenticated, (_req, res) => res.sendStatus(200));
++  return { app, auth };
++}
++
++function local(req) {
++  return req.set("Host", "app.example.invalid")
++    .set("X-Forwarded-Proto", "https")
++    .set("Origin", "https://app.example.invalid");
++}
++
++describe("authentication outside Replit", () => {
++  it("boots without discovery and rejects unavailable provider routes explicitly", async () => {
++    const { app } = await application();
++    expect(provider.discovery).not.toHaveBeenCalled();
++    for (const path of ["/api/login", "/api/callback"]) {
++      const res = await local(request(app).get(path));
++      expect(res.status).toBe(503);
++      expect(res.headers["cache-control"]).toBe("no-store");
++      expect(res.body.error).toBe("Replit sign-in is not configured");
++      expect(res.headers["set-cookie"]).toBeUndefined();
++    }
++    expect((await local(request(app).get("/fixture/protected"))).status).toBe(401);
++  });
++
++  it("does not discover or refresh an absent identity provider", async () => {
++    const { auth } = await application();
++    expect(await auth.refreshUserToken({ refresh_token: "synthetic" }, {})).toBe(false);
++    expect(provider.discovery).not.toHaveBeenCalled();
++    expect(provider.refreshTokenGrant).not.toHaveBeenCalled();
++  });
++
++  it("keeps GET logout read-only, blocks foreign POST, and destroys local sessions", async () => {
++    const { app } = await application();
++    const seeded = await local(request(app).post("/fixture/session"));
++    expect(seeded.status).toBe(204);
++    const cookie = seeded.headers["set-cookie"][0].split(";")[0];
++    const withCookie = req => local(req).set("Cookie", cookie);
++    expect((await withCookie(request(app).get("/fixture/session"))).body.active).toBe(true);
++    expect((await withCookie(request(app).get("/api/logout"))).status).toBe(200);
++    expect((await withCookie(request(app).get("/fixture/session"))).body.active).toBe(true);
++    expect((await withCookie(request(app).post("/api/logout"))
++      .set("Origin", "https://foreign.example.invalid")).status).toBe(403);
++    expect((await withCookie(request(app).get("/fixture/session"))).body.active).toBe(true);
++    const signedOut = await withCookie(request(app).post("/api/logout"));
++    expect(signedOut.status).toBe(303);
++    expect(signedOut.headers.location).toBe("/");
++    expect(signedOut.headers["set-cookie"][0]).toContain("connect.sid=;");
++    expect((await withCookie(request(app).get("/fixture/session"))).body.active).toBe(false);
++    expect(provider.buildEndSessionUrl).not.toHaveBeenCalled();
++  });
++
++  it("preserves configured provider discovery, login and logout redirect", async () => {
++    vi.stubEnv("REPL_ID", "synthetic-client-id");
++    const { app } = await application();
++    expect(provider.discovery).toHaveBeenCalledExactlyOnceWith(
++      new URL("https://replit.com/oidc"), "synthetic-client-id",
++    );
++    const login = await local(request(app).get("/api/login"));
++    expect(login.status).toBe(302);
++    expect(login.headers.location).toBe("https://provider.example.invalid/authorize");
++    const logout = await local(request(app).post("/api/logout"));
++    expect(logout.status).toBe(303);
++    expect(logout.headers.location).toBe("https://provider.example.invalid/logout");
++    expect(provider.buildEndSessionUrl).toHaveBeenCalledOnce();
++  });
++
++  it("fails startup when a configured provider cannot be discovered", async () => {
++    vi.stubEnv("REPL_ID", "synthetic-client-id");
++    provider.discovery.mockRejectedValue(new Error("synthetic provider failure"));
++    await expect(application()).rejects.toThrow("synthetic provider failure");
++  });
++});
+diff --git a/server/tests/optional-ai-startup.test.mjs b/server/tests/optional-ai-startup.test.mjs
+new file mode 100644
+index 00000000..14785c18
+--- /dev/null
++++ b/server/tests/optional-ai-startup.test.mjs
+@@ -0,0 +1,69 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import express from "express";
++import request from "supertest";
++import jwt from "jsonwebtoken";
++
++// No database is needed for import, offline fallback or capability rejection.
++vi.mock("../db/connection.mjs", () => ({ db: {} }));
++const secret = "isolated-optional-ai-test-access-secret";
++beforeEach(() => {
++  vi.resetModules();
++  vi.stubEnv("OPENAI_API_KEY", "");
++  vi.stubEnv("AI_INTEGRATIONS_OPENAI_API_KEY", "");
++  vi.stubEnv("AI_INTEGRATIONS_OPENAI_BASE_URL", "");
++  vi.stubEnv("JWT_SECRET", secret);
++});
++afterEach(() => vi.unstubAllEnvs());
++
++describe("optional AI credentials", () => {
++  it("imports awareness without credentials and constructs the real SDK when configured", async () => {
++    expect((await import("../ai/openaiClient.mjs")).openai).toBeNull();
++    vi.stubEnv("OPENAI_API_KEY", "synthetic-not-a-service-credential");
++    vi.resetModules();
++    const { openai } = await import("../ai/openaiClient.mjs");
++    expect(typeof openai.chat.completions.create).toBe("function");
++    // Constructing a client performs no remote request.
++  });
++
++  it("keeps the existing clearly labeled local mirror fallback available", async () => {
++    const router = (await import("../routes/mirror.mjs")).default;
++    const app = express();
++    app.use(express.json(), router);
++    const response = await request(app).post("/").send({ text: "An illustrative thought for an offline check." });
++    expect(response.status).toBe(200);
++    expect(response.body.mode).toBe("local_fallback");
++    expect(response.body.tokens).toBe(0);
++    expect(typeof response.body.reflection).toBe("string");
++  });
++
++  it("authenticates admin AI endpoints before returning explicit capability unavailability", async () => {
++    const router = (await import("../routes/admin-social-studio.mjs")).default;
++    const app = express();
++    app.use(express.json(), router);
++    expect((await request(app).post("/generate")).status).toBe(401);
++    const user = jwt.sign({ id: "synthetic", role: "user" }, secret);
++    expect((await request(app).post("/generate").auth(user, { type: "bearer" })).status).toBe(403);
++    const admin = jwt.sign({ id: "synthetic", role: "admin" }, secret);
++    for (const path of ["/generate", "/generate/repurpose", "/compliance/rewrite",
++      "/generate/image", "/generate/batch", "/enhance"]) {
++      const response = await request(app).post(path).auth(admin, { type: "bearer" }).send({});
++      expect(response.status).toBe(503);
++      expect(response.body.error).toBe("AI generation is not configured");
++      expect(response.headers["cache-control"]).toBe("no-store");
++    }
++    // Non-AI functionality is still available to authorized administrators.
++    expect((await request(app).get("/platforms/specs").auth(admin, { type: "bearer" })).status).toBe(200);
++  });
++
++  it("keeps integration-key configuration enabled without making a remote request", async () => {
++    vi.stubEnv("AI_INTEGRATIONS_OPENAI_API_KEY", "synthetic-not-a-service-credential");
++    vi.stubEnv("AI_INTEGRATIONS_OPENAI_BASE_URL", "https://provider.example.invalid/v1");
++    const router = (await import("../routes/admin-social-studio.mjs")).default;
++    const app = express();
++    app.use(express.json(), router);
++    const admin = jwt.sign({ id: "synthetic", role: "admin" }, secret);
++    // Invalid input reaches the existing validation, never a provider request.
++    expect((await request(app).post("/generate").auth(admin, { type: "bearer" }).send({})).status).toBe(400);
++    expect((await import("../routes/mirror.mjs")).default).toBeDefined();
++  });
++});
+diff --git a/server/tests/qualification-process-cleanup.test.mjs b/server/tests/qualification-process-cleanup.test.mjs
+new file mode 100644
+index 00000000..e9ac2da2
+--- /dev/null
++++ b/server/tests/qualification-process-cleanup.test.mjs
+@@ -0,0 +1,53 @@
++import { describe, expect, it } from "vitest";
++import { spawn } from "node:child_process";
++import { once } from "node:events";
++import { hasExited, stopChild } from "../../scripts/qualification/process-lifecycle.mjs";
++
++describe("disposable process cleanup", () => {
++  it("recognizes an already signal-terminated child without waiting for a past event", async () => {
++    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
++    const exited = once(child, "exit");
++    child.kill("SIGTERM");
++    await exited;
++    expect(child.signalCode).toBe("SIGTERM");
++    expect(child.exitCode).toBeNull();
++    expect(hasExited(child)).toBe(true);
++    await stopChild(child, { graceMs: 20, killMs: 1000 });
++  }, 5000);
++
++  it("stops a running child and observes completion", async () => {
++    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
++    try {
++      await stopChild(child, { graceMs: 1000, killMs: 1000 });
++      expect(hasExited(child)).toBe(true);
++    } finally { if (!hasExited(child)) child.kill("SIGKILL"); }
++  }, 5000);
++
++  it("bounds shutdown when a child ignores the graceful signal", async () => {
++    const child = spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); process.send('ready'); setInterval(() => {}, 1000)"], {
++      stdio: ["ignore", "ignore", "ignore", "ipc"],
++    });
++    try {
++      await once(child, "message");
++      await stopChild(child, { graceMs: 20, killMs: 1000 });
++      expect(child.signalCode).toBe("SIGKILL");
++      expect(hasExited(child)).toBe(true);
++    } finally { if (!hasExited(child)) child.kill("SIGKILL"); }
++  }, 5000);
++
++  it("escalates an isolated command group when its leader ignores SIGTERM", async () => {
++    const child = spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); process.send('ready'); setInterval(() => {}, 1000)"], {
++      stdio: ["ignore", "ignore", "ignore", "ipc"], detached: true,
++    });
++    const signals = [];
++    try {
++      await once(child, "message");
++      await stopChild(child, {
++        graceMs: 20, killMs: 1000,
++        signal: name => { signals.push(name); process.kill(-child.pid, name); },
++      });
++      expect(signals).toEqual(["SIGTERM", "SIGKILL"]);
++      expect(child.signalCode).toBe("SIGKILL");
++    } finally { if (!hasExited(child)) process.kill(-child.pid, "SIGKILL"); }
++  }, 5000);
++});
+diff --git a/docs/operations/cloud-repair-2026-11-13.md b/docs/operations/cloud-repair-2026-11-13.md
+new file mode 100644
+index 00000000..35e2abe7
+--- /dev/null
++++ b/docs/operations/cloud-repair-2026-11-13.md
+@@ -0,0 +1,137 @@
++# Cloud repair and verification — 13 November 2026
++
++The cloud environment is operational. MyMentalHealthBuddy now starts without
++Replit identity-provider configuration or an OpenAI credential. TheGenuineLoveProject's
++missing logo imports are repaired using existing repository artwork. Both client
++builds passed. This milestone does not qualify a production release.
++
++## Source identity
++
++| Repository | Baseline commit | Branch | Delivered state |
++| --- | --- | --- | --- |
++| MyMentalHealthBuddy | `ed35be885b6dd1d99d2a744455c67dbdd2970af1` | `work` | Working-tree repair, tests and qualification runner |
++| TheGenuineLoveProject | `0de60d0810f2ea44e0f23041fad559b7cfb0d718` | `work` | Working-tree import repair and recovered source images |
++
++Both working trees were clean before this work. The runtime evidence records
++SHA-256 identities for the relevant candidate source files, including the four
++changed backend modules. No commit, push, merge or deployment was performed.
++
++## Repairs
++
++1. **Unconfigured Replit provider blocked startup.** `setupAuth` previously
++   attempted discovery on every host. It now keeps the session and Passport
++   middleware available and only discovers Replit when `REPL_ID` is nonblank.
++   Unconfigured provider login/callback routes explicitly return uncached 503
++   responses; they never grant access. Configured discovery failures still
++   reject startup. Local session logout retains its origin guard and destroys
++   the session before redirecting locally. Provider logout redirects remain.
++2. **Optional AI credentials blocked module import.** Three eagerly constructed
++   OpenAI clients are now constructed only when their existing credential is
++   present. Credential precedence and configured provider URLs are preserved.
++   The mirror keeps its existing `local_fallback` label. Admin AI endpoints
++   enforce authentication and administrator access before returning uncached
++   503 responses when generation is unavailable. Other admin tools remain usable.
++3. **GLP uploaded asset references broke the build.** Four logo components now
++   import source PNGs recovered byte-for-byte from committed build assets. See
++   TheGenuineLoveProject's `client/src/assets/brand/README.md` for original
++   filenames, provenance, SHA-256 hashes, dimensions and placements. No artwork
++   was generated or replaced with a substitute.
++4. **Cloud build layout was incomplete.** The verified MMHB build was copied
++   from `/workspace/.onboarding-builds/mmhb` into ignored `client/dist` so the
++   actual backend and foundation verifier can use it. No tracked build outputs
++   were overwritten. The generated platform-status document was restored, and
++   the successful pipeline ran with `CI=true` to keep it unchanged.
++
++## Verified results
++
++| Evidence | Result | Practical limit |
++| --- | --- | --- |
++| MMHB `npm run build -- --outDir /workspace/.onboarding-builds/mmhb` | Passed | Client build, not deployment |
++| MMHB selected Vitest run | 18 tests passed in 6 files | 5 provider tests, 4 optional-AI tests, 4 real-child cleanup tests, 5 existing tests; provider/storage fixtures where documented |
++| Real application + disposable PostgreSQL qualification | 36 checks passed | Fresh local PostgreSQL 17.11, Node 24.22.1, `NODE_ENV=test`, synthetic accounts |
++| Full repository `npm test` | Passed against a real ready local server | Includes compiler, source contracts and focused verifiers; not a full application, clinical or paid-service evaluation |
++| MMHB browser smoke | Passed at widths 1280 and 390 | Fresh static build, rendered root, zero page errors, no horizontal overflow; external requests and service workers blocked |
++| GLP repaired build | Passed | Local client build |
++| GLP logo HTTP/browser checks | Passed | Matching image bytes, decoded logo instances on `/lumi-design-system` at desktop/mobile sizes; no production hosting verification |
++| Diff whitespace checks | Passed for both repositories | Does not establish functional correctness |
++
++The final runtime run is preserved in
++[`evidence/cloud-runtime-2026-11-13.json`](evidence/cloud-runtime-2026-11-13.json).
++Its check list includes actual registration and native bcrypt password storage;
++private journal read/update/delete isolation; encrypted pending MFA enrollment;
++real QR generation and TOTP activation; challenge/access-token separation;
++invalid-code and consumed-challenge rejection; concurrent verification with one
++winner; one-use recovery credentials; refresh-token revocation; and persistence
++after a full application restart. The final check is the repository pipeline.
++These are 36 named checks, not 36 unit tests. Counts from earlier failed attempts
++and incompatible historical candidates are not added to this result.
++
++The runner confirms its private PostgreSQL data directory and empty TCP listener
++setting before application use. It creates an application role without superuser,
++database-creation or role-creation rights. The child environment excludes inherited
++application credentials and external-service keys. A generated credential is used
++only with a fresh private Unix-socket database. Application and database shutdown
++both passed. Private fixture logs and data remain in the `/tmp/mmhb-cloud-*`
++directory identified by each command's output; the password input file was
++removed. The copied evidence JSON contains no tokens,
++passwords, recovery codes or connection strings.
++
++The initial runtime attempt exposed the missing-AI-credential import failure.
++After the code repairs, all 35 application checks passed but the foundation gate
++found the absent served build. After correcting that layout, the complete run
++passed. A separate fixture initialization attempt hit its original time budget;
++the runner now allows sufficient initialization time. Review also identified
++a signal-exit cleanup edge case and an inherited issuer setting in a provider
++test. Cleanup now observes both exit codes and signals with bounded waits;
++four tests exercise real subprocesses, including an isolated command group
++that ignores SIGTERM and requires bounded SIGKILL escalation. The npm watchdog
++also finishes its wait after bounded shutdown instead of waiting indefinitely.
++The issuer is explicitly a fixture. The final evidence hashes the changed AI
++modules, regression tests and cleanup helper and confirms unchanged source
++through completion. Failures were resolved,
++not counted as passes or hidden by bypassing a check.
++
++## Reproduce the cloud qualification
++
++The opt-in runner is `scripts/qualification/cloud-runtime.mjs`. It requires a
++client build and PostgreSQL binaries. It never uses the configured live database.
++Use the existing project dependencies and Node 24. On this cloud machine the
++test-only PostgreSQL package is installed outside both application repositories:
++
++```sh
++npm install --prefix /workspace/.cloud-tools/postgres --cache /workspace/.npm-cache --ignore-scripts --no-audit --no-fund --save-exact @embedded-postgres/linux-x64@17.11.0-beta.19
++node /workspace/.cloud-tools/postgres/node_modules/@embedded-postgres/linux-x64/scripts/hydrate-symlinks.js
++```
++
++The inspected package script restores bundled library symlinks. npm integrity and
++TLS verification remain enabled. No application manifest or lockfile changed.
++From `/workspace/MyMentalHealthBuddy`, build into its ignored client output if
++needed, then run the qualification:
++
++```sh
++npm run build
++MMHB_POSTGRES_BIN=/workspace/.cloud-tools/postgres/node_modules/@embedded-postgres/linux-x64/native/bin node scripts/qualification/cloud-runtime.mjs
++```
++
++Focused regression command, already run successfully:
++
++```sh
++./node_modules/.bin/vitest run --config server/test.config.mjs server/tests/optional-ai-startup.test.mjs server/tests/auth-provider-config.test.mjs server/tests/qualification-process-cleanup.test.mjs server/tests/mood.test.mjs server/tests/journal.test.mjs server/tests/auth.test.mjs
++```
++
++## Remaining release work
++
++| Area | Current evidence | Next required evidence |
++| --- | --- | --- |
++| Configured remote PostgreSQL | Read-only `SELECT 1` failed during DNS resolution (`EAI_AGAIN`) | Supported connection, verified TLS, staging schema compatibility and restore rehearsal |
++| Identity provider | Unconfigured behavior and simulated configured flow tested | Real provider flow if Replit sign-in is retained |
++| AI | Startup and unavailable-capability behavior tested | Actual configured-provider integration and governed output evaluations |
++| Billing and email | Existing repository contract checks passed; no external calls | Real sandbox checkout/webhook/delivery and retry evidence, then production account readiness |
++| Privacy and accessibility | Journal isolation and two narrow browser checks passed | Remaining private-record journeys, export/deletion/retention and broader accessibility checks |
++| Deployment | No deployment performed | Reviewed immutable source/artifact, CI, target configuration, rollback and production probes |
++| Business automation | No new paid funnel or CRM automation activated | Verified checkout, delivery, consent, unsubscribe, refunds and operational alerts |
++
++Do not infer production database availability from a ready environment-variable
++binding or infer revenue from a successful test. No sale, bank deposit or payout
++date is established. Overall platform completion remains unestimated until the
++remaining integration and release work is bounded.
+diff --git a/docs/operations/evidence/cloud-runtime-2026-11-13.json b/docs/operations/evidence/cloud-runtime-2026-11-13.json
+new file mode 100644
+index 00000000..39e7f4aa
+--- /dev/null
++++ b/docs/operations/evidence/cloud-runtime-2026-11-13.json
+@@ -0,0 +1,178 @@
++{
++  "observedAt": "2026-11-13T21:39:43.560Z",
++  "nodeVersion": "v24.22.1",
++  "postgresVersion": "postgres (PostgreSQL) 17.11",
++  "scope": "Disposable PostgreSQL, NODE_ENV=test, real application HTTP; no external services",
++  "commit": "ed35be885b6dd1d99d2a744455c67dbdd2970af1",
++  "sourceHashes": {
++    "server/app.mjs": "b45e08aeac03fff78f4bb932b035ada905dad1566298e8b3537957ca553620d7",
++    "server/replit_integrations/auth/replitAuth.mjs": "1981c9e4c8b79d1329008862efbb6a71386e42ff5b4b383f5caeb3f6513c3792",
++    "server/ai/openaiClient.mjs": "6f49f9861df405852d8324da302e7b2b086ca8a410b8b88139075c364eb522f8",
++    "server/routes/mirror.mjs": "7e0eba345bb3ee400e22b3d47aa8b94b68526d67e2cbfd8616805d1ee890d004",
++    "server/routes/admin-social-studio.mjs": "d1d318955bd905fefb2ae81fa3a730b640d58f45c76a6e95b0da8fec3ed37364",
++    "server/routes/auth.mjs": "fd4d9d7cfc75e23fc60dde5df5139ffb1fc826a338acf3c9cc7c2faba4ce362c",
++    "server/routes/account.mjs": "665a3747fe926d1384c92c26e4457cee4b35bffd3864b75d675cdb65550a1752",
++    "server/routes/journal.mjs": "74ed3305f7265a83e2d6ac95c0cf9f3dbbdd4f46f3b6bba828390d875815493a",
++    "server/auth/mfa.service.mjs": "257135ac9d20fe3b96276011be6ea5d47770dd568af70653f11227ecc3aaf364",
++    "server/services/mfaRecoveryLogin.service.mjs": "1cfc17d848486f6c12feb9dd347881f975aea62332d704c27f75c89b398aff97",
++    "server/db/schema.canonical.sql": "e92e18c4d6bbfdf6faef7760e1116aa786b7b9dddc266db37c2f03998913e712",
++    "scripts/qualification/cloud-runtime.mjs": "fd620ac683d6a00bfd70facd5dcf2f9de1e831db6b12fdfed3881678661d253b",
++    "scripts/qualification/process-lifecycle.mjs": "a7d62b3f1098e4de431c17f1d7266b542d78f966880b2edd05ff4f71b41fadc2",
++    "server/tests/auth-provider-config.test.mjs": "a77bbf9d01c4efaad94dde4ad010a3a6137683273108628b6eb5c9af50bcd9cd",
++    "server/tests/optional-ai-startup.test.mjs": "7fba21b0e5af1258e7abb6dc611c078fb6e72987833c6e293400e4c5678682b3",
++    "server/tests/qualification-process-cleanup.test.mjs": "90b265323ed0a01e9a72d57feebd6da0f188f539dec36302aad0d5962970fd39"
++  },
++  "checks": [
++    {
++      "name": "private_socket_database_identity",
++      "result": "passed"
++    },
++    {
++      "name": "full_app_schema_startup_ready",
++      "result": "passed"
++    },
++    {
++      "name": "database_dependency_readiness",
++      "result": "passed"
++    },
++    {
++      "name": "public_crisis_route",
++      "result": "passed"
++    },
++    {
++      "name": "unconfigured_provider_explicit_503",
++      "result": "passed"
++    },
++    {
++      "name": "private_journal_requires_auth",
++      "result": "passed"
++    },
++    {
++      "name": "registration_returns_user_access",
++      "result": "passed"
++    },
++    {
++      "name": "second_independent_account",
++      "result": "passed"
++    },
++    {
++      "name": "native_bcrypt_persists_password_hash",
++      "result": "passed"
++    },
++    {
++      "name": "public_identity_excludes_password_hash",
++      "result": "passed"
++    },
++    {
++      "name": "incorrect_password_rejected",
++      "result": "passed"
++    },
++    {
++      "name": "journal_create_persists",
++      "result": "passed"
++    },
++    {
++      "name": "owner_can_read_journal",
++      "result": "passed"
++    },
++    {
++      "name": "other_user_cannot_read_journal",
++      "result": "passed"
++    },
++    {
++      "name": "other_user_cannot_update_journal",
++      "result": "passed"
++    },
++    {
++      "name": "other_user_cannot_delete_journal",
++      "result": "passed"
++    },
++    {
++      "name": "mfa_enrollment_generates_real_qr",
++      "result": "passed"
++    },
++    {
++      "name": "mfa_pending_not_enabled_or_recoverable",
++      "result": "passed"
++    },
++    {
++      "name": "mfa_secret_encrypted_at_rest",
++      "result": "passed"
++    },
++    {
++      "name": "real_totp_enables_mfa_and_recovery",
++      "result": "passed"
++    },
++    {
++      "name": "password_alone_cannot_issue_mfa_access",
++      "result": "passed"
++    },
++    {
++      "name": "mfa_challenge_is_not_access_token",
++      "result": "passed"
++    },
++    {
++      "name": "invalid_totp_rejected",
++      "result": "passed"
++    },
++    {
++      "name": "valid_totp_issues_access",
++      "result": "passed"
++    },
++    {
++      "name": "consumed_challenge_cannot_replay",
++      "result": "passed"
++    },
++    {
++      "name": "concurrent_challenge_has_one_winner",
++      "result": "passed"
++    },
++    {
++      "name": "recovery_login_consumes_one_code",
++      "result": "passed"
++    },
++    {
++      "name": "recovery_code_reuse_rejected_with_fresh_challenge",
++      "result": "passed"
++    },
++    {
++      "name": "real_refresh_cookie_issued",
++      "result": "passed"
++    },
++    {
++      "name": "logout_revokes_persisted_refresh",
++      "result": "passed"
++    },
++    {
++      "name": "revoked_refresh_cannot_issue_access",
++      "result": "passed"
++    },
++    {
++      "name": "journal_survives_application_restart",
++      "result": "passed"
++    },
++    {
++      "name": "mfa_survives_application_restart",
++      "result": "passed"
++    },
++    {
++      "name": "owner_can_delete_journal",
++      "result": "passed"
++    },
++    {
++      "name": "deleted_journal_stays_unavailable",
++      "result": "passed"
++    },
++    {
++      "name": "repository_npm_test_with_real_ready_server",
++      "result": "passed"
++    }
++  ],
++  "cleanup": {
++    "applicationStopped": true,
++    "databaseStopped": true
++  },
++  "releaseQualified": false,
++  "sourceIdentityUnchanged": true,
++  "result": "passed"
++}

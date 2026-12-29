@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { prepareConversationTurn } from '../../server/ai/memory.mjs';
+import { validateConversation, normalizeConversationUserId } from '../../server/account/conversationStore.mjs';
+const snapshot={generation:4,revision:3,context:{messages:Array.from({length:12},(_,i)=>({role:i%2?'assistant':'user',content:'Synthetic turn '+i})),summary:'Prior summary',profile:{values:['calm']}}};
+for(const [name,summarize] of [['empty',async()=> ''],['whitespace',async()=> '   '],['rejected',async()=>{throw Error('Synthetic provider failure')}],['invalid',async()=>null]]) {
+ test(`compaction ${name} preserves every turn and previous summary`,async()=>{const context=await prepareConversationTurn({snapshot,message:'Next',reply:'Response',openai:{},summarize,extract:async()=>null});assert.equal(context.messages.length,14);assert.equal(context.summary,'Prior summary');assert.deepEqual(context.profile,snapshot.context.profile);assert.equal(snapshot.context.messages.length,12);});
+}
+test('confirmed summary alone permits compaction',async()=>{const context=await prepareConversationTurn({snapshot,message:'Next',reply:'Response',openai:{},summarize:async()=> 'New durable summary',extract:async()=>null});assert.equal(context.messages.length,6);assert.equal(context.summary,'New durable summary');assert.equal(context.messages.at(-1).content,'Response');});
+test('profile extraction rejection preserves existing profile and messages',async()=>{const short={...snapshot,context:{...snapshot.context,messages:snapshot.context.messages.slice(0,2)}};const context=await prepareConversationTurn({snapshot:short,message:'Next',reply:'Response',openai:{},extract:async()=>{throw Error('Provider unavailable')}});assert.deepEqual(context.profile,short.context.profile);assert.equal(context.messages.length,4);});
+test('untrusted message fields are omitted and invalid roles fail closed',()=>{assert.deepEqual(validateConversation({messages:[{role:'user',content:'Synthetic',token:'Do not retain'}],summary:'',profile:null}),{messages:[{role:'user',content:'Synthetic'}],summary:'',profile:null});assert.throws(()=>validateConversation({messages:[{role:'system',content:'Forged'}],summary:'',profile:null}));});
+test('guests and filesystem paths cannot select a persisted conversation',()=>{for(const value of ['anonymous','guest-369','../../other',null,{},''])assert.equal(normalizeConversationUserId(value),null);});

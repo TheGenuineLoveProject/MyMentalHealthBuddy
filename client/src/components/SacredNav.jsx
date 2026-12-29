@@ -27,9 +27,9 @@ export default function SacredNav({ className = "" }) {
   const [location] = useLocation();
   const { user, isLoading, logout } = useAuth();
 
-  const handleSignOut = () => {
-    logout();
-    window.location.href = "/";
+  const handleSignOut = async () => {
+    try { await logout(); window.location.href = "/"; }
+    catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
   };
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);

@@ -1,0 +1,235 @@
+{
+  "schema": "MMHB_ATOMIC_REGISTRATION_NATIVE_PG_V1",
+  "mode": "candidate",
+  "label": "refined",
+  "run_id": "289c6d271c90",
+  "node": "v24.22.1",
+  "source": {
+    "server/routes/auth.mjs": {
+      "size_bytes": 20448,
+      "sha256": "f8d41f7aafa21cdaa6251e4f3fe8ce0375dce35bb1115f91c67250e1636ca018"
+    },
+    "server/services/refreshTokens.service.mjs": {
+      "size_bytes": 4248,
+      "sha256": "ba2848e88c44c801bdd9aa0ca0b3224e397883db5ee6a2b92ba5b46f835c5eae"
+    }
+  },
+  "script_sha256": "0461ed070ba43e8710b199dfba12acd675c4562e333dce5164c2ecca21f04580",
+  "scope": "Actual Express auth route, CSRF and rate middleware, actual Drizzle/pg client, verified TLS PostgreSQL 16 and independent native observer. Synthetic accounts only. Trigger and jwt.sign/COMMIT-ack injection are labeled fixtures. Browser cookie enforcement, OIDC, MFA consumption, database restart and production acceptance are separate.",
+  "tests": [
+    {
+      "name": "registration_success_and_commit_before_cookie",
+      "status": "PASS",
+      "observations": {
+        "status": 200,
+        "durable": {
+          "users": 1,
+          "refresh": 1,
+          "total_refresh": 1
+        },
+        "commit_before_cookie": true
+      }
+    },
+    {
+      "name": "validation_origin_and_protected_route_negatives",
+      "status": "PASS",
+      "observations": {
+        "statuses": [
+          400,
+          403,
+          401,
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "name": "refresh_insert_failure_and_independent_precommit_visibility",
+      "status": "PASS",
+      "observations": {
+        "before_release": {
+          "users": 0,
+          "refresh": 0,
+          "total_refresh": 1
+        },
+        "status": 500,
+        "after_failure": {
+          "users": 0,
+          "refresh": 0,
+          "total_refresh": 1
+        },
+        "driver_error_codes": [
+          "P0001"
+        ],
+        "baseline_orphan_reproduced": false
+      }
+    },
+    {
+      "name": "token_signing_failure_rolls_back_registration",
+      "status": "PASS",
+      "observations": {
+        "status": 500,
+        "durable": {
+          "users": 0,
+          "refresh": 0,
+          "total_refresh": 1
+        },
+        "baseline_orphan_reproduced": false
+      }
+    },
+    {
+      "name": "deferred_native_constraint_failure_at_commit",
+      "status": "PASS",
+      "observations": {
+        "status": 500,
+        "durable": {
+          "users": 0,
+          "refresh": 0,
+          "total_refresh": 1
+        },
+        "refresh_insert_acknowledged": true,
+        "commit_submitted": true
+      }
+    },
+    {
+      "name": "non_email_unique_violation_keeps_server_error_meaning",
+      "status": "PASS",
+      "observations": {
+        "status": 500,
+        "durable": {
+          "users": 0,
+          "refresh": 0,
+          "total_refresh": 2
+        },
+        "driver_error_codes": [
+          "23505"
+        ]
+      }
+    },
+    {
+      "name": "concurrent_same_normalized_email_one_complete_winner",
+      "status": "PASS",
+      "observations": {
+        "both_reached_insert_before_release": true,
+        "before_release": {
+          "users": 0,
+          "refresh": 0,
+          "total_refresh": 1
+        },
+        "statuses": [
+          200,
+          409
+        ],
+        "durable": {
+          "users": 1,
+          "refresh": 1,
+          "total_refresh": 2
+        }
+      }
+    },
+    {
+      "name": "lost_http_acknowledgment_keeps_complete_registration_and_safe_retry",
+      "status": "PASS",
+      "observations": {
+        "upstream_status": 200,
+        "upstream_cookie_present": true,
+        "durable": {
+          "users": 1,
+          "refresh": 1,
+          "total_refresh": 3
+        },
+        "client_error_name": "TypeError",
+        "retry_status": 409,
+        "login_status": 200,
+        "after_login": {
+          "users": 1,
+          "refresh": 2,
+          "total_refresh": 4
+        }
+      }
+    },
+    {
+      "name": "commit_api_acknowledgment_rejection_has_explicit_unknown_outcome",
+      "status": "PASS",
+      "observations": {
+        "status": 500,
+        "actual_commit_acknowledged": true,
+        "acknowledgment_delivered_to_route": false,
+        "route_outcome": "UNKNOWN",
+        "observer_outcome": "COMMITTED",
+        "durable": {
+          "users": 1,
+          "refresh": 1,
+          "total_refresh": 5
+        },
+        "retry_status": 409,
+        "login_status": 200,
+        "after_login": {
+          "users": 1,
+          "refresh": 2,
+          "total_refresh": 6
+        }
+      }
+    },
+    {
+      "name": "login_default_helper_rotation_logout_and_unrelated_session",
+      "status": "PASS",
+      "observations": {
+        "statuses": {
+          "profile": 200,
+          "predecessor_replay": 409,
+          "wrong_origin_logout": 403,
+          "logout": 200,
+          "revoked_successor_refresh": 409,
+          "unrelated_refresh": 200
+        },
+        "durable": {
+          "users": 1,
+          "refresh": 2,
+          "total_refresh": 7
+        },
+        "race_scope": "Sequential rotation, logout of the successor, and a distinct session; family race qualification remains separate"
+      }
+    }
+  ],
+  "passed": 10,
+  "failed": 0,
+  "not_applicable": 0,
+  "safe_diagnostics": [
+    {
+      "name": "Error",
+      "code": "P0001"
+    },
+    {
+      "name": "InjectedSigningError",
+      "code": null
+    },
+    {
+      "name": "Error",
+      "code": "P0001"
+    },
+    {
+      "name": "Error",
+      "code": "23505"
+    },
+    {
+      "name": "Error",
+      "code": "MMHB_COMMIT_ACK_UNKNOWN"
+    }
+  ],
+  "fatal_error": null,
+  "durability_lookup": {
+    "email_pattern": "mmhb-atomic-RUN_ID-TAG@example.invalid",
+    "tags": [
+      "success",
+      "refreshfail",
+      "signfail",
+      "deferred",
+      "unique",
+      "concurrent",
+      "httpdrop",
+      "commitunknown"
+    ],
+    "note": "Use run_id and tags to query expected counts after a root-controlled database restart. Restart has not been performed by this script."
+  }
+}

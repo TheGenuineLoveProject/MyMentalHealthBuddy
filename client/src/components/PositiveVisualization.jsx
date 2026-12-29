@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Sparkles, Play, Pause, SkipForward, Volume2, VolumeX, Heart, Star } from "lucide-react";
 
 const VISUALIZATIONS = [
@@ -89,6 +93,7 @@ const VISUALIZATIONS = [
 ];
 
 export default function PositiveVisualization() {
+  const useState = usePrivateFormState("PositiveVisualization", ["selectedViz",null,"currentScene",null,"isMuted","completed","favorites"]);
   const [selectedViz, setSelectedViz] = useState(VISUALIZATIONS[0]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentScene, setCurrentScene] = useState(0);
@@ -100,7 +105,7 @@ export default function PositiveVisualization() {
   const sceneTimeRef = useRef(0);
 
   useEffect(() => {
-    const savedFavorites = localStorage.getItem("viz_favorites");
+    const savedFavorites = readAccountText("viz_favorites");
     if (savedFavorites) {
       setFavorites(JSON.parse(savedFavorites));
     }
@@ -156,15 +161,15 @@ export default function PositiveVisualization() {
     sceneTimeRef.current = 0;
   };
 
-  const toggleFavorite = (vizId) => {
+  const toggleFavorite = async (vizId) => {
     const newFavorites = favorites.includes(vizId)
       ? favorites.filter(f => f !== vizId)
       : [...favorites, vizId];
     setFavorites(newFavorites);
-    try { localStorage.setItem("viz_favorites", JSON.stringify(newFavorites)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("viz_favorites", JSON.stringify(newFavorites));
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="PositiveVisualization" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="positive-visualization">
       <div className={`absolute inset-0 bg-gradient-to-br ${selectedViz.color} opacity-5`} />
       <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-amber-400/10 to-yellow-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
@@ -202,7 +207,7 @@ export default function PositiveVisualization() {
               >
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); toggleFavorite(viz.id); }}
+                  onClick={accountAction((e) => { e.stopPropagation(); return toggleFavorite(viz.id); })}
                   className="absolute top-2 right-2 p-1 rounded-full hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--glp-gold)]"
                   aria-label={favorites.includes(viz.id) ? "Remove from favorites" : "Add to favorites"}
                 >
@@ -286,5 +291,5 @@ export default function PositiveVisualization() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

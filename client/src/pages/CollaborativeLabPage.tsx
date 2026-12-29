@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { Users, Heart, MessageCircle, Shield, Eye, EyeOff, Send, Sparkles, Brain, Lightbulb, RefreshCw, Quote, Bookmark } from 'lucide-react';
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -98,7 +102,7 @@ const COMMUNITY_INSIGHTS: SharedInsight[] = [
 
 function loadProfile(): LabProfile {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) return JSON.parse(saved);
   } catch {}
   return {
@@ -109,8 +113,8 @@ function loadProfile(): LabProfile {
   };
 }
 
-function saveProfile(profile: LabProfile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(profile: LabProfile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(profile));
 }
 
 function formatTimeAgo(timestamp: string): string {
@@ -122,6 +126,7 @@ function formatTimeAgo(timestamp: string): string {
 }
 
 export default function CollaborativeLabPage() {
+  const useState = usePrivateFormState("CollaborativeLabPage", ["profile","activeTab","newInsight","currentPrompt","isAnonymous"]);
   const [profile, setProfile] = useState<LabProfile>(loadProfile);
   const [activeTab, setActiveTab] = useState<"explore" | "share" | "reflect">("explore");
   const [newInsight, setNewInsight] = useState({ content: "", category: "realization" as const });
@@ -130,14 +135,14 @@ export default function CollaborativeLabPage() {
 
   useEffect(() => {
     const updated = { ...profile, lastVisit: new Date().toISOString() };
-    saveProfile(updated);
+    accountAction(() => saveProfile(updated))();
   }, []);
 
   const allInsights = [...COMMUNITY_INSIGHTS, ...profile.sharedInsights].sort(
     (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
   );
 
-  const shareInsight = () => {
+  const shareInsight = async () => {
     if (!newInsight.content.trim()) return;
     
     const insight: SharedInsight = {
@@ -154,7 +159,7 @@ export default function CollaborativeLabPage() {
       sharedInsights: [...profile.sharedInsights, insight]
     };
     setProfile(updated);
-    saveProfile(updated);
+    await saveProfile(updated);
     setNewInsight({ content: "", category: "realization" });
   };
 
@@ -163,7 +168,7 @@ export default function CollaborativeLabPage() {
       const updated = p.resonatedWith.includes(insightId)
         ? { ...p, resonatedWith: p.resonatedWith.filter(id => id !== insightId) }
         : { ...p, resonatedWith: [...p.resonatedWith, insightId] };
-      saveProfile(updated);
+      accountAction(() => saveProfile(updated))();
       return updated;
     });
   };
@@ -173,7 +178,7 @@ export default function CollaborativeLabPage() {
       const updated = p.bookmarkedInsights.includes(insightId)
         ? { ...p, bookmarkedInsights: p.bookmarkedInsights.filter(id => id !== insightId) }
         : { ...p, bookmarkedInsights: [...p.bookmarkedInsights, insightId] };
-      saveProfile(updated);
+      accountAction(() => saveProfile(updated))();
       return updated;
     });
   };
@@ -192,7 +197,7 @@ export default function CollaborativeLabPage() {
     return cat ? cat.color : "text-white";
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="CollaborativeLabPage" /> {(
   <WellnessPageShell
     title="CollaborativeLabPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -389,7 +394,7 @@ export default function CollaborativeLabPage() {
                   </div>
 
                   <button
-                    onClick={shareInsight}
+                    onClick={accountAction(shareInsight)}
                     disabled={!newInsight.content.trim()}
                     className="btn-premium flex items-center gap-2 px-4 py-2 disabled:opacity-50"
                     data-testid="button-share-insight"
@@ -472,5 +477,5 @@ export default function CollaborativeLabPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

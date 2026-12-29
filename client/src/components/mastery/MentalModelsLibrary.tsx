@@ -1,21 +1,22 @@
-import { useState, useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useState } from "react";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Brain, Star, Save } from 'lucide-react';
 import {
   MentalModel, ModelLibrary, ModelApplication,
   MENTAL_MODELS_LIBRARY,
-  loadModelLibrary, saveModelLibrary
+  loadModelLibrary
 } from "@/lib/mastery/mentalModels";
 
 export default function MentalModelsLibrary() {
-  const [library, setLibrary] = useState<ModelLibrary>(() => loadModelLibrary());
+  const useState = usePrivateFormState("MentalModelsLibrary", ["activeTab","selectedModel","selectedCategory","application"]);
+  const [library, setLibrary, draft] = useAccountDraft<ModelLibrary>("glp_mental_models_library", loadModelLibrary);
   const [activeTab, setActiveTab] = useState<"explore" | "practice" | "applications">("explore");
   const [selectedModel, setSelectedModel] = useState<MentalModel | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [application, setApplication] = useState({ situation: "", application: "", outcome: "", learning: "" });
 
-  useEffect(() => {
-    saveModelLibrary(library);
-  }, [library]);
 
   const toggleFavorite = (modelId: string) => {
     setLibrary(l => ({
@@ -50,6 +51,7 @@ export default function MentalModelsLibrary() {
 
   return (
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Brain className="h-5 w-5 text-purple-400" />
         <h2 className="text-xl font-semibold">Mental Models Library</h2>

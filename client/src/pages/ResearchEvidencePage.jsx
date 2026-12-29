@@ -49,7 +49,7 @@ const researchCategories = [
       {
         title: "Meditation and Anxiety",
         summary: "Meta-analyses show meditation reduces anxiety with effect sizes comparable to antidepressant medications for some populations.",
-        implications: "Meditation is a valid, evidence-based intervention for anxiety that can be practiced independently and has no side effects.",
+        implications: "Some studies find meditation helpful for anxiety symptoms. Responses vary, and meditation can be uncomfortable or distressing for some people. Stop if it worsens how you feel and seek qualified support.",
         sources: ["Goyal et al., 2014 - JAMA Internal Medicine", "Hofmann et al., 2010"]
       },
       {
@@ -157,7 +157,7 @@ const researchCategories = [
       {
         title: "Yoga for Mental Health",
         summary: "Research shows yoga reduces symptoms of PTSD, depression, and anxiety, often as effectively as medication or therapy.",
-        implications: "Mind-body practices like yoga are valid, evidence-based treatments that work through the body to heal the mind.",
+        implications: "Some studies suggest yoga may support wellbeing. This does not establish that this app treats a condition. Adapt movement to your abilities and seek qualified advice when needed.",
         sources: ["van der Kolk et al., 2014", "Cramer et al., 2013"]
       },
       {

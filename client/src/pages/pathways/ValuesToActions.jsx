@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Compass, Plus, X, Check, Save, Calendar } from 'lucide-react';
 import SEO from "../../components/SEO";
 import SafetyFooter from "../../components/ui/ReflectionFooter";
@@ -14,6 +17,7 @@ const EXAMPLE_VALUES = [
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export default function ValuesToActions() {
+  const useState = usePrivateFormState("ValuesToActions", ["selectedValues","customValue","weeklyActions",null]);
   const [selectedValues, setSelectedValues] = useState([]);
   const [customValue, setCustomValue] = useState("");
   const [weeklyActions, setWeeklyActions] = useState({});
@@ -52,13 +56,13 @@ export default function ValuesToActions() {
     setSaved(false);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const plan = { selectedValues, weeklyActions, savedAt: new Date().toISOString() };
-    try { localStorage.setItem("glp_values_plan", JSON.stringify(plan)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("glp_values_plan", JSON.stringify(plan));
     setSaved(true);
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="ValuesToActions" /> {(
     <div className="min-h-screen bg-background">
       <SEO 
         title="Values to Actions — The Genuine Love Project"
@@ -173,7 +177,7 @@ export default function ValuesToActions() {
             )}
           </div>
           <Button 
-            onClick={handleSave}
+            onClick={accountAction(handleSave)}
             disabled={selectedValues.length === 0}
             data-testid="button-save-plan"
           >
@@ -185,5 +189,5 @@ export default function ValuesToActions() {
 
       <SafetyFooter />
     </div>
-  );
+  )} </>);
 }

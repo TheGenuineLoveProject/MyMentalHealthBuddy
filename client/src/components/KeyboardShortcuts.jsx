@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Keyboard, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 const shortcuts = [
   { keys: ["?"], description: "Show keyboard shortcuts" },
@@ -17,6 +18,7 @@ const shortcuts = [
 
 export default function KeyboardShortcuts() {
   const [isOpen, setIsOpen] = useState(false);
+  const dialogRef = useFocusTrap(isOpen);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -39,9 +41,11 @@ export default function KeyboardShortcuts() {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       onClick={() => setIsOpen(false)}
       role="dialog"
+      aria-modal="true"
       aria-label="Keyboard shortcuts"
     >
       <div
@@ -58,6 +62,7 @@ export default function KeyboardShortcuts() {
             size="sm"
             onClick={() => setIsOpen(false)}
             className="min-h-[44px] min-w-[44px] p-2"
+            aria-label="Close keyboard shortcuts"
             data-testid="button-close-shortcuts"
           >
             <X className="w-5 h-5" />

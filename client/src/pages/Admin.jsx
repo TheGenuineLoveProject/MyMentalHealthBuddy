@@ -582,7 +582,7 @@ function OverviewSection({ stats, realtimeData, metricsError = false }) {
             Feature Usage
           </h3>
           <div className="space-y-5">
-            <UsageBar label="AI Chat Therapy" percent={78} color="teal" />
+            <UsageBar label="AI wellness companion" percent={78} color="teal" />
             <UsageBar label="Mood Tracking" percent={65} color="amber" />
             <UsageBar label="Journaling" percent={52} color="violet" />
             <UsageBar label="Wellness Tools" percent={41} color="rose" />
@@ -839,7 +839,7 @@ function EngagementSection({ stats }) {
         <div className="rounded-2xl p-8" style={{ background: 'white', border: '1px solid var(--glp-sage-15)', boxShadow: '0 4px 16px var(--glp-sage-10)' }}>
           <h3 className="text-xl font-semibold mb-6" style={{ color: 'var(--glp-charcoal)' }}>Top Wellness Tools</h3>
           <div className="space-y-5">
-            <ToolUsageItem icon={Brain} name="AI Chat Therapy" uses={1234} growth={15} />
+            <ToolUsageItem icon={Brain} name="AI wellness companion" uses={1234} growth={15} />
             <ToolUsageItem icon={BookOpen} name="Guided Journaling" uses={876} growth={23} />
             <ToolUsageItem icon={Heart} name="Mood Tracker" uses={654} growth={8} />
             <ToolUsageItem icon={Lightbulb} name="Daily Wisdom" uses={432} growth={31} />

@@ -1,7 +1,7 @@
 {
   "name": "MyMentalHealthBuddy by The Genuine Love Project",
   "short_name": "MMHB",
-  "description": "A compassionate mental wellness platform for healing, reflection, and genuine self-love. Transform your journey with AI-powered guidance, mindfulness tools, and community support.",
+  "description": "MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF9F7",

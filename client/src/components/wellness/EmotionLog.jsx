@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "../../lib/queryClient";
+import { apiRequest, queryClient, invalidateMoodQueries } from "../../lib/queryClient";
 import { Heart, Calendar, Smile, Frown, Meh, Zap, Sun, Cloud, Sparkles, Send, Trash2 } from "lucide-react";
 
 const EMOTIONS = [
@@ -46,12 +46,11 @@ export default function EmotionLog({ onEntrySubmit }) {
   const saveMutation = useMutation({
     mutationFn: (data) => apiRequest("POST", "/api/mood", data),
     onSuccess: (newEntry) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mood"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      void invalidateMoodQueries(queryClient);
       setSuccess(true);
       setSelectedEmotion(null);
       setJournalText("");
-      if (onEntrySubmit) onEntrySubmit(newEntry);
+      if (onEntrySubmit) onEntrySubmit(newEntry?.data ?? newEntry);
       setTimeout(() => setSuccess(false), 3000);
     },
     onError: (err) => {
@@ -62,7 +61,11 @@ export default function EmotionLog({ onEntrySubmit }) {
   const deleteMutation = useMutation({
     mutationFn: (id) => apiRequest("DELETE", `/api/mood/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mood"] });
+      void invalidateMoodQueries(queryClient);
+      setError("");
+    },
+    onError: (err) => {
+      setError(err.message || "Failed to delete entry");
     },
   });
 
@@ -73,11 +76,12 @@ export default function EmotionLog({ onEntrySubmit }) {
       return;
     }
     setError("");
+    const score = EMOTIONS.findIndex((em) => em.name === selectedEmotion.name) <= 3 ? 7 : 4;
     saveMutation.mutate({
-      rating: selectedEmotion.name,
+      rating: score,
       emotion: selectedEmotion.name,
       content: journalText || null,
-      score: EMOTIONS.findIndex((em) => em.name === selectedEmotion.name) <= 3 ? 7 : 4,
+      score,
     });
   }
 

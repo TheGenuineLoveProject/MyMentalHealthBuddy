@@ -6,7 +6,10 @@
  * Optional pathway with opt-out at every step
  */
 
-import { useState } from 'react';
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from 'wouter';
 import { 
   Brain, Heart, Compass, Zap, ChevronRight, ChevronDown,
@@ -214,9 +217,10 @@ function PhaseCard({ phase, isExpanded, onToggle, isCompleted, onComplete }) {
 }
 
 export default function AlignmentPath() {
+  const useState = usePrivateFormState("AlignmentPath", ["expandedPhase","completedPhases"]);
   const [expandedPhase, setExpandedPhase] = useState(null);
   const [completedPhases, setCompletedPhases] = useState(() => {
-    const stored = localStorage.getItem('glp_alignment_progress');
+    const stored = readAccountText('glp_alignment_progress');
     return stored ? JSON.parse(stored) : [];
   });
 
@@ -226,16 +230,16 @@ export default function AlignmentPath() {
     setExpandedPhase(expandedPhase === phaseNumber ? null : phaseNumber);
   };
 
-  const handleComplete = (phaseNumber) => {
+  const handleComplete = accountAction(async (phaseNumber) => {
     const updated = completedPhases.includes(phaseNumber)
       ? completedPhases.filter(p => p !== phaseNumber)
       : [...completedPhases, phaseNumber];
     
     setCompletedPhases(updated);
-    try { localStorage.setItem('glp_alignment_progress', JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
-  };
+    await writeAccountText('glp_alignment_progress', JSON.stringify(updated));
+  });
 
-  return (
+  return (<> <ToolDraftStatus scope="AlignmentPath" /> {(
     <WellnessPageShell
       title="12-Phase Self-Alignment Path"
       subtitle="A gentle, self-paced journey of personal growth"
@@ -316,5 +320,5 @@ export default function AlignmentPath() {
       </div>
     </PageTemplate>
   </WellnessPageShell>
-  );
+  )} </>);
 }

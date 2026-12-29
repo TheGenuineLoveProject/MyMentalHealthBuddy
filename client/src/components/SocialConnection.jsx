@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Users, Heart, MessageCircle, Send, Sparkles, Star, ChevronRight } from 'lucide-react';
 
 const CONNECTION_PROMPTS = [
@@ -33,6 +37,7 @@ const LONELINESS_TIPS = [
 ];
 
 export default function SocialConnection() {
+  const useState = usePrivateFormState("SocialConnection", ["todayPrompt","completedPrompts","showTips","supportMessage","connectionStreak","reflectionNote",null]);
   const [todayPrompt, setTodayPrompt] = useState(null);
   const [completedPrompts, setCompletedPrompts] = useState([]);
   const [showTips, setShowTips] = useState(false);
@@ -43,7 +48,7 @@ export default function SocialConnection() {
 
   useEffect(() => {
     const today = new Date().toDateString();
-    const savedData = localStorage.getItem("social_connection_data");
+    const savedData = readAccountText("social_connection_data");
     
     if (savedData) {
       const data = JSON.parse(savedData);
@@ -67,22 +72,22 @@ export default function SocialConnection() {
     setSupportMessage(SUPPORT_MESSAGES[Math.floor(Math.random() * SUPPORT_MESSAGES.length)]);
   }, []);
 
-  const completePrompt = () => {
+  const completePrompt = async () => {
     const today = new Date().toDateString();
     const newCompleted = [...completedPrompts, { id: todayPrompt.id, date: today, note: reflectionNote }];
     const newStreak = connectionStreak + 1;
     
-    setCompletedPrompts(newCompleted);
-    setConnectionStreak(newStreak);
-    setSaved(true);
     
     try {
-      localStorage.setItem("social_connection_data", JSON.stringify({
+      await writeAccountText("social_connection_data", JSON.stringify({
         completed: newCompleted,
         streak: newStreak,
         lastDate: today,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
+    setCompletedPrompts(newCompleted);
+    setConnectionStreak(newStreak);
+    setSaved(true);
     
     setTimeout(() => setSaved(false), 2000);
   };
@@ -100,7 +105,7 @@ export default function SocialConnection() {
     c => c.id === todayPrompt?.id && c.date === new Date().toDateString()
   );
 
-  return (
+  return (<> <ToolDraftStatus scope="SocialConnection" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="social-connection">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-cyan-400/10 to-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -162,7 +167,7 @@ export default function SocialConnection() {
                   
                   <div className="flex gap-3">
                     <button
-                      onClick={completePrompt}
+                      onClick={accountAction(completePrompt)}
                       className="flex-1 py-3 rounded-xl bg-white text-blue-600 font-semibold hover:bg-white/90 transition-colors flex items-center justify-center gap-2"
                       data-testid="button-complete"
                     >
@@ -243,5 +248,5 @@ export default function SocialConnection() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

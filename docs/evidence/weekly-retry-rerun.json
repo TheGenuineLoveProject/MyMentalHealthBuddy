@@ -1,0 +1,23 @@
+{
+  "assignmentId": "2f66cfb0-20f0-42d3-8cfa-e44808e47612",
+  "jobId": "weekly-and-delivered-response:595",
+  "kind": "testing",
+  "name": "weekly-and-delivered-response",
+  "screenshots": [
+    {
+      "description": "After the synthetic 503, the five-answer review retains its text and shows the unconfirmed-save alert with explicit retry.",
+      "id": "egbdy1"
+    },
+    {
+      "description": "After the exact retry received HTTP 200, the review is in its saved state and the unconfirmed error/retry UI has cleared.",
+      "id": "95sk3y"
+    },
+    {
+      "description": "After account switching in the shared context, the original A page is on the dashboard rather than its WeeklyReflection component, so the held-response surviving-callback cell is not validly testable.",
+      "id": "848f2k"
+    }
+  ],
+  "status": "completed",
+  "text": "**Weekly Reflection recheck:** The repaired flow passed the core retry test on the isolated `127.0.0.1:6088` fixture. I reopened the previously saved five-answer payload and compared each question’s actual `inputValue()` with the original, including leading/trailing spaces, tabs, Unicode, and blank trailing lines (`equalsPrior true` for all five). I then changed Q1 to a distinct multiline value and captured the actual PUT to `weekly-reflection%3A3210b638-9dea-4d48-b303-11f3f90a6f43` (operationId `993bfb6b-ce79-4758-8641-d03306f3357f`). One browser-injected synthetic 503 left all text present with the “Account save is not confirmed” message and explicit Retry. Offline then online produced **zero additional PUTs** until I clicked Retry. Retry sent the exact same URL/body and received HTTP 200 with `ok:true`, the matching operationId, and revision 1; the UI then showed disabled **Saved** and cleared the retry/error UI. Screenshot `egbdy1` shows the retained pending review after 503; `95sk3y` shows the post-retry completion view.\n\n**Before-leave warning needs follow-up:** After the saved view showed disabled Saved and no ARIA alert, clicking “Reopen full reflections” triggered a native `beforeunload` confirmation: “This page has unconfirmed changes. Leave without saving?” Playwright auto-dismissed it, so navigation did not occur. I did not treat the warning as benign. The UI still showed Saved/no alert afterward; storage inspection found no local/session keys matching pending/queue/unconfirmed, but the `private-history:editor-writer:v2` session value was an opaque, unparseable 36-character string, so pending `kind`/state could not be conclusively determined. The newer test payload was saved successfully, but I did not reopen that specific newer payload after its 200 because of the leave warning.\n\n**Cross-identity cell: UNRUN, not passed.** I captured and held a real A PUT (operationId `8b5cad75-ff2a-4bda-802b-0e698184279c`) while A’s WeeklyReflection review remained mounted with “Saving…” and the full A marker payload. To switch accounts, I opened a second tab in the same context; it inherited A’s authenticated session. Signing out/signing in through that tab caused both page variables to leave the reflection/dashboard flow and land on `/dashboard` (fresh inspection showed both tabs’ title “Your Wellness Dashboard”). The original A component/callback was therefore no longer mounted before the held response could be delivered. After releasing the synthetic response for cleanup, no corresponding response event was observed. I did not create a newer B draft, and I cannot claim a surviving A callback, B isolation, or any success/failure/denied-credential cell. Screenshot `848f2k` documents the post-switch dashboard; the held A request details and loss of the reflection page are in the browser observations.\n\nNo source, services, or workflows were changed. The test created fixture private-history records; leave them for the fixture parent’s cleanup. I did not independently rerun the requester-reported build/type/drift/JSON suites.",
+  "verdict": "failure"
+}

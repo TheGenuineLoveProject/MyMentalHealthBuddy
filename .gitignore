@@ -15,6 +15,7 @@ backups/
 blog_templates.txt
 build/
 # Build output
+/generated-artifacts/
 # ===== BUILD OUTPUTS =====
 *.cache
 .cache/

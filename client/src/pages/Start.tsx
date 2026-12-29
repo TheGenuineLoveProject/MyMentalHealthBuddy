@@ -18,6 +18,7 @@ type PaywallHint = {
 } | null;
 
 type ChatResponse = {
+  reply?: string;
   ok: boolean;
   outcome: string;
   response: {
@@ -562,7 +563,8 @@ export default function Start() {
         return;
       }
       if (!res.ok) {
-        setError("Something went wrong. Please try again.");
+        setError((res.status === 402 || res.status === 429) && data.reply
+          ? data.reply : "Something went wrong. Please try again.");
         return;
       }
       setResult(data);

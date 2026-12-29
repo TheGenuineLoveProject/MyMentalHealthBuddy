@@ -1,0 +1,51 @@
+{
+  "head": "447a0a15e002ad57eddbadb6e77cc231997ad171",
+  "status": "SOURCE_INSTALL_VERIFIED",
+  "changes": [
+    "client/src/components/account/ConversationControls.jsx",
+    "client/src/lumi-memory/components/MemorySettingsPanel.tsx",
+    "client/src/lumi-memory/components/MemoryTransparencyView.tsx",
+    "client/src/pages/Settings.jsx",
+    "client/src/pages/account/DeleteAccount.jsx",
+    "client/src/pages/account/Sessions.jsx",
+    "migrations/manual/20261114_account_lifecycle.sql",
+    "package.json",
+    "scripts/db/verify-restore.sh",
+    "scripts/security/account-data-inventory.test.mjs",
+    "scripts/security/verify-account-data-inventory.mjs",
+    "scripts/security/verify-auth-session-contracts.mjs",
+    "server/account/accountDataInventory.reviewed.json",
+    "server/account/accountExportPolicy.mjs",
+    "server/account/conversationStore.mjs",
+    "server/account/deletionRequests.mjs",
+    "server/ai/memory.mjs",
+    "server/ai/orchestrator.mjs",
+    "server/app.mjs",
+    "server/routes/account.mjs",
+    "server/routes/ai.mjs",
+    "server/routes/auth.mjs",
+    "server/services/sessionBoundary.mjs",
+    "tests/security/account-export-schema.fixture.json",
+    "tests/security/account-export-v2.test.mjs",
+    "tests/security/account-lifecycle-postgres.mjs",
+    "tests/security/conversation-compaction.test.mjs",
+    "tests/security/restore-lifecycle.test.mjs"
+  ],
+  "checks": [
+    {
+      "command": "verify:account-data-export",
+      "status": "PASS"
+    },
+    {
+      "command": "verify:auth-session-contracts",
+      "status": "PASS"
+    },
+    {
+      "command": "verify:account-lifecycle",
+      "status": "PASS"
+    }
+  ],
+  "deployed": false,
+  "backup": "/home/runner/workspace/MMHB-account-lifecycle-backup-aYQQTQ",
+  "checkedAt": "2026-11-14T06:30:23.174Z"
+}

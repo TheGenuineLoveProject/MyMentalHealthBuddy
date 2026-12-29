@@ -2,9 +2,10 @@ import express from "express";
 import { db } from "../db/connection.mjs";
 import { valuesEntries, boundaryScripts, movementLogs, coherenceEntries, reflections } from "../../shared/schema.mjs";
 import { eq, and, desc } from "drizzle-orm";
-import { success, badRequest } from "../utils/response.mjs";
+import { success, badRequest, failWithCode } from "../utils/response.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { insertOwnedRetry } from "../db/ownedRetry.mjs";
 
 const router = express.Router();
 
@@ -43,7 +44,7 @@ router.post("/values", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
     logger.error("Failed to save values entry:", error);
     return badRequest(res, "Failed to save values entry");
@@ -87,7 +88,7 @@ router.post("/boundaries", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
     logger.error("Failed to save boundary script:", error);
     return badRequest(res, "Failed to save boundary script");
@@ -97,7 +98,15 @@ router.post("/boundaries", requireAuth, async (req, res) => {
 router.patch("/boundaries/:id", requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const allowed = ["situation", "boundaryType", "script", "softVersion", "practiceNotes"];
+    const body = req.body;
+    if (!body || Array.isArray(body) || typeof body !== "object" ||
+        !Object.keys(body).length ||
+        Object.entries(body).some(([key, value]) =>
+          !allowed.includes(key) || (value !== null && typeof value !== "string"))) {
+      return badRequest(res, "Only boundary content fields may be updated");
+    }
+    const updates = Object.fromEntries(Object.entries(body));
 
     // SECURITY FIX (Apr-26 Round 3 architect review): also filter by userId so
     // a caller can never modify another user's boundary script (IDOR fix).
@@ -108,7 +117,7 @@ router.patch("/boundaries/:id", requireAuth, async (req, res) => {
       .returning();
 
     if (!script) {
-      return badRequest(res, "Script not found", 404);
+      return failWithCode(res, 404, "Script not found");
     }
     return success(res, script);
   } catch (error) {
@@ -128,7 +137,7 @@ router.delete("/boundaries/:id", requireAuth, async (req, res) => {
       .where(and(eq(boundaryScripts.id, id), eq(boundaryScripts.userId, req.dbUserId)))
       .returning({ id: boundaryScripts.id });
     if (!deleted.length) {
-      return badRequest(res, "Script not found", 404);
+      return failWithCode(res, 404, "Script not found");
     }
     return success(res, { message: "Script deleted" });
   } catch (error) {
@@ -174,7 +183,7 @@ router.post("/movement", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, log, 201);
+    return success(res, log, null, 201);
   } catch (error) {
     logger.error("Failed to save movement log:", error);
     return badRequest(res, "Failed to save movement log");
@@ -218,7 +227,7 @@ router.post("/coherence", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
     logger.error("Failed to save coherence entry:", error);
     return badRequest(res, "Failed to save coherence entry");
@@ -264,21 +273,24 @@ router.get("/meaning-map/latest", requireAuth, async (req, res) => {
 
 router.post("/meaning-map", requireAuth, async (req, res) => {
   try {
-    const { answers, coreValues, meaningStatement } = req.body;
+    const { id, answers, coreValues, meaningStatement } = req.body;
+    if ((meaningStatement !== undefined && typeof meaningStatement !== "string") ||
+        (answers !== undefined && (!answers || typeof answers !== "object" || Array.isArray(answers))) ||
+        (coreValues !== undefined && (!Array.isArray(coreValues) || coreValues.some(v => typeof v !== "string")))) {
+      return badRequest(res, "Invalid meaning map");
+    }
     
-    const [entry] = await db
-      .insert(reflections)
-      .values({
+    const entry = await insertOwnedRetry(db, reflections, id, {
         userId: req.dbUserId,
         text: meaningStatement || "",
         mode: "meaning-map",
         tags: JSON.stringify(coreValues || []),
         stateSnapshot: JSON.stringify({ answers: answers || {} }),
-      })
-      .returning();
+      });
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
+    if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save meaning map:", error);
     return badRequest(res, "Failed to save meaning map");
   }
@@ -307,24 +319,23 @@ router.get("/grief-letter", requireAuth, async (req, res) => {
 
 router.post("/grief-letter", requireAuth, async (req, res) => {
   try {
-    const { recipient, content } = req.body;
+    const { id, recipient, content } = req.body;
     
-    if (!content || content.trim().length < 10) {
+    if (typeof content !== "string" || content.trim().length < 10 || content.length > 100000 ||
+        (recipient !== undefined && (typeof recipient !== "string" || recipient.length > 1000))) {
       return badRequest(res, "Letter content is required (at least 10 characters)");
     }
     
-    const [entry] = await db
-      .insert(reflections)
-      .values({
+    const entry = await insertOwnedRetry(db, reflections, id, {
         userId: req.dbUserId,
-        text: content.trim(),
+        text: content,
         mode: "grief-letter",
         tags: recipient ? JSON.stringify({ recipient }) : null,
-      })
-      .returning();
+      });
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
+    if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save grief letter:", error);
     return badRequest(res, "Failed to save grief letter");
   }
@@ -333,17 +344,18 @@ router.post("/grief-letter", requireAuth, async (req, res) => {
 router.delete("/grief-letter/:id", requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const [existing] = await db
-      .select()
-      .from(reflections)
-      .where(and(eq(reflections.id, id), eq(reflections.userId, req.dbUserId)))
-      .limit(1);
+    const deleted = await db.delete(reflections)
+      .where(and(
+        eq(reflections.id, id),
+        eq(reflections.userId, req.dbUserId),
+        eq(reflections.mode, "grief-letter")
+      ))
+      .returning({ id: reflections.id });
     
-    if (!existing) {
-      return badRequest(res, "Letter not found", 404);
+    if (!deleted.length) {
+      return failWithCode(res, 404, "Letter not found");
     }
     
-    await db.delete(reflections).where(eq(reflections.id, id));
     return success(res, { message: "Letter deleted" });
   } catch (error) {
     logger.error("Failed to delete grief letter:", error);
@@ -374,24 +386,24 @@ router.get("/weekly-reflection", requireAuth, async (req, res) => {
 
 router.post("/weekly-reflection", requireAuth, async (req, res) => {
   try {
-    const { answers, weekRange } = req.body;
+    const { id, answers, weekRange } = req.body;
     
-    if (!answers || Object.keys(answers).length === 0) {
+    if (!answers || typeof answers !== "object" || Array.isArray(answers) ||
+        Object.keys(answers).length === 0 || Object.values(answers).some(v => typeof v !== "string") ||
+        (weekRange !== undefined && typeof weekRange !== "string")) {
       return badRequest(res, "Reflection answers are required");
     }
     
-    const [entry] = await db
-      .insert(reflections)
-      .values({
+    const entry = await insertOwnedRetry(db, reflections, id, {
         userId: req.dbUserId,
         text: JSON.stringify(answers),
         mode: "weekly-reflection",
         tags: weekRange ? JSON.stringify({ weekRange }) : null,
-      })
-      .returning();
+      });
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
+    if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save weekly reflection:", error);
     return badRequest(res, "Failed to save weekly reflection");
   }
@@ -414,13 +426,16 @@ router.get("/challenge-progress", requireAuth, async (req, res) => {
       .orderBy(desc(reflections.createdAt))
       .limit(1);
     
-    if (entries.length > 0 && entries[0].content) {
+    if (entries.length > 0) {
       try {
-        const progress = JSON.parse(entries[0].content);
+        const progress = JSON.parse(entries[0].text);
+        if (!progress || typeof progress !== "object" || Array.isArray(progress)) {
+          throw new Error("Invalid stored progress");
+        }
         return success(res, { progress });
       } catch (parseErr) {
-        logger.warn("Progress JSON parse fallback", { error: parseErr?.message || parseErr });
-        return success(res, { progress: {} });
+        logger.warn("Stored challenge progress could not be read");
+        return failWithCode(res, 500, "Saved progress could not be read; it has not been removed");
       }
     }
     
@@ -433,23 +448,21 @@ router.get("/challenge-progress", requireAuth, async (req, res) => {
 
 router.post("/challenge-progress", requireAuth, async (req, res) => {
   try {
-    const { progress } = req.body;
+    const { id, progress } = req.body;
     
-    if (!progress || typeof progress !== "object") {
+    if (!progress || typeof progress !== "object" || Array.isArray(progress)) {
       return badRequest(res, "Progress data is required");
     }
     
-    const [entry] = await db
-      .insert(reflections)
-      .values({
+    const entry = await insertOwnedRetry(db, reflections, id, {
         userId: req.dbUserId,
         mode: "challenge-progress",
-        content: JSON.stringify(progress),
-      })
-      .returning();
+        text: JSON.stringify(progress),
+      });
     
-    return success(res, entry, 201);
+    return success(res, entry, null, 201);
   } catch (error) {
+    if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save challenge progress:", error);
     return badRequest(res, "Failed to save challenge progress");
   }

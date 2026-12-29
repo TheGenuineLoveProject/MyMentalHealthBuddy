@@ -1,19 +1,20 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Eye } from 'lucide-react';
 import {
   ATTENTION_CATEGORIES, ATTENTION_PRINCIPLES,
-  loadAttentionProfile, saveAttentionProfile
+  loadAttentionProfile
 } from "@/lib/attention/attentionEcology";
 
 export default function AttentionEcology() {
-  const [profile, setProfile] = useState(() => loadAttentionProfile());
+  const useState = usePrivateFormState("AttentionEcology", ["activeTab","auditCategories","timeframe"]);
+  const [profile, setProfile, draft] = useAccountDraft("glp_attention_profile", loadAttentionProfile);
   const [activeTab, setActiveTab] = useState("audit");
   const [auditCategories, setAuditCategories] = useState([]);
   const [timeframe, setTimeframe] = useState("week");
 
-  useEffect(() => {
-    saveAttentionProfile(profile);
-  }, [profile]);
 
   const addCategory = (cat) => {
     if (auditCategories.some(c => c.name === cat.name)) return;
@@ -53,8 +54,9 @@ export default function AttentionEcology() {
   const totalHours = auditCategories.reduce((sum, c) => sum + c.hours, 0);
   const nourishingHours = auditCategories.filter(c => c.type === "nourishing").reduce((sum, c) => sum + c.hours, 0);
 
-  return (
+  return (<> <ToolDraftStatus scope="AttentionEcology" /> {(
     <div className="space-y-6" role="main" aria-label="Attention Ecology - Track where your attention flows">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Eye className="h-5 w-5 text-cyan-400" aria-hidden="true" />
         <h2 className="text-xl font-semibold">Attention Ecology</h2>
@@ -256,5 +258,5 @@ export default function AttentionEcology() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

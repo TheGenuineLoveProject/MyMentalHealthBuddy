@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Activity, Play, Pause, SkipForward, RotateCcw, Check } from 'lucide-react';
 
 const MUSCLE_GROUPS = [
@@ -19,6 +23,7 @@ const MUSCLE_GROUPS = [
 ];
 
 export default function ProgressiveMuscleRelaxation() {
+  const useState = usePrivateFormState("ProgressiveMuscleRelaxation", [null,"currentGroup","phase",null,"completed","sessionsCompleted"]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentGroup, setCurrentGroup] = useState(0);
   const [phase, setPhase] = useState("intro");
@@ -28,7 +33,7 @@ export default function ProgressiveMuscleRelaxation() {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("pmr_sessions");
+    const saved = readAccountText("pmr_sessions");
     if (saved) setSessionsCompleted(parseInt(saved, 10));
   }, []);
 
@@ -49,11 +54,12 @@ export default function ProgressiveMuscleRelaxation() {
                 setPhase("tense");
                 return 5;
               } else {
-                setCompleted(true);
                 setIsPlaying(false);
                 const newCount = sessionsCompleted + 1;
-                setSessionsCompleted(newCount);
-                try { localStorage.setItem("pmr_sessions", newCount.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
+                queueMicrotask(accountAction(async () => {
+                  await writeAccountText("pmr_sessions", newCount.toString());
+                  setSessionsCompleted(newCount); setCompleted(true);
+                }));
                 return 0;
               }
             }
@@ -107,7 +113,7 @@ export default function ProgressiveMuscleRelaxation() {
     }
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="ProgressiveMuscleRelaxation" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="progressive-muscle-relaxation">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-violet-400/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -206,5 +212,5 @@ export default function ProgressiveMuscleRelaxation() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

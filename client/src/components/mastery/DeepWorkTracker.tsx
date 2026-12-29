@@ -1,13 +1,17 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Focus, Clock, BarChart2, Target } from 'lucide-react';
 import {
   DeepWorkSession, MasteryProfile,
   DEEP_WORK_PRINCIPLES,
-  loadMasteryProfile, saveMasteryProfile
+  loadMasteryProfile
 } from "@/lib/mastery/deepWork";
 
 export default function DeepWorkTracker() {
-  const [profile, setProfile] = useState<MasteryProfile>(() => loadMasteryProfile());
+  const useState = usePrivateFormState("DeepWorkTracker", ["activeTab","session"]);
+  const [profile, setProfile, draft] = useAccountDraft<MasteryProfile>("glp_mastery_profile", loadMasteryProfile);
   const [activeTab, setActiveTab] = useState<"log" | "history" | "principles">("log");
   const [session, setSession] = useState({
     project: "",
@@ -19,15 +23,13 @@ export default function DeepWorkTracker() {
     insights: ""
   });
 
-  useEffect(() => {
-    saveMasteryProfile(profile);
-  }, [profile]);
 
   const logSession = () => {
     if (!session.project.trim()) return;
     
     const now = new Date();
     const newSession: DeepWorkSession = {
+      ...{ rawForm: session },
       id: crypto.randomUUID(),
       date: now.toISOString().split("T")[0],
       startTime: now.toISOString(),
@@ -35,8 +37,8 @@ export default function DeepWorkTracker() {
       duration: session.duration,
       focusQuality: session.focusQuality,
       project: session.project,
-      accomplishments: session.accomplishments.split("\n").filter(Boolean),
-      distractions: session.distractions.split("\n").filter(Boolean),
+      accomplishments: session.accomplishments.split("\n"),
+      distractions: session.distractions.split("\n"),
       environment: session.environment,
       insights: session.insights
     };
@@ -67,8 +69,9 @@ export default function DeepWorkTracker() {
   });
   const thisWeekHours = Math.round(thisWeekSessions.reduce((sum, s) => sum + s.duration, 0) / 60);
 
-  return (
+  return (<> <ToolDraftStatus scope="DeepWorkTracker" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Focus className="h-5 w-5 text-indigo-400" />
         <h2 className="text-xl font-semibold">Deep Work Tracker</h2>
@@ -200,7 +203,7 @@ export default function DeepWorkTracker() {
               No sessions logged yet. Start tracking your deep work.
             </p>
           ) : (
-            profile.deepWorkSessions.slice().reverse().slice(0, 10).map(s => (
+            profile.deepWorkSessions.slice().reverse().map(s => (
               <div key={s.id} className="p-4 rounded-xl border border-white/10 bg-white/5 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="font-medium text-sm">{s.project}</span>
@@ -238,5 +241,5 @@ export default function DeepWorkTracker() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

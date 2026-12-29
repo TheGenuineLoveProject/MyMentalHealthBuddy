@@ -1,0 +1,36 @@
+{
+  "head": "687067f9205f00f8f44bcbaa733df10beae3dda4",
+  "fingerprint": "8066b075c9428feabd9ab034b47c45fdda079726e9b91a1f7da481e0fc58c184",
+  "scope": "sorted tracked + nonignored untracked files except docs/, attached_assets/, .local/, .agents/: SHA256(path NUL contents NUL)",
+  "files": 5221,
+  "environment": {
+    "node": "v24.13.0",
+    "postgres": "pg_ctl (PostgreSQL) 16.10",
+    "installation": "npm ci --no-audit --no-fund in isolated archive; 863 packages",
+    "fixture": "/tmp/mmhb-full-kkhyCe",
+    "browser": "Automated browser, Linux UA Chrome/140.0.0.0; 320x800 and375x800 CSS viewports"
+  },
+  "cleanup": {
+    "postgres_stopped": true,
+    "ports_closed": {
+      "6088": true,
+      "58517": true
+    },
+    "prestop_idle_transactions": 0,
+    "prestop_lock_waiters": 0,
+    "supervisor_receipt": "database_stopped=true"
+  },
+  "browser_candidate_fingerprint": "17070b06951a7d558677e641c1b9fdf315ab3588f4971f59dbdc932b78736bf9",
+  "replacement_fixture": {
+    "path": "/tmp/mmhb-full-qo2lmt",
+    "restart_exit": 0,
+    "shutdown_exit": 0,
+    "ready_after_restart": 200,
+    "ports_closed": {
+      "6088": true,
+      "54515": true
+    },
+    "registration_probe": "HTTPError, not counted as authentication coverage",
+    "original_restart_observation": "Segmentation fault after files overwritten while process running; exact crash cause unproven"
+  }
+}

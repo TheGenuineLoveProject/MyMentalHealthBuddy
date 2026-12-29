@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Heart, Smile, Frown, Meh, Cloud, Sun, Sparkles, Flame } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,6 +25,7 @@ export default function EmotionLog({
   initialNote = "",
   className = "" 
 }) {
+  const useState = usePrivateFormState("EmotionLog", ["selectedMood","journalNote","intensity",null]);
   const [selectedMood, setSelectedMood] = useState(initialMood);
   const [journalNote, setJournalNote] = useState(initialNote);
   const [intensity, setIntensity] = useState(5);
@@ -35,7 +39,7 @@ export default function EmotionLog({
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const entry = {
       mood: selectedMood,
       intensity,
@@ -44,16 +48,16 @@ export default function EmotionLog({
     };
     
     if (onJournalSave) {
-      onJournalSave(entry);
+      await onJournalSave(entry);
     }
     
-    try { localStorage.setItem(`glp_emotion_${new Date().toISOString().split('T')[0]}`, JSON.stringify(entry)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText(`glp_emotion_${new Date().toISOString().split('T')[0]}`, JSON.stringify(entry));
     setSaved(true);
   };
 
   const selectedEmotion = EMOTIONS.find(e => e.id === selectedMood);
 
-  return (
+  return (<> <ToolDraftStatus scope="EmotionLog" /> {(
     <Card className={className}>
       <CardHeader>
         <CardTitle className="text-lg font-serif flex items-center gap-2">
@@ -144,7 +148,7 @@ export default function EmotionLog({
                 </span>
               )}
               <Button 
-                onClick={handleSave}
+                onClick={accountAction(handleSave)}
                 disabled={!selectedMood}
                 className="ml-auto bg-gradient-to-r from-[#d4af37] to-[#ffd700] text-white hover:opacity-90"
                 data-testid="button-save-emotion"
@@ -156,5 +160,5 @@ export default function EmotionLog({
         )}
       </CardContent>
     </Card>
-  );
+  )} </>);
 }

@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Quote, RefreshCw, Heart, Share2 } from "lucide-react";
 
 const QUOTES = [
@@ -25,25 +29,28 @@ const QUOTES = [
 ];
 
 export default function MotivationalQuote({ variant = "default" }) {
+  const useState = usePrivateFormState("MotivationalQuote", ["currentIndex","liked",null]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [liked, setLiked] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
     const today = new Date().toDateString();
-    const savedDate = localStorage.getItem("quote_date");
-    const savedIndex = localStorage.getItem("quote_index");
+    const savedDate = readAccountText("quote_date");
+    const savedIndex = readAccountText("quote_index");
 
     if (savedDate === today && savedIndex) {
       setCurrentIndex(parseInt(savedIndex, 10));
     } else {
       const randomIndex = Math.floor(Math.random() * QUOTES.length);
       setCurrentIndex(randomIndex);
-      try { localStorage.setItem("quote_date", today); } catch (err) { console.warn("[storage-safe-write]", err); }
-      localStorage.setItem("quote_index", randomIndex.toString());
+      accountAction(async () => {
+        await writeAccountText("quote_date", today);
+        await writeAccountText("quote_index", randomIndex.toString());
+      })();
     }
 
-    const likedQuotes = ((()=>{try{return JSON.parse(localStorage.getItem("liked_quotes") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+    const likedQuotes = JSON.parse(readAccountText("liked_quotes") || "[]");
     setLiked(likedQuotes.includes(currentIndex));
   }, [currentIndex]);
 
@@ -62,14 +69,14 @@ export default function MotivationalQuote({ variant = "default" }) {
     }, 200);
   };
 
-  const toggleLike = () => {
-    const likedQuotes = ((()=>{try{return JSON.parse(localStorage.getItem("liked_quotes") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  const toggleLike = async () => {
+    const likedQuotes = JSON.parse(readAccountText("liked_quotes") || "[]");
     if (liked) {
       const filtered = likedQuotes.filter((i) => i !== currentIndex);
-      localStorage.setItem("liked_quotes", JSON.stringify(filtered));
+      await writeAccountText("liked_quotes", JSON.stringify(filtered));
     } else {
       likedQuotes.push(currentIndex);
-      try { localStorage.setItem("liked_quotes", JSON.stringify(likedQuotes)); } catch (err) { console.warn("[storage-safe-write]", err); }
+      await writeAccountText("liked_quotes", JSON.stringify(likedQuotes));
     }
     setLiked(!liked);
   };
@@ -88,7 +95,7 @@ export default function MotivationalQuote({ variant = "default" }) {
   };
 
   if (variant === "minimal") {
-    return (
+    return (<> <ToolDraftStatus scope="MotivationalQuote" /> {(
       <div 
         className={`p-4 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 transition-all duration-200 ${isAnimating ? "opacity-0 scale-95" : "opacity-100 scale-100"}`}
         data-testid="motivational-quote-minimal"
@@ -101,10 +108,10 @@ export default function MotivationalQuote({ variant = "default" }) {
           </div>
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="MotivationalQuote" /> {(
     <div 
       className="card-elevated p-8 relative overflow-hidden"
       data-testid="motivational-quote"
@@ -130,7 +137,7 @@ export default function MotivationalQuote({ variant = "default" }) {
 
         <div className="flex items-center justify-center gap-3">
           <button
-            onClick={toggleLike}
+            onClick={accountAction(toggleLike)}
             className={`p-3 rounded-xl transition-all ${
               liked
                 ? "bg-pink-500 text-white shadow-lg"
@@ -162,5 +169,5 @@ export default function MotivationalQuote({ variant = "default" }) {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

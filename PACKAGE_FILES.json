@@ -1,0 +1,187 @@
+{
+  "format_version": 1,
+  "scope": "package integrity; excludes this inventory itself",
+  "candidate_code_inventory_sha256": "8e5db388335f15fe8be8c1e5a370b4432c6f76f869945a3033b796718702b694",
+  "entries": [
+    {
+      "path": "MMHB_Direct_Source_Continuation_2026-10-10.md",
+      "bytes": 5512,
+      "sha256": "b90b48e1d265512cea16c5ec22d61fec6a15eeb5c974a0d510bda09b3d366627"
+    },
+    {
+      "path": "PATCH_MANIFEST.json",
+      "bytes": 7418,
+      "sha256": "2887abf96df00e883378d91d80aa20fc2865d3c0f5d264e01e58788bf8ed4627"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3102,
+      "sha256": "88a4f7d0bef6f2893b8c66ab1856c95ee39b1d562479be89179d6d02add732bc"
+    },
+    {
+      "path": "application.patch",
+      "bytes": 40560,
+      "sha256": "6884b7c77ae5ec6602c78a077919938a185d46de24962662f17df4738894c29e"
+    },
+    {
+      "path": "apply_repair.py",
+      "bytes": 9074,
+      "sha256": "28492462bedca5f9bc83f6100a1d671e156c99df2ccf2fa2c15d6f457b77b647"
+    },
+    {
+      "path": "evidence/CANDIDATE_CODE_INVENTORY.json",
+      "bytes": 429915,
+      "sha256": "8c4bc772fcca530cafcf17e63eb359aedc27f19741fb138e842fbb5b8805902a"
+    },
+    {
+      "path": "evidence/RUN_SUMMARY.json",
+      "bytes": 2386,
+      "sha256": "d69d08dbc795ab83d9b130e55dad814bb3413ff11bf9c0348c4a282642f3aaa7"
+    },
+    {
+      "path": "export_mmhb_source.py",
+      "bytes": 15446,
+      "sha256": "be2889db8b6f51f7a15b767393897b0de2bf51b4e3f51e22be680f149e53740c"
+    },
+    {
+      "path": "payload/client/src/components/GlobalSearch.jsx",
+      "bytes": 9788,
+      "sha256": "1bfdd686d171e0f65e5e583e02f682f179536bc2d82819743530d22b65b5764a"
+    },
+    {
+      "path": "payload/client/src/components/GratitudePrompt.jsx",
+      "bytes": 9320,
+      "sha256": "6eb4b1dc048befeb6332ba85ed5b8ab36d91317957fde722ead13751de415685"
+    },
+    {
+      "path": "payload/client/src/components/KeyboardShortcuts.jsx",
+      "bytes": 3552,
+      "sha256": "bf0bcb4d0b7f57d7c7b5ee646995faf80c76dfa5c66359b5e83c226c588c753e"
+    },
+    {
+      "path": "payload/client/src/components/WeeklyReflection.jsx",
+      "bytes": 13823,
+      "sha256": "dd89c9470bcf8774ec83a9bb0699292f65a65f01ff68c7747b19857978a8613e"
+    },
+    {
+      "path": "payload/client/src/components/consciousness/SilenceMode.tsx",
+      "bytes": 3223,
+      "sha256": "75c8e453e79f9bc43e817f4ebcef56cef10a84b045c8aea7aa8e9a7e8508f0c3"
+    },
+    {
+      "path": "payload/client/src/context/AuthContext.jsx",
+      "bytes": 14971,
+      "sha256": "d9146faa750c3e310f3232daf657aff28851c55d9c10b11e75ac4dab3d449d87"
+    },
+    {
+      "path": "payload/client/src/hooks/useAccountDraft.js",
+      "bytes": 7096,
+      "sha256": "df348229d58dc181d8138e57fcdc191d8c74c84bdd5610606e7af9844cd4b93c"
+    },
+    {
+      "path": "payload/client/src/pages/JournalPage.jsx",
+      "bytes": 25274,
+      "sha256": "1dcdffb48b0d286620f27a88f0cd63e64daa8a702fa3c4f58bedfe95695a407c"
+    },
+    {
+      "path": "payload/client/src/pages/Reflection.jsx",
+      "bytes": 21589,
+      "sha256": "81c5590331f8e8ac308532593bd84d7b3bc2c2922ee899ac1a1d4c2375f98672"
+    },
+    {
+      "path": "payload/client/src/pages/Settings.jsx",
+      "bytes": 30346,
+      "sha256": "0854ab39d777af175327e22bc839e8264ad9d810910657b9652a259f300d53d8"
+    },
+    {
+      "path": "payload/client/src/pages/admin/RevenueAdmin.jsx",
+      "bytes": 7671,
+      "sha256": "741af1044e72d937fe281f2399068499f610a5f46266fb9e907b0f1974a3996f"
+    },
+    {
+      "path": "payload/client/src/pages/admin/billingRead.test.js",
+      "bytes": 5922,
+      "sha256": "42200d86afe04593e755fc2b4cd169ff08ec91a96c33e7c2c219414137fb6b6a"
+    },
+    {
+      "path": "payload/client/src/pages/tools/GriefLetter.jsx",
+      "bytes": 9984,
+      "sha256": "48ab75f11bde4b09ac03abb2c951ed8d598e62e3ece70db9c565539df7e8ed0e"
+    },
+    {
+      "path": "payload/docs/codex-direct-qualification-2026-10-10.md",
+      "bytes": 5512,
+      "sha256": "b90b48e1d265512cea16c5ec22d61fec6a15eeb5c974a0d510bda09b3d366627"
+    },
+    {
+      "path": "payload/scripts/security/test-account-draft-confirmation.mjs",
+      "bytes": 13986,
+      "sha256": "07d31c1eea70ff64eef46801f2a026aa3501d08dc9aa692ecc148b23d5a493b7"
+    },
+    {
+      "path": "payload/scripts/security/test-account-draft-react.mjs",
+      "bytes": 12443,
+      "sha256": "6c56ad3f6099781ef5b36b8a6d8b070c1900e3d032de263b3afb8d1c456350c3"
+    },
+    {
+      "path": "payload/scripts/security/test-account-export-session-fence.mjs",
+      "bytes": 3266,
+      "sha256": "aeca3f0917e561284bc25494542ac8fb6569ce54ac72e6635ec87e708acba223"
+    },
+    {
+      "path": "payload/scripts/security/test-auth-provider-react.mjs",
+      "bytes": 16077,
+      "sha256": "1ea007367f9346cd377ab44568de94e5c3e286d76f593a80d6cd0082984a88ab"
+    },
+    {
+      "path": "payload/scripts/security/test-auth-response-fences.mjs",
+      "bytes": 18694,
+      "sha256": "40359bc80705ce802565e64023dfd3f3197ebb3875538261872e4b121b229a76"
+    },
+    {
+      "path": "payload/scripts/security/test-modal-focus-contracts.mjs",
+      "bytes": 1180,
+      "sha256": "cc73f731ec1019ac222bca7ed5317cf6d979ed729050cbc9f432dcb569fbf3da"
+    },
+    {
+      "path": "payload/scripts/security/test-private-history-delivery.mjs",
+      "bytes": 14657,
+      "sha256": "7dfd09d90c395e973a918261cb5afb3021c0ab19b418629fdd9b559a517ce04e"
+    },
+    {
+      "path": "payload/scripts/security/test-private-save-completion-fences.mjs",
+      "bytes": 4109,
+      "sha256": "aa463b5a091f1ef3747bf8dea2e70aa3aeae0c54730b7b74dbace9468bd7128f"
+    },
+    {
+      "path": "payload/scripts/security/test-revenue-admin-contract.mjs",
+      "bytes": 893,
+      "sha256": "35c057f539040516f7e5913448f106d7796cca2a61b9f910e93bba2af04851d8"
+    },
+    {
+      "path": "payload/server/app.mjs",
+      "bytes": 50097,
+      "sha256": "8c9eefefc1193d2b5a8654197c0c864893285e4cb2d9d98b523f334cc5f3bbfa"
+    },
+    {
+      "path": "payload/server/routes/journal.mjs",
+      "bytes": 8081,
+      "sha256": "7667310339822db37a6d14ab7acfd692ae8a7b12db4f5ac7455f115a6c689103"
+    },
+    {
+      "path": "payload/server/utils/communityShare.mjs",
+      "bytes": 1144,
+      "sha256": "e917eb99d0fbb313fa2f896ed8701911990abef13d74514522340ebb560c33c0"
+    },
+    {
+      "path": "test_apply_repair.py",
+      "bytes": 8753,
+      "sha256": "292605a9dca6b024c947dc148dc9ea1d4458167753ab0b1d1d0af566351e49d9"
+    },
+    {
+      "path": "test_export_mmhb_source.py",
+      "bytes": 17730,
+      "sha256": "64c3067acff1e1c2a9c698bb05dfb4f4d031090c967aec764baa9b516f3d07e6"
+    }
+  ]
+}

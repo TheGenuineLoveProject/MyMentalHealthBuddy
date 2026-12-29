@@ -1,0 +1,114 @@
+{
+  "title": "One Small Step: Seven Days of Reflection",
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "prepared_date": "2026-10-09",
+  "intro": "Original general-education prompts with ordinary examples, optional actions and room for private notes. No score, streak or public sharing is required. You may skip any page.",
+  "scope": "This is not a diagnostic tool, therapy or a promise of symptom improvement. The prompts have not been clinically validated. Sources provide background; no endorsement by those organizations is implied.",
+  "days": [
+    {
+      "title": "Describe one ordinary moment",
+      "plain": "Choose a situation you are comfortable considering. A simple description can make your notes easier to follow; it does not explain a symptom or diagnose anything.",
+      "example": "My desk has several unfinished tasks. Today I need one document first, so I could move the other items aside.",
+      "questions": [
+        "What happened, in one simple sentence?",
+        "What needs attention today, and what can wait?",
+        "What would make the next step workable for your time, access and energy?"
+      ],
+      "action": "Write one sentence, move one item, or leave this prompt for another day.",
+      "limit": "Leave out private or difficult experiences. This is an everyday writing prompt, not an assessment of your nervous system."
+    },
+    {
+      "title": "Keep room for uncertainty",
+      "plain": "An observation and an interpretation are different kinds of information. You can leave an unanswered question open without dismissing a genuine concern.",
+      "example": "A delivery has not arrived. I know it is late; I do not know whether the address, driver schedule or tracking information explains it.",
+      "questions": [
+        "What did you directly observe?",
+        "What explanation are you considering, and what remains unknown?",
+        "Would more information, a practical follow-up or a pause fit this situation?"
+      ],
+      "action": "Write an unanswered question instead of forcing an explanation.",
+      "limit": "Do not use uncertainty to dismiss documented harm, discrimination, coercion or danger."
+    },
+    {
+      "title": "Consider a comfortable boundary",
+      "plain": "In an ordinary safe situation, a commitment can be specific about time or scope. Another person may disagree; wording cannot guarantee cooperation or safety.",
+      "example": "I cannot help tonight. If useful, I could spend twenty minutes on Saturday. I understand if that does not fit.",
+      "questions": [
+        "What can you realistically offer, if anything?",
+        "Would a limit or an alternative make the commitment clearer?",
+        "Does speaking directly feel safe here, or would another route fit better?"
+      ],
+      "action": "Draft a sentence privately. You do not have to send it.",
+      "limit": "No confrontation is required. Power, care responsibilities and safety can restrict available choices."
+    },
+    {
+      "title": "Make an action workable",
+      "plain": "A task has a context. Size, tools, time, money and access can affect what is possible. A motivational sentence cannot remove every barrier.",
+      "example": "The form is hard to read on my phone. I could request a readable version rather than treating the problem as poor effort.",
+      "questions": [
+        "What is the practical obstacle?",
+        "What smaller or more accessible option might exist?",
+        "Which part needs another person, a resource or a wider change?"
+      ],
+      "action": "Name one obstacle or possible support. Leaving the question open is allowed.",
+      "limit": "Do not turn disability, unavailable resources or unreasonable demands into a judgment about yourself."
+    },
+    {
+      "title": "Name what matters to you",
+      "plain": "A value is something you choose to give weight to. This secular reflection leaves room for your own beliefs; it does not teach a religious tradition or prescribe spirituality.",
+      "example": "Curiosity could mean asking one honest question. Fairness could mean noticing whose needs were omitted from a plan.",
+      "questions": [
+        "Which value would you like to give attention to today?",
+        "What ordinary choice might express it?",
+        "What circumstances or competing needs also deserve consideration?"
+      ],
+      "action": "Choose a word and an optional example. No action proves a perfect identity.",
+      "limit": "No faith, manifestation or quantum claim is required. Suffering is not presented as a spiritual failure or lesson."
+    },
+    {
+      "title": "Prepare one support question",
+      "plain": "A note prepared before a provider visit can hold a question you want to discuss. Use an accessible format you choose, and consider who can see the note.",
+      "example": "What information would help you understand my concern? What options could we discuss, and what questions should I ask about them?",
+      "questions": [
+        "What would you like the provider to explain?",
+        "What question could you prepare in your own words?",
+        "How would you check that you understood the answer?"
+      ],
+      "action": "Prepare a written or voice note before the visit, if useful. This does not suggest recording anyone without their consent.",
+      "limit": "This prompt cannot choose care, guarantee access or replace a discussion. Do not postpone urgent help to complete it."
+    },
+    {
+      "title": "Leave room in next week",
+      "plain": "A plan can contain a priority and flexibility. This is a practical planning page, not a prediction of mood, productivity or health.",
+      "example": "I want to finish one document. If an unexpected responsibility arrives, I can revisit the deadline rather than pretending the plan never changed.",
+      "questions": [
+        "What is one realistic priority for the week ahead?",
+        "What could change, and what flexible option would fit?",
+        "What can you leave unscheduled or undecided?"
+      ],
+      "action": "Write one priority and one flexible option, or keep the page blank.",
+      "limit": "Planning is not a test of worth. Rest, resources and circumstances matter; no streak or public proof is required."
+    }
+  ],
+  "sources": [
+    {
+      "title": "NIMH - Caring for Your Mental Health",
+      "date": "Reviewed April 2026",
+      "url": "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health",
+      "scope": "General context for priorities and practical support; not clinical validation of this resource."
+    },
+    {
+      "title": "WHO - Stress",
+      "date": "March 30, 2026",
+      "url": "https://www.who.int/news-room/questions-and-answers/item/stress",
+      "scope": "General stress context and variation between people; not a diagnostic checklist."
+    },
+    {
+      "title": "NIMH - Tips for Talking With a Health Care Provider",
+      "date": "Exact page review date not available",
+      "url": "https://www.nimh.nih.gov/health/publications/tips-for-talking-with-your-health-care-provider",
+      "scope": "Background for preparing questions before a provider conversation."
+    }
+  ],
+  "source_retrieval_date": "2026-10-09 (Pacific time)"
+}

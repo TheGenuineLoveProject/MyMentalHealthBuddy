@@ -2,11 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 
 const BENEFITS = [
-  'Deeper therapeutic tools',
+  'Guided journal prompts',
   'Personalized insights & analytics',
-  'Unlimited tool history',
-  'Advanced breathing patterns',
-  'Priority AI companion responses',
+  'Expanded AI companion chat',
 ];
 
 export default function UpsellModal({ isOpen, onClose, toolName }) {
@@ -106,14 +104,14 @@ export default function UpsellModal({ isOpen, onClose, toolName }) {
           className="rounded-xl p-4 mb-6 text-center"
           style={{ background: '#f4f9f6', border: '1px solid #c9e1d1' }}
         >
-          <span className="font-serif text-3xl font-medium text-[#2f5d5d]">$9.99</span>
-          <span className="text-[#6B7B6E] text-sm ml-2">one-time</span>
-          <p className="text-xs text-[#9CA5A0] mt-1">No subscription. No hidden fees.</p>
+          <span className="font-serif text-3xl font-medium text-[#2f5d5d]">$12.99</span>
+          <span className="text-[#6B7B6E] text-sm">/month</span>
+          <p className="text-xs text-[#9CA5A0] mt-1">Renews monthly until canceled.</p>
         </div>
 
         {/* CTAs */}
         <button
-          onClick={() => navigate('/register')}
+          onClick={() => navigate('/pricing')}
           className="w-full py-3 rounded-lg font-medium text-white transition-all hover:brightness-105 mb-3"
           style={{ background: 'linear-gradient(135deg, #2f5d5d, #5a8585)' }}
         >
@@ -129,7 +127,7 @@ export default function UpsellModal({ isOpen, onClose, toolName }) {
 
         {/* Trust */}
         <p className="text-center text-xs text-[#9CA5A0] mt-4">
-          100% of proceeds support free mental health access.
+          Free tools remain available without a subscription.
         </p>
       </div>
     </div>

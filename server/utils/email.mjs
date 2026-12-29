@@ -32,3 +32,18 @@ export async function sendTransactionalEmail({ to, subject, html }) {
 
   return { ok: true, result };
 }
+
+// Contact messages are untrusted text, never markup or email headers.
+export async function notifyContact({ name, email, message }) {
+  if (!resend || !process.env.RESEND_FROM_EMAIL?.trim()) {
+    throw new Error("Contact notification unavailable");
+  }
+  const result = await resend.emails.send({
+    from: RESEND_FROM_EMAIL,
+    to: process.env.CONTACT_NOTIFY_EMAIL?.trim() || "positivetalkspace@gmail.com",
+    replyTo: email,
+    subject: "New MyMentalHealthBuddy contact message",
+    text: `From: ${name}\nEmail: ${email}\n\n${message}`,
+  });
+  if (result?.error || !result?.data?.id) throw new Error("Notification not confirmed");
+}

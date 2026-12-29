@@ -1,0 +1,39 @@
+{
+  "assignmentId": "8718a463-4c69-4776-b3f8-112dc0e7e8a5",
+  "jobId": "remaining-private-billing-checks:581",
+  "kind": "testing",
+  "name": "remaining-private-billing-checks",
+  "screenshots": [
+    {
+      "description": "MeaningMap shows the populated statement and explicit Saved status after its actual UI save.",
+      "id": "f6040g"
+    },
+    {
+      "description": "The reopened revision-1 MeaningMap record is selected in private history; the observation confirms its Curiosity value, five answers, and statement.",
+      "id": "u3w5bq"
+    },
+    {
+      "description": "WeeklyReflection completion view shows the disabled Saved control and success toast confirming the normal save.",
+      "id": "gk2cmi"
+    },
+    {
+      "description": "Private-history editor shows the reopened WeeklyReflection revision with its saved JSON content.",
+      "id": "9y7sel"
+    },
+    {
+      "description": "After the UI retry, /admin/billing still shows Billing reporting unavailable and no PlanDistribution.",
+      "id": "yckvwg"
+    },
+    {
+      "description": "At 320px, the real admin token form fits the narrow viewport and shows the masked token and submit button.",
+      "id": "cczcvy"
+    },
+    {
+      "description": "At 375px, the real admin token form and keyboard-focused return control are visible in the responsive layout.",
+      "id": "0gj21n"
+    }
+  ],
+  "status": "completed",
+  "text": "Acceptance results against the isolated `http://127.0.0.1:6088` package only:\n\n- **MeaningMap — PASS (normal save/reopen).** The actual route is `/tools/meaning-map`. I entered and retained a synthetic draft (Curiosity plus all five answers and statement). The matching encoded private-history PUT to `/api/private-history/tool%3Ameaning-map` returned **200**; the UI showed **Saved**. Reopening the revision-1 record in `/account/private-history` showed the exact saved content. The requested matched **503 → explicit UI Retry → 200** scenario did **not** occur: observed writes returned 200 and no retry control appeared. I did not mock or force an error.\n\n- **WeeklyReflection — PASS (normal completion/save/reopen).** At `/tools/weekly-reflection`, I completed all five prompts, used the actual **Save Reflection** action, observed the “Reflection saved / safely stored” receipt, and reopened revision 1 in `/account/private-history`; the exact week range and all five synthetic answers were present. **Non-blocking navigation issue:** after the saved receipt, “Reopen full reflections” triggered a browser prompt saying “This page has unconfirmed changes. Leave without saving?” Its first auto-dismissal prevented navigation; accepting it navigated successfully and the saved revision remained present. The prompt appears to concern separate draft state, so its cause is not confirmed.\n\n- **Private-history failure/retry, identity-change, reconnect, held-response delivery and callback-survival case — UNRUN.** No real private-history PUT returned 503, so there was no held failed operation or explicit Retry receipt to exercise. I did not simulate a failure or count navigation-destroyed work as callback-survival evidence.\n\n- **Admin Billing / PlanDistribution — FAIL/BLOCKED.** The actual synthetic admin token was accepted through `/admin-login`. `/admin/billing` displayed “Billing reporting unavailable.” The fixture’s public subscriptions table initially had only `id`; per the permitted capture-script SQL, I added the report columns and seeded three disposable NULL-owner rows (starter/active, plus/trialing, starter/canceled). A UI retry still returned **503** from `/api/admin/billing/overview`, `/subscriptions`, and `/plan-distribution`; no PlanDistribution content became available. Consequently the PlanDistribution 320/375 scrolling check is **UNRUN** because the component never rendered.\n\n- **Admin token form keyboard/mobile — PASS.** At 320px, keyboard navigation reached the token field and enabled submit button and scrolled between the form and page content. At 375px, the actual form remained readable and keyboard Tab advanced from submit to Return-to-home. No token was submitted from the mobile-only context.\n\nOnly the isolated fixture was used; no source files were changed, no workflow was restarted, and no real provider, message, or payment action occurred. I left the three synthetic subscription rows and added fixture schema columns in place for parent cleanup. Screenshots: MeaningMap saved/reopened (`f6040g`, `u3w5bq`), WeeklyReflection receipt and reopened record (`gk2cmi`, `9y7sel`), billing 503 state (`yckvwg`), and admin token form at 320/375 (`cczcvy`, `0gj21n`).",
+  "verdict": "failure"
+}

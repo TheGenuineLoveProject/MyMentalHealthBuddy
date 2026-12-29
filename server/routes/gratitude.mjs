@@ -3,8 +3,11 @@ import { db } from "../db/client.mjs";
 import { gratitudeEntries, moods, journals } from "../../shared/schema.mjs";
 import { eq, desc, gte, and } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { insertOwnedRetry } from "../db/ownedRetry.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
 
 const router = express.Router();
+router.use(requireAuth, (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 
 router.get("/", async (req, res) => {
   if (!req.dbUserId) {
@@ -60,24 +63,23 @@ router.post("/", async (req, res) => {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
-  const { prompt, response } = req.body;
+  const { id, prompt, response } = req.body;
 
-  if (!prompt || !response) {
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 10000 ||
+      typeof response !== "string" || !response.trim() || response.length > 100000) {
     return res.status(400).json({ error: "Prompt and response are required" });
   }
 
   try {
-    const [entry] = await db
-      .insert(gratitudeEntries)
-      .values({
+    const entry = await insertOwnedRetry(db, gratitudeEntries, id, {
         userId: req.dbUserId,
         prompt,
-        response: response.trim(),
-      })
-      .returning();
+        response,
+      });
 
     res.status(201).json(entry);
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
     logger.error("Error saving gratitude entry:", { error: error?.message || error });
     res.status(500).json({ error: "Failed to save entry" });
   }

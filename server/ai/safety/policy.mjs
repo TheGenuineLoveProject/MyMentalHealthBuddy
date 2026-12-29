@@ -2,7 +2,10 @@ export const AI_POLICY = {
   maxUserChars: 4000,
   maxHistoryMessages: 10,
 
-  // “Crisis” keywords (yours + safe variants)
+  // Conservative fallback only when classification is unavailable or inconclusive.
+  mildRisk: /\b(?:die|death|end[\s-]+it|hopeless(?:ness)?|kill)\b/i,
+
+  // Retained for Buddy signal labels; detectCrisis owns the actual rules.
   crisisKeywords: [
     "kill myself", "end my life", "suicide", "suicidal", "want to die",
     "don't want to live", "dont want to live", "hurt myself", "self-harm",

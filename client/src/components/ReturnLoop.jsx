@@ -2,20 +2,20 @@
  * ReturnLoop — V16 cross-session welcome-back banner.
  *
  * Behavior:
- *   1. On every mount, increment localStorage["mmhb_visit_count"] (once per
- *      browser session — guarded by sessionStorage flag so SPA navs don't
- *      inflate the count).
+ *   1. After authenticated account history is ready, increment its visit count
+ *      once per owner/browser session. Mark the session only after the account
+ *      acknowledges the write; guest and loading states do not write.
  *   2. If the resulting count >= 2 AND the user hasn't dismissed this session,
  *      reveal the banner after an 800ms delay (gives the page a beat to settle).
  *   3. Pick one of 5 rotating messages at random; each message ships its own
  *      tone-matched accent color (sage, gold, lavender, mint, rose) drawn from
  *      the canonical brand palette.
- *   4. Dismiss writes sessionStorage["mmhb:returnloop_dismissed"]=true.
+ *   4. Dismiss stores an owner-scoped flag for the current browser tab.
  *   5. Hidden on /crisis (we never visually compete with safety routing).
  *
  * Coexistence with v5.5 WelcomeBackBanner:
- *   ReturnLoop fires across browser sessions (visit count persists in
- *   localStorage). WelcomeBackBanner fires within a single tab session.
+ *   ReturnLoop fires across browser sessions (visit count persists in the
+ *   authenticated account). WelcomeBackBanner fires within a single tab session.
  *   When ReturnLoop is showing, WelcomeBackBanner self-suppresses (see
  *   `mmhb_visit_count` guard inside WelcomeBackBanner.jsx) so the user
  *   only ever sees one banner at a time.
@@ -26,6 +26,7 @@
  *   - prefers-reduced-motion: slide-down replaced with instant appearance
  */
 import { useEffect, useState } from "react";
+import { useOptionalPrivateHistoryClient } from "@/context/PrivateHistoryContext";
 import { Link, useLocation } from "wouter";
 import { Heart, X, ArrowRight } from "lucide-react";
 // P6 Path B (v5.8.80): first production consumer of the Phase 16 Reflective
@@ -38,7 +39,7 @@ import { readMemory, writeMemory } from "@/lumi-memory";
 const VISIT_COUNT_KEY = "mmhb_visit_count";
 const COUNTED_THIS_SESSION_KEY = "mmhb:visit_counted_this_session";
 const DISMISS_KEY = "mmhb:returnloop_dismissed";
-const AUTH_TOKEN_KEY = "mmhb_token";
+const VISIT_KIND = `account:${VISIT_COUNT_KEY}`;
 
 const MESSAGES = [
   // v5.6 base rotation (5 messages)
@@ -96,20 +97,16 @@ function writeSession(key, val) {
   if (typeof window === "undefined") return;
   try { window.sessionStorage.setItem(key, val); } catch { /* noop */ }
 }
-function readLocal(key) {
-  if (typeof window === "undefined") return null;
-  try { return window.localStorage.getItem(key); } catch { return null; }
-}
-function writeLocal(key, val) {
-  if (typeof window === "undefined") return;
-  try { window.localStorage.setItem(key, val); } catch { /* noop */ }
-}
-function isAuthed() {
-  return Boolean(readLocal(AUTH_TOKEN_KEY));
+function visitCount(client) {
+  const value = Number(client.peek(VISIT_KIND) ?? 0);
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
 
 export default function ReturnLoop() {
-  const [visible, setVisible] = useState(false);
+  const client = useOptionalPrivateHistoryClient();
+  const ready = Boolean(client?.ready);
+  const [visibleClient, setVisibleClient] = useState(null);
+  const visible = Boolean(client && visibleClient === client);
   const [location] = useLocation();
 
   // P6 Path B (v5.8.80): message starts random; if Phase 16 memory yields a
@@ -121,56 +118,83 @@ export default function ReturnLoop() {
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (readSession(DISMISS_KEY) === "true") return;
+    let active = true;
+    let timer = null;
+    setVisibleClient(null);
+    if (typeof window === "undefined" || !client || !ready) return;
 
-    // Increment visit count exactly once per browser session.
-    if (readSession(COUNTED_THIS_SESSION_KEY) !== "true") {
-      const prev = parseInt(readLocal(VISIT_COUNT_KEY) || "0", 10) || 0;
-      writeLocal(VISIT_COUNT_KEY, String(prev + 1));
-      writeSession(COUNTED_THIS_SESSION_KEY, "true");
-    }
+    const countedKey = `${COUNTED_THIS_SESSION_KEY}:${client.owner}`;
+    const dismissKey = `${DISMISS_KEY}:${client.owner}`;
+    if (readSession(dismissKey) === "true") return;
 
-    const count = parseInt(readLocal(VISIT_COUNT_KEY) || "0", 10) || 0;
-    if (count < 2) return;
-
-    // P6 Path B (v5.8.80): tier-aware welcome via Phase 16 lumi-memory.
-    // Order matters — read PRIOR `lastSessionAt` first so days-since-last
-    // reflects the previous visit, THEN write fresh timestamp. writeMemory
-    // is silently rejected without consent (no throw, audit-logged) — that
-    // path is intentional; consent gate is owned by MemorySettingsPanel.
-    try {
-      const memory = readMemory();
-      const lastIso = memory.lastSessionAt;
-      if (lastIso) {
-        const last = Date.parse(lastIso);
-        if (!Number.isNaN(last)) {
-          const days = Math.floor((Date.now() - last) / DAY_MS);
-          if (days >= 0) setMessage(pickByDays(days));
+    async function prepareWelcome() {
+      try {
+        client.assertActive();
+        let count = visitCount(client);
+        if (readSession(countedKey) !== "true") {
+          const next = Math.min(count + 1, Number.MAX_SAFE_INTEGER);
+          // The captured client fences this write to its verified owner and
+          // generation. Exact pending retries retain their original operation.
+          await client.write(VISIT_KIND, next);
+          if (!active) return;
+          client.assertActive();
+          writeSession(countedKey, "true");
+          count = next;
         }
+        if (!active || count < 2) return;
+        client.assertActive();
+
+        // Read prior memory before writing the timestamp. The existing consent
+        // gate still owns this optional personalization; failed reads use a
+        // random message and never block the page.
+        let nextMessage = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+        try {
+          const memory = readMemory();
+          if (memory.lastSessionAt) {
+            const last = Date.parse(memory.lastSessionAt);
+            if (!Number.isNaN(last)) {
+              const days = Math.floor((Date.now() - last) / DAY_MS);
+              if (days >= 0) nextMessage = pickByDays(days);
+            }
+          }
+          writeMemory("lastSessionAt", new Date().toISOString());
+        } catch {
+          /* Optional memory unavailable: keep the random message. */
+        }
+        if (!active) return;
+        client.assertActive();
+        setMessage(nextMessage);
+        timer = window.setTimeout(() => {
+          if (!active) return;
+          try { client.assertActive(); setVisibleClient(client); } catch { /* Session ended. */ }
+        }, 800);
+      } catch {
+        // This is optional background work, not a user save action. The history
+        // client retains any unconfirmed owner-bound operation; no blocking
+        // alert or sign-in demand should interrupt authentication or navigation.
       }
-      writeMemory("lastSessionAt", new Date().toISOString());
-    } catch {
-      /* lumi-memory unavailable — keep random fallback (v5.6 behavior) */
     }
 
-    const t = window.setTimeout(() => setVisible(true), 800);
-    return () => window.clearTimeout(t);
-  }, []);
+    void prepareWelcome();
+    return () => {
+      active = false;
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [client, ready]);
 
   const onCrisis = location === "/crisis" || location.startsWith("/crisis/");
   // Phase D13: suppress on the homepage so TglpNavbar is the only top-of-page
   // navigation surface there — this sticky banner otherwise stacks beneath the
   // navbar and reads as a second nav bar. Still shows on every other route.
   const onHome = location === "/";
-  if (!visible || onCrisis || onHome) return null;
+  if (!ready || !visible || onCrisis || onHome) return null;
 
-  const ctaHref = isAuthed() ? "/chat" : "/login";
+  const ctaHref = client?.owner && ready ? "/chat" : "/login";
   const accent = ACCENT_TOKENS[message.accent];
 
   const handleDismiss = () => {
-    writeSession(DISMISS_KEY, "true");
-    setVisible(false);
+    if (client?.owner) writeSession(`${DISMISS_KEY}:${client.owner}`, "true");
+    setVisibleClient(null);
   };
 
   return (

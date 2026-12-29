@@ -40,6 +40,16 @@
   }
 }
 
+/* Patch 5: the global [class*=lumi i] avatar rule gave this fixed, full-screen,
+   decorative layer a card shadow (0 18px 40px + 1px white inset line). The layer
+   paints over page content, so the line showed as a faint band across cards in
+   scrolled/stitched views. It is decoration only: no shadow, border or fill. */
+div.lumi-ambient-scene[data-testid="lumi-ambient-scene"] {
+  box-shadow: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
 /* ===== Phase 74: Lumi Presence Pastel Scene Polish ===== */
 .lumi-presence-layer,
 .lumi-presence-shell,

@@ -1,0 +1,19 @@
+{
+  "schema": "MMHB_REFRESH_HELPER_DEFAULT_V1",
+  "status": "PASS",
+  "supplied_executor": false,
+  "returned_hash_verified": true,
+  "expiry_verified": true,
+  "native_storage_verified": true,
+  "cleanup_verified": true,
+  "source": {
+    "server/routes/auth.mjs": {
+      "size_bytes": 20448,
+      "sha256": "f8d41f7aafa21cdaa6251e4f3fe8ce0375dce35bb1115f91c67250e1636ca018"
+    },
+    "server/services/refreshTokens.service.mjs": {
+      "size_bytes": 4248,
+      "sha256": "ba2848e88c44c801bdd9aa0ca0b3224e397883db5ee6a2b92ba5b46f835c5eae"
+    }
+  }
+}

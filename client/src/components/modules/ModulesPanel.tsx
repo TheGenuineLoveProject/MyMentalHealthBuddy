@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useToolDraftState } from "@/hooks/useToolDraftState";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { MI } from "../../content/modules/mi";
 import { NLP } from "../../content/modules/nlp";
 import { TWELVE_PRACTICES } from "../../content/modules/twelvePractices";
@@ -16,24 +18,6 @@ async function copyToClipboard(text: string) {
     return false;
   }
 }
-
-function useLocalStorage<T>(key: string, initial: T): [T, (v: T) => void] {
-  const [value, setValue] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : initial;
-    } catch {
-      return initial;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
-  }, [key, value]);
-  return [value, setValue];
-}
-
 const OARS_PROMPTS = [
   { type: "Open", prompt: "What matters most to you about this?" },
   { type: "Affirm", prompt: "What strength have you already shown?" },
@@ -46,7 +30,7 @@ export function ModulesPanel({ routeKey }: { routeKey: string }) {
   const modules = meta.modules || [];
 
   const storageKey = `glp:modules:${routeKey}`;
-  const [data, setData] = useLocalStorage(storageKey, {
+  const [data, setData] = useToolDraftState(`ModulesPanel/${routeKey}`, {
     importance: 6,
     confidence: 5,
     tinyStep: "",
@@ -75,6 +59,7 @@ export function ModulesPanel({ routeKey }: { routeKey: string }) {
       className="mt-8 rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(0,0,0,0.18)] p-5"
       data-testid="section-modules-panel"
     >
+      <ToolDraftStatus scope="ModulesPanel" />
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold">Support Modules</h2>
@@ -199,8 +184,8 @@ export function ModulesPanel({ routeKey }: { routeKey: string }) {
       {/* NLP */}
       {modules.includes("nlp") && (
         <div className="mt-5 rounded-xl border border-[rgba(255,255,255,0.08)] p-4">
-          <h3 className="font-semibold">NLP Reframe Prompts (safe self-talk)</h3>
-          <p className="text-sm opacity-80 mt-1">Language templates for reframing — no manipulation, no is designed to support.</p>
+          <h3 className="font-semibold">Optional Reframing Prompts</h3>
+          <p className="text-sm opacity-80 mt-1">Reflection prompts, not a validated treatment. Skip any prompt that feels uncomfortable.</p>
 
           <div className="mt-3 grid gap-3">
             <div className="text-sm opacity-90">• {NLP.labels[0]}</div>

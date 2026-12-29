@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { Leaf, Save, RefreshCw, Check, Clock, Sun, Moon, Coffee } from 'lucide-react';
 import SEO from "../../components/SEO";
@@ -23,6 +26,7 @@ const CALM_TOOLS = [
 ];
 
 export default function CalmPlan() {
+  const useState = usePrivateFormState("CalmPlan", ["selections","notes",null]);
   const [selections, setSelections] = useState({
     morning: [],
     midday: [],
@@ -41,9 +45,9 @@ export default function CalmPlan() {
     setSaved(false);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const plan = { selections, notes, savedAt: new Date().toISOString() };
-    try { if (typeof window !== "undefined") localStorage.setItem("glp_calm_plan", JSON.stringify(plan)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("glp_calm_plan", JSON.stringify(plan));
     setSaved(true);
   };
 
@@ -58,7 +62,7 @@ export default function CalmPlan() {
     return sum + (tool ? parseInt(tool.duration) : 0);
   }, 0);
 
-  return (
+  return (<> <ToolDraftStatus scope="CalmPlan" /> {(
     <div className="min-h-screen bg-background">
       <SEO 
         title="My Calm Plan — The Genuine Love Project"
@@ -155,7 +159,7 @@ export default function CalmPlan() {
               <RefreshCw className="w-4 h-4 mr-2" />
               Reset
             </Button>
-            <Button onClick={handleSave} data-testid="button-save">
+            <Button onClick={accountAction(handleSave)} data-testid="button-save">
               <Save className="w-4 h-4 mr-2" />
               Save Plan
             </Button>
@@ -165,5 +169,5 @@ export default function CalmPlan() {
 
       <SafetyFooter />
     </div>
-  );
+  )} </>);
 }

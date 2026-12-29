@@ -1,5 +1,7 @@
-import { getJsonPreference, setPreference } from "../../lib/preferences/safePreferences";
-import { useState, useEffect } from "react";
+import { getJsonPreference } from "../../lib/preferences/safePreferences";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { useMutation } from "@tanstack/react-query";
 import { Shield, Heart, Volume2, Eye, Sparkles, Save, Check, AlertTriangle, Loader2 } from "lucide-react";
 import SEO from "../../components/SEO";
@@ -52,6 +54,7 @@ const SAFETY_SETTINGS = [
 const STORAGE_KEY = "glp_safety_prefs";
 
 export default function SafetyPreferences() {
+  const useState = usePrivateFormState("SafetyPreferences", ["settings",null,null]);
   const { toast } = useToast();
   const [settings, setSettings] = useState({
     soft_language: false,
@@ -75,11 +78,11 @@ export default function SafetyPreferences() {
           }
         } else {
           const cached = getJsonPreference(STORAGE_KEY, {});
-          if (cached) setSettings(prev => ({ ...prev, ...JSON.parse(cached) }));
+          if (cached) setSettings(prev => ({ ...prev, ...cached }));
         }
       } catch {
         const cached = getJsonPreference(STORAGE_KEY, {});
-        if (cached) setSettings(prev => ({ ...prev, ...JSON.parse(cached) }));
+        if (cached) setSettings(prev => ({ ...prev, ...cached }));
       } finally {
         setLoading(false);
       }
@@ -99,9 +102,8 @@ export default function SafetyPreferences() {
       toast({ title: "Safety preferences saved", description: "Your comfort settings are updated." });
     },
     onError: () => {
-      try { setPreference(STORAGE_KEY, settings); } catch (err) { console.warn("[storage-safe-write]", err); }
-      setSaved(true);
-      toast({ title: "Saved locally", description: "Settings saved to this device." });
+      setSaved(false);
+      toast({ title: "Settings update unconfirmed", description: "Keep your working fields and retry.", variant: "destructive" });
     }
   });
 
@@ -111,6 +113,7 @@ export default function SafetyPreferences() {
 
   return (
     <div className="min-h-screen bg-background">
+      <ToolDraftStatus scope="SafetyPreferences" />
       <SEO 
         title="Safety Preferences — The Genuine Love Project"
         description="Customize your experience for emotional safety and comfort."

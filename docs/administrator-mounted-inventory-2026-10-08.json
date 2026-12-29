@@ -1,0 +1,2713 @@
+{
+  "scope": "Literal mounts in server/app.mjs and literal route declarations; public/account diagnostics explicitly distinguished; central internal credential exceptions tested separately.",
+  "mounts": [
+    {
+      "prefix": "/api/crisis",
+      "file": "server/routes/crisis.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/disclaimer",
+      "file": "server/routes/disclaimer.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/webhooks",
+      "file": "server/routes/webhook.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/session-boundary",
+      "file": "server/routes/session-boundary.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/health",
+      "file": "server/routes/health.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/auth",
+      "file": "server/routes/auth.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/ai",
+      "file": "server/routes/ai.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/ai/healing",
+      "file": "server/routes/ai.healing.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/ai/business",
+      "file": "server/routes/ai.business.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/integrations",
+      "file": "server/routes/integrationHealth.mjs",
+      "middleware": [
+        "requireAuth",
+        "requireAdmin"
+      ]
+    },
+    {
+      "prefix": "/api/admin/billing",
+      "file": "server/routes/adminBilling.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/admin/publishing",
+      "file": "server/routes/admin-publishing.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/admin/social/enterprise",
+      "file": "server/routes/social-enterprise.mjs",
+      "middleware": [
+        "requireAuth",
+        "requireAdmin"
+      ]
+    },
+    {
+      "prefix": "/api/admin/security",
+      "file": "server/routes/admin-security.mjs",
+      "middleware": [
+        "requireAuth",
+        "requireAdmin"
+      ]
+    },
+    {
+      "prefix": "/api/admin/platform-evolution",
+      "file": "server/routes/platform-evolution.mjs",
+      "middleware": [
+        "requireAuth",
+        "requireAdmin"
+      ]
+    },
+    {
+      "prefix": "/api/admin/audit-logs",
+      "file": "server/routes/audit-logs.mjs",
+      "middleware": [
+        "requireAuth",
+        "requireAdmin"
+      ]
+    },
+    {
+      "prefix": "/api/pathways",
+      "file": "server/routes/pathways.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/admin",
+      "file": "server/routes/admin.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/telemetry",
+      "file": "server/routes/telemetry.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api",
+      "file": "server/routes/buddy.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/streaks",
+      "file": "server/routes/streaks.mjs",
+      "middleware": [
+        "streaksLimiter",
+        "optionalAuth"
+      ]
+    },
+    {
+      "prefix": "/api/billing",
+      "file": "server/routes/billing.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/user",
+      "file": "server/routes/user.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/gamification",
+      "file": "server/routes/gamification.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/analytics",
+      "file": "server/routes/analytics-events.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/blog",
+      "file": "server/routes/blog.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/reflection",
+      "file": "server/routes/reflection.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/community",
+      "file": "server/routes/community.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/progress",
+      "file": "server/routes/progress.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/biometrics",
+      "file": "server/routes/biometrics.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/protocols",
+      "file": "server/routes/protocols.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/states",
+      "file": "server/routes/states.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/badges",
+      "file": "server/routes/badges.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/invites",
+      "file": "server/routes/invites.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/leads",
+      "file": "server/routes/leads.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/contact",
+      "file": "server/routes/contact.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/mirror",
+      "file": "server/routes/mirror.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/onboarding",
+      "file": "server/routes/onboarding.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/content",
+      "file": "server/routes/content.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/mood",
+      "file": "server/routes/mood.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/moods",
+      "file": "server/routes/mood.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/wellness-tools",
+      "file": "server/routes/wellness-tools.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/journal",
+      "file": "server/routes/journal.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/account",
+      "file": "server/routes/account.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/gratitude",
+      "file": "server/routes/gratitude.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/discernment",
+      "file": "server/routes/discernment.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/favorites",
+      "file": "server/routes/favorites.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/narrative-drafts",
+      "file": "server/routes/narrative-drafts.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/canva-oauth",
+      "file": "server/routes/canva-oauth.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/products",
+      "file": "server/routes/products.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/perplexity",
+      "file": "server/routes/perplexity.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/insights",
+      "file": "server/routes/insights.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/email",
+      "file": "server/routes/email.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/peacescape",
+      "file": "server/routes/peacescape.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/metrics",
+      "file": "server/routes/metrics.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/feedback",
+      "file": "server/routes/feedback.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/feed",
+      "file": "server/routes/feed.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/wisdom",
+      "file": "server/routes/wisdom.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/social-posting",
+      "file": "server/routes/social-posting.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/newsletter",
+      "file": "server/routes/newsletter.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/meaning",
+      "file": "server/routes/meaning.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/healing-modalities",
+      "file": "server/routes/healing-modalities.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/wisdom-traditions",
+      "file": "server/routes/wisdom-traditions.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/wisdom-synthesis",
+      "file": "server/routes/wisdom-synthesis.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/values",
+      "file": "server/routes/values.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/wisdom-engine",
+      "file": "server/routes/wisdom-engine.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/healing-intelligence",
+      "file": "server/routes/healing-intelligence.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/cognitive-mastery",
+      "file": "server/routes/cognitive-mastery.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/uploads",
+      "file": "server/routes/object-storage.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/user-settings",
+      "file": "server/routes/user-settings.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/dashboard",
+      "file": "server/routes/dashboard.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/social",
+      "file": "server/routes/social.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/system",
+      "file": "server/routes/system.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/kernel",
+      "file": "server/routes/kernel.mjs",
+      "middleware": []
+    },
+    {
+      "prefix": "/api/growth",
+      "file": "server/routes/growth-journey.mjs",
+      "middleware": [
+        "optionalAuth"
+      ]
+    },
+    {
+      "prefix": "/api/journals",
+      "file": "server/routes/journals.mjs",
+      "middleware": []
+    }
+  ],
+  "routes": [
+    {
+      "file": "server/routes/account.mjs",
+      "method": "GET",
+      "localPath": "/export",
+      "path": "/api/account/export",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "sensitiveRateLimit"
+      ],
+      "line": 332
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/registry",
+      "path": "/api/admin/publishing/registry",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 62
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/registry",
+      "path": "/api/admin/publishing/registry",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 67
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "PATCH",
+      "localPath": "/registry/:id",
+      "path": "/api/admin/publishing/registry/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 103
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/calendar",
+      "path": "/api/admin/publishing/calendar",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 132
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/pillars",
+      "path": "/api/admin/publishing/pillars",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 137
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/drafts",
+      "path": "/api/admin/publishing/drafts",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 142
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/draft-packs",
+      "path": "/api/admin/publishing/draft-packs",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 147
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/draft-packs/:id",
+      "path": "/api/admin/publishing/draft-packs/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 159
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/featured",
+      "path": "/api/admin/publishing/featured",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 172
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/featured",
+      "path": "/api/admin/publishing/featured",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 177
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/mark-posted/:id",
+      "path": "/api/admin/publishing/mark-posted/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 196
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "path": "/api/admin/publishing/status",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 228
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "POST",
+      "localPath": "/status",
+      "path": "/api/admin/publishing/status",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 233
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/signals/summary",
+      "path": "/api/admin/publishing/signals/summary",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 252
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/recommendations",
+      "path": "/api/admin/publishing/recommendations",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 334
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/admin/publishing",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 402
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/rate-limits",
+      "path": "/api/admin/security/rate-limits",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 8
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/rate-limits/stats",
+      "path": "/api/admin/security/rate-limits/stats",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 26
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "DELETE",
+      "localPath": "/rate-limits/logs",
+      "path": "/api/admin/security/rate-limits/logs",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 35
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/csrf/stats",
+      "path": "/api/admin/security/csrf/stats",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 44
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/websocket/stats",
+      "path": "/api/admin/security/websocket/stats",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 61
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/overview",
+      "path": "/api/admin/security/overview",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 70
+    },
+    {
+      "file": "server/routes/admin-security.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/admin/security",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 99
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/drafts",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 113
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/drafts/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 126
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 145
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "PATCH",
+      "localPath": "/drafts/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 171
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "DELETE",
+      "localPath": "/drafts/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 192
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts/:id/approve",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 203
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 227
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/templates",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 242
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "DELETE",
+      "localPath": "/templates/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 262
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/templates/seed",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 357
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/templates/presets",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 377
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/calendar",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 386
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/calendar",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 401
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "DELETE",
+      "localPath": "/calendar/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 426
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/export",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 442
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/analytics",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 475
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/analytics/content-calendar",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 533
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminAiLimiter"
+      ],
+      "line": 571
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/repurpose",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminAiLimiter"
+      ],
+      "line": 638
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/compliance/check",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 680
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/compliance/rewrite",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminAiLimiter"
+      ],
+      "line": 747
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/image",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminImageLimiter"
+      ],
+      "line": 788
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/generate/batch",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminAiLimiter"
+      ],
+      "line": 846
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/enhance",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminAiLimiter"
+      ],
+      "line": 902
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/platforms/specs",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 945
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts/bulk/approve",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminBulkLimiter"
+      ],
+      "line": 953
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/drafts/bulk/delete",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminBulkLimiter"
+      ],
+      "line": 980
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "POST",
+      "localPath": "/publish/batch",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "adminBulkLimiter"
+      ],
+      "line": 1001
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "method": "GET",
+      "localPath": "/publish/platforms",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 1068
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/verify-token",
+      "path": "/api/admin/verify-token",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 45
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/verify-session",
+      "path": "/api/admin/verify-session",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 88
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "path": "/api/admin/stats",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuthCanonical",
+        "requireAdmin"
+      ],
+      "line": 108
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/admin/health",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 114
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep",
+      "path": "/api/admin/health-deep",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 185
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/run",
+      "path": "/api/admin/health-deep/run",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 269
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/self-heal",
+      "path": "/api/admin/health-deep/self-heal",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 348
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/ai-analyze",
+      "path": "/api/admin/health-deep/ai-analyze",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 433
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/scheduler/resume",
+      "path": "/api/admin/health-deep/scheduler/resume",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 505
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "POST",
+      "localPath": "/health-deep/scheduler/pause",
+      "path": "/api/admin/health-deep/scheduler/pause",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 511
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep/metrics",
+      "path": "/api/admin/health-deep/metrics",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 697
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep/alerts",
+      "path": "/api/admin/health-deep/alerts",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 893
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/health-deep/export",
+      "path": "/api/admin/health-deep/export",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 908
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/diagnostics",
+      "path": "/api/admin/diagnostics",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 982
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/admin",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 1049
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "method": "GET",
+      "localPath": "/dashboard",
+      "path": "/api/admin/dashboard",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuthCanonical",
+        "requireAdmin"
+      ],
+      "line": 1056
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/overview",
+      "path": "/api/admin/billing/overview",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 19
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/subscriptions",
+      "path": "/api/admin/billing/subscriptions",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 70
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/plan-distribution",
+      "path": "/api/admin/billing/plan-distribution",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 112
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/admin/billing",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 130
+    },
+    {
+      "file": "server/routes/adminBrowserHealth.mjs",
+      "method": "GET",
+      "localPath": "/browser-health",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 37
+    },
+    {
+      "file": "server/routes/adminDashboardStats.mjs",
+      "method": "GET",
+      "localPath": "/dashboard-stats",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 37
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts",
+      "path": "/api/ai/business/admin/prompts",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "authGuard",
+        "requireAdmin"
+      ],
+      "line": 52
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts/:id",
+      "path": "/api/ai/business/admin/prompts/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "authGuard",
+        "requireAdmin"
+      ],
+      "line": 56
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "PUT",
+      "localPath": "/admin/prompts/:id",
+      "path": "/api/ai/business/admin/prompts/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "authGuard",
+        "requireAdmin"
+      ],
+      "line": 71
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "method": "GET",
+      "localPath": "/admin/audit",
+      "path": "/api/ai/business/admin/audit",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "authGuard",
+        "requireAdmin"
+      ],
+      "line": 102
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts",
+      "path": "/api/ai/healing/admin/prompts",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 53
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/admin/prompts/:id",
+      "path": "/api/ai/healing/admin/prompts/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 57
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "PUT",
+      "localPath": "/admin/prompts/:id",
+      "path": "/api/ai/healing/admin/prompts/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 72
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "method": "GET",
+      "localPath": "/admin/audit",
+      "path": "/api/ai/healing/admin/audit",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 103
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "method": "GET",
+      "localPath": "/insights",
+      "path": "/api/ai/insights",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 281
+    },
+    {
+      "file": "server/routes/analytics-events.mjs",
+      "method": "GET",
+      "localPath": "/admin/summary",
+      "path": "/api/analytics/admin/summary",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 44
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "method": "GET",
+      "localPath": "/admin/summary",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 121
+    },
+    {
+      "file": "server/routes/api.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 5
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/admin/audit-logs",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 16
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/actions",
+      "path": "/api/admin/audit-logs/actions",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 86
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/export",
+      "path": "/api/admin/audit-logs/export",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 106
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "path": "/api/admin/audit-logs/stats",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 161
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "method": "POST",
+      "localPath": "/healthkit/webhook",
+      "path": "/api/biometrics/healthkit/webhook",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 265
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/admin",
+      "path": "/api/blog/admin",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 99
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "GET",
+      "localPath": "/admin/stats",
+      "path": "/api/blog/admin/stats",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 114
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/test-send",
+      "path": "/api/blog/admin/test-send",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 167
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/create",
+      "path": "/api/blog/admin/create",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 543
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "PUT",
+      "localPath": "/admin/:id",
+      "path": "/api/blog/admin/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 587
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/:id/submit",
+      "path": "/api/blog/admin/:id/submit",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 618
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/:id/approve",
+      "path": "/api/blog/admin/:id/approve",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 642
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "method": "POST",
+      "localPath": "/admin/:id/publish",
+      "path": "/api/blog/admin/:id/publish",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 666
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/canva-oauth/health",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 65
+    },
+    {
+      "file": "server/routes/cognitive-enhancement.mjs",
+      "method": "GET",
+      "localPath": "/brain-health",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 346
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "method": "GET",
+      "localPath": "/completion-stats",
+      "path": "/api/community/completion-stats",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth"
+      ],
+      "line": 167
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 64
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/content/health",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 91
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "POST",
+      "localPath": "/items",
+      "path": "/api/content/items",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "requireValidContentModel"
+      ],
+      "line": 115
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "PATCH",
+      "localPath": "/items/:id",
+      "path": "/api/content/items/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin",
+        "requireValidContentPatch"
+      ],
+      "line": 139
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "method": "POST",
+      "localPath": "/seed-demo",
+      "path": "/api/content/seed-demo",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 194
+    },
+    {
+      "file": "server/routes/deploymentReadiness.mjs",
+      "method": "GET",
+      "localPath": "/check",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdminToken"
+      ],
+      "line": 17
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/email/health",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 18
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "POST",
+      "localPath": "/welcome",
+      "path": "/api/email/welcome",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 37
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "POST",
+      "localPath": "/challenge-reminder",
+      "path": "/api/email/challenge-reminder",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 58
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "method": "POST",
+      "localPath": "/milestone",
+      "path": "/api/email/milestone",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 79
+    },
+    {
+      "file": "server/routes/feedback.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/feedback",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 54
+    },
+    {
+      "file": "server/routes/healing-tools.mjs",
+      "method": "GET",
+      "localPath": "/repair-guide",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 171
+    },
+    {
+      "file": "server/routes/healing.mjs",
+      "method": "GET",
+      "localPath": "/repair-guide",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 17
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/metrics",
+      "path": "/api/health/metrics",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 193
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "POST",
+      "localPath": "/repair",
+      "path": "/api/health/repair",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdminForRepair"
+      ],
+      "line": 251
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/git-status",
+      "path": "/api/health/git-status",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdminForRepair"
+      ],
+      "line": 729
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "method": "GET",
+      "localPath": "/platform-integrity",
+      "path": "/api/health/platform-integrity",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdminForRepair"
+      ],
+      "line": 754
+    },
+    {
+      "file": "server/routes/integrationHealth.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/integrations",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 33
+    },
+    {
+      "file": "server/routes/integrationHealth.mjs",
+      "method": "GET",
+      "localPath": "/database",
+      "path": "/api/integrations/database",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 66
+    },
+    {
+      "file": "server/routes/integrationHealth.mjs",
+      "method": "GET",
+      "localPath": "/openai",
+      "path": "/api/integrations/openai",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 76
+    },
+    {
+      "file": "server/routes/integrationHealth.mjs",
+      "method": "GET",
+      "localPath": "/stripe",
+      "path": "/api/integrations/stripe",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 86
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/kernel/health",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 16
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "POST",
+      "localPath": "/validate",
+      "path": "/api/kernel/validate",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 21
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "method": "GET",
+      "localPath": "/schema",
+      "path": "/api/kernel/schema",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 27
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "method": "GET",
+      "localPath": "/export",
+      "path": "/api/leads/export",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "isAdmin"
+      ],
+      "line": 96
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/leads",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "isAdmin"
+      ],
+      "line": 123
+    },
+    {
+      "file": "server/routes/mood.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "path": "/api/mood/stats",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 103
+    },
+    {
+      "file": "server/routes/mood.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "path": "/api/moods/stats",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 103
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/narrative-drafts",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 28
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "method": "PATCH",
+      "localPath": "/:postId",
+      "path": "/api/narrative-drafts/:postId",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 52
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 43
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/perplexity/health",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 145
+    },
+    {
+      "file": "server/routes/platform-evolution.mjs",
+      "method": "GET",
+      "localPath": "/status",
+      "path": "/api/admin/platform-evolution/status",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [],
+      "line": 17
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/products",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 20
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "path": "/api/products",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 127
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "PATCH",
+      "localPath": "/:id",
+      "path": "/api/products/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 181
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "DELETE",
+      "localPath": "/:id",
+      "path": "/api/products/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 233
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "method": "GET",
+      "localPath": "/:id/purchases",
+      "path": "/api/products/:id/purchases",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 293
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "path": "/api/progress/stats",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth"
+      ],
+      "line": 16
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 21
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "GET",
+      "localPath": "/list",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 25
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "POST",
+      "localPath": "/create",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 35
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "method": "DELETE",
+      "localPath": "/remove/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 58
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/healthy-patterns",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 157
+    },
+    {
+      "file": "server/routes/relationship-dynamics.mjs",
+      "method": "GET",
+      "localPath": "/repair-strategies",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 212
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/posts",
+      "path": "/api/admin/social/enterprise/posts",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 55
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/post/:id",
+      "path": "/api/admin/social/enterprise/post/:id",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 93
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post",
+      "path": "/api/admin/social/enterprise/post",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 105
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "PUT",
+      "localPath": "/post/:id",
+      "path": "/api/admin/social/enterprise/post/:id",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 154
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/submit",
+      "path": "/api/admin/social/enterprise/post/:id/submit",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 203
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/approve",
+      "path": "/api/admin/social/enterprise/post/:id/approve",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 230
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/mark-posted",
+      "path": "/api/admin/social/enterprise/post/:id/mark-posted",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 294
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/signals",
+      "path": "/api/admin/social/enterprise/signals",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 334
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/audit",
+      "path": "/api/admin/social/enterprise/audit",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 406
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/themes",
+      "path": "/api/admin/social/enterprise/themes",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 425
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/platforms",
+      "path": "/api/admin/social/enterprise/platforms",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 429
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/campaigns",
+      "path": "/api/admin/social/enterprise/campaigns",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 433
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/campaigns",
+      "path": "/api/admin/social/enterprise/campaigns",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 450
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "PUT",
+      "localPath": "/campaigns/:id",
+      "path": "/api/admin/social/enterprise/campaigns/:id",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 473
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/post/:id/schedule",
+      "path": "/api/admin/social/enterprise/post/:id/schedule",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 495
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/build-utm",
+      "path": "/api/admin/social/enterprise/build-utm",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 523
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/weekly-queue",
+      "path": "/api/admin/social/enterprise/weekly-queue",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 544
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "POST",
+      "localPath": "/generate-from-blog",
+      "path": "/api/admin/social/enterprise/generate-from-blog",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 565
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/click-stats",
+      "path": "/api/admin/social/enterprise/click-stats",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 623
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": "/api/admin/social/enterprise",
+      "classification": "administrator",
+      "mountMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 650
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/platforms",
+      "path": "/api/social-posting/platforms",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 64
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/platforms/:platformId/status",
+      "path": "/api/social-posting/platforms/:platformId/status",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 80
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/post",
+      "path": "/api/social-posting/post",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 103
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/schedule",
+      "path": "/api/social-posting/schedule",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 146
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "GET",
+      "localPath": "/scheduled",
+      "path": "/api/social-posting/scheduled",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 180
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "DELETE",
+      "localPath": "/scheduled/:id",
+      "path": "/api/social-posting/scheduled/:id",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 199
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/process-scheduled",
+      "path": "/api/social-posting/process-scheduled",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 218
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "method": "POST",
+      "localPath": "/drafts/:id/publish",
+      "path": "/api/social-posting/drafts/:id/publish",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 278
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 15
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "GET",
+      "localPath": "/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 39
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "POST",
+      "localPath": "/",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 59
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "PATCH",
+      "localPath": "/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 94
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "DELETE",
+      "localPath": "/:id",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 126
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "method": "POST",
+      "localPath": "/:id/publish",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 146
+    },
+    {
+      "file": "server/routes/soft-launch-metrics.mjs",
+      "method": "GET",
+      "localPath": "/",
+      "path": null,
+      "classification": "unmounted",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAdmin"
+      ],
+      "line": 46
+    },
+    {
+      "file": "server/routes/system.mjs",
+      "method": "GET",
+      "localPath": "/history",
+      "path": "/api/system/history",
+      "classification": "administrator",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "requireAuth",
+        "requireAdmin"
+      ],
+      "line": 56
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "method": "GET",
+      "localPath": "/stats",
+      "path": "/api/user/stats",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [
+        "isAuthenticated"
+      ],
+      "line": 97
+    },
+    {
+      "file": "server/routes/webhook.mjs",
+      "method": "GET",
+      "localPath": "/health",
+      "path": "/api/webhooks/health",
+      "classification": "public-or-account-diagnostic",
+      "mountMiddleware": [],
+      "routeMiddleware": [],
+      "line": 58
+    }
+  ]
+}

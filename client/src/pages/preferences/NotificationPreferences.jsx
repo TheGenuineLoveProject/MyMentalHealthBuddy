@@ -1,5 +1,7 @@
-import { getJsonPreference, setPreference } from "../../lib/preferences/safePreferences";
-import { useState, useEffect } from "react";
+import { getJsonPreference } from "../../lib/preferences/safePreferences";
+import { useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { useMutation } from "@tanstack/react-query";
 import { Bell, Mail, Smartphone, Clock, Save, Check, Loader2 } from 'lucide-react';
 import SEO from "../../components/SEO";
@@ -45,6 +47,7 @@ const NOTIFICATION_SETTINGS = [
 ];
 
 export default function NotificationPreferences() {
+  const useState = usePrivateFormState("NotificationPreferences", ["settings",null,null]);
   const { toast } = useToast();
   const [settings, setSettings] = useState({
     email_enabled: true,
@@ -72,7 +75,7 @@ export default function NotificationPreferences() {
         }
       } catch {
         const cached = getJsonPreference("glp_notification_prefs", {});
-        if (cached) setSettings(JSON.parse(cached));
+        if (cached) setSettings(cached);
       } finally {
         setLoading(false);
       }
@@ -92,9 +95,8 @@ export default function NotificationPreferences() {
       toast({ title: "Preferences saved", description: "Your notification settings are updated." });
     },
     onError: () => {
-      try { setPreference("glp_notification_prefs", settings); } catch (err) { console.warn("[storage-safe-write]", err); }
-      setSaved(true);
-      toast({ title: "Saved locally", description: "Your preferences are saved on this device." });
+      setSaved(false);
+      toast({ title: "Settings update unconfirmed", description: "Keep your working fields and retry.", variant: "destructive" });
     }
   });
 
@@ -104,6 +106,7 @@ export default function NotificationPreferences() {
 
   return (
     <div className="min-h-screen bg-background">
+      <ToolDraftStatus scope="NotificationPreferences" />
       <SEO 
         title="Notification Preferences — The Genuine Love Project"
         description="Customize how and when you receive notifications."

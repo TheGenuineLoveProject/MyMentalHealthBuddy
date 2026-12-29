@@ -19,13 +19,14 @@ import {
  * recovery-code state.
  *
  * No access or refresh credential may be issued inside this function.
- * Session issuance belongs to the caller and is permitted only after
- * this transaction has committed successfully.
+ * Session creation may join an explicitly supplied transaction. Credentials
+ * must only be exposed after the caller's transaction commits.
  */
 export async function consumeMfaRecoveryLogin({
   userId,
   jti,
   code,
+  executor,
 }) {
   if (
     !userId ||
@@ -36,7 +37,7 @@ export async function consumeMfaRecoveryLogin({
     return null;
   }
 
-  return db.transaction(async (tx) => {
+  const work = async (tx) => {
     /*
      * Lock the authoritative MFA user row first.
      *
@@ -156,5 +157,6 @@ export async function consumeMfaRecoveryLogin({
       challengeJtiHash:
         consumedChallenge.jtiHash,
     };
-  });
+  };
+  return executor ? work(executor) : db.transaction(work);
 }

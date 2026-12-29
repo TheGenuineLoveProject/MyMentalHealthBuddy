@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useState } from "react";
+import { usePrivateHistory } from "../hooks/usePrivateHistory";
 import { Heart, RefreshCw, Share2, Bookmark, Sun, Star, Sparkles } from "lucide-react";
 
 const AFFIRMATIONS = [
@@ -69,30 +71,13 @@ const CATEGORY_ICONS = {
 };
 
 export default function DailyAffirmations({ compact = false }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [saved, setSaved] = useState([]);
+  const useState = usePrivateFormState("DailyAffirmations", ["currentIndex",null,null]);
+  const [currentIndex, setCurrentIndex] = useState(() => Math.floor(Date.now() / 86400000) % AFFIRMATIONS.length);
+  const account = usePrivateHistory("affirmations:daily:favorites", []);
+  const saved = account.value;
+  const [error, setError] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
 
-  useEffect(() => {
-    const savedAffirmations = localStorage.getItem("savedAffirmations");
-    if (savedAffirmations) {
-      setSaved(JSON.parse(savedAffirmations));
-    }
-
-    const today = new Date().toDateString();
-    const lastDate = localStorage.getItem("affirmationDate");
-    if (lastDate !== today) {
-      const randomIndex = Math.floor(Math.random() * AFFIRMATIONS.length);
-      setCurrentIndex(randomIndex);
-      try { localStorage.setItem("affirmationDate", today); } catch (err) { console.warn("[storage-safe-write]", err); }
-      localStorage.setItem("dailyAffirmationIndex", randomIndex.toString());
-    } else {
-      const savedIndex = localStorage.getItem("dailyAffirmationIndex");
-      if (savedIndex) {
-        setCurrentIndex(parseInt(savedIndex, 10));
-      }
-    }
-  }, []);
 
   const affirmation = AFFIRMATIONS[currentIndex];
   const CategoryIcon = CATEGORY_ICONS[affirmation.category] || Heart;
@@ -110,7 +95,7 @@ export default function DailyAffirmations({ compact = false }) {
     }, 300);
   };
 
-  const toggleSave = () => {
+  const toggleSave = async () => {
     const affirmationText = affirmation.text;
     let newSaved;
     if (saved.includes(affirmationText)) {
@@ -118,8 +103,8 @@ export default function DailyAffirmations({ compact = false }) {
     } else {
       newSaved = [...saved, affirmationText];
     }
-    setSaved(newSaved);
-    try { localStorage.setItem("savedAffirmations", JSON.stringify(newSaved)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await account.save(newSaved); setError(""); }
+    catch (err) { setError(err.message); }
   };
 
   const shareAffirmation = async () => {
@@ -148,6 +133,7 @@ export default function DailyAffirmations({ compact = false }) {
         <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${gradientColor} opacity-10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2`} />
         
         <div className="flex items-start gap-4 relative z-10">
+          {error && <p role="alert">{error}</p>}
           <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradientColor} flex items-center justify-center shadow-lg flex-shrink-0`}>
             <CategoryIcon className="w-6 h-6 text-white" aria-hidden="true" />
           </div>
@@ -193,6 +179,7 @@ export default function DailyAffirmations({ compact = false }) {
       <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-gradient-to-br ${gradientColor} opacity-10 rounded-full blur-3xl -translate-y-1/2`} />
       
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-center gap-2 mb-6">
           <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradientColor} flex items-center justify-center shadow-lg`}>
             <Sun className="w-6 h-6 text-white" aria-hidden="true" />

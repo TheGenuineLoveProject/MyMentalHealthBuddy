@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { containUtilityDialogTab } from "./utilityDialogFocus";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, X, Send, Sparkles, Heart, Volume2, VolumeX } from 'lucide-react';
 import { apiRequest } from "../lib/queryClient";
+import "../styles/mobile-utility-controls.css";
 import { LotusGuide } from "./sacred";
 import { useEmotion } from "@/context/EmotionContext";
 
@@ -45,6 +47,8 @@ export default function AICompanion({ className = "" }) {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const triggerRef = useRef(null);
+  const dialogRef = useRef(null);
   const speechSynthRef = useRef(null);
   
   let emotionContext = null;
@@ -99,10 +103,11 @@ export default function AICompanion({ className = "" }) {
 
   useEffect(() => {
     if (isOpen) {
-      scrollToBottom();
+      dialogRef.current?.showModal();
       inputRef.current?.focus();
     }
-  }, [isOpen, messages]);
+  }, [isOpen]);
+  useEffect(() => { if (isOpen) scrollToBottom(); }, [isOpen, messages]);
 
   const chatMutation = useMutation({
     mutationFn: async (message) => {
@@ -111,7 +116,7 @@ export default function AICompanion({ className = "" }) {
           message,
           context: "emotional_support"
         });
-        return response;
+        return response?.response?.reply ? response.response : response;
       } catch {
         return { 
           response: SUPPORTIVE_RESPONSES[Math.floor(Math.random() * SUPPORTIVE_RESPONSES.length)]
@@ -156,7 +161,7 @@ export default function AICompanion({ className = "" }) {
   });
 
   const handleSend = () => {
-    if (!input.trim()) return;
+    if (!input.trim() || chatMutation.isPending || isTyping) return;
 
     const userMessage = {
       id: `user-${Date.now()}`,
@@ -171,27 +176,29 @@ export default function AICompanion({ className = "" }) {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSend();
     }
   };
 
   const handleClose = () => {
+    // Release native modal inertness before focusing its external launcher.
+    dialogRef.current?.close();
+    setIsOpen(false);
+    triggerRef.current?.focus();
     if (messages.length > 2) {
       setShowAffirmation(true);
       setTimeout(() => {
         setShowAffirmation(false);
-        setIsOpen(false);
       }, 4000);
-    } else {
-      setIsOpen(false);
     }
   };
 
   return (
     <>
       <button
+        ref={triggerRef}
         onClick={() => setIsOpen(true)}
         className={`fixed bottom-24 right-6 z-40 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-xl transition-all hover:scale-110 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--glp-gold)] ${className}`}
         style={{
@@ -199,6 +206,8 @@ export default function AICompanion({ className = "" }) {
           boxShadow: "0 4px 20px rgba(143, 191, 159, 0.4)"
         }}
         aria-label="Open AI Companion"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
         data-testid="button-open-companion"
       >
         <MessageCircle className="w-6 h-6" aria-hidden="true" />
@@ -206,13 +215,17 @@ export default function AICompanion({ className = "" }) {
       </button>
 
       {isOpen && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
-          role="dialog"
+        <dialog
+          ref={dialogRef}
+          className="utility-companion-dialog"
+          tabIndex={-1}
+          onKeyDownCapture={containUtilityDialogTab}
+          onCancel={(event) => { event.preventDefault(); handleClose(); }}
           aria-modal="true"
           aria-labelledby="companion-title"
         >
           <div 
+            data-utility-companion-content=""
             className="w-full max-w-lg h-[80vh] max-h-[600px] bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300"
             style={{
               background: "linear-gradient(to bottom, rgba(143, 191, 159, 0.05) 0%, transparent 30%)"
@@ -250,7 +263,8 @@ export default function AICompanion({ className = "" }) {
                       ? 'bg-[var(--glp-sage)]/20 text-[var(--glp-sage)]' 
                       : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400'
                   } ${isSpeaking ? 'animate-pulse' : ''}`}
-                  aria-label={voiceEnabled ? "Disable voice" : "Enable voice"}
+                  aria-label="Voice playback"
+                  aria-pressed={voiceEnabled}
                   data-testid="button-toggle-voice"
                 >
                   {voiceEnabled ? (
@@ -283,7 +297,7 @@ export default function AICompanion({ className = "" }) {
               </p>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="utility-companion-messages flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-label="Companion messages" aria-live="polite" tabIndex={0}>
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -303,7 +317,7 @@ export default function AICompanion({ className = "" }) {
                       </div>
                     )}
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                    <span className="block text-xs opacity-60 mt-2">
+                    <span className="block text-xs mt-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -343,6 +357,7 @@ export default function AICompanion({ className = "" }) {
               <div className="flex items-end gap-2">
                 <textarea
                   ref={inputRef}
+                  aria-label="Message to companion"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -353,7 +368,7 @@ export default function AICompanion({ className = "" }) {
                 />
                 <button
                   onClick={handleSend}
-                  disabled={!input.trim() || chatMutation.isPending}
+                  disabled={!input.trim() || chatMutation.isPending || isTyping}
                   className="w-12 h-12 rounded-xl flex items-center justify-center text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105"
                   style={{
                     background: "linear-gradient(135deg, var(--glp-sage) 0%, var(--glp-teal) 100%)"
@@ -369,11 +384,11 @@ export default function AICompanion({ className = "" }) {
               </p>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {showAffirmation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-8 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
+        <div role="status" className="utility-companion-affirmation">
           <div className="text-center max-w-md">
             <div className="flex justify-center mb-6">
               <LotusGuide mood="grateful" size={120} showMessage={false} />

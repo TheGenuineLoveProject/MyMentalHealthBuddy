@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface ColliderArtifact {
   id: string;
   sourceType: "quote" | "experience" | "concept" | "question" | "image" | "pattern";
@@ -88,9 +91,10 @@ export function createColliderSession(intent: string): ColliderSession {
   };
 }
 
-export function saveColliderSession(session: ColliderSession): void {
+export async function saveColliderSession(session: ColliderSession) {
   const key = "glp_synthesis_sessions";
-  const existing: ColliderSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  session = retainAccountEntry(key, session);
+  const existing: ColliderSession[] = readAccountDocument(key, []);
   const idx = existing.findIndex(s => s.id === session.id);
   const updated = { ...session, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -98,17 +102,17 @@ export function saveColliderSession(session: ColliderSession): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 20))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(session, await writeAccountDocument(key, existing));
 }
 
 export function getColliderSessions(): ColliderSession[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_synthesis_sessions") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_synthesis_sessions", []);
 }
 
-export function deleteColliderSession(id: string): void {
+export async function deleteColliderSession(id: string) {
   const key = "glp_synthesis_sessions";
-  const existing: ColliderSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(s => s.id !== id)));
+  const existing: ColliderSession[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(s => s.id !== id));
 }
 
 export function getRandomLens(): typeof SYNTHESIS_LENSES[0] {

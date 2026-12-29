@@ -1,0 +1,31 @@
+{
+  "assignmentId": "ee8dca8e-1c3c-42d8-be90-eabb774ac82c",
+  "jobId": "private-failure-matrix-current:567",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "After the older v2 retry, the editor retained the newer v3 text and showed separate unconfirmed-work guidance rather than claiming the older receipt saved v3.",
+      "id": "u7gzxm"
+    },
+    {
+      "description": "After retrying the newer v3 operation, the UI showed the revision-conflict/review-latest state; no final Letter save was shown.",
+      "id": "uaipik"
+    },
+    {
+      "description": "After a matching draft response and no draft-pending keys, the route still showed the account-field multiple-working-versions warning rather than the requested Draft save confirmed guidance.",
+      "id": "30oaz5"
+    },
+    {
+      "description": "After the explicit Save Letter click, the editor showed Saved and the confirmation toast “Letter saved — Your account save was confirmed.”",
+      "id": "0u8oq8"
+    },
+    {
+      "description": "Private history selected final record revision 2 and displayed the full Mira letter ending “Newest edit v3 after failure.”",
+      "id": "q326bp"
+    }
+  ],
+  "status": "completed",
+  "text": "**Focused rerun completed on A’s existing fixture/database (6088).** I used one injected 503, one explicit retry for that failed operation, and no source/provider/configured-service changes. The fixture remains running.\n\n**Verified draft/final separation:** The injected request was `PUT /api/private-history/draft%3Agrief-letter`, operation `03a380dd-8483-4c72-953b-e05a5e569b85`, `expectedRevision: 8`, with the v2 payload; it received the synthetic 503. The explicit Retry produced a real **HTTP 200** for that same operation ID, returning `tool_kind: draft:grief-letter`, revision 9, and the exact v2 payload. No final `grief-letter:<recordId>` PUT occurred during that retry. The separate final record was still revision 1 until I explicitly clicked **Save Letter**.\n\n**Newer-edit race check:** While v2 was pending, I edited the text to v3. The v3 text stayed separate and was not claimed as saved by the v2 receipt. Retrying v3 with its original `expectedRevision: 8` then returned **409 `REVISION_CONFLICT`** because the server was at revision 9. The UI directed me to review the latest version; it did not falsely show v3 as saved. After reviewing the v2 server version, I discarded only the optional v3 pending operation. On reopening the tool, a draft-only PUT later confirmed the v3 text at revision 10, but the page showed an account-field “Multiple account working versions exist” warning rather than the requested **“Draft save confirmed. Choose Save Letter…”** guidance. That warning persisted through the final history view.\n\n**Final Save verified:** After explicitly clicking **Save Letter**, the UI showed **Saved** and “Letter saved — Your account save was confirmed.” Passive capture showed a draft PUT returning HTTP 200 at revision 11 and, separately, `PUT /api/private-history/grief-letter%3Aee779dca-dcbf-46b6-8994-07832707f101` returning **HTTP 200**, operation `7cc11455-5ca3-4301-bf12-6c7f53d5e296`, revision 2. Private history then showed final revision 2 with recipient Mira and the complete v3 content. Thus the final record changed only after the explicit Save Letter click.\n\n**Acceptance gap:** The requested intermediate “Draft save confirmed” guidance was not observed in a clean matching-receipt/no-pending state: during the explicit retry the editor had already moved to v3, and the later no-pending state carried the separate account-field conflict warning. The newer-version retry also required manual review after the 409 rather than rebasing automatically. The main draft-versus-final distinction and explicit final save succeeded, but I cannot report the full requested repaired guidance as verified. No pending draft remained after the conflict review/discard; account-field multiple-version warnings were still visible.",
+  "verdict": "failure"
+}

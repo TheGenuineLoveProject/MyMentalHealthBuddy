@@ -1,56 +1,64 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { desc } from 'drizzle-orm';
 import { z } from 'zod';
+import { db } from '../db/client.mjs';
+import { contactMessages } from '../db/schema.mjs';
+import { notifyContact } from '../utils/email.mjs';
 import { logger } from '../utils/logger.mjs';
 
 const router = Router();
-
+const limit = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false,
+  message: { ok: false, message: 'Too many messages. Please try again in 15 minutes.' },
+});
 const contactSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100),
-  email: z.string().email('Valid email is required'),
-  subject: z.string().min(1, 'Subject is required').max(200),
-  message: z.string().min(10, 'Message must be at least 10 characters').max(5000)
+  name: z.string().trim().min(1).max(100).regex(/^[^\r\n\0]+$/),
+  email: z.string().trim().max(254).email(),
+  subject: z.string().trim().max(200).regex(/^[^\r\n\0]*$/).optional(),
+  message: z.string().max(5000).refine(s => s.trim().length > 0 && !s.includes('\0')),
 });
 
-router.post('/', async (req, res) => {
-  try {
-    const data = contactSchema.parse(req.body);
-    
-    logger.info('[Contact] Message received', {
-      name: data.name.substring(0, 3) + '***',
-      email: data.email.substring(0, 3) + '***@***',
-      subject: data.subject.substring(0, 20) + (data.subject.length > 20 ? '...' : '')
-    });
-    
-    res.json({ 
-      ok: true, 
-      message: 'Thank you for your message. We will respond within 24-48 hours.' 
-    });
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({
-        ok: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Invalid input'
-        }
-      });
-    }
-    
-    logger.error('[Contact] Error:', error.message);
-    res.status(500).json({
-      ok: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Unable to send message. Please try again.'
-      }
-    });
+router.post('/', limit, async (req, res) => {
+  const input = contactSchema.safeParse(req.body);
+  if (!input.success) {
+    return res.status(400).json({ ok: false, message: 'Check your name, email and message and try again.' });
   }
+  const { name, email, subject, message } = input.data;
+  // Preserve the optional subject sent by older forms in the five-column record.
+  const entry = { name, email, message: subject ? `Subject: ${subject}\n\n${message}` : message };
+  try {
+    const [saved] = await db.insert(contactMessages).values(entry).returning({ id: contactMessages.id });
+    if (!saved?.id) throw new Error('No insert confirmation');
+  } catch {
+    logger.error('[Contact] Database save not confirmed');
+    return res.status(503).json({ ok: false, message: 'Could not confirm your message was saved. Please try again.' });
+  }
+  // Provider latency or failure must not make a committed submission look unsaved.
+  res.status(201).json({ ok: true, saved: true });
+  void notifyContact(entry).catch(() => logger.warn('[Contact] Message saved; email notification failed'));
 });
 
+// Mounted inside the verified /api/admin namespace, not on the public router.
+export async function listContactMessages(req, res) {
+  res.set('Cache-Control', 'private, no-store');
+  if (!req.administratorSessionVerified || req.user?.role !== 'admin') return res.sendStatus(403);
+  const page = z.coerce.number().int().min(1).max(1000000).safeParse(req.query.page ?? 1);
+  if (!page.success) return res.status(400).json({ ok: false });
+  const size = 25;
+  try {
+    const rows = await db.select().from(contactMessages)
+      .orderBy(desc(contactMessages.createdAt), desc(contactMessages.id))
+      .limit(size + 1).offset((page.data - 1) * size);
+    return res.json({ ok: true, messages: rows.slice(0, size), hasMore: rows.length > size });
+  } catch {
+    logger.error('[Contact] Inbox read failed');
+    return res.status(503).json({ ok: false, message: 'Unable to load messages.' });
+  }
+}
 
-// Health check endpoint for admin daily tools monitoring
-router.get("/", (req, res) => {
-  res.json({ ok: true, module: "contact", status: "operational", timestamp: new Date().toISOString() });
+router.get('/', (_req, res) => {
+  res.json({ ok: true, module: 'contact', status: 'operational', timestamp: new Date().toISOString() });
 });
 
 export default router;

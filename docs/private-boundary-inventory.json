@@ -1,0 +1,6251 @@
+{
+  "scope": "Static candidates only. Mount reachability, wrappers, ownership, runtime denial and indirect dependencies require follow-up review.",
+  "roots": [
+    "server",
+    "client/src",
+    "src/auth",
+    "api",
+    "app",
+    "pages"
+  ],
+  "sourceFingerprint": "f8c284cced514ab3371e1d5a17fa84c5bf87ab49c1673ae5357c5402480940e8",
+  "counts": {
+    "identity": 387,
+    "privateStorage": 604,
+    "administrator": 232,
+    "publicClaims": 3,
+    "floatingControls": 20
+  },
+  "findings": [
+    {
+      "file": "server/app.mjs",
+      "line": 58,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 126,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 127,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 135,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 137,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 161,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 163,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 181,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 182,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 500,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 551,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 554,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 557,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 559,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 560,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 561,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 568,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 569,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 570,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 571,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 571,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 572,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 572,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 573,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 573,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 574,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 574,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 576,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 588,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 595,
+      "kind": "identity"
+    },
+    {
+      "file": "server/app.mjs",
+      "line": 742,
+      "kind": "identity"
+    },
+    {
+      "file": "server/auth/jwt.mjs",
+      "line": 17,
+      "kind": "identity"
+    },
+    {
+      "file": "server/auth/mfa.service.mjs",
+      "line": 130,
+      "kind": "identity"
+    },
+    {
+      "file": "server/contracts/content-model.schema.mjs",
+      "line": 94,
+      "kind": "publicClaims"
+    },
+    {
+      "file": "server/middleware/adminAccess.mjs",
+      "line": 16,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/adminAuth.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/adminAuth.mjs",
+      "line": 3,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/adminAuth.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/adminAuth.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 28,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 32,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 41,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 47,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 56,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 78,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/auth.mjs",
+      "line": 92,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/ordinaryRefresh.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/requireAdmin.mjs",
+      "line": 1,
+      "kind": "identity"
+    },
+    {
+      "file": "server/middleware/requireRole.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/observability/alerter.mjs",
+      "line": 237,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/observability/tracing.mjs",
+      "line": 40,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/replit_integrations/auth/index.mjs",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 86,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 87,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 112,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 117,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 118,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 122,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 130,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 252,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 253,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/replitAuth.mjs",
+      "line": 264,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/routes.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/replit_integrations/auth/routes.mjs",
+      "line": 40,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 11,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 36,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 63,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 285,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 332,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 391,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 418,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 445,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 472,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 505,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 554,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 748,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/account.mjs",
+      "line": 965,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "line": 29,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-publishing.mjs",
+      "line": 30,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 113,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 126,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 145,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 171,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 192,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 203,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 227,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 242,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 262,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 357,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 377,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 386,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 401,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 426,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 442,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 475,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 533,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 571,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 638,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 680,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 747,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 788,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 846,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 902,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 945,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 953,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 980,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 1001,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin-social-studio.mjs",
+      "line": 1068,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 13,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 24,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 28,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 30,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 37,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 48,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 49,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 59,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 97,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 108,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 109,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 264,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 999,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 1054,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/admin.mjs",
+      "line": 1056,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "line": 11,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminBilling.mjs",
+      "line": 16,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminBrowserHealth.mjs",
+      "line": 3,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminBrowserHealth.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminBrowserHealth.mjs",
+      "line": 39,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminDashboardStats.mjs",
+      "line": 1,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminDashboardStats.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/adminDashboardStats.mjs",
+      "line": 39,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai-dashboard.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai-dashboard.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 48,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 52,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 56,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 71,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 102,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.business.mjs",
+      "line": 116,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "line": 53,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "line": 57,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "line": 72,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.healing.mjs",
+      "line": 103,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 61,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 104,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 142,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 175,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 195,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 205,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 281,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ai.mjs",
+      "line": 382,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/analytics.mjs",
+      "line": 175,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "line": 13,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/audit-logs.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/auth.mjs",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/auth.mjs",
+      "line": 528,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/auth.mjs",
+      "line": 547,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/auth.mjs",
+      "line": 571,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 19,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 86,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 163,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/awareness.mjs",
+      "line": 217,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/billing.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/billing.mjs",
+      "line": 81,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 30,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 98,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 131,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 212,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 233,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 260,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 342,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 383,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 403,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 424,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/biometrics.mjs",
+      "line": 444,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 99,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 114,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 167,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 334,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 380,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 444,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 469,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 518,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 543,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 587,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 618,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 642,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 666,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/blog.mjs",
+      "line": 705,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/canva-oauth.mjs",
+      "line": 47,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "line": 31,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "line": 85,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "line": 114,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "line": 167,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/community.mjs",
+      "line": 255,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "line": 4,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/consciousness.mjs",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "line": 115,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "line": 139,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/content.mjs",
+      "line": 194,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/dashboard.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/dashboard.mjs",
+      "line": 12,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/deploymentReadiness.mjs",
+      "line": 7,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/deploymentReadiness.mjs",
+      "line": 11,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 17,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 74,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 83,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 107,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/discernment.mjs",
+      "line": 123,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "line": 37,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "line": 58,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/email.mjs",
+      "line": 79,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/feedback.mjs",
+      "line": 13,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/feedback.mjs",
+      "line": 18,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/feedback.mjs",
+      "line": 54,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/gamification.mjs",
+      "line": 27,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 22,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 306,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 307,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 311,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 416,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 678,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/health.mjs",
+      "line": 769,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/insights.mjs",
+      "line": 12,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/insights.mjs",
+      "line": 152,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 22,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 28,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 48,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 106,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 123,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 150,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journal.mjs",
+      "line": 189,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journals.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journals.mjs",
+      "line": 20,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/journals.mjs",
+      "line": 35,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "line": 16,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "line": 21,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/kernel.mjs",
+      "line": 27,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/leads.mjs",
+      "line": 96,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/mood.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/mood.mjs",
+      "line": 25,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/mood.mjs",
+      "line": 45,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "line": 15,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "line": 20,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "line": 28,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/narrative-drafts.mjs",
+      "line": 52,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/object-storage.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/object-storage.mjs",
+      "line": 112,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "line": 4,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "line": 27,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "line": 28,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "line": 29,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/observability.mjs",
+      "line": 30,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/onboarding.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/perplexity.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/platform-evolution.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/platform-evolution.mjs",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/platform-evolution.mjs",
+      "line": 15,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/pro-features.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 20,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 127,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 181,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 233,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 253,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/products.mjs",
+      "line": 293,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "line": 16,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/progress.mjs",
+      "line": 124,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 18,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 125,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 168,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 184,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 209,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/protocols.mjs",
+      "line": 229,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "line": 25,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "line": 35,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/redirects.mjs",
+      "line": 58,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "line": 26,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "line": 53,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/reflection.mjs",
+      "line": 102,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/revenue.mjs",
+      "line": 3,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/revenue.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/revenue.mjs",
+      "line": 11,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/session-boundary.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/session-boundary.mjs",
+      "line": 21,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 55,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 93,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 105,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 154,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 203,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 230,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 294,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 334,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 406,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 425,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 429,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 433,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 450,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 473,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 495,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 523,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 544,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 565,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 623,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-enterprise.mjs",
+      "line": 650,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 64,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 80,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 103,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 146,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 180,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 199,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 218,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posting.mjs",
+      "line": 278,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 7,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 15,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 39,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 59,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 94,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 126,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social-posts.mjs",
+      "line": 146,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/social.mjs",
+      "line": 12,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/soft-launch-metrics.mjs",
+      "line": 22,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/soft-launch-metrics.mjs",
+      "line": 27,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/soft-launch-metrics.mjs",
+      "line": 46,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 15,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 22,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 26,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 27,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 52,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 52,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 53,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 54,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 55,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 56,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 57,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 60,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 61,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 70,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 83,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 84,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 85,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 86,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 87,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 521,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 522,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 526,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 593,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/sop.mjs",
+      "line": 640,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/routes/states.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/states.mjs",
+      "line": 19,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/states.mjs",
+      "line": 38,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/system.mjs",
+      "line": 2,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/system.mjs",
+      "line": 56,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "line": 5,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/therapy.mjs",
+      "line": 68,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ui-dashboard.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/ui-dashboard.mjs",
+      "line": 15,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user-settings.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user-settings.mjs",
+      "line": 12,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 4,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 97,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 159,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 271,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 323,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 371,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 399,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/user.mjs",
+      "line": 420,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 16,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 32,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 58,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 74,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 97,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 120,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 145,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 161,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 189,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 205,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 233,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 249,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 265,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 292,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 308,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 333,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 359,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 375,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 405,
+      "kind": "identity"
+    },
+    {
+      "file": "server/routes/wellness-tools.mjs",
+      "line": 434,
+      "kind": "identity"
+    },
+    {
+      "file": "server/security/csrf.mjs",
+      "line": 103,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/security/csrf.mjs",
+      "line": 115,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/admin-deep-health.test.mjs",
+      "line": 42,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/admin-deep-health.test.mjs",
+      "line": 79,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/admin-deep-health.test.mjs",
+      "line": 89,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/admin-deep-health.test.mjs",
+      "line": 101,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/admin-deep-health.test.mjs",
+      "line": 106,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/admin-deep-health.test.mjs",
+      "line": 112,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/app.mjs",
+      "line": 61,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/publishing-read-failures.test.mjs",
+      "line": 8,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/publishing-read-failures.test.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/publishing-signal-summary.test.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/publishing-signal-summary.test.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/publishing-write-failures.test.mjs",
+      "line": 9,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/publishing-write-failures.test.mjs",
+      "line": 10,
+      "kind": "identity"
+    },
+    {
+      "file": "server/tests/social-enterprise-postgres.test.mjs",
+      "line": 108,
+      "kind": "administrator"
+    },
+    {
+      "file": "server/tests/social-enterprise-postgres.test.mjs",
+      "line": 115,
+      "kind": "identity"
+    },
+    {
+      "file": "server/utils/jwt.mjs",
+      "line": 34,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/_quarantine/orphans/SacredNavBar.jsx",
+      "line": 5,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/api/fetchWithAuth.js",
+      "line": 4,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/api/fetchWithAuth.js",
+      "line": 7,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/api/fetchWithAuth.js",
+      "line": 15,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AccessibilityToolbar.jsx",
+      "line": 26,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AccessibilityToolbar.jsx",
+      "line": 71,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AccessibilityToolbar.jsx",
+      "line": 77,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AccessibilityToolbar.jsx",
+      "line": 82,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/AchievementBadges.jsx",
+      "line": 120,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AchievementBadges.jsx",
+      "line": 144,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AchievementSystem.jsx",
+      "line": 85,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AchievementSystem.jsx",
+      "line": 123,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/AIHealthPipeline.jsx",
+      "line": 13,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/AIHealthPipeline.jsx",
+      "line": 91,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/ConsciousnessRegistryPanel.jsx",
+      "line": 13,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/ConsciousnessRegistryPanel.jsx",
+      "line": 16,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/ConsciousnessRegistryPanel.jsx",
+      "line": 17,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/ConsciousnessRegistryPanel.jsx",
+      "line": 17,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/ConsciousnessRegistryPanel.jsx",
+      "line": 216,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/DailyOpsChecklist.jsx",
+      "line": 9,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/DailyOpsChecklist.jsx",
+      "line": 21,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/DailyOpsChecklist.jsx",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/DailyOpsChecklist.jsx",
+      "line": 63,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/DailyToolsPanel.jsx",
+      "line": 82,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 186,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 273,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 275,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 472,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 488,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 501,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 674,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 675,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 693,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 694,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 702,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 703,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OperationsPanel.jsx",
+      "line": 703,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OrchestratorTestPanel.jsx",
+      "line": 12,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OrchestratorTestPanel.jsx",
+      "line": 20,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OrchestratorTestPanel.jsx",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OrchestratorTestPanel.jsx",
+      "line": 27,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/OrchestratorTestPanel.jsx",
+      "line": 60,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/OrchestratorTestPanel.jsx",
+      "line": 85,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/PlatformEvolutionPanel.jsx",
+      "line": 3,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/PlatformEvolutionPanel.jsx",
+      "line": 22,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/PlatformEvolutionPanel.jsx",
+      "line": 23,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/PlatformEvolutionPanel.jsx",
+      "line": 23,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/PlatformEvolutionPanel.jsx",
+      "line": 25,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/PlatformEvolutionPanel.jsx",
+      "line": 275,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 2,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 12,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 24,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 25,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 27,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/admin/SOPMonitorPanel.jsx",
+      "line": 90,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 9,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 10,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 10,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 12,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 17,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 28,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 30,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 31,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 36,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 48,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 49,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 49,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/AdminGuard.jsx",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AffirmationCards.jsx",
+      "line": 98,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AffirmationCards.jsx",
+      "line": 148,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AgeConfirmationModal.tsx",
+      "line": 17,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AgeConfirmationModal.tsx",
+      "line": 39,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AgeConsentGate.jsx",
+      "line": 87,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AgeConsentGate.jsx",
+      "line": 95,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AgeConsentGate.jsx",
+      "line": 232,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AgeConsentGate.jsx",
+      "line": 240,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AICompanion.jsx",
+      "line": 197,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/AngerManagement.jsx",
+      "line": 85,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/AngerManagement.jsx",
+      "line": 131,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/avatar/BuddyAvatar.tsx",
+      "line": 361,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/avatar/BuddyAvatar.tsx",
+      "line": 364,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/avatar/BuddyAvatar.tsx",
+      "line": 375,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/beliefs/BeliefMapper.tsx",
+      "line": 22,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/beliefs/BeliefMapper.tsx",
+      "line": 29,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/BodyScanMeditation.jsx",
+      "line": 27,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/BodyScanMeditation.jsx",
+      "line": 44,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/BoundaryBuilder.jsx",
+      "line": 43,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/BoundaryBuilder.jsx",
+      "line": 55,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/CBTThoughtDiary.jsx",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/CBTThoughtDiary.jsx",
+      "line": 54,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/CBTThoughtDiary.jsx",
+      "line": 73,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/CelebrationOverlay.tsx",
+      "line": 91,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/consciousness/SilenceMode.tsx",
+      "line": 15,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/consciousness/SilenceMode.tsx",
+      "line": 21,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ConsentBanner.jsx",
+      "line": 22,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ConsentBanner.jsx",
+      "line": 56,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/ContentLevelToggle.jsx",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ContentLevelToggle.jsx",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ContentLevelToggle.jsx",
+      "line": 43,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/CopingStrategies.jsx",
+      "line": 232,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/CopingStrategies.jsx",
+      "line": 247,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DailyAffirmations.jsx",
+      "line": 77,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DailyAffirmations.jsx",
+      "line": 83,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DailyAffirmations.jsx",
+      "line": 87,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DailyAffirmations.jsx",
+      "line": 88,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DailyAffirmations.jsx",
+      "line": 90,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DailyAffirmations.jsx",
+      "line": 122,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DigitalDetox.jsx",
+      "line": 45,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DigitalDetox.jsx",
+      "line": 90,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/DigitalDetox.jsx",
+      "line": 115,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/EmotionalIntelligenceQuiz.jsx",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/EmotionalIntelligenceQuiz.jsx",
+      "line": 109,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/EmotionLog.jsx",
+      "line": 50,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/EnergyBooster.jsx",
+      "line": 71,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/EnergyBooster.jsx",
+      "line": 117,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ErrorBoundary.jsx",
+      "line": 10,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ErrorBoundary.jsx",
+      "line": 10,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/FeedbackPrompt.tsx",
+      "line": 38,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/FeedbackPrompt.tsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/FeedbackPrompt.tsx",
+      "line": 50,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/FeedbackWidget.jsx",
+      "line": 19,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/FeedbackWidget.jsx",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/FeedbackWidget.jsx",
+      "line": 48,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/FeedbackWidget.jsx",
+      "line": 113,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/FeedbackWidget.jsx",
+      "line": 124,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/FloatingLotusGuide.jsx",
+      "line": 11,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/GoalProgress.jsx",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/GoalProgress.jsx",
+      "line": 39,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/GratitudePrompt.jsx",
+      "line": 66,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/GratitudePrompt.jsx",
+      "line": 100,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/GratitudePrompt.jsx",
+      "line": 103,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/GratitudePrompt.jsx",
+      "line": 117,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/growth/GrowthTimeline.tsx",
+      "line": 21,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/growth/GrowthTimeline.tsx",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/growth/GrowthTimeline.tsx",
+      "line": 42,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 20,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 21,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 22,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 23,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 30,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 40,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 52,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 61,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 76,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 84,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HabitTracker.jsx",
+      "line": 89,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HydrationTracker.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/HydrationTracker.jsx",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/KnowledgeBase.jsx",
+      "line": 30,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/LaughterTherapy.jsx",
+      "line": 113,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/LaughterTherapy.jsx",
+      "line": 166,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/layout/Header.jsx",
+      "line": 13,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/layout/Header.jsx",
+      "line": 14,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/layout/Header.jsx",
+      "line": 24,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/layout/Header.jsx",
+      "line": 45,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/LotusGuide.jsx",
+      "line": 60,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/LotusGuide.jsx",
+      "line": 129,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/LotusGuide.jsx",
+      "line": 170,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/lumi/LumiCompanion.jsx",
+      "line": 67,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiCustomizer.jsx",
+      "line": 89,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 34,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 46,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 186,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 592,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 596,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 599,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 607,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 616,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 622,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 625,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 738,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 753,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 760,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/lumi/LumiV6.tsx",
+      "line": 763,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MeditationTimer.jsx",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MeditationTimer.jsx",
+      "line": 54,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MicroWinPrompt.jsx",
+      "line": 10,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MicroWinPrompt.jsx",
+      "line": 33,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MicroWinPrompt.jsx",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MicroWinPrompt.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulEating.jsx",
+      "line": 83,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulEating.jsx",
+      "line": 126,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulnessBell.jsx",
+      "line": 50,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulnessBell.jsx",
+      "line": 58,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulnessBell.jsx",
+      "line": 70,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulnessBell.jsx",
+      "line": 120,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulnessChallenges.jsx",
+      "line": 39,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulnessChallenges.jsx",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulWalking.jsx",
+      "line": 90,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MindfulWalking.jsx",
+      "line": 132,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ModeToggle.jsx",
+      "line": 17,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ModeToggle.jsx",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/modules/ModulesPanel.tsx",
+      "line": 23,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/modules/ModulesPanel.tsx",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MorningEveningRituals.jsx",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MorningEveningRituals.jsx",
+      "line": 40,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MorningEveningRituals.jsx",
+      "line": 48,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MorningEveningRituals.jsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MorningEveningRituals.jsx",
+      "line": 87,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 34,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 42,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 43,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 46,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 66,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 69,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationalQuote.jsx",
+      "line": 72,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationBooster.jsx",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/MotivationBooster.jsx",
+      "line": 115,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/NewsletterSignup.jsx",
+      "line": 7,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/NewsletterSignup.jsx",
+      "line": 26,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/OfflineIndicator.jsx",
+      "line": 29,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/patterns/InsightPatternLab.tsx",
+      "line": 38,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/personalization/ToolRecommendations.jsx",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/PositiveReframing.jsx",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/PositiveReframing.jsx",
+      "line": 82,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/PositiveVisualization.jsx",
+      "line": 103,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/PositiveVisualization.jsx",
+      "line": 164,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/PowerNap.jsx",
+      "line": 69,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/PowerNap.jsx",
+      "line": 97,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ProgressiveMuscleRelaxation.jsx",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ProgressiveMuscleRelaxation.jsx",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/QuestPanel.jsx",
+      "line": 14,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/QuestPanel.jsx",
+      "line": 151,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReminderScheduler.jsx",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReminderScheduler.jsx",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReminderScheduler.jsx",
+      "line": 103,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ResilienceStories.jsx",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ResilienceStories.jsx",
+      "line": 42,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 5,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 13,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 18,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 93,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 97,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 101,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ReturnLoop.jsx",
+      "line": 105,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/RouteGuard.jsx",
+      "line": 6,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/RouteGuard.jsx",
+      "line": 37,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/RouteGuard.jsx",
+      "line": 40,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/RouteGuard.jsx",
+      "line": 50,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/components/sacred/LotusGuide.jsx",
+      "line": 197,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/sacred/LotusGuide.jsx",
+      "line": 198,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/sacred/LotusGuide.jsx",
+      "line": 199,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/sacred/LotusGuide.jsx",
+      "line": 200,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/SelfCareBingo.jsx",
+      "line": 66,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareBingo.jsx",
+      "line": 98,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareBingo.jsx",
+      "line": 136,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 62,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 63,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 65,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 81,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 84,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 88,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 90,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 91,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 93,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 101,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 106,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCareChecklist.jsx",
+      "line": 111,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCompassion.jsx",
+      "line": 88,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SelfCompassion.jsx",
+      "line": 152,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SleepTracker.jsx",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SleepTracker.jsx",
+      "line": 97,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SocialConnection.jsx",
+      "line": 46,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SocialConnection.jsx",
+      "line": 80,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SoftLaunchBanner.jsx",
+      "line": 10,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/SoftLaunchBanner.jsx",
+      "line": 27,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/StressMonitor.jsx",
+      "line": 47,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/StressMonitor.jsx",
+      "line": 77,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/system/AdminErrorBoundary.jsx",
+      "line": 9,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/system/AdminErrorBoundary.jsx",
+      "line": 9,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/components/ui/CalmModeToggle.jsx",
+      "line": 12,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/CalmModeToggle.jsx",
+      "line": 26,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/CalmModeToggle.jsx",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/CalmModeToggle.jsx",
+      "line": 66,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/theme-provider.jsx",
+      "line": 23,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/theme-provider.jsx",
+      "line": 27,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/theme-provider.jsx",
+      "line": 34,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ui/toast-container.tsx",
+      "line": 91,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/components/ValuesExplorer.jsx",
+      "line": 49,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ValuesExplorer.jsx",
+      "line": 92,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ValuesExplorer.jsx",
+      "line": 115,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/ValuesExplorer.jsx",
+      "line": 129,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/VoiceSettings.jsx",
+      "line": 49,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/VoiceSettings.jsx",
+      "line": 70,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WeeklyReflection.jsx",
+      "line": 80,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WeeklyReflection.jsx",
+      "line": 127,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WelcomeBackBanner.jsx",
+      "line": 5,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WelcomeBackBanner.jsx",
+      "line": 11,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WelcomeBackBanner.jsx",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WelcomeBackBanner.jsx",
+      "line": 39,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WelcomeBackBanner.jsx",
+      "line": 43,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WelcomeBackBanner.jsx",
+      "line": 57,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WellnessScore.jsx",
+      "line": 69,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WellnessScore.jsx",
+      "line": 80,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WellnessStreakDashboard.jsx",
+      "line": 39,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WellnessStreakDashboard.jsx",
+      "line": 58,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WorryTimeScheduler.jsx",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/components/WorryTimeScheduler.jsx",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 138,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 139,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 140,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 141,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 142,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 143,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 144,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/config/toolCategories.js",
+      "line": 147,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/content/flags/featureFlags.ts",
+      "line": 23,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/flags/featureFlags.ts",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/flags/featureFlags.ts",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/microcopy/wellnessMicrocopy.ts",
+      "line": 13,
+      "kind": "publicClaims"
+    },
+    {
+      "file": "client/src/content/progress/progressStore.ts",
+      "line": 9,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/progress/progressStore.ts",
+      "line": 20,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 8,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 32,
+      "kind": "publicClaims"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 178,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 183,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 201,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 207,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 214,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/readingLevels.js",
+      "line": 222,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/saves/savesStore.ts",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/saves/savesStore.ts",
+      "line": 15,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/content/saves/savesStore.ts",
+      "line": 36,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 135,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 200,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 264,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 264,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 331,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 375,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/context/AuthContext.jsx",
+      "line": 400,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/context/EmotionContext.jsx",
+      "line": 123,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/EmotionContext.jsx",
+      "line": 158,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/EmotionContext.jsx",
+      "line": 196,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/context/GamificationContext.jsx",
+      "line": 174,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/context/ReadingLevelContext.jsx",
+      "line": 7,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 5,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 32,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 33,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 45,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiAudio.js",
+      "line": 99,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiBehavior.js",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiBehavior.js",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiBehavior.js",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiBehavior.js",
+      "line": 53,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiBehavior.js",
+      "line": 102,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiTheme.js",
+      "line": 9,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiTheme.js",
+      "line": 13,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiTheme.js",
+      "line": 50,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiTheme.js",
+      "line": 77,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useLumiTheme.js",
+      "line": 79,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useProgressPersist.js",
+      "line": 10,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useProgressPersist.js",
+      "line": 14,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useProgressPersist.js",
+      "line": 27,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useProgressPersist.js",
+      "line": 49,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useProgressPersist.js",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useVerifiedAdminSession.js",
+      "line": 5,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useVerifiedAdminSession.js",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/hooks/useVerifiedAdminSession.js",
+      "line": 6,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/hooks/useVerifiedAdminSession.js",
+      "line": 16,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/hooks/useVerifiedAdminSession.js",
+      "line": 55,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/adminDashboardStats.js",
+      "line": 9,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/adminDashboardStats.js",
+      "line": 9,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/adminDashboardStats.js",
+      "line": 10,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/adminHealthQuery.js",
+      "line": 17,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/aiChat.ts",
+      "line": 15,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/aiChat.ts",
+      "line": 18,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/aiChat.ts",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/aiChat.ts",
+      "line": 29,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/analyticsConsent.js",
+      "line": 16,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 8,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 15,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 17,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 23,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/api.ts",
+      "line": 33,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/atlas/philosophicalAtlas.ts",
+      "line": 231,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/atlas/philosophicalAtlas.ts",
+      "line": 238,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/atlas/philosophicalAtlas.ts",
+      "line": 242,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/attention/attentionEcology.ts",
+      "line": 76,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/attention/attentionEcology.ts",
+      "line": 83,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/autodidact/autodidactForge.ts",
+      "line": 135,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/autodidact/autodidactForge.ts",
+      "line": 143,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/autodidact/autodidactForge.ts",
+      "line": 147,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/autodidact/autodidactForge.ts",
+      "line": 152,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/autodidact/autodidactForge.ts",
+      "line": 153,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/bias/biasBlindSpots.ts",
+      "line": 174,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/bias/biasBlindSpots.ts",
+      "line": 178,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/browserSession.js",
+      "line": 8,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/browserSession.js",
+      "line": 13,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/browserSession.js",
+      "line": 17,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/buddyTelemetry.ts",
+      "line": 42,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/buddyTelemetry.ts",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/buddyTelemetry.ts",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/buddyTelemetry.ts",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/buddyTelemetry.ts",
+      "line": 62,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/creative/creativeProblemSolving.ts",
+      "line": 116,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/creative/creativeProblemSolving.ts",
+      "line": 123,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/decision/decisionArchitecture.ts",
+      "line": 113,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/decision/decisionArchitecture.ts",
+      "line": 121,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/decision/decisionArchitecture.ts",
+      "line": 125,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/decision/decisionArchitecture.ts",
+      "line": 130,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/decision/decisionArchitecture.ts",
+      "line": 131,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/epistemic/epistemicCalibration.ts",
+      "line": 99,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/epistemic/epistemicCalibration.ts",
+      "line": 103,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/existential/existentialInquiry.ts",
+      "line": 108,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/existential/existentialInquiry.ts",
+      "line": 115,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/export/reflectionExport.ts",
+      "line": 12,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/export/reflectionExport.ts",
+      "line": 116,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/firstCheckinFlag.ts",
+      "line": 5,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/firstCheckinFlag.ts",
+      "line": 17,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/firstCheckinFlag.ts",
+      "line": 26,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/firstCheckinFlag.ts",
+      "line": 28,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/firstCheckinFlag.ts",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/inquiry/dialecticalInquiry.ts",
+      "line": 119,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/inquiry/dialecticalInquiry.ts",
+      "line": 120,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/inquiry/dialecticalInquiry.ts",
+      "line": 125,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/journey/journeyComposer.ts",
+      "line": 120,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/journey/journeyComposer.ts",
+      "line": 127,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/journey/journeyComposer.ts",
+      "line": 131,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/journey/journeyComposer.ts",
+      "line": 136,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/journey/journeyComposer.ts",
+      "line": 137,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/logic/logicLatticeLab.ts",
+      "line": 99,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/logic/logicLatticeLab.ts",
+      "line": 107,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/logic/logicLatticeLab.ts",
+      "line": 111,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/logic/logicLatticeLab.ts",
+      "line": 116,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/logic/logicLatticeLab.ts",
+      "line": 117,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/lumiAudio.js",
+      "line": 89,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/lumiAudio.js",
+      "line": 201,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/lumiAudio.js",
+      "line": 209,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/lumiAudio.js",
+      "line": 210,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/lumiAudio.js",
+      "line": 218,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mastery/deepWork.ts",
+      "line": 95,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mastery/deepWork.ts",
+      "line": 108,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mastery/mentalModels.ts",
+      "line": 142,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mastery/mentalModels.ts",
+      "line": 149,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/metacognition/metacognitionDashboard.ts",
+      "line": 120,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/metacognition/metacognitionDashboard.ts",
+      "line": 124,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/metacognition/metacognitionStudio.ts",
+      "line": 171,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/metacognition/metacognitionStudio.ts",
+      "line": 172,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/metacognition/metacognitionStudio.ts",
+      "line": 176,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mindscape/mindscapeNavigator.ts",
+      "line": 95,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mindscape/mindscapeNavigator.ts",
+      "line": 109,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mode.js",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mode.js",
+      "line": 11,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/mode.js",
+      "line": 13,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/moral/moralReasoning.ts",
+      "line": 94,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/moral/moralReasoning.ts",
+      "line": 101,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/narrative/narrativeIdentity.ts",
+      "line": 79,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/narrative/narrativeIdentity.ts",
+      "line": 94,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/paradox/paradoxCartographer.ts",
+      "line": 108,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/paradox/paradoxCartographer.ts",
+      "line": 116,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/paradox/paradoxCartographer.ts",
+      "line": 120,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/paradox/paradoxCartographer.ts",
+      "line": 125,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/paradox/paradoxCartographer.ts",
+      "line": 126,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/patterns/insightPatternLab.ts",
+      "line": 173,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/patterns/insightPatternLab.ts",
+      "line": 174,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/patterns/insightPatternLab.ts",
+      "line": 178,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 19,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 19,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 29,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 65,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 69,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 70,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 71,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/queryClient.js",
+      "line": 72,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/lib/semantic/semanticMapping.ts",
+      "line": 98,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/semantic/semanticMapping.ts",
+      "line": 106,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/semantic/semanticMapping.ts",
+      "line": 110,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/semantic/semanticMapping.ts",
+      "line": 115,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/semantic/semanticMapping.ts",
+      "line": 116,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/stance/philosophicalStance.ts",
+      "line": 163,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/stance/philosophicalStance.ts",
+      "line": 167,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/storage/safeStorage.ts",
+      "line": 3,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/storage/safeStorage.ts",
+      "line": 5,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/storage/safeStorage.ts",
+      "line": 6,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/storage/safeStorage.ts",
+      "line": 16,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/storage/safeStorage.ts",
+      "line": 25,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/storage/safeStorage.ts",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/synthesis/synthesisCollider.ts",
+      "line": 93,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/synthesis/synthesisCollider.ts",
+      "line": 101,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/synthesis/synthesisCollider.ts",
+      "line": 105,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/synthesis/synthesisCollider.ts",
+      "line": 110,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/synthesis/synthesisCollider.ts",
+      "line": 111,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/systems/systemsResonance.ts",
+      "line": 125,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/systems/systemsResonance.ts",
+      "line": 133,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/systems/systemsResonance.ts",
+      "line": 137,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/systems/systemsResonance.ts",
+      "line": 142,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/systems/systemsResonance.ts",
+      "line": 143,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/temporal/temporalReflection.ts",
+      "line": 98,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/temporal/temporalReflection.ts",
+      "line": 99,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/temporal/temporalReflection.ts",
+      "line": 104,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/thought/thoughtExperiments.ts",
+      "line": 149,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/thought/thoughtExperiments.ts",
+      "line": 156,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/thought/thoughtExperiments.ts",
+      "line": 160,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/thought/thoughtExperiments.ts",
+      "line": 165,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/thought/thoughtExperiments.ts",
+      "line": 166,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/values/valuesClarity.ts",
+      "line": 65,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/values/valuesClarity.ts",
+      "line": 72,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/weave/knowledgeWeave.ts",
+      "line": 106,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/weave/knowledgeWeave.ts",
+      "line": 114,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/weave/knowledgeWeave.ts",
+      "line": 118,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/weave/knowledgeWeave.ts",
+      "line": 123,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lib/weave/knowledgeWeave.ts",
+      "line": 124,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lumi-boundaries/components/TransparencyDrawer.tsx",
+      "line": 37,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/lumi-cbt/engine/CBTSessionEngine.ts",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lumi-memory/state/memoryStore.ts",
+      "line": 112,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lumi-memory/state/memoryStore.ts",
+      "line": 183,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lumi-memory/state/memoryStore.ts",
+      "line": 189,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/lumi-voice/components/VoiceCaptionOverlay.tsx",
+      "line": 25,
+      "kind": "floatingControls"
+    },
+    {
+      "file": "client/src/main.jsx",
+      "line": 137,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/main.jsx",
+      "line": 140,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/main.jsx",
+      "line": 145,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/main.jsx",
+      "line": 168,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/_adminTools/DailyOpsRunbook.jsx",
+      "line": 16,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/_adminTools/DailyOpsRunbook.jsx",
+      "line": 177,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 124,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 242,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 425,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 426,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 427,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 428,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 429,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 430,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 431,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/_adminToolsShared.js",
+      "line": 434,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 87,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 88,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 89,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 90,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 96,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 102,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishing.jsx",
+      "line": 106,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishingToday.jsx",
+      "line": 63,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishingToday.jsx",
+      "line": 65,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishingToday.jsx",
+      "line": 72,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishingToday.jsx",
+      "line": 74,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishingToday.jsx",
+      "line": 82,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminPublishingToday.jsx",
+      "line": 94,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminSocial.jsx",
+      "line": 12,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 38,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 67,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 76,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 157,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 173,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminTools.jsx",
+      "line": 179,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AdminUsers.jsx",
+      "line": 15,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AdminUsers.jsx",
+      "line": 143,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AnalyticsDashboard.jsx",
+      "line": 150,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 25,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 30,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 37,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 39,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 46,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 48,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/AuditLogExplorer.jsx",
+      "line": 62,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/BillingViewer.jsx",
+      "line": 60,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/BillingViewer.jsx",
+      "line": 64,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/CommandCenter.jsx",
+      "line": 62,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/CommandCenter.jsx",
+      "line": 281,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/ContentStudioAdmin.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/ContentStudioAdmin.jsx",
+      "line": 51,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/ContentStudioAdmin.jsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/ContentStudioAdmin.jsx",
+      "line": 82,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/ContentStudioAdmin.jsx",
+      "line": 91,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/EngagementDashboard.jsx",
+      "line": 13,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/FeatureFlags.jsx",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/FeatureFlags.jsx",
+      "line": 47,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/FeatureFlags.jsx",
+      "line": 52,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/FeatureFlags.jsx",
+      "line": 72,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/FeatureFlags.jsx",
+      "line": 121,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/FeatureFlags.jsx",
+      "line": 139,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 19,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 87,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 95,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 104,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 121,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 145,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 170,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 189,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 201,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/HealthDashboard.jsx",
+      "line": 215,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/NarrativeDrafts.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/NarrativeOpsConsole.jsx",
+      "line": 15,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/RevenueAdmin.jsx",
+      "line": 15,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/RevenueAdmin.jsx",
+      "line": 22,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SecurityDashboard.jsx",
+      "line": 15,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SecurityDashboard.jsx",
+      "line": 17,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SecurityDashboard.jsx",
+      "line": 28,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SecurityDashboard.jsx",
+      "line": 30,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialAnalytics.jsx",
+      "line": 121,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialAnalytics.jsx",
+      "line": 125,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialCalendar.jsx",
+      "line": 56,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialCalendar.jsx",
+      "line": 60,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialCalendar.jsx",
+      "line": 66,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialCalendar.jsx",
+      "line": 68,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialCalendar.jsx",
+      "line": 73,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialCalendar.jsx",
+      "line": 75,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 285,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 416,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 420,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 422,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 427,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 429,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 434,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 436,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 443,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 445,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 452,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialDashboard.jsx",
+      "line": 454,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 80,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 84,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 86,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 92,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 109,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 114,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 127,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialGenerator.jsx",
+      "line": 133,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 33,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 37,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 39,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 46,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 48,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 53,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialLibrary.jsx",
+      "line": 55,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/admin/SocialStudioAdmin.jsx",
+      "line": 142,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/SocialStudioAdmin.jsx",
+      "line": 149,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/SystemAlerts.jsx",
+      "line": 36,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/SystemAlerts.jsx",
+      "line": 46,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/admin/SystemAlerts.jsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 15,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 16,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 16,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 66,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 67,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 67,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 76,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 88,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 89,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 89,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 105,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 106,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 106,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 113,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 135,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/Admin.jsx",
+      "line": 136,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 11,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 12,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 13,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 64,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 71,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 73,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 73,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 77,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AdminLogin.jsx",
+      "line": 156,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AffirmationWall.jsx",
+      "line": 27,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AffirmationWall.jsx",
+      "line": 70,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AgentInteraction.jsx",
+      "line": 95,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AgentInteraction.jsx",
+      "line": 197,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AgentInteraction.jsx",
+      "line": 221,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/AlignmentPath.jsx",
+      "line": 219,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AlignmentPath.jsx",
+      "line": 235,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AtlasDashboard.tsx",
+      "line": 167,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/AtlasDashboard.tsx",
+      "line": 180,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/BlogDraftViewer.jsx",
+      "line": 16,
+      "kind": "administrator"
+    },
+    {
+      "file": "client/src/pages/CelebrationFlow.jsx",
+      "line": 52,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CelebrationFlow.jsx",
+      "line": 55,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CelebrationFlow.jsx",
+      "line": 65,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Challenge.jsx",
+      "line": 82,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Challenge.jsx",
+      "line": 86,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Challenge.jsx",
+      "line": 90,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Challenge.jsx",
+      "line": 114,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Challenge.jsx",
+      "line": 117,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 47,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 75,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 78,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 96,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 99,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 114,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 117,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 129,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ChallengeDay.jsx",
+      "line": 138,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CheckIn.jsx",
+      "line": 8,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CheckIn.jsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CheckIn.jsx",
+      "line": 67,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CheckIn.jsx",
+      "line": 112,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CheckIn.jsx",
+      "line": 117,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CognitiveArchitecturePage.tsx",
+      "line": 100,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CognitiveArchitecturePage.tsx",
+      "line": 108,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CollaborativeLabPage.tsx",
+      "line": 101,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CollaborativeLabPage.tsx",
+      "line": 113,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CourseCatalog.jsx",
+      "line": 24,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/CourseCatalog.jsx",
+      "line": 55,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/DailyPracticePage.jsx",
+      "line": 160,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/DailyPracticePage.jsx",
+      "line": 170,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/DailyRitualPage.tsx",
+      "line": 187,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/DailyRitualPage.tsx",
+      "line": 189,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/DailyWisdomOraclePage.tsx",
+      "line": 111,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/DailyWisdomOraclePage.tsx",
+      "line": 119,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Dashboard.jsx",
+      "line": 617,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Dashboard.jsx",
+      "line": 636,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthAnalyticsPage.tsx",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthAnalyticsPage.tsx",
+      "line": 76,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthAnalyticsPage.tsx",
+      "line": 88,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthAnalyticsPage.tsx",
+      "line": 100,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthAnalyticsPage.tsx",
+      "line": 112,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthAnalyticsPage.tsx",
+      "line": 124,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GrowthPage.jsx",
+      "line": 118,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GuidedJournalingPage.tsx",
+      "line": 112,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/GuidedJournalingPage.tsx",
+      "line": 119,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/InsightCardsPage.tsx",
+      "line": 50,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/InsightCardsPage.tsx",
+      "line": 57,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/KnowledgeSynthesisPage.tsx",
+      "line": 54,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/KnowledgeSynthesisPage.tsx",
+      "line": 67,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Login.jsx",
+      "line": 20,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/pages/Login.jsx",
+      "line": 32,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/pages/Login.jsx",
+      "line": 33,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/pages/Login.jsx",
+      "line": 35,
+      "kind": "identity"
+    },
+    {
+      "file": "client/src/pages/Login.jsx",
+      "line": 204,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/LumiV6Preview.jsx",
+      "line": 524,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/LumiV6Preview.jsx",
+      "line": 681,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/LumiV6Preview.jsx",
+      "line": 701,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/MetaLearningPage.tsx",
+      "line": 53,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/MetaLearningPage.tsx",
+      "line": 61,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/OnboardingFlow.jsx",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/OnboardingFlow.jsx",
+      "line": 41,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/pathways/CalmPlan.jsx",
+      "line": 46,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/pathways/GoalOnboarding.jsx",
+      "line": 55,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/pathways/ValuesToActions.jsx",
+      "line": 57,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/PhilosophicalInquiryPage.tsx",
+      "line": 48,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/PhilosophicalInquiryPage.tsx",
+      "line": 56,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/PracticeLibrary.jsx",
+      "line": 26,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/PracticeLibrary.jsx",
+      "line": 73,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Presence.jsx",
+      "line": 43,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Pricing.jsx",
+      "line": 209,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ProgressDashboardPage.tsx",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Reflection.jsx",
+      "line": 100,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Reflection.jsx",
+      "line": 106,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ResilienceMetricsPage.tsx",
+      "line": 76,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ResilienceMetricsPage.tsx",
+      "line": 98,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 88,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 89,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 90,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 91,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 106,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 153,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 154,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 155,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Settings.jsx",
+      "line": 156,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Start.tsx",
+      "line": 397,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Start.tsx",
+      "line": 400,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/Start.tsx",
+      "line": 547,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/StrategyMapsPage.tsx",
+      "line": 289,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/StrategyMapsPage.tsx",
+      "line": 301,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/SystemsThinkingPage.tsx",
+      "line": 45,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/SystemsThinkingPage.tsx",
+      "line": 53,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/BreathingTool.jsx",
+      "line": 58,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/BreathingTool.jsx",
+      "line": 67,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/BreathingTool.jsx",
+      "line": 80,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/BreathingTool.jsx",
+      "line": 84,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/BreathTool.jsx",
+      "line": 52,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/BreathTool.jsx",
+      "line": 59,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/GriefLetter.jsx",
+      "line": 31,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/GriefLetter.jsx",
+      "line": 45,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/GriefLetter.jsx",
+      "line": 49,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/GriefLetter.jsx",
+      "line": 68,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/MeaningMap.jsx",
+      "line": 46,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/MeaningMap.jsx",
+      "line": 85,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/tools/WeeklyReflection.jsx",
+      "line": 58,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ToolsPage.jsx",
+      "line": 149,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/ToolsPage.jsx",
+      "line": 156,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WellnessDashboard.jsx",
+      "line": 306,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WellnessGoals.jsx",
+      "line": 35,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WellnessGoals.jsx",
+      "line": 40,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WellnessGoals.jsx",
+      "line": 50,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WisdomPracticesPage.tsx",
+      "line": 64,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WisdomPracticesPage.tsx",
+      "line": 77,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WisdomSynthesisPage.tsx",
+      "line": 49,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/pages/WisdomSynthesisPage.tsx",
+      "line": 57,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/EmailCapture.jsx",
+      "line": 8,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/EmailCapture.jsx",
+      "line": 26,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/EmailCapture.jsx",
+      "line": 38,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/EmailCapture.jsx",
+      "line": 40,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/ValueProposition.jsx",
+      "line": 8,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/ValueProposition.jsx",
+      "line": 58,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/ValueProposition.jsx",
+      "line": 70,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/sections/ValueProposition.jsx",
+      "line": 72,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/utils/LocalSync.js",
+      "line": 37,
+      "kind": "privateStorage"
+    },
+    {
+      "file": "client/src/utils/LocalSync.js",
+      "line": 46,
+      "kind": "privateStorage"
+    }
+  ]
+}

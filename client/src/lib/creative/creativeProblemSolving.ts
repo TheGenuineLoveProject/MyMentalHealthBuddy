@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface CreativeProblem {
   id: string;
   title: string;
@@ -113,12 +114,12 @@ export const STORAGE_KEY = "glp_creative_problems";
 
 export function loadCreativeProfile(): CreativeProfile {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<CreativeProfile | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return { problems: [], favoriteTools: [], insightLog: [] };
 }
 
-export function saveCreativeProfile(profile: CreativeProfile): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveCreativeProfile(profile: CreativeProfile) {
+  return writeAccountDocument(STORAGE_KEY, profile);
 }

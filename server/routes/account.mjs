@@ -1,10 +1,16 @@
 // server/routes/account.mjs
 // Account management: password reset, account deletion, data export
 import express from "express";
+import rateLimit from "express-rate-limit";
 import bcrypt from "bcrypt";
 import crypto, { randomUUID } from "crypto";
-import { eq, and, gt, isNull } from "drizzle-orm";
-import { db } from "../db/connection.mjs";
+import { reserveTotpStep } from "../services/mfaTotpLogin.service.mjs";
+import { eq, and, gt, isNull, sql } from "drizzle-orm";
+import { db, pool } from "../db/connection.mjs";
+import { buildAccountExport, AccountExportError } from "../account/accountExport.mjs";
+import { exportDurableConversation as exportConversationContext } from "../account/conversationStore.mjs";
+import { createDeletionRequests, DeletionRequestError } from "../account/deletionRequests.mjs";
+import { listOwnedSessions, revokeOwnedSession } from "../services/sessionBoundary.mjs";
 import { users, passwordResetTokens, journals, moods, aiMessages, userPreferences } from "../db/schema.mjs";
 import { success, badRequest } from "../utils/response.mjs";
 import { authRateLimit, sensitiveRateLimit } from "../middleware/rateLimit.mjs";
@@ -31,6 +37,22 @@ import {
 } from "../services/refreshTokens.service.mjs";
 
 const router = express.Router();
+const deletionRequests = createDeletionRequests(pool);
+// Revocation reduces account access. Export/request quotas must not prevent it.
+// requireAuth runs before this limiter, so the key is a verified account UUID.
+const sessionRevocationRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: req => req.dbUserId,
+  handler: (req, res) => res.status(429).json({
+    ok: false, code: 'SESSION_REVOCATION_RATE_LIMITED',
+    message: 'Too many revocation requests. Wait a minute and try again.',
+    requestId: req.requestId,
+  }),
+});
+router.use((req, res, next) => { res.set("Cache-Control", "private, no-store"); next(); });
 
 // Profile update - persists to DB
 router.put("/profile", requireAuth, async (req, res) => {
@@ -259,6 +281,8 @@ router.post("/password-reset/confirm", authRateLimit, async (req, res) => {
         .where(eq(users.id, claimed[0].userId))
         .returning({ id: users.id });
       if (updated.length !== 1) throw new Error("Reset account unavailable");
+      await revokeAllRefreshTokens(claimed[0].userId, tx);
+      await deleteMfaLoginChallengesForUser({ userId: claimed[0].userId, executor: tx });
       return claimed[0];
     });
 
@@ -282,104 +306,35 @@ router.post("/password-reset/confirm", authRateLimit, async (req, res) => {
   }
 });
 
-router.delete("/", requireAuth, sensitiveRateLimit, async (req, res) => {
-  try {
-    const parsed = deleteAccountSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return badRequest(res, parsed.error.errors[0].message);
-    }
-
-    const { password } = parsed.data;
-    const userId = req.dbUserId;
-
-    const userRows = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    if (userRows.length === 0) {
-      return badRequest(res, "Account not found.");
-    }
-
-    const user = userRows[0];
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-
-    if (!isMatch) {
-      return badRequest(res, "Incorrect password.");
-    }
-
-    await logAuditEvent({
-      userId,
-      action: AuditActions.ACCOUNT_DELETE,
-      metadata: { email: user.email },
-      req,
-    });
-
-    await db.delete(aiMessages).where(eq(aiMessages.userId, userId));
-    await db.delete(journals).where(eq(journals.userId, userId));
-    await db.delete(moods).where(eq(moods.userId, userId));
-    await db.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, userId));
-    await db.delete(users).where(eq(users.id, userId));
-
-    return success(res, null, "Account and all data deleted successfully.");
-  } catch (error) {
-    logger.error("Account deletion failed", { error: error.message, requestId: req.requestId });
-    return res.status(500).json({ ok: false, message: "Server error" });
-  }
-});
+// Direct deletion previously removed only a few tables and falsely claimed all
+// data was gone. The durable request workflow is the supported path.
+router.delete("/", requireAuth, sensitiveRateLimit, (req, res) => res.status(409).json({
+  ok: false, code: "ACCOUNT_DELETION_REQUIRES_REQUEST",
+  message: "Submit and track an account deletion request from Account settings.",
+}));
 
 router.get("/export", requireAuth, sensitiveRateLimit, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Pragma", "no-cache");
   try {
-    const userId = req.dbUserId;
-
-    const userRows = await db
-      .select({
-        id: users.id,
-        email: users.email,
-        name: users.name,
-        createdAt: users.createdAt,
-      })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    const moodRows = await db
-      .select()
-      .from(moods)
-      .where(eq(moods.userId, userId));
-
-    const journalRows = await db
-      .select()
-      .from(journals)
-      .where(eq(journals.userId, userId));
-
-    const aiMessageRows = await db
-      .select()
-      .from(aiMessages)
-      .where(eq(aiMessages.userId, userId));
-
-    await logAuditEvent({
-      userId,
-      action: AuditActions.DATA_EXPORT,
-      req,
+    const exportData = await buildAccountExport({
+      pool,
+      userId: req.dbUserId,
+      readConversationContext: exportConversationContext,
     });
-
-    const exportData = {
-      exportDate: new Date().toISOString(),
-      user: userRows[0] || null,
-      moods: moodRows,
-      journals: journalRows,
-      aiMessages: aiMessageRows,
-    };
-
+    await logAuditEvent({ userId: req.dbUserId, action: AuditActions.DATA_EXPORT, req });
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Content-Disposition", `attachment; filename="genuine-love-project-data-${new Date().toISOString().split("T")[0]}.json"`);
-
     return res.json(exportData);
   } catch (error) {
-    logger.error("Data export failed", { error: error.message, requestId: req.requestId });
-    return res.status(500).json({ ok: false, message: "Server error" });
+    const known = error instanceof AccountExportError;
+    const code = known ? error.code : "ACCOUNT_EXPORT_UNAVAILABLE";
+    logger.error("Data export failed", { code, requestId: req.requestId });
+    return res.status(known ? error.status : 503).json({
+      ok: false, code,
+      message: known ? error.message : "Your data export could not be completed. Please try again.",
+      requestId: req.requestId,
+    });
   }
 });
 
@@ -387,86 +342,44 @@ router.get("/export", requireAuth, sensitiveRateLimit, async (req, res) => {
 // P113: Session Management
 // ============================================================================
 
-// Get user sessions
 router.get('/sessions', requireAuth, async (req, res) => {
   try {
-    const sessionsResult = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, req.dbUserId))
-      .limit(1);
-    
-    // Since we're using Replit Auth with session store, generate a mock session list
-    // In production with session table, this would query the sessions table
-    const sessions = [{
-      id: req.sessionID || 'current',
-      deviceName: parseDeviceName(req.headers['user-agent']),
-      userAgent: req.headers['user-agent'],
-      createdAt: new Date().toISOString(),
-      lastActive: new Date().toISOString(),
-      isCurrent: true
-    }];
-
-    return success(res, { sessions });
-  } catch (error) {
-    logger.error('Sessions fetch error', { error: error.message, requestId: req.requestId });
-    return res.status(500).json({ ok: false, message: 'Server error' });
-  }
+    const sessions = await listOwnedSessions(req.dbUserId, req.user?.sid);
+    return res.json({ ok: true, sessions });
+  } catch { return res.status(503).json({ ok: false, code: 'SESSIONS_UNAVAILABLE', message: 'Sessions could not be loaded.' }); }
 });
-
-// Delete/revoke a session
-router.delete('/sessions/:sessionId', requireAuth, async (req, res) => {
+router.delete('/sessions/:sessionId', requireAuth, sessionRevocationRateLimit, async (req, res) => {
+  if (req.params.sessionId === req.user?.sid) return badRequest(res, 'Use Sign out to end your current session.');
   try {
-    const { sessionId } = req.params;
-    
-    // Prevent revoking current session
-    if (sessionId === req.sessionID || sessionId === 'current') {
-      return badRequest(res, 'Cannot revoke current session');
-    }
-
-    // Log the session revocation
-    await logAuditEvent({
-      userId: req.dbUserId,
-      action: AuditActions.SESSION_REVOKE || 'SESSION_REVOKE',
-      metadata: { sessionId },
-      req,
-    });
-
-    logger.info('Session revoked', { userId: req.dbUserId, sessionId, requestId: req.requestId });
-
-    return success(res, { revoked: true, sessionId });
-  } catch (error) {
-    logger.error('Session revoke error', { error: error.message, requestId: req.requestId });
-    return res.status(500).json({ ok: false, message: 'Server error' });
-  }
+    const revoked = await revokeOwnedSession(req.dbUserId, req.params.sessionId);
+    if (!revoked) return res.status(404).json({ ok: false, code: 'SESSION_NOT_FOUND' });
+    return res.json({ ok: true, revoked: true, sessionId: req.params.sessionId });
+  } catch { return res.status(503).json({ ok: false, code: 'SESSION_REVOCATION_UNAVAILABLE', message: 'Revocation could not be confirmed. Please retry.', requestId: req.requestId }); }
 });
-
-// P119: Request account deletion
+const requestSchema = z.object({
+  confirmation: z.literal('DELETE MY ACCOUNT'), requestKey: z.string().uuid(),
+}).strict();
+function requestFailure(res, error) {
+  return res.status(error instanceof DeletionRequestError ? error.status : 503).json({
+    ok: false, code: error instanceof DeletionRequestError ? error.code : 'DELETION_REQUEST_UNAVAILABLE',
+    message: 'Your request could not be confirmed. Refresh its status or retry.',
+  });
+}
 router.post('/delete-request', requireAuth, sensitiveRateLimit, async (req, res) => {
+  const parsed = requestSchema.safeParse(req.body);
+  if (!parsed.success) return badRequest(res, 'Confirm the request and include a valid request key.');
   try {
-    const { confirmation } = req.body;
-
-    if (confirmation !== 'DELETE MY ACCOUNT') {
-      return badRequest(res, 'Invalid confirmation');
-    }
-
-    await logAuditEvent({
-      userId: req.dbUserId,
-      action: AuditActions.ACCOUNT_DELETE_REQUEST || 'ACCOUNT_DELETE_REQUEST',
-      metadata: { scheduledDeletion: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
-      req,
-    });
-
-    logger.info('Account deletion requested', { userId: req.dbUserId, requestId: req.requestId });
-
-    return success(res, { 
-      message: 'Deletion request submitted',
-      scheduledDeletion: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-    });
-  } catch (error) {
-    logger.error('Deletion request error', { error: error.message, requestId: req.requestId });
-    return res.status(500).json({ ok: false, message: 'Server error' });
-  }
+    const request = await deletionRequests.submit(req.dbUserId, parsed.data.requestKey);
+    return res.status(202).json({ ok: true, request, message: 'Request saved for review. Your account remains active; deletion is not complete or scheduled.' });
+  } catch (error) { return requestFailure(res, error); }
+});
+router.get('/delete-requests', requireAuth, async (req, res) => {
+  try { return res.json({ ok: true, requests: await deletionRequests.list(req.dbUserId) }); }
+  catch (error) { return requestFailure(res, error); }
+});
+router.delete('/delete-requests/:requestId', requireAuth, sensitiveRateLimit, async (req, res) => {
+  try { return res.json({ ok: true, request: await deletionRequests.cancel(req.dbUserId, req.params.requestId) }); }
+  catch (error) { return requestFailure(res, error); }
 });
 
 router.get("/security", requireAuth, async (req, res) => {
@@ -506,37 +419,27 @@ router.post("/password", requireAuth, sensitiveRateLimit, async (req, res) => {
   try {
     const parsed = changePasswordSchema.safeParse(req.body);
     if (!parsed.success) {
-      return badRequest(res, parsed.error.errors[0].message);
+      return badRequest(res, parsed.error.issues[0].message);
     }
 
     const { currentPassword, newPassword } = parsed.data;
 
-    const userRows = await db
-      .select({ passwordHash: users.passwordHash })
-      .from(users)
-      .where(eq(users.id, req.dbUserId))
-      .limit(1);
-
-    if (userRows.length === 0) {
-      return badRequest(res, "User not found");
-    }
-
-    const user = userRows[0];
-
-    if (!user.passwordHash) {
-      return badRequest(res, "Account uses external authentication. Password change is not available.");
-    }
-
-    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!isMatch) {
-      return badRequest(res, "Current password is incorrect");
-    }
-
     const newHash = await bcrypt.hash(newPassword, 10);
-    await db
-      .update(users)
-      .set({ passwordHash: newHash, updatedAt: new Date() })
-      .where(eq(users.id, req.dbUserId));
+    const rejection = await db.transaction(async tx => {
+      // Lock the same account row used by session issuance before checking the
+      // current password, then commit the update and all revocations together.
+      const [user] = await tx.select({ passwordHash: users.passwordHash })
+        .from(users).where(eq(users.id, req.dbUserId)).limit(1).for("update");
+      if (!user) return "User not found";
+      if (!user.passwordHash) return "Account uses external authentication. Password change is not available.";
+      if (!await bcrypt.compare(currentPassword, user.passwordHash)) return "Current password is incorrect";
+      await tx.update(users).set({ passwordHash: newHash, updatedAt: new Date() })
+        .where(eq(users.id, req.dbUserId));
+      await revokeAllRefreshTokens(req.dbUserId, tx);
+      await deleteMfaLoginChallengesForUser({ userId: req.dbUserId, executor: tx });
+      return null;
+    });
+    if (rejection) return badRequest(res, rejection);
 
     await logAuditEvent({
       userId: req.dbUserId,
@@ -869,6 +772,14 @@ router.post("/2fa/verify", requireAuth, sensitiveRateLimit, async (req, res) => 
     const enabled =
       await db.transaction(
         async (tx) => {
+          const locked = (await tx.execute(sql`
+            SELECT password_hash, mfa_enabled, mfa_secret FROM users
+            WHERE id = ${req.dbUserId} FOR UPDATE
+          `)).rows?.[0];
+          if (!locked || locked.mfa_enabled ||
+              locked.password_hash !== user.passwordHash ||
+              locked.mfa_secret !== user.mfaSecret) return false;
+          if (!await reserveTotpStep(tx, req.dbUserId, locked.mfa_secret, code)) return false;
           const updated = await tx
             .update(users)
             .set({
@@ -901,7 +812,7 @@ router.post("/2fa/verify", requireAuth, sensitiveRateLimit, async (req, res) => 
           if (
             updated.length !== 1
           ) {
-            return false;
+            throw new Error("MFA enable state changed after reservation");
           }
 
           await deleteMfaLoginChallengesForUser({
@@ -1137,6 +1048,15 @@ router.post("/2fa/disable", requireAuth, sensitiveRateLimit, async (req, res) =>
     const disabled =
       await db.transaction(
         async (tx) => {
+          const locked = (await tx.execute(sql`
+            SELECT password_hash, mfa_enabled, mfa_secret, mfa_backup_codes FROM users
+            WHERE id = ${req.dbUserId} FOR UPDATE
+          `)).rows?.[0];
+          if (!locked || !locked.mfa_enabled ||
+              locked.password_hash !== user.passwordHash ||
+              locked.mfa_secret !== user.mfaSecret ||
+              locked.mfa_backup_codes !== user.mfaBackupCodes) return false;
+          if (totpSupplied && !await reserveTotpStep(tx, req.dbUserId, locked.mfa_secret, code)) return false;
           const updated = await tx
             .update(users)
             .set({
@@ -1166,7 +1086,7 @@ router.post("/2fa/disable", requireAuth, sensitiveRateLimit, async (req, res) =>
           if (
             updated.length !== 1
           ) {
-            return false;
+            throw new Error("MFA disable state changed after reservation");
           }
 
           await deleteMfaLoginChallengesForUser({

@@ -1,7 +1,10 @@
 import "./styles/lumi-visual-system.css";
 import LumiPresenceLayer from "./components/lumi/LumiPresenceLayer";
 import ReactDOM from "react-dom/client";
+import { readAccountDocument, writeAccountDocument } from "./lib/accountDocument";
+import { privateHistoryRuntime } from "./lib/privateHistoryClient";
 import { HelmetProvider } from "react-helmet-async";
+import { initUmami } from "./lib/umami.js";
 import App from "./App";
 import { applyBrand } from "./lib/brand";
 import { initUIMode } from "./lib/mode";
@@ -131,28 +134,27 @@ if ('serviceWorker' in navigator) {
     }
   });
 
-  const reminderChannel = new BroadcastChannel('reminder-channel');
-  reminderChannel.addEventListener('message', (event) => {
-    if (event.data.type === 'STORE_REMINDER') {
-      try { localStorage.setItem('glp-scheduled-reminder', JSON.stringify(event.data.data)); } catch (err) { console.warn("[storage-safe-write]", err); }
-    }
-    if (event.data.type === 'CLEAR_REMINDER') {
-      localStorage.removeItem('glp-scheduled-reminder');
-    }
-  });
-
-  function checkAndShowReminder() {
-    const stored = localStorage.getItem('glp-scheduled-reminder');
-    if (!stored) return;
-
+  let reminderInFlight = false;
+  async function checkAndShowReminder() {
+    if (reminderInFlight) return;
     try {
-      const { scheduledTime, settings } = JSON.parse(stored);
+      const client = privateHistoryRuntime();
+      const stored = readAccountDocument("glp-scheduled-reminder", null);
+      if (!stored) return;
+      const { scheduledTime, settings } = stored;
       const now = Date.now();
-      
       if (now >= scheduledTime) {
-        navigator.serviceWorker.ready.then(registration => {
-          if (Notification.permission === 'granted') {
-            registration.showNotification('MyMentalHealthBuddy', {
+        reminderInFlight = true;
+        const registration = await navigator.serviceWorker.ready;
+        client.assertActive();
+        const nextReminder = new Date(scheduledTime);
+        nextReminder.setDate(nextReminder.getDate() + 1);
+        // Claim the next recurrence through the revision-checked account write
+        // before displaying; a conflicting tab must not display the same event.
+        await writeAccountDocument("glp-scheduled-reminder", {...stored, scheduledTime: nextReminder.getTime()});
+        client.assertActive();
+        if (Notification.permission === 'granted') {
+            await registration.showNotification('MyMentalHealthBuddy', {
               body: settings.message || 'Would you like to check in with your emotions today?',
               icon: '/android-chrome-192x192.png',
               badge: '/android-chrome-192x192.png',
@@ -160,27 +162,19 @@ if ('serviceWorker' in navigator) {
               silent: settings.tone === 'silent',
               data: { url: '/mood' }
             });
-          }
-          
-          const nextReminder = new Date(scheduledTime);
-          nextReminder.setDate(nextReminder.getDate() + 1);
-          try {
-            localStorage.setItem('glp-scheduled-reminder', JSON.stringify({
-              scheduledTime: nextReminder.getTime(),
-              settings
-            }));
-          } catch (err) { console.warn("[storage-safe-write]", err); }
-        });
+        }
       }
     } catch (e) {
-      console.warn('Error checking reminder:', e);
-    }
+      if (!["SIGNED_OUT", "NOT_READY", "STALE_SESSION"].includes(e.code)) console.warn('Account reminder remains unconfirmed:', e);
+    } finally { reminderInFlight = false; }
   }
 
   checkAndShowReminder();
   
   setInterval(checkAndShowReminder, 60000);
 }
+
+initUmami();
 
 const root = document.getElementById("root");
 if (root) {

@@ -4,6 +4,8 @@ import { Suspense, lazy } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient.js";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { PrivateHistoryProvider } from "./context/PrivateHistoryContext.jsx";
+import PrivateHistoryPage from "./pages/PrivateHistoryPage.jsx";
 import { EmotionProvider } from "./context/EmotionContext.jsx";
 import ResponsiveWrapper from "./components/ResponsiveWrapper.jsx";
 import EmotionBackgroundProvider from "./components/EmotionBackgroundProvider.jsx";
@@ -89,6 +91,7 @@ import {
   Contact,
   FAQPage,
   Privacy,
+  Disclaimer,
   Invite,
   Upgrade,
   Onboarding,
@@ -278,6 +281,7 @@ import {
   CommunityCheckin,
   ContentStudioAdmin,
   SocialStudioAdmin,
+  ContactMessages,
   NewsletterAdmin,
   AdminPublishing,
   AdminPublishingToday,
@@ -318,6 +322,7 @@ import {
 } from "./routes/lazyRoutes.jsx";
 
 import MMHBTermsPage from "./pages/Terms";
+import PageNotFound from "./pages/PageNotFound.jsx";
 
 function ConfigRoute({ route }) {
   const routeKey = routeKeyFromRoute(route);
@@ -388,6 +393,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <ReducedMotionProvider>
       <AuthProvider>
+        <PrivateHistoryProvider>
         <FeatureFlagProvider>
         <GamificationProvider>
         <EmotionProvider>
@@ -430,6 +436,7 @@ export default function App() {
             <SafeBoundary label="Route">
             <Suspense fallback={<LoadingFallback />}>
             <Switch>
+              <Route path="/account/private-history"><ProtectedRoute><PrivateHistoryPage /></ProtectedRoute></Route>
               {/* Landing & Public Pages */}
               <Route path="/">
                 <CanvaLanding />
@@ -442,7 +449,8 @@ export default function App() {
               <Route path="/about/approach" component={AboutApproachPage} />
               <Route path="/values" component={ValuesPage} />
               <Route path="/features" component={FeaturesPage} />
-              <Route path="/testimonials">{() => <ConfigRoute route="/testimonials" />}</Route>
+              {/* Testimonials hidden until real, consented member stories exist. */}
+              <Route path="/testimonials">{() => <Redirect to="/" />}</Route>
               <Route path="/canva-landing" component={CanvaLanding} />
               <Route path="/lumi" component={MeetLumi} />
               <Route path="/meet-lumi">{() => <Redirect to="/lumi" />}</Route>
@@ -554,7 +562,7 @@ export default function App() {
                 <ProtectedRoute><AgentInteraction /></ProtectedRoute>
               </Route>
               <Route path="/presence"><Presence /></Route>
-              <Route path="/lumi-design-system"><DesignSystemV2 /></Route>
+              <Route path="/lumi-design-system">{import.meta.env.DEV ? <DesignSystemV2 /> : <Redirect to="/" />}</Route>
               <Route path="/affirmations">{() => <ConfigRoute route="/affirmations" />}</Route>
               <Route path="/wellness-dashboard">
                 <WellnessRoute><WellnessDashboard /></WellnessRoute>
@@ -578,9 +586,9 @@ export default function App() {
               <Route path="/paths/12-practices">
                 <AgeConsentGate><TwelvePracticesPage /></AgeConsentGate>
               </Route>
-              <Route path="/premium">
-                <ProtectedRoute><Premium /></ProtectedRoute>
-              </Route>
+              {/* /premium showed sample (not real) charts and a separate Stripe pricing table.
+                  One honest checkout: send it to /pricing. */}
+              <Route path="/premium">{() => <Redirect to="/pricing" />}</Route>
               <Route path="/upgrade">
                 <ProtectedRoute><Upgrade /></ProtectedRoute>
               </Route>
@@ -591,9 +599,10 @@ export default function App() {
                 <ProtectedRoute><Onboarding /></ProtectedRoute>
               </Route>
               <Route path="/welcome"><OnboardingFlow /></Route>
-              <Route path="/avatar-lab"><AvatarLab /></Route>
-              <Route path="/rig-lab"><RigLab /></Route>
-              <Route path="/motion-lab"><MotionLab /></Route>
+              {/* Internal QA labs: only in local development. Public visitors go home. */}
+              <Route path="/avatar-lab">{import.meta.env.DEV ? <AvatarLab /> : <Redirect to="/" />}</Route>
+              <Route path="/rig-lab">{import.meta.env.DEV ? <RigLab /> : <Redirect to="/" />}</Route>
+              <Route path="/motion-lab">{import.meta.env.DEV ? <MotionLab /> : <Redirect to="/" />}</Route>
               <Route path="/profile">
                 <ProtectedRoute><Profile /></ProtectedRoute>
               </Route>
@@ -715,7 +724,7 @@ export default function App() {
               <Route path="/events">{() => <ConfigRoute route="/community" />}</Route>
               <Route path="/calendar">{() => <ConfigRoute route="/dashboard" />}</Route>
               <Route path="/feedback">{() => <ConfigRoute route="/contact" />}</Route>
-              <Route path="/reviews">{() => <ConfigRoute route="/testimonials" />}</Route>
+              <Route path="/reviews">{() => <Redirect to="/" />}</Route>
               <Route path="/partners">{() => <ConfigRoute route="/about" />}</Route>
               <Route path="/sponsorship">{() => <ConfigRoute route="/about" />}</Route>
               <Route path="/careers">{() => <ConfigRoute route="/about" />}</Route>
@@ -1241,6 +1250,10 @@ export default function App() {
               <Route path="/pricing-page">{() => <Redirect to="/pricing" />}</Route>
               <Route path="/legal-info" component={LegalPage} />
               <Route path="/help/billing" component={RefundHelp} />
+              <Route path="/refund" component={RefundHelp} />
+              <Route path="/refund-policy">{() => <Redirect to="/refund" />}</Route>
+              <Route path="/privacy-policy">{() => <Redirect to="/privacy" />}</Route>
+              <Route path="/wellness-library">{() => <Redirect to="/wellness-hub" />}</Route>
 
               {/* Gamification Routes */}
               <Route path="/quests">
@@ -1462,6 +1475,9 @@ export default function App() {
               <Route path="/admin/social-studio">
                 <AdminGuard><SocialStudioAdmin /></AdminGuard>
               </Route>
+              <Route path="/admin/contact-messages">
+                <AdminGuard><ContactMessages /></AdminGuard>
+              </Route>
               <Route path="/admin/newsletter">
                 <AdminGuard><NewsletterAdmin /></AdminGuard>
               </Route>
@@ -1498,8 +1514,8 @@ export default function App() {
               <Route path="/account/orders">
                 <ProtectedRoute><OrderHistory /></ProtectedRoute>
               </Route>
-              <Route path="/design-system">{() => <ConfigRoute route="/design-system" />}</Route>
-              <Route path="/wireframes">{() => <ConfigRoute route="/wireframes" />}</Route>
+              <Route path="/design-system">{() => (import.meta.env.DEV ? <ConfigRoute route="/design-system" /> : <Redirect to="/" />)}</Route>
+              <Route path="/wireframes">{() => (import.meta.env.DEV ? <ConfigRoute route="/wireframes" /> : <Redirect to="/" />)}</Route>
               <Route path="/design-dashboard">{() => <ConfigRoute route="/design-dashboard" />}</Route>
 
               {/* Legal Pages - Config Driven */}
@@ -1507,7 +1523,7 @@ export default function App() {
               <Route path="/tos">{() => <MMHBTermsPage />}</Route>
               <Route path="/legal">{() => <ConfigRoute route="/legal" />}</Route>
               <Route path="/ethics">{() => <ConfigRoute route="/ethics" />}</Route>
-              <Route path="/disclaimer">{() => <ConfigRoute route="/disclaimer" />}</Route>
+              <Route path="/disclaimer" component={Disclaimer} />
               <Route path="/safety">{() => <ConfigRoute route="/safety" />}</Route>
               <Route path="/accessibility">{() => <ConfigRoute route="/accessibility" />}</Route>
               <Route path="/cookies">{() => <ConfigRoute route="/cookies" />}</Route>
@@ -1562,8 +1578,8 @@ export default function App() {
                 CRMPage={CRMPage}
               />
 
-              {/* Fallback - Config Driven Not Found */}
-              <Route>{() => <ConfigRoute route="/not-found" />}</Route>
+              {/* Fallback - friendly "Page not found" (noindex) */}
+              <Route>{() => <PageNotFound />}</Route>
             </Switch>
           </Suspense>
           </SafeBoundary>
@@ -1607,6 +1623,7 @@ export default function App() {
         </EmotionProvider>
         </GamificationProvider>
         </FeatureFlagProvider>
+        </PrivateHistoryProvider>
       </AuthProvider>
       </ReducedMotionProvider>
     </QueryClientProvider>

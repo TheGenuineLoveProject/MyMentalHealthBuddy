@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useState } from "react";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import {
   THOUGHT_EXPERIMENTS,
   EXPERIMENT_CATEGORIES,
   createExperimentSession,
-  saveExperimentSession,
   getExperimentSessions,
-  deleteExperimentSession,
   getExperimentById,
   type ThoughtExperiment,
   type ExperimentSession
@@ -13,21 +14,22 @@ import {
 import { Lightbulb, ChevronRight, Trash2 } from "lucide-react";
 
 export default function ThoughtExperimentsLab() {
-  const [sessions, setSessions] = useState<ExperimentSession[]>([]);
-  const [activeSession, setActiveSession] = useState<ExperimentSession | null>(null);
-  const [activeExperiment, setActiveExperiment] = useState<ThoughtExperiment | null>(null);
+  const useState = usePrivateFormState("ThoughtExperimentsLab", ["selectedCategory"]);
+  const [sessions, setSessions, sessionsDraft] = useAccountDraft<ExperimentSession[]>("glp_thought_sessions", getExperimentSessions);
+  const [working, setWorking, workingDraft] = useAccountDraft("draft_thought_experiments", () => ({
+    activeSession: null as ExperimentSession | null, currentQuestionIndex: 0, currentResponse: "",
+  }));
+  const { activeSession, currentQuestionIndex, currentResponse } = working;
+  const activeExperiment = activeSession ? getExperimentById(activeSession.experimentId) : null;
+  const setActiveSession = (activeSession: ExperimentSession | null) => setWorking(previous => ({ ...previous, activeSession }));
+  const setCurrentQuestionIndex = (currentQuestionIndex: number) => setWorking(previous => ({ ...previous, currentQuestionIndex }));
+  const setCurrentResponse = (currentResponse: string) => setWorking(previous => ({ ...previous, currentResponse }));
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [currentResponse, setCurrentResponse] = useState("");
-
-  useEffect(() => {
-    setSessions(getExperimentSessions());
-  }, []);
+  const retainSession = (session: ExperimentSession) => setSessions(previous => [session, ...previous.filter(item => item.id !== session.id)]);
 
   function handleStartExperiment(experiment: ThoughtExperiment) {
     const session = createExperimentSession(experiment.id);
     setActiveSession(session);
-    setActiveExperiment(experiment);
     setCurrentQuestionIndex(0);
     setCurrentResponse("");
   }
@@ -51,26 +53,23 @@ export default function ThoughtExperimentsLab() {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setCurrentResponse("");
     } else {
-      saveExperimentSession(updated);
+      retainSession(updated);
       setActiveSession(updated);
-      setSessions(getExperimentSessions());
     }
   }
 
   function handleUpdateSynthesis(synthesis: string) {
     if (!activeSession) return;
     const updated = { ...activeSession, synthesis };
-    saveExperimentSession(updated);
+    retainSession(updated);
     setActiveSession(updated);
   }
 
   function handleExit() {
     if (activeSession && activeSession.responses.length > 0) {
-      saveExperimentSession(activeSession);
-      setSessions(getExperimentSessions());
+      retainSession(activeSession);
     }
     setActiveSession(null);
-    setActiveExperiment(null);
     setCurrentQuestionIndex(0);
     setCurrentResponse("");
     setSelectedCategory(null);
@@ -81,6 +80,8 @@ export default function ThoughtExperimentsLab() {
 
     return (
       <div className="space-y-6">
+        <AccountDraftStatus draft={workingDraft} />
+        <AccountDraftStatus draft={sessionsDraft} />
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold">{activeExperiment.name}</h2>
@@ -167,6 +168,8 @@ export default function ThoughtExperimentsLab() {
 
   return (
     <div className="space-y-6">
+      <AccountDraftStatus draft={workingDraft} />
+      <AccountDraftStatus draft={sessionsDraft} />
       <div className="flex items-center gap-2">
         <Lightbulb className="h-5 w-5 text-purple-400" />
         <h2 className="text-xl font-semibold">Thought Experiments Lab</h2>
@@ -227,7 +230,12 @@ export default function ThoughtExperimentsLab() {
                   <p className="text-xs opacity-50">{session.responses.length} responses</p>
                 </div>
                 <button
-                  onClick={() => { deleteExperimentSession(session.id); setSessions(getExperimentSessions()); }}
+                  onClick={() => {
+                    if (confirm("Remove this session from the account working document?")) {
+                      setSessions(previous => previous.filter(item => item.id !== session.id));
+                      if (activeSession?.id === session.id) setActiveSession(null);
+                    }
+                  }}
                   className="p-2 rounded hover:bg-white/10"
                   data-testid={`button-delete-${session.id}`}
                 >

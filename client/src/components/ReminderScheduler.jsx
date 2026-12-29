@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Bell, Clock, Volume2, Check, ChevronDown } from 'lucide-react';
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +25,7 @@ const DEFAULT_SETTINGS = {
 };
 
 export default function ReminderScheduler() {
+  const useState = usePrivateFormState("ReminderScheduler", ["settings","showToneDropdown",null,"hasChanges"]);
   const { user } = useAuth();
   const { toast } = useToast();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -34,7 +39,7 @@ export default function ReminderScheduler() {
 
   const loadSettings = async () => {
     try {
-      const stored = localStorage.getItem("glp-reminder-settings");
+      const stored = readAccountText("glp-reminder-settings");
       if (stored) {
         setSettings(JSON.parse(stored));
       }
@@ -56,7 +61,7 @@ export default function ReminderScheduler() {
   const saveSettings = async () => {
     setIsSaving(true);
     try {
-      localStorage.setItem("glp-reminder-settings", JSON.stringify(settings));
+      await writeAccountText("glp-reminder-settings", JSON.stringify(settings));
       
       if (user) {
         await fetch("/api/user/settings", {
@@ -69,7 +74,7 @@ export default function ReminderScheduler() {
       if (settings.enabled && "Notification" in window) {
         const permission = await Notification.requestPermission();
         if (permission === "granted") {
-          scheduleNotification();
+          await scheduleNotification();
         }
       }
 
@@ -89,7 +94,7 @@ export default function ReminderScheduler() {
     }
   };
 
-  const scheduleNotification = () => {
+  const scheduleNotification = async () => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.ready.then(registration => {
         registration.active?.postMessage({
@@ -100,11 +105,11 @@ export default function ReminderScheduler() {
     }
     
     try {
-      localStorage.setItem("glp-scheduled-reminder", JSON.stringify({
+      await writeAccountText("glp-scheduled-reminder", JSON.stringify({
         scheduledTime: getNextReminderTime(settings.time),
         settings
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
   
   const getNextReminderTime = (timeStr) => {
@@ -125,7 +130,7 @@ export default function ReminderScheduler() {
 
   const selectedTone = REMINDER_TONES.find(t => t.id === settings.tone) || REMINDER_TONES[0];
 
-  return (
+  return (<> <ToolDraftStatus scope="ReminderScheduler" /> {(
     <div className="max-w-2xl mx-auto p-6" data-testid="reminder-scheduler">
       <div className="rounded-3xl p-8 shadow-lg" style={{ background: 'var(--glp-paper)', border: '1px solid var(--glp-sage-15)' }}>
         <div className="flex items-center gap-4 mb-8">
@@ -239,7 +244,7 @@ export default function ReminderScheduler() {
           {hasChanges && (
             <div className="flex gap-3 pt-4">
               <button
-                onClick={saveSettings}
+                onClick={accountAction(saveSettings)}
                 disabled={isSaving}
                 className="flex-1 py-3 rounded-xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50"
                 style={{ background: 'linear-gradient(135deg, var(--glp-sage), var(--glp-sage-deep))' }}
@@ -269,5 +274,5 @@ export default function ReminderScheduler() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

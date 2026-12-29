@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Droplets, Plus, Minus, Target, TrendingUp, Bell, CheckCircle, Award } from "lucide-react";
 import { useGamification } from "../context/GamificationContext.jsx";
 
@@ -28,6 +32,7 @@ const ACHIEVEMENTS = [
 ];
 
 export default function HydrationTracker() {
+  const useState = usePrivateFormState("HydrationTracker", ["dailyGoal","currentIntake","selectedSize","history","showTip","currentTip","earnedAchievements"]);
   const { recordSession } = useGamification();
   const [dailyGoal, setDailyGoal] = useState(2000);
   const [currentIntake, setCurrentIntake] = useState(0);
@@ -38,7 +43,7 @@ export default function HydrationTracker() {
   const [earnedAchievements, setEarnedAchievements] = useState([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("hydration_data");
+    const saved = readAccountText("hydration_data");
     if (saved) {
       const data = JSON.parse(saved);
       const today = new Date().toDateString();
@@ -51,16 +56,16 @@ export default function HydrationTracker() {
     setCurrentTip(HYDRATION_TIPS[Math.floor(Math.random() * HYDRATION_TIPS.length)]);
   }, []);
 
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     try {
-      localStorage.setItem("hydration_data", JSON.stringify({
+      await writeAccountText("hydration_data", JSON.stringify({
         date: new Date().toDateString(),
         intake: currentIntake,
         history,
         achievements: earnedAchievements,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
-  }, [currentIntake, history, earnedAchievements]);
+    } catch (err) { throw err; }
+  })(); }, [currentIntake, history, earnedAchievements]);
 
   const addWater = (ml) => {
     const newIntake = currentIntake + ml;
@@ -102,7 +107,7 @@ export default function HydrationTracker() {
   const progressPercent = Math.min((currentIntake / dailyGoal) * 100, 100);
   const glassesCount = Math.ceil(currentIntake / 250);
 
-  return (
+  return (<> <ToolDraftStatus scope="HydrationTracker" /> {(
     <div className="space-y-6" data-testid="hydration-tracker">
       <div className="text-center mb-6">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-full mb-4">
@@ -327,5 +332,5 @@ export default function HydrationTracker() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

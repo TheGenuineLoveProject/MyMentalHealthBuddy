@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+const root=path.resolve(import.meta.dirname,'..');
+const {Client}=createRequire(path.join(root,'repo/package.json'))('pg');
+const config=JSON.parse(await fs.readFile(path.join(root,'runtime/connection.json'),'utf8'));
+const ssl={ca:await fs.readFile(path.join(root,'runtime/server.crt'),'utf8'),rejectUnauthorized:true};
+const db=new Client({...config,ssl});
+await db.connect();
+const tls=await db.query('select ssl from pg_stat_ssl where pid=pg_backend_pid()');
+const statements=(await fs.readFile(path.join(root,'repo/server/db/schema.canonical.sql'),'utf8')).split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean);
+for(const statement of statements) await db.query(statement);
+const constraints=await db.query("select conname from pg_constraint where conrelid='users'::regclass and contype='u'");
+console.log(JSON.stringify({nativePostgres:(await db.query('show server_version')).rows[0].server_version,tls:tls.rows[0].ssl,schemaStatements:statements.length,emailConstraints:constraints.rows.map(r=>r.conname)}));
+await db.end();

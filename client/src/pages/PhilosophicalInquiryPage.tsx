@@ -1,4 +1,8 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, MessageCircle, Sparkles, BookOpen, HelpCircle, Lightbulb, ChevronRight, RefreshCw, Save } from "lucide-react";
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -45,15 +49,15 @@ function uid() {
 
 function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountText(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { sessions: [], totalInquiries: 0 };
   } catch {
     return { sessions: [], totalInquiries: 0 };
   }
 }
 
-function saveProfile(p: Profile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (err) { console.warn("[storage-safe-write]", err); }
+async function saveProfile(p: Profile) {
+  await writeAccountText(STORAGE_KEY, JSON.stringify(p));
 }
 
 function generateSocraticQuestion(topic: string, depth: number): string {
@@ -82,6 +86,7 @@ function extractInsight(topic: string, responses: string[]): string {
 }
 
 export default function PhilosophicalInquiryPage() {
+  const useState = usePrivateFormState("PhilosophicalInquiryPage", ["profile","topic","currentSession","currentResponse","selectedDialectic"]);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [topic, setTopic] = useState("");
   const [currentSession, setCurrentSession] = useState<InquirySession | null>(null);
@@ -122,16 +127,16 @@ export default function PhilosophicalInquiryPage() {
     setCurrentResponse("");
   };
 
-  const saveSession = () => {
+  const saveSession = async () => {
     if (!currentSession) return;
     
     const updatedProfile: Profile = {
-      sessions: [currentSession, ...profile.sessions].slice(0, 50),
+      sessions: [currentSession, ...profile.sessions.filter(item => item.id !== currentSession.id)],
       totalInquiries: profile.totalInquiries + 1,
     };
     
     setProfile(updatedProfile);
-    saveProfile(updatedProfile);
+    await saveProfile(updatedProfile);
     setCurrentSession(null);
     setTopic("");
   };
@@ -142,7 +147,7 @@ export default function PhilosophicalInquiryPage() {
     setCurrentResponse("");
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="PhilosophicalInquiryPage" /> {(
   <WellnessPageShell
     title="PhilosophicalInquiryPage"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -296,7 +301,7 @@ export default function PhilosophicalInquiryPage() {
 
                 {currentSession.responses.length >= 3 && (
                   <button
-                    onClick={saveSession}
+                    onClick={accountAction(saveSession)}
                     className="w-full py-3 rounded-xl bg-sage-100 border border-sage-300 text-sage-700 hover:bg-sage-200 transition-all font-medium mt-4"
                     data-testid="button-save"
                   >
@@ -386,5 +391,5 @@ export default function PhilosophicalInquiryPage() {
       </div>
     </div>
   </WellnessPageShell>
-  );
+  )} </>);
 }

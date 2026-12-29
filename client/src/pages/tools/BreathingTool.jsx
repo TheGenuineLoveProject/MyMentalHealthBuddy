@@ -12,6 +12,10 @@
  * Safety: every phase exposes /crisis in the nav.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import SEO from "@/components/SEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
@@ -64,7 +68,7 @@ function useGentlePracticeStreak() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem("mmhb-breathing-streak-v1");
+      const raw = readAccountText("mmhb-breathing-streak-v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed.count === "number") setCount(parsed.count);
@@ -74,23 +78,24 @@ function useGentlePracticeStreak() {
   return count;
 }
 
-function bumpGentlePracticeStreak() {
+async function bumpGentlePracticeStreak() {
   if (typeof window === "undefined") return 0;
   try {
-    const raw = window.localStorage.getItem("mmhb-breathing-streak-v1");
+    const raw = readAccountText("mmhb-breathing-streak-v1");
     const prev = raw ? (JSON.parse(raw)?.count || 0) : 0;
     const next = prev + 1;
     try {
-      window.localStorage.setItem(
+      await writeAccountText(
         "mmhb-breathing-streak-v1",
         JSON.stringify({ count: next, lastAt: Date.now() })
       );
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
     return next;
-  } catch { return 0; }
+  } catch (error) { throw error; }
 }
 
 export default function BreathingTool() {
+  const useState = usePrivateFormState("BreathingTool", ["phase","breathIdx","subIdx",null,"checkin"]);
   const reducedMotion = usePrefersReducedMotion();
   const [phase, setPhase] = useState("intro"); // intro | breathing | checkin | complete
   const [breathIdx, setBreathIdx] = useState(0); // 0..2
@@ -134,10 +139,10 @@ export default function BreathingTool() {
     setSecondsLeft(BREATH_PHASES[0].seconds);
     setPhase("breathing");
   }
-  function pickCheckin(v) {
+  async function pickCheckin(v) {
     setCheckin(v);
     // v5.8.36 — bump Return Loop streak only on actual completion (not skips).
-    bumpGentlePracticeStreak();
+    await bumpGentlePracticeStreak();
     setPhase("complete");
   }
   function reset() {
@@ -156,7 +161,7 @@ export default function BreathingTool() {
     return                            { lumi: "encouraging", size: 224, aria: "Lumi celebrating with you" };
   }, [phase, sub.label]);
 
-  return (
+  return (<> <ToolDraftStatus scope="BreathingTool" /> {(
     <div
       className="breathing-tool-polish min-h-screen"
       style={{ background: 'var(--glp-paper, #F7F4EE)' }}
@@ -358,7 +363,7 @@ export default function BreathingTool() {
                 {CHECKIN_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
-                    onClick={() => pickCheckin(opt.value)}
+                    onClick={accountAction(() => pickCheckin(opt.value))}
                     className="flex flex-col items-center gap-1 rounded-xl border border-purple-200 bg-white px-4 py-3 text-sm font-medium text-purple-900 hover:bg-purple-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                     data-testid={`button-checkin-${opt.value}`}
                     type="button"
@@ -441,5 +446,5 @@ export default function BreathingTool() {
         <SafetyFooter />
       </div>
     </div>
-  );
+  )} </>);
 }

@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Sparkles, RotateCcw, Trophy, Heart, Star, Check, Gift } from "lucide-react";
 
 const BINGO_ACTIVITIES = [
@@ -56,6 +60,7 @@ const WINNING_PATTERNS = [
 const STORAGE_KEY = "self-care-bingo";
 
 export default function SelfCareBingo() {
+  const useState = usePrivateFormState("SelfCareBingo", ["completed","totalPoints","bingos","showCelebration","streak"]);
   const [completed, setCompleted] = useState(new Set([12]));
   const [totalPoints, setTotalPoints] = useState(0);
   const [bingos, setBingos] = useState([]);
@@ -63,7 +68,7 @@ export default function SelfCareBingo() {
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readAccountText(STORAGE_KEY);
     if (saved) {
       const data = JSON.parse(saved);
       setCompleted(new Set(data.completed || [12]));
@@ -93,18 +98,18 @@ export default function SelfCareBingo() {
     }
   }, [completed]);
 
-  const saveProgress = (newCompleted, points) => {
+  const saveProgress = async (newCompleted, points) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      await writeAccountText(STORAGE_KEY, JSON.stringify({
         completed: Array.from(newCompleted),
         totalPoints: points,
         streak,
         lastPlayed: new Date().toDateString(),
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
 
-  const toggleCell = (index) => {
+  const toggleCell = async (index) => {
     if (index === 12) return;
     
     const newCompleted = new Set(completed);
@@ -121,10 +126,11 @@ export default function SelfCareBingo() {
     
     setCompleted(newCompleted);
     setTotalPoints(newPoints);
-    saveProgress(newCompleted, newPoints);
+    await saveProgress(newCompleted, newPoints);
   };
 
-  const resetBoard = () => {
+  const resetBoard = async () => {
+    if (!window.confirm("Reset this board? Working fields remain recoverable until confirmed.")) return;
     const newCompleted = new Set([12]);
     setCompleted(newCompleted);
     setTotalPoints(0);
@@ -133,20 +139,20 @@ export default function SelfCareBingo() {
     setStreak(newStreak);
     
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      await writeAccountText(STORAGE_KEY, JSON.stringify({
         completed: [12],
         totalPoints: 0,
         streak: newStreak,
         lastPlayed: new Date().toDateString(),
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
 
   const isInWinningPattern = (index) => {
     return bingos.some((pattern) => pattern.includes(index));
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="SelfCareBingo" /> {(
     <div 
       className="min-h-[500px] bg-gradient-to-br from-pink-50 via-rose-50 to-orange-50 dark:from-pink-950/30 dark:via-rose-950/30 dark:to-orange-950/30 rounded-3xl p-6 relative overflow-hidden"
       data-testid="self-care-bingo"
@@ -176,7 +182,7 @@ export default function SelfCareBingo() {
             </div>
           </div>
           <button
-            onClick={resetBoard}
+            onClick={accountAction(resetBoard)}
             className="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-gray-800/80 rounded-xl font-medium text-gray-700 dark:text-gray-300 shadow-md hover:shadow-lg transition-all"
             data-testid="button-new-card"
           >
@@ -218,7 +224,7 @@ export default function SelfCareBingo() {
             return (
               <button
                 key={activity.id}
-                onClick={() => toggleCell(index)}
+                onClick={accountAction(() => toggleCell(index))}
                 disabled={isFree}
                 className={`aspect-square rounded-xl p-2 flex flex-col items-center justify-center text-center transition-all shadow-md relative overflow-hidden ${
                   isCompleted
@@ -283,5 +289,5 @@ export default function SelfCareBingo() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

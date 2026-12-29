@@ -7,7 +7,7 @@ import { authStorage } from "./storage.mjs";
 import { isAuthenticated, refreshUserToken } from "./replitAuth.mjs";
 import { logger } from "../../utils/logger.mjs";
 import { JWT_SECRET } from "../../config/secrets.mjs";
-import jwt from "jsonwebtoken";
+import { verifySessionToken, verifyOidcSession, sessionError } from "../../services/sessionBoundary.mjs";
 
 export function registerAuthRoutes(app) {
   app.get("/api/auth/user", async (req, res) => {
@@ -20,6 +20,7 @@ export function registerAuthRoutes(app) {
       }
 
       if (user?.claims?.sub) {
+        await verifyOidcSession(req);
         const now = Math.floor(Date.now() / 1000);
         if (user.expires_at && now > user.expires_at) {
           const refreshed = await refreshUserToken(user, req);
@@ -37,20 +38,20 @@ export function registerAuthRoutes(app) {
       if (authHeader?.startsWith("Bearer ") && JWT_SECRET) {
         const token = authHeader.substring(7);
         try {
-          const payload = jwt.verify(token, JWT_SECRET);
+          const payload = await verifySessionToken(token);
           if (payload?.id) {
             const dbUser = await authStorage.getUser(payload.id);
             return res.json(dbUser || null);
           }
-        } catch {
-          return res.json(null);
+        } catch (error) {
+          return sessionError(res, error);
         }
       }
 
       return res.json(null);
     } catch (error) {
       logger.error("[Auth] Error fetching user", { error: error?.message || error });
-      res.json(null);
+      return sessionError(res, error);
     }
   });
 }

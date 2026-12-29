@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface ExistentialTheme {
   id: string;
   name: string;
@@ -105,12 +106,12 @@ export const STORAGE_KEY = "glp_existential_profile";
 
 export function loadExistentialProfile(): ExistentialProfile {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<ExistentialProfile | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return { reflections: [], meaningSources: [], stances: {}, currentQuestions: [] };
 }
 
-export function saveExistentialProfile(profile: ExistentialProfile): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveExistentialProfile(profile: ExistentialProfile) {
+  return writeAccountDocument(STORAGE_KEY, profile);
 }

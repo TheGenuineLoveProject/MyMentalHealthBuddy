@@ -1,0 +1,10 @@
+.inbox { max-width: 50rem; margin: auto; padding: 2rem 1rem 6rem; overflow-wrap: anywhere; line-height: 1.6; }
+.inbox h1 { margin: 1rem 0 0; font-size: clamp(1.6rem, 4vw, 2.3rem); }
+.inbox a { text-decoration: underline; }
+.inbox article { background: var(--glp-paper, white); color: var(--glp-ink, #203f3d); border: 1px solid #91aaa7; border-radius: 1rem; padding: 1.25rem; margin: 1rem 0; }
+.inbox h2 { font-size: 1.25rem; margin: .5rem 0 0; }
+.inbox article p { white-space: pre-wrap; margin-top: 1rem; }
+.inbox nav { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.inbox button { border-radius: .6rem; min-height: 44px; padding: .5rem 1rem; color: white; background: #245654; margin: .5rem 0; }
+.inbox button:disabled { opacity: .55; }
+.inbox :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; box-shadow: 0 0 0 6px #245654; }

@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEntryIdentity } from "@/hooks/useEntryIdentity";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Brain, Plus, Trash2, Save, ChevronDown, ChevronUp, Lightbulb, Target, ArrowRight, Sparkles, Clock } from "lucide-react";
 
 const COGNITIVE_DISTORTIONS = [
@@ -17,7 +20,11 @@ const COGNITIVE_DISTORTIONS = [
 const STORAGE_KEY = "cbt-thought-diary";
 
 export default function CBTThoughtDiary() {
-  const [entries, setEntries] = useState([]);
+  const identity = useEntryIdentity("CBTThoughtDiary");
+  const useState = usePrivateFormState("CBTThoughtDiary", [null,"currentEntry","showForm","expandedEntry","showDistortions"]);
+  const history = usePrivateHistory("cbt:thought-diary", []);
+  const entries = history.value;
+  const [error, setError] = useState("");
   const [currentEntry, setCurrentEntry] = useState({
     situation: "",
     automaticThought: "",
@@ -33,27 +40,23 @@ export default function CBTThoughtDiary() {
   const [expandedEntry, setExpandedEntry] = useState(null);
   const [showDistortions, setShowDistortions] = useState(false);
 
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      setEntries(JSON.parse(saved));
-    }
-  }, []);
+  useUnsavedPrivateWarning(Boolean(currentEntry.situation || currentEntry.automaticThought));
 
-  const saveEntry = () => {
+  const saveEntry = async () => {
     if (!currentEntry.situation || !currentEntry.automaticThought) return;
     
     const newEntry = {
       ...currentEntry,
-      id: Date.now(),
-      createdAt: new Date().toISOString(),
+      id: identity.id,
+      createdAt: identity.createdAt,
     };
     
     const updated = [newEntry, ...entries];
-    setEntries(updated);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await history.save(updated); setError(""); }
+    catch (err) { setError(err.message); return; }
     
-    setCurrentEntry({
+    if (!identity.isCurrent({currentEntry})) return;
+    identity.renew(); setCurrentEntry({
       situation: "",
       automaticThought: "",
       emotion: "",
@@ -67,10 +70,11 @@ export default function CBTThoughtDiary() {
     setShowForm(false);
   };
 
-  const deleteEntry = (id) => {
+  const deleteEntry = async (id) => {
+    if (!confirm("Delete this thought diary entry from your account?")) return;
     const updated = entries.filter(e => e.id !== id);
-    setEntries(updated);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await history.save(updated); setExpandedEntry(null); setError(""); }
+    catch (err) { setError(err.message); }
   };
 
   const toggleDistortion = (distortionId) => {
@@ -84,7 +88,7 @@ export default function CBTThoughtDiary() {
 
   const getDistortionById = (id) => COGNITIVE_DISTORTIONS.find(d => d.id === id);
 
-  return (
+  return (<> <ToolDraftStatus scope="CBTThoughtDiary" /> {(
     <div 
       className="min-h-[500px] bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50 dark:from-violet-950/30 dark:via-purple-950/30 dark:to-fuchsia-950/30 rounded-3xl p-6 relative overflow-hidden"
       data-testid="cbt-thought-diary"
@@ -93,6 +97,7 @@ export default function CBTThoughtDiary() {
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-fuchsia-400/20 to-pink-500/20 rounded-full blur-3xl" />
       
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg">
@@ -373,5 +378,5 @@ export default function CBTThoughtDiary() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

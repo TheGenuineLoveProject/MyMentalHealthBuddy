@@ -110,6 +110,20 @@ function DetailPage({ kind, item }) {
           ))}
         </div>
 
+        {Array.isArray(item.sources) && item.sources.length > 0 && (
+          <div className="mb-12 text-sm text-muted-foreground" data-testid="content-detail-sources">
+            <p className="font-medium text-foreground/80 mb-1">Sources and further reading</p>
+            <ul className="list-disc pl-5 space-y-1">
+              {item.sources.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2">Educational information, not medical advice. In a crisis, call or text 988.</p>
+          </div>
+        )}
+
         {item.relatedHub && (
           <div
             className="rounded-2xl p-6 md:p-8 bg-card border border-primary/20"

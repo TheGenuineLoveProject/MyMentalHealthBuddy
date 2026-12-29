@@ -1,21 +1,22 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Scale, ChevronRight } from 'lucide-react';
 import {
   MoralDilemma, MoralFramework,
   MORAL_FRAMEWORKS, CLASSIC_DILEMMAS,
-  loadMoralDilemmas, saveMoralDilemmas
+  loadMoralDilemmas
 } from "@/lib/moral/moralReasoning";
 
 export default function MoralReasoningLab() {
-  const [dilemmas, setDilemmas] = useState<MoralDilemma[]>(() => loadMoralDilemmas());
+  const useState = usePrivateFormState("MoralReasoningLab", ["activeTab","selectedFramework","currentDilemma","reasoning"]);
+  const [dilemmas, setDilemmas, draft] = useAccountDraft<MoralDilemma[]>("glp_moral_dilemmas", loadMoralDilemmas);
   const [activeTab, setActiveTab] = useState<"frameworks" | "practice" | "mine">("frameworks");
   const [selectedFramework, setSelectedFramework] = useState<MoralFramework>("consequentialism");
   const [currentDilemma, setCurrentDilemma] = useState<typeof CLASSIC_DILEMMAS[number] | null>(null);
   const [reasoning, setReasoning] = useState("");
 
-  useEffect(() => {
-    saveMoralDilemmas(dilemmas);
-  }, [dilemmas]);
 
   const saveReasoning = () => {
     if (!currentDilemma || !reasoning.trim()) return;
@@ -38,8 +39,9 @@ export default function MoralReasoningLab() {
     setCurrentDilemma(null);
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="MoralReasoningLab" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Scale className="h-5 w-5 text-blue-400" />
         <h2 className="text-xl font-semibold">Moral Reasoning Lab</h2>
@@ -204,5 +206,5 @@ export default function MoralReasoningLab() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import {
   PARADOX_TEMPLATES,
   createParadoxSession,
@@ -13,6 +16,7 @@ import { Compass, Plus, Trash2, Sparkles, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ParadoxCartographer() {
+  const useState = usePrivateFormState("ParadoxCartographer", ["sessions","activeSession","showTemplates","newObservation","position","thirdHorizonPrompt","newSynthesis"]);
   const { toast } = useToast();
   const [sessions, setSessions] = useState<ParadoxSession[]>([]);
   const [activeSession, setActiveSession] = useState<ParadoxSession | null>(null);
@@ -26,43 +30,43 @@ export default function ParadoxCartographer() {
     setSessions(getParadoxSessions());
   }, []);
 
-  function handleStartTemplate(idx: number) {
+  async function handleStartTemplate(idx: number) {
     const template = PARADOX_TEMPLATES[idx];
     const session = createParadoxSession(template.theme, template.axisX, template.axisY);
-    saveParadoxSession(session);
     setActiveSession(session);
+    await saveParadoxSession(session);
     setSessions(getParadoxSessions());
     setShowTemplates(false);
   }
 
-  function handleAddEntry() {
+  async function handleAddEntry() {
     if (!activeSession || !newObservation.trim()) return;
     const entry = createParadoxEntry(position.x, position.y, newObservation);
     const updated = { ...activeSession, entries: [...activeSession.entries, entry] };
-    saveParadoxSession(updated);
     setActiveSession(updated);
+    await saveParadoxSession(updated);
     setNewObservation("");
   }
 
-  function handleUpdateThirdHorizon(notes: string) {
+  async function handleUpdateThirdHorizon(notes: string) {
     if (!activeSession) return;
     const updated = { ...activeSession, thirdHorizonNotes: notes };
-    saveParadoxSession(updated);
     setActiveSession(updated);
+    await saveParadoxSession(updated);
   }
 
-  function handleAddSynthesis(synthesis: string) {
+  async function handleAddSynthesis(synthesis: string) {
     if (!activeSession || !synthesis.trim()) return;
     const updated = {
       ...activeSession,
       synthesisAttempts: [...activeSession.synthesisAttempts, synthesis]
     };
-    saveParadoxSession(updated);
     setActiveSession(updated);
+    await saveParadoxSession(updated);
   }
 
   if (activeSession) {
-    return (
+    return (<> <ToolDraftStatus scope="ParadoxCartographer" /> {(
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -155,7 +159,7 @@ export default function ParadoxCartographer() {
             data-testid="input-observation"
           />
           <button
-            onClick={handleAddEntry}
+            onClick={accountAction(handleAddEntry)}
             disabled={!newObservation.trim()}
             className="rounded-lg bg-purple-500/20 border border-purple-500/30 px-4 disabled:opacity-40"
             data-testid="button-add-entry"
@@ -181,7 +185,7 @@ export default function ParadoxCartographer() {
           <p className="text-sm italic mb-3">{thirdHorizonPrompt}</p>
           <textarea
             value={activeSession.thirdHorizonNotes}
-            onChange={(e) => handleUpdateThirdHorizon(e.target.value)}
+            onChange={accountAction((e) => handleUpdateThirdHorizon(e.target.value))}
             placeholder="What emerges when you hold both poles?"
             className="w-full rounded-lg border border-white/10 bg-black/20 p-3 min-h-[100px] text-sm"
             data-testid="input-third-horizon"
@@ -217,10 +221,10 @@ export default function ParadoxCartographer() {
               data-testid="input-synthesis"
             />
             <button
-              onClick={() => {
-                handleAddSynthesis(newSynthesis);
+              onClick={accountAction(async () => {
+                await handleAddSynthesis(newSynthesis);
                 setNewSynthesis("");
-              }}
+              })}
               disabled={!newSynthesis.trim()}
               className="rounded-lg bg-purple-500/20 border border-purple-500/30 px-4 disabled:opacity-40"
               data-testid="button-add-synthesis"
@@ -239,10 +243,10 @@ export default function ParadoxCartographer() {
           )}
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="ParadoxCartographer" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Compass className="h-5 w-5 text-purple-400" />
@@ -268,7 +272,7 @@ export default function ParadoxCartographer() {
           {PARADOX_TEMPLATES.map((template, idx) => (
             <button
               key={idx}
-              onClick={() => handleStartTemplate(idx)}
+              onClick={accountAction(() => handleStartTemplate(idx))}
               className="rounded-xl border border-white/10 bg-black/10 p-4 text-left hover:bg-white/5"
               data-testid={`button-template-${idx}`}
             >
@@ -299,7 +303,7 @@ export default function ParadoxCartographer() {
                 <p className="text-xs opacity-50">{session.entries.length} observations</p>
               </button>
               <button
-                onClick={() => { deleteParadoxSession(session.id); setSessions(getParadoxSessions()); }}
+                onClick={accountAction(async () => { if (!window.confirm("Delete this full paradox map?")) return; await deleteParadoxSession(session.id); setSessions(getParadoxSessions()); })}
                 className="p-2 rounded hover:bg-white/10"
                 data-testid={`button-delete-${session.id}`}
               >
@@ -310,5 +314,5 @@ export default function ParadoxCartographer() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

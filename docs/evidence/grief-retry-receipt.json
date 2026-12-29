@@ -1,0 +1,27 @@
+{
+  "assignmentId": "b889bdda-3e2a-422b-88bf-dcbbc9220354",
+  "jobId": "private-failure-matrix-current:564",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "After the real retry response succeeded, the Grief Letter page still rendered the old `Synthetic retry-receipt failure` alert, while the editor retained Mira’s revised content.",
+      "id": "mdlvgy"
+    },
+    {
+      "description": "Private history selected the separate final `grief-letter:<id>` revision 1 record, whose JSON still has the earlier shorter letter; the list also shows draft revision 6.",
+      "id": "kg5umo"
+    },
+    {
+      "description": "Private history selected `draft:grief-letter` revision 6 and displayed the exact revised multiline Unicode content matching the HTTP 200 retry item.",
+      "id": "c4i6f2"
+    },
+    {
+      "description": "The still-visible old failure alert and the editor’s attempted navigation state, which led to the unconfirmed-changes leave dialog.",
+      "id": "mjgg5x"
+    }
+  ],
+  "status": "completed",
+  "text": "**Receipt ambiguity closed — confirmed stale-error defect.** I used the real `/login` UI as synthetic account A and tested only the Grief Letter retry/history path. No source edits, configuration/provider changes, auth mocking, or database mutations were made; the fixture remains running and was left intact.\n\n**Explicit Retry response:** I injected one 503 only for `PUT /api/private-history/draft%3Agrief-letter`, then removed the handler and clicked the UI’s **Retry exact save** button. The actual retry response was HTTP **200**, `ok:true`, with matching operationId `b9077ee4-5712-4926-80bf-2cc5028316e3`. Its item was `tool_kind: \"draft:grief-letter\"`, revision 6, and contained recipient `Mira` plus the complete exact content:\n\n`Dear Mira,\\n\\nI still keep our Sunday songs.\\n我想你。🌿\\n\\nWith love,\\nA.\\n\\nI carry this gently, day by day.`\n\nThe operation item ID was `3afec922-b0a7-4f4f-9b44-b5847b63a3ef`; its payload referenced final record ID `ee779dca-dcbf-46b6-8994-07832707f101`.\n\n**Separate final Letter status:** The Grief Letter page continued to display the old `Synthetic retry-receipt failure` alert after that successful 200 response. The page still offered **Save Letter**, and the retry generated no separate `PUT /api/private-history/grief-letter:<id>`. Navigating to private history raised `This page has unconfirmed changes. Leave without saving?` The account history then showed `draft:grief-letter · revision 6` with the exact revised text, but the distinct final `grief-letter:ee779dca-dcbf-46b6-8994-07832707f101 · revision 1` still contained only the earlier text ending `With love,\\nA.` (without the appended “I carry this gently, day by day.”).\n\n**Conclusion:** The old injected failure alert is stale with respect to the draft retry (the retry was confirmed). Separately, the final Letter Save action remains unfinished—the final record is still revision 1 with its earlier content, and the editor had an unsaved-changes leave prompt. I did not click Save Letter again, so no final record was updated in this follow-up.\n\nEvidence screenshots show the post-retry stale alert, the separate final-record JSON, and the revised draft JSON in history. The fixture remains available for parent cleanup.",
+  "verdict": "failure"
+}

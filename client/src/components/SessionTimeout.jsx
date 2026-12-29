@@ -12,9 +12,9 @@ export default function SessionTimeout() {
   const [showWarning, setShowWarning] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
 
-  const handleLogout = useCallback(() => {
-    logout();
-    window.location.href = "/";
+  const handleLogout = useCallback(async () => {
+    try { await logout(); window.location.href = "/"; }
+    catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
   }, [logout]);
 
   const resetTimer = useCallback(() => {

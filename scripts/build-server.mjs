@@ -1,116 +1,159 @@
 import * as fs from "node:fs";
-import { createRequire } from "node:module";
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, rmSync, cpSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectRuntimePackages, copyRuntimePackages } from "./runtime-package.mjs";
+import {
+  inspectSessionMigration, stageSessionMigration, verifySessionMigration,
+  SESSION_MIGRATION_OUTPUT, SQL_MANIFEST_OUTPUT,
+} from "./session-migration-package.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
-
-// Self-contained production server bundle.
-//
-// Why this exists: the Replit deploy upload excludes node_modules (the full tree
-// is multi-GB and times out the uploader), and the runtime VM image does not
-// reliably carry build-phase node_modules. So the production server must run
-// with a small packaged node_modules tree. esbuild bundles the application;
-// runtime dependencies are copied below without a runtime install. The deployment
-// run command is `node dist/server.mjs`.
-//
-// External deps that must NOT be inlined:
-//  - pg-native / pg-cloudflare / bufferutil / utf-8-validate: optional native/edge
-//    deps with pure-JS fallbacks inside pg / ws, so absent-at-runtime is harmless.
-//  - bcrypt: a real native module (loads a prebuilt .node via node-gyp-build and
-//    needs a real __dirname); it cannot be bundled. It is shipped instead as a
-//    pinned tree under dist/node_modules (see packageRuntime below).
+const ROOT = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
+const DIST = path.join(ROOT, "dist");
 const EXTERNAL = ["pg-native", "pg-cloudflare", "bufferutil", "utf-8-validate", "bcrypt"];
+const FILE_OUTPUTS = ["server.mjs", "schema.canonical.sql", SESSION_MIGRATION_OUTPUT, SQL_MANIFEST_OUTPUT];
+const OUTPUTS = [...FILE_OUTPUTS, "client/dist", "node_modules"];
 
+// A pnpm store link is not automatically trusted. The runtime collector binds
+// each physical package to the expected npm-lock location, identity, dependency
+// metadata and a contained file snapshot. Copying never runs package code.
+// The application entry point is bundled, not executed; this build does not
+// connect to a database, run SQL, install dependencies, or start the server.
+function inspectOrdinary(target, expected, allowMissing = false) {
+  let stat;
+  try { stat = fs.lstatSync(target); }
+  catch (error) {
+    if (allowMissing && error.code === "ENOENT") return false;
+    throw error;
+  }
+  if (stat.isSymbolicLink() || fs.realpathSync(target) !== target ||
+      (expected === "directory" ? !stat.isDirectory() : !stat.isFile())) {
+    throw Error("UNSAFE_BUILD_PATH: " + path.relative(ROOT, target));
+  }
+  return true;
+}
 
-mkdirSync(path.join(ROOT, "dist"), { recursive: true });
+function validateOutputPaths() {
+  if (!inspectOrdinary(DIST, "directory", true)) return;
+  inspectOrdinary(path.join(DIST, "client"), "directory", true);
+  for (const relative of OUTPUTS) {
+    inspectOrdinary(path.join(DIST, relative),
+      FILE_OUTPUTS.includes(relative) ? "file" : "directory", true);
+  }
+}
 
-await build({
-  entryPoints: [path.join(ROOT, "server", "app.mjs")],
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  target: "node24",
-  outfile: path.join(ROOT, "dist", "server.mjs"),
-  external: EXTERNAL,
-  banner: {
-    js: [
-      "import { createRequire as __createRequire } from 'node:module';",
-      "const require = __createRequire(import.meta.url);",
-    ].join("\n"),
-  },
-  logLevel: "info",
-});
+function copyFrontend(source, destination) {
+  inspectOrdinary(source, "directory");
+  fs.cpSync(source, destination, {
+    recursive: true,
+    dereference: false,
+    filter(candidate) {
+      const relative = path.relative(source, candidate);
+      if (relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
+        throw Error("FRONTEND_PATH_ESCAPES");
+      }
+      const stat = fs.lstatSync(candidate);
+      if (stat.isSymbolicLink() || (!stat.isFile() && !stat.isDirectory()) ||
+          fs.realpathSync(candidate) !== candidate) {
+        throw Error("UNSAFE_FRONTEND_BUILD_ENTRY: " + relative);
+      }
+      return true;
+    },
+  });
+}
 
-// ensureSchema replays this canonical SQL on every boot; ship the current copy
-// next to the bundle so prod schema never drifts from source.
-copyFileSync(
-  path.join(ROOT, "server", "db", "schema.canonical.sql"),
-  path.join(ROOT, "dist", "schema.canonical.sql"),
-);
-
-// PHASE115D6_PACKAGE_CLIENT_DIST_FOR_REPLIT_DEPLOY
-// Replit Deployments run dist/server.mjs. Package the current Vite frontend
-// inside dist so the deployed server can serve the same freshly built assets.
-const packagedClientDist = path.join(ROOT, "dist", "client", "dist");
-rmSync(packagedClientDist, { recursive: true, force: true });
-cpSync(path.join(ROOT, "client", "dist"), packagedClientDist, {
-  recursive: true,
-  dereference: true,
-});
-
-// Copy installed runtime dependencies, preserving nested versions.
-function packageRuntime(root, destination) {
-  const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
-  const modules = path.join(root, 'node_modules') + path.sep;
-  const found = new Map();
-  const stable = object => JSON.stringify(Object.entries(object || {}).sort());
-  function visit(name, from, optional = false) {
-    if (!/^(?:@[a-z0-9_.-]+\/)?[a-z0-9_.-]+$/i.test(name)) throw Error('INVALID_PACKAGE_NAME');
-    const search = createRequire(path.join(from, 'package.json')).resolve.paths(name) || [];
-    let folder;
-    for (const base of search) {
-      const candidate = path.join(base, name);
-      if (candidate.startsWith(modules) && fs.existsSync(path.join(candidate, 'package.json'))) {
-        folder = candidate; break;
+// Commit only known generated outputs, retaining unrelated dist files. On a
+// handled rename failure, restore previous outputs in reverse order. A process
+// crash during commit still requires review: this is not a cross-file atomic
+// transaction and the build must finish successfully before anything is run.
+function installStagedOutputs(stage) {
+  validateOutputPaths();
+  fs.mkdirSync(DIST, { recursive: true });
+  fs.mkdirSync(path.join(DIST, "client"), { recursive: true });
+  const backup = path.join(stage, "previous-outputs");
+  fs.mkdirSync(backup);
+  const touched = [];
+  try {
+    for (const relative of OUTPUTS) {
+      const target = path.join(DIST, relative);
+      const previous = path.join(backup, relative);
+      const record = { relative, target, previous, movedOld: false, movedNew: false };
+      touched.push(record);
+      if (fs.existsSync(target)) {
+        fs.mkdirSync(path.dirname(previous), { recursive: true });
+        fs.renameSync(target, previous);
+        record.movedOld = true;
+      }
+      fs.renameSync(path.join(stage, relative), target);
+      record.movedNew = true;
+    }
+  } catch (error) {
+    const failures = [];
+    for (const record of touched.reverse()) {
+      try {
+        if (record.movedNew) fs.renameSync(record.target, path.join(stage, record.relative));
+        if (record.movedOld) fs.renameSync(record.previous, record.target);
+      } catch (rollbackError) {
+        failures.push(record.relative + ": " + rollbackError.message);
       }
     }
-    if (!folder) { if (optional) return; throw Error('MISSING_INSTALLED_DEPENDENCY: ' + name); }
-    if (fs.realpathSync(folder) !== folder) throw Error('LINKED_PACKAGE_REVIEW_REQUIRED: ' + name);
-    const relative = path.relative(root, folder).split(path.sep).join('/');
-    if (found.has(relative)) return;
-    const pkg = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
-    const pinned = lock.packages?.[relative];
-    if (!pinned || pinned.link || pkg.name !== name || pkg.version !== pinned.version)
-      throw Error('LOCK_MISMATCH: ' + relative);
-    for (const field of ['dependencies','optionalDependencies','peerDependencies'])
-      if (stable(pkg[field]) !== stable(pinned[field])) throw Error('DEPENDENCY_METADATA_MISMATCH: ' + relative);
-    found.set(relative, folder);
-    if (found.size > 100) throw Error('DEPENDENCY_SET_REVIEW_REQUIRED');
-    for (const dep of Object.keys(pkg.dependencies || {}))
-      visit(dep, folder, Object.hasOwn(pkg.optionalDependencies || {}, dep));
-    for (const dep of Object.keys(pkg.optionalDependencies || {})) visit(dep, folder, true);
-    for (const dep of Object.keys(pkg.peerDependencies || {}))
-      visit(dep, folder, pkg.peerDependenciesMeta?.[dep]?.optional === true);
+    if (failures.length) {
+      error.retainStage = true;
+      throw Error("BUILD_OUTPUT_ROLLBACK_REVIEW_REQUIRED: " + stage + "\n" + failures.join("\n"), { cause: error });
+    }
+    throw error;
   }
-  for (const name of ['bcrypt','node-gyp-build','speakeasy','base32.js','qrcode']) visit(name, root);
-  const entries = [...found].sort((a,b) => a[0].split('/').length - b[0].split('/').length || a[0].localeCompare(b[0]));
-  if (destination) for (const [relative, folder] of entries) {
-    const output = path.join(destination, relative);
-    fs.mkdirSync(path.dirname(output), {recursive:true});
-    fs.cpSync(folder, output, {recursive:true, dereference:true, filter:source => {
-      if (path.relative(folder, source).split(path.sep).includes('node_modules')) return false;
-      const actual = fs.realpathSync(source);
-      if (actual !== folder && !actual.startsWith(folder + path.sep)) throw Error('PACKAGE_SYMLINK_ESCAPES: ' + relative);
-      return true;
-    }});
-  }
-  return entries.map(([relative]) => relative);
 }
-const packaged = packageRuntime(ROOT);
-rmSync(path.join(ROOT,"dist","node_modules"), {recursive:true,force:true});
-packageRuntime(ROOT, path.join(ROOT,"dist"));
-console.log("[build-server] runtime packages copied:", packaged.length);
+
+// Preflight first: a dependency/path failure leaves the previous dist untouched.
+validateOutputPaths();
+inspectOrdinary(path.join(ROOT, "server", "app.mjs"), "file");
+inspectOrdinary(path.join(ROOT, "server", "db", "schema.canonical.sql"), "file");
+inspectOrdinary(path.join(ROOT, "client", "dist", "index.html"), "file");
+const sessionMigration = inspectSessionMigration(ROOT);
+const runtimePlan = collectRuntimePackages(ROOT);
+const stage = fs.mkdtempSync(path.join(ROOT, "mmhb-server-build-"));
+fs.chmodSync(stage, 0o700);
+let retainStage = false;
+
+try {
+  const copied = copyRuntimePackages(runtimePlan, stage);
+  await build({
+    entryPoints: [path.join(ROOT, "server", "app.mjs")],
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    target: "node24",
+    outfile: path.join(stage, "server.mjs"),
+    external: EXTERNAL,
+    banner: {
+      js: [
+        "import { createRequire as __createRequire } from 'node:module';",
+        "const require = __createRequire(import.meta.url);",
+      ].join("\n"),
+    },
+    logLevel: "info",
+  });
+
+  // Ship SQL as data only. The unchanged application replays it on actual boot;
+  // a production or database-mapped boot remains a separate approval gate.
+  fs.copyFileSync(path.join(ROOT, "server", "db", "schema.canonical.sql"),
+    path.join(stage, "schema.canonical.sql"));
+  stageSessionMigration(sessionMigration, stage);
+  copyFrontend(path.join(ROOT, "client", "dist"), path.join(stage, "client", "dist"));
+  for (const relative of ["server.mjs", "schema.canonical.sql", "client/dist/index.html"]) {
+    const target = path.join(stage, relative);
+    if (!fs.statSync(target).size) throw Error("EMPTY_BUILD_ARTIFACT: " + relative);
+  }
+  verifySessionMigration(ROOT, stage, sessionMigration);
+  try { installStagedOutputs(stage); }
+  catch (error) {
+    retainStage = error.message.startsWith("BUILD_OUTPUT_ROLLBACK_REVIEW_REQUIRED:");
+    throw error;
+  }
+  console.log("[build-server] runtime packages copied:", copied.packages);
+  console.log("[build-server] staged server, schema, frontend and runtime installed; server not started");
+} finally {
+  // stage is the exact unique directory created above, never a user-supplied path.
+  if (!retainStage) fs.rmSync(stage, { recursive: true, force: true });
+}

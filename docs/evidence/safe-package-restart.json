@@ -1,0 +1,14 @@
+{
+  "result": "INTERRUPTED_FIXTURE_ERROR",
+  "reason": "Probe used token instead of sessionToken for the real exchange response; restart was not requested. No authentication assertion was weakened. Corrected rerun is recorded separately.",
+  "fixture": "/tmp/mmhb-full-VqfzZk",
+  "registration": 200,
+  "account_login": 200,
+  "exchange": 200,
+  "shutdown_exit": 0,
+  "cleanup": "database_stopped=true",
+  "ports_closed": {
+    "6088": true,
+    "55385": true
+  }
+}

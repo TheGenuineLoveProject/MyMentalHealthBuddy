@@ -1,0 +1,207 @@
+{
+  "createdAtUtc": "2026-10-14T03:59:25.281789+00:00",
+  "sourceDirectory": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/source",
+  "nodeVersion": "v24.19.0",
+  "results": [
+    {
+      "path": "scripts/security/test-account-draft-confirmation.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "07d31c1eea70ff64eef46801f2a026aa3501d08dc9aa692ecc148b23d5a493b7",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-account-draft-confirmation.log",
+      "logSha256": "2103d67a970c3586ce76ae444956af92b9eed9121e14fe021b962337520e179f",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-auth-response-fences.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "40359bc80705ce802565e64023dfd3f3197ebb3875538261872e4b121b229a76",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-auth-response-fences.log",
+      "logSha256": "8d94e4f01cf9396d34525f8eaece0000a358ffd5558cb53243e8cb2e8699b974",
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-account-export-session-fence.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "aeca3f0917e561284bc25494542ac8fb6569ce54ac72e6635ec87e708acba223",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-account-export-session-fence.log",
+      "logSha256": "09d55dbc136a1127aca361da1694d972dda20eb28c7e01ad677974455dcffa71",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-private-history-delivery.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "7dfd09d90c395e973a918261cb5afb3021c0ab19b418629fdd9b559a517ce04e",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-private-history-delivery.log",
+      "logSha256": "8a843269f2a68658ddc98bf818de3e4387bb71a22b42fabaabe567c5fbd64bc3",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-private-save-completion-fences.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "aa463b5a091f1ef3747bf8dea2e70aa3aeae0c54730b7b74dbace9468bd7128f",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-private-save-completion-fences.log",
+      "logSha256": "e822ecc8519bd940f443af7d1354bbd14a85863040574c89e69ac2b7c6653ffe",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-modal-focus-contracts.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "cc73f731ec1019ac222bca7ed5317cf6d979ed729050cbc9f432dcb569fbf3da",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-modal-focus-contracts.log",
+      "logSha256": "ff69099c2b5692acf2f6c7cf707b04fc6efa709f345411caac2176fcb0b063c8",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-revenue-admin-contract.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "35c057f539040516f7e5913448f106d7796cca2a61b9f910e93bba2af04851d8",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-revenue-admin-contract.log",
+      "logSha256": "d19b359aa1db956edf44584ab9d1b7c0679e66bcfec95f144d5cde7b59ee21d7",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/test-equal-json.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "62b38595131f9aa0db5d683d9ddb23e869c2606989e456e35a76a66d628b1956",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/test-equal-json.log",
+      "logSha256": "2b2949812ef444e6e489104a7cea9b4076e87df8180286dc171680ffb9f945a7",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    {
+      "path": "scripts/security/verify-sensitive-path-guard.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "e57dfcb712914562a32b526f2f8da48dd01e9ceb489688c27882519146ddd8dc",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-sensitive-path-guard.log",
+      "logSha256": "50ecd3ca3392dd992562e65c725f939bb913a80c205527ac5ab912093f4c97c4",
+      "cases": 165
+    },
+    {
+      "path": "scripts/security/verify-auth-session-contracts.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "714fe936441cecf8ecf8a933a045b6c3a733c90af3d8f028d84d245905cacebe",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-auth-session-contracts.log",
+      "logSha256": "cd57fd56979cf2301023037ba3ac1867312753664cd49aea6eef100b5e1f6b05"
+    },
+    {
+      "path": "scripts/security/verify-rate-limit-ip-spoof.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "0839826938cc3de037f2142a6ab4d42db32cd9850f9d70cacb394167a66aeb28",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-rate-limit-ip-spoof.log",
+      "logSha256": "7139186781869f3b1cf8a3f3dfecf709f654ccdfc149e4d99d26b0afda9b0591"
+    },
+    {
+      "path": "scripts/security/verify-session-verifiers.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "ccd4dde3e0ae1763a5bf8f862986ac59ac4c8de774145b96ae3bbb81f6d4d60a",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-session-verifiers.log",
+      "logSha256": "a7edeba96d2ac540c686fac55c58170f3796973c170cf2a81ac4ae0accbb914a"
+    },
+    {
+      "path": "scripts/safety/verify-safety-guardrails.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "245e6196b6929cbeaf8182e83251be8513d653a7e4072bc65c4bc3373b37e558",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-safety-guardrails.log",
+      "logSha256": "3f7d89ef67568b967b901045b0916e2fb31d194f51d37d5501e6c6b39680b549"
+    },
+    {
+      "path": "scripts/billing/verify-stripe-contract.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "d86f36d3353e70987ceb5dfd4320c7740c5e1654e7934bbe0f3ac1262a86b112",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-stripe-contract.log",
+      "logSha256": "595a5f3d16b2daaedc0e9ae10d99866adcf15efee9f0efc31d8d4e7291efdb6a"
+    },
+    {
+      "path": "scripts/security/verify-postgres-tls-policy.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "459f73dd67135955027d2e8d07873e1d439f840aa06762c7ff4e9f253331e245",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-postgres-tls-policy.log",
+      "logSha256": "ab33357b907deb92a5453062604f5e65f224bca9eaab053131699715e34fa19b"
+    },
+    {
+      "path": "scripts/governance/verify-registry-schemas.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "c12fee9c06680559f8eeb3e96d10a321a48a5d6b85ffd43bd88e6fb231153882",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-registry-schemas.log",
+      "logSha256": "a25ff35daa395119c6c939fc1f2dc37b90a7f633cfe05d1c49411739705d6fa5",
+      "schemasEvaluated": 5,
+      "registriesPassed": 5,
+      "failures": 0
+    },
+    {
+      "path": "scripts/governance/verify-clinical-safety-taxonomy.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "scriptSha256": "e0ccbdd788c234cffd68e2640b735d95f65d1f6222c047f424db1bb4d8961398",
+      "log": "/workspace/scratch/2687445ccd1b/tmp/mmhb-current-20261014/focused-test-evidence/verify-clinical-safety-taxonomy.log",
+      "logSha256": "2e9d3385cf44e9c958e7a1842f68bb2c2f8f0948b62c0806f8b5850501ab866e",
+      "literalAndStructureChecksPassed": 13
+    }
+  ],
+  "focusedTests": 72,
+  "focusedPassed": 72,
+  "focusedFailed": 0,
+  "loopbackFixtureUsed": true,
+  "externalNetworkRequested": false,
+  "applicationStarted": false,
+  "databaseConnected": false,
+  "sourceWrites": 0,
+  "packagesInstalled": 0,
+  "limitations": [
+    "Tests contain source-contract assertions and synthetic VM execution, not complete React/browser or server runtime acceptance.",
+    "Two mounted React suites omitted: dependencies not installed.",
+    "Private-history HTTP cases use a local loopback synthetic server and synthetic identities; no production API or database.",
+    "Registry and clinical verifiers validate structure/literal phrases, not clinical efficacy or regulatory compliance."
+  ],
+  "verifiersPassed": 9,
+  "sensitivePathCases": 165,
+  "registrySchemasPassed": 5,
+  "clinicalTaxonomyChecksPassed": 13
+}

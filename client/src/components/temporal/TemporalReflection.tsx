@@ -1,9 +1,13 @@
-import { useState } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import { usePrivateHistory } from "../../hooks/usePrivateHistory";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { 
   TEMPORAL_LENSES,
   getIntegrationPrompt,
-  saveTemporalIntegration,
-  type TemporalLens 
+  type TemporalLens,
+  type TemporalIntegration
 } from "@/lib/temporal/temporalReflection";
 import { Clock, History, Eye, Telescope, Layers } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,15 +19,18 @@ const LENS_ICONS: Record<TemporalLens["id"], typeof Clock> = {
 };
 
 export default function TemporalReflection() {
+  const useState = usePrivateFormState("TemporalReflection", ["isComplete","integrationPrompt"]);
   const { toast } = useToast();
-  const [topic, setTopic] = useState("");
-  const [currentLens, setCurrentLens] = useState<TemporalLens["id"] | "integration">("past");
-  const [responses, setResponses] = useState({
-    past: "",
-    present: "",
-    future: "",
-    integration: ""
-  });
+  const [working, setWorking, draft] = useAccountDraft("draft_temporal_reflection", () => ({
+    id: crypto.randomUUID(), timestamp: new Date().toISOString(), topic: "",
+    currentLens: "past" as TemporalLens["id"] | "integration",
+    responses: { past: "", present: "", future: "", integration: "" },
+  }));
+  const history = usePrivateHistory<(TemporalIntegration & { id?: string })[]>("account:glp_temporal_integrations", []);
+  const { topic, currentLens, responses } = working;
+  const setTopic = (topic: string) => setWorking(previous => ({ ...previous, topic }));
+  const setCurrentLens = (currentLens: TemporalLens["id"] | "integration") => setWorking(previous => ({ ...previous, currentLens }));
+  const setResponses = (responses: typeof working.responses) => setWorking(previous => ({ ...previous, responses }));
   const [isComplete, setIsComplete] = useState(false);
   const [integrationPrompt] = useState(getIntegrationPrompt);
 
@@ -34,16 +41,18 @@ export default function TemporalReflection() {
     ? TEMPORAL_LENSES.find(l => l.id === currentLens)!
     : null;
 
-  function handleNext() {
+  async function handleNext() {
     if (currentIndex < lensOrder.length - 1) {
       setCurrentLens(lensOrder[currentIndex + 1]);
     } else {
+      try {
+        const record = { id: working.id, topic, ...responses, timestamp: working.timestamp };
+        await history.save([record, ...history.value.filter((item: { id?: string }) => item.id !== working.id)]);
+      } catch (err) {
+        toast({ title: "Integration not confirmed", description: (err as Error).message, variant: "destructive" });
+        return;
+      }
       setIsComplete(true);
-      saveTemporalIntegration({
-        topic,
-        ...responses,
-        timestamp: new Date().toISOString()
-      });
       toast({
         title: "Temporal integration complete",
         description: "Your reflection across time has been saved."
@@ -52,15 +61,15 @@ export default function TemporalReflection() {
   }
 
   function handleReset() {
-    setTopic("");
-    setCurrentLens("past");
-    setResponses({ past: "", present: "", future: "", integration: "" });
+    if (!confirm("Begin a new temporal reflection? Copy any unconfirmed working text first.")) return;
+    setWorking({ id: crypto.randomUUID(), timestamp: new Date().toISOString(), topic: "", currentLens: "past", responses: { past: "", present: "", future: "", integration: "" } });
     setIsComplete(false);
   }
 
   if (isComplete) {
-    return (
+    return (<> <ToolDraftStatus scope="TemporalReflection" /> {(
       <div className="space-y-6">
+        <AccountDraftStatus draft={draft} />
         <div className="flex items-center gap-2">
           <Layers className="h-5 w-5 text-cyan-400" />
           <h2 className="text-xl font-semibold">Temporal Integration Complete</h2>
@@ -102,11 +111,12 @@ export default function TemporalReflection() {
           Start new reflection
         </button>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="TemporalReflection" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Clock className="h-5 w-5 text-cyan-400" />
@@ -227,5 +237,5 @@ export default function TemporalReflection() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

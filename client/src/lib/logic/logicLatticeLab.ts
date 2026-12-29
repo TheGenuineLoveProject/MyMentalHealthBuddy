@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface LogicNode {
   id: string;
   text: string;
@@ -94,9 +97,10 @@ export function createLogicSession(topic: string): LogicSession {
   };
 }
 
-export function saveLogicSession(session: LogicSession): void {
+export async function saveLogicSession(session: LogicSession) {
   const key = "glp_logic_sessions";
-  const existing: LogicSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  session = retainAccountEntry(key, session);
+  const existing: LogicSession[] = readAccountDocument(key, []);
   const idx = existing.findIndex(s => s.id === session.id);
   const updated = { ...session, updatedAt: new Date().toISOString() };
   if (idx >= 0) {
@@ -104,17 +108,17 @@ export function saveLogicSession(session: LogicSession): void {
   } else {
     existing.unshift(updated);
   }
-  try { localStorage.setItem(key, JSON.stringify(existing.slice(0, 30))); } catch (err) { console.warn("[storage-safe-write]", err); }
+  acknowledgeAccountEntry(session, await writeAccountDocument(key, existing));
 }
 
 export function getLogicSessions(): LogicSession[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_logic_sessions") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument("glp_logic_sessions", []);
 }
 
-export function deleteLogicSession(id: string): void {
+export async function deleteLogicSession(id: string) {
   const key = "glp_logic_sessions";
-  const existing: LogicSession[] = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify(existing.filter(s => s.id !== id)));
+  const existing: LogicSession[] = readAccountDocument(key, []);
+  await writeAccountDocument(key, existing.filter(s => s.id !== id));
 }
 
 export function analyzeArgumentStrength(nodes: LogicNode[]): { score: number; observations: string[] } {

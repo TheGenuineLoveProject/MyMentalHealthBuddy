@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useMutation } from "@tanstack/react-query";
 import { Target, Plus, CheckCircle, Circle, Trash2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -19,6 +23,7 @@ const DEFAULT_GOALS = [
 ];
 
 export default function WellnessGoals() {
+  const useState = usePrivateFormState("WellnessGoals", ["goals",null,"showAddGoal","newGoalTitle","newGoalCategory","newGoalTarget"]);
   const { user } = useAuth();
   const { toast } = useToast();
   const [goals, setGoals] = useState([]);
@@ -32,12 +37,11 @@ export default function WellnessGoals() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = readAccountText(STORAGE_KEY);
       if (saved) {
         setGoals(JSON.parse(saved));
       } else {
         setGoals(DEFAULT_GOALS);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_GOALS)); } catch (err) { console.warn("[storage-safe-write]", err); }
       }
     } catch {
       setGoals(DEFAULT_GOALS);
@@ -45,10 +49,11 @@ export default function WellnessGoals() {
     setLoading(false);
   }, []);
 
-  const saveToStorage = (updatedGoals) => {
+  const saveToStorage = async (updatedGoals) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedGoals));
-    } catch {
+      await writeAccountText(STORAGE_KEY, JSON.stringify(updatedGoals));
+    } catch (error) {
+      throw error;
       toast({
         title: "Couldn't save",
         description: "Your changes might not persist.",
@@ -83,7 +88,7 @@ export default function WellnessGoals() {
     }
   });
 
-  const addGoal = () => {
+  const addGoal = async () => {
     if (!newGoalTitle.trim()) return;
     const newGoal = {
       id: Date.now(),
@@ -96,7 +101,7 @@ export default function WellnessGoals() {
     };
     const updatedGoals = [...goals, newGoal];
     setGoals(updatedGoals);
-    saveToStorage(updatedGoals);
+    await saveToStorage(updatedGoals);
     setNewGoalTitle("");
     setNewGoalCategory("Mind");
     setNewGoalTarget(10);
@@ -107,7 +112,7 @@ export default function WellnessGoals() {
     });
   };
 
-  const incrementProgress = (goalId) => {
+  const incrementProgress = async (goalId) => {
     const goal = goals.find(g => g.id === goalId);
     if (!goal || goal.current >= goal.target) return;
     
@@ -120,7 +125,7 @@ export default function WellnessGoals() {
       return g;
     });
     setGoals(updatedGoals);
-    saveToStorage(updatedGoals);
+    await saveToStorage(updatedGoals);
 
     if (user) {
       recordProgressMutation.mutate(goal.title);
@@ -134,10 +139,11 @@ export default function WellnessGoals() {
     }
   };
 
-  const deleteGoal = (goalId) => {
+  const deleteGoal = async (goalId) => {
+    if (!window.confirm("Delete this wellness goal?")) return;
     const updatedGoals = goals.filter(goal => goal.id !== goalId);
     setGoals(updatedGoals);
-    saveToStorage(updatedGoals);
+    await saveToStorage(updatedGoals);
     toast({
       title: "Goal Removed",
       description: "The goal has been deleted."
@@ -156,7 +162,7 @@ export default function WellnessGoals() {
     return colors[category] || "bg-gray-100 text-gray-700";
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="WellnessGoals" /> {(
     <div className="min-h-screen bg-background">
       <SEO title="Wellness Goals — The Genuine Love Project" />
 
@@ -217,7 +223,7 @@ export default function WellnessGoals() {
                   <span className="flex items-center text-muted-foreground">times</span>
                 </div>
                 <div className="flex gap-3">
-                  <Button onClick={addGoal} className="min-h-[44px]" data-testid="button-save-goal">
+                  <Button onClick={accountAction(addGoal)} className="min-h-[44px]" data-testid="button-save-goal">
                     Save Goal
                   </Button>
                   <Button variant="outline" onClick={() => setShowAddGoal(false)} className="min-h-[44px]">
@@ -262,7 +268,7 @@ export default function WellnessGoals() {
               <CardContent className="pt-6">
                 <div className="flex items-start gap-4">
                   <button
-                    onClick={() => incrementProgress(goal.id)}
+                    onClick={accountAction(() => incrementProgress(goal.id))}
                     className="mt-1"
                     data-testid={`check-goal-${goal.id}`}
                     disabled={goal.progress >= 100}
@@ -297,7 +303,7 @@ export default function WellnessGoals() {
                     variant="ghost"
                     size="icon"
                     className="min-h-[44px] min-w-[44px] text-muted-foreground hover:text-destructive"
-                    onClick={() => deleteGoal(goal.id)}
+                    onClick={accountAction(() => deleteGoal(goal.id))}
                     data-testid={`delete-goal-${goal.id}`}
                   >
                     <Trash2 className="w-5 h-5" />
@@ -319,5 +325,5 @@ export default function WellnessGoals() {
         )}
       </main>
     </div>
-  );
+  )} </>);
 }

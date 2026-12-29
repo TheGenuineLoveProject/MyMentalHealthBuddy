@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { 
   WISDOM_TRADITIONS, 
   getDailyTradition,
@@ -9,6 +11,7 @@ import { Map, BookOpen, ChevronRight, Check, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function PhilosophicalAtlas() {
+  const useState = usePrivateFormState("PhilosophicalAtlas", ["selectedTradition","activePath","currentQuestionIndex","currentResponse"]);
   const { toast } = useToast();
   const [selectedTradition, setSelectedTradition] = useState(null);
   const [activePath, setActivePath] = useState(null);
@@ -24,7 +27,7 @@ export default function PhilosophicalAtlas() {
     setCurrentResponse("");
   }
 
-  function handleSaveResponse() {
+  async function handleSaveResponse() {
     if (!activePath || !selectedTradition || !currentResponse.trim()) return;
 
     const updatedPath = {
@@ -42,7 +45,7 @@ export default function PhilosophicalAtlas() {
 
     if (currentQuestionIndex >= selectedTradition.questions.length - 1) {
       updatedPath.completed = true;
-      saveAtlasPath(updatedPath);
+      await saveAtlasPath(updatedPath);
       toast({
         title: "Path completed",
         description: `You've explored all questions in the ${selectedTradition.name} tradition.`
@@ -50,8 +53,8 @@ export default function PhilosophicalAtlas() {
       setActivePath(null);
       setSelectedTradition(null);
     } else {
-      saveAtlasPath(updatedPath);
       setActivePath(updatedPath);
+      await saveAtlasPath(updatedPath);
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setCurrentResponse("");
     }
@@ -60,7 +63,7 @@ export default function PhilosophicalAtlas() {
   if (activePath && selectedTradition) {
     const progress = ((currentQuestionIndex + 1) / selectedTradition.questions.length) * 100;
 
-    return (
+    return (<> <ToolDraftStatus scope="PhilosophicalAtlas" /> {(
       <div className="space-y-6" role="main" aria-label="Active wisdom path exploration">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -132,7 +135,7 @@ export default function PhilosophicalAtlas() {
             </button>
           )}
           <button
-            onClick={handleSaveResponse}
+            onClick={accountAction(handleSaveResponse)}
             disabled={!currentResponse.trim()}
             className="ml-auto flex items-center gap-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 px-4 py-2 text-sm hover:bg-emerald-500/30 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             aria-label={currentQuestionIndex >= selectedTradition.questions.length - 1 ? "Complete this wisdom path" : "Save response and continue to next question"}
@@ -146,10 +149,10 @@ export default function PhilosophicalAtlas() {
           </button>
         </div>
       </div>
-    );
+    )} </>);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="PhilosophicalAtlas" /> {(
     <div className="space-y-6" role="main" aria-label="Philosophical Atlas - Wisdom traditions explorer">
       <div className="flex items-center gap-2">
         <Map className="h-5 w-5 text-emerald-400" aria-hidden="true" />
@@ -203,5 +206,5 @@ export default function PhilosophicalAtlas() {
         ))}
       </div>
     </div>
-  );
+  )} </>);
 }

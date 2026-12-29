@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useState, useEffect } from "react";
+import { equalJson } from "../../lib/equalJson";
+import { prepare } from "../../lib/accountDocument";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../../hooks/usePrivateHistory";
 import { useMutation } from "@tanstack/react-query";
 import { Calendar, ChevronRight, Save, Sparkles, Loader2, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -6,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SEO from "../../components/SEO";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { apiRequest } from "@/lib/queryClient";
 
 const questions = [
   { id: "highlight", label: "What was the highlight of your week?", placeholder: "A moment that brought you joy..." },
@@ -17,11 +20,21 @@ const questions = [
 ];
 
 export default function WeeklyReflection() {
+  const useState = usePrivateFormState("WeeklyReflectionTool", ["currentStep","answers",null,null,"recordId",null]);
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const [isComplete, setIsComplete] = useState(false);
-  const [saved, setSaved] = useState(false);
+  useState(false); // Preserve the positional form-state slot before recordId.
+  const [recordId] = useState(() => crypto.randomUUID());
+  const history = usePrivateHistory(`weekly-reflection:${recordId}`);
+  const [saveError, setSaveError] = useState("");
+  const saved = Boolean(history.value && !history.pending &&
+    equalJson(history.value, prepare({ answers, weekRange: getWeekRange() })));
+  useEffect(() => {
+    if (saved) setSaveError("");
+  }, [saved]);
+  useUnsavedPrivateWarning(!saved && Object.keys(answers).length > 0);
 
   const currentQuestion = questions[currentStep];
 
@@ -39,25 +52,24 @@ export default function WeeklyReflection() {
     }
   };
 
-  const getWeekRange = () => {
+  function getWeekRange() {
     const now = new Date();
     const start = new Date(now);
     start.setDate(now.getDate() - now.getDay());
     const end = new Date(start);
     end.setDate(start.getDate() + 6);
     return `${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${end.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
-  };
+  }
 
   const reflectionMutation = useMutation({
-    mutationFn: (data) => apiRequest("POST", "/api/wellness-tools/weekly-reflection", data),
+    mutationFn: data => history.save(data),
     onSuccess: () => {
-      setSaved(true);
-      toast({ title: "Reflection saved", description: "Your weekly reflection is safely stored." });
+      setSaveError("");
+      toast({ title: "Reflection saved", description: "Your account save was confirmed." });
     },
-    onError: () => {
-      try { localStorage.setItem(`glp_weekly_${Date.now()}`, JSON.stringify({ answers, weekRange: getWeekRange() })); } catch (err) { console.warn("[storage-safe-write]", err); }
-      setSaved(true);
-      toast({ title: "Saved locally", description: "Your reflection is saved on this device." });
+    onError: err => {
+      setSaveError(err.message);
+      toast({ title: "Account save not confirmed", description: "Your answers are retained here. Retry the exact pending operation.", variant: "destructive" });
     }
   });
 
@@ -70,6 +82,8 @@ export default function WeeklyReflection() {
       <div className="min-h-screen bg-background">
         <SEO title="Weekly Reflection — MyMentalHealthBuddy" />
         <main className="container mx-auto px-4 py-12 max-w-2xl">
+          {saveError && !saved && <p role="alert">{saveError}</p>}
+          <Link href="/account/private-history" className="underline text-sm">Reopen full reflections</Link>
           <Card>
             <CardContent className="pt-8 text-center">
               <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-6">

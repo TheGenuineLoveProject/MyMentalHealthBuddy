@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "packageId": "MMHB_Runtime_Packaging_Repair_2026-10-10",
+  "root": "/home/runner/workspace",
+  "entries": [
+    {
+      "path": "scripts/build-server.mjs",
+      "before": "9e046524ba1e77b5202c0bbe895b8a6a430e38b5188b1a2f2613525a183c4816",
+      "after": "6c3536f15a387597f75f8b50d565ca8fb4fe222831032940144d09b0e1698c03",
+      "beforeMode": 420,
+      "afterMode": 420
+    },
+    {
+      "path": "scripts/runtime-package.mjs",
+      "before": null,
+      "after": "c153dcef90c9c71de89ed31c1090b56f7a91e4415383c7bb346bed9cd09279f3",
+      "beforeMode": 420,
+      "afterMode": 420
+    },
+    {
+      "path": "scripts/test-runtime-package.mjs",
+      "before": null,
+      "after": "9da61965d71830c4a0259ac9a460c03af3e7433825657b07cdf978e79a380289",
+      "beforeMode": 420,
+      "afterMode": 420
+    }
+  ]
+}

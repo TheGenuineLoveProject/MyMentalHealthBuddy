@@ -2,28 +2,29 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useLocation } from "wouter";
-import { Check, Star, Crown, Zap, Gem, ArrowLeft, Loader2, Heart, Shield, Sparkles, Users, Mail, ArrowRight } from "lucide-react";
+import { Check, Star, Crown, Gem, ArrowLeft, Loader2, Heart, Shield, Users, Mail, ArrowRight } from "lucide-react";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
+import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
 import PricingFAQ from "../sections/PricingFAQ.jsx";
 import { TrustSignals } from "../components/benefits";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
+import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import "@/styles/glp-pane.css";
 
 const freeTier = {
-  name: "Your Safe Space",
-  legacyName: "Free",
-  cta: "Start Free",
+  name: "Free",
   price: "$0",
   period: "forever",
-  description: "Unlimited emotional support, always free",
+  description: "Core wellness tools, free forever",
   features: [
     "Mood tracking & journaling",
-    "5 AI chat sessions per day",
+    "3 AI companion messages per day",
     "Daily reflection prompts",
+    "Guided journaling paths",
     "Community affirmation wall",
     "Crisis support resources",
     "Daily wisdom & insights"
@@ -33,105 +34,47 @@ const freeTier = {
   popular: false,
 };
 
-const starterTier = {
-  name: "Your Personal Guide",
-  legacyName: "Starter",
-  cta: "Begin Your Journey",
-  price: "$9.99",
-  period: "one-time",
-  description: "Deeper exploration, personal insights",
-  features: [
-    "Everything in Your Safe Space",
-    "25 AI chat sessions per day",
-    "Journal insights & patterns",
-    "Guided reflection exercises"
-  ],
-  planId: "starter",
-  interval: "one_time",
-  icon: Sparkles,
-  popular: false,
-};
-
 const proMonthly = {
-  name: "Your Full Companion",
-  legacyName: "Pro",
-  cta: "Get Full Companion",
+  name: "Pro",
+  cta: "Subscribe to Pro",
   price: "$12.99",
   period: "/month",
-  description: "Complete companion journey, maximum support",
+  description: "No daily limit on your AI wellness companion. Everything in Free stays included.",
   planId: "pro",
-  interval: "monthly",
   icon: Crown,
   popular: true,
 };
 
-const proYearly = {
-  name: "Your Full Companion",
-  legacyName: "Pro",
-  cta: "Get Full Companion",
-  price: "$109",
-  period: "/year",
-  description: "Save 30% — complete companion journey, billed annually",
-  planId: "pro",
-  interval: "yearly",
-  icon: Crown,
-  popular: true,
-  savings: "Save $47/year",
-};
-
+// Only list what a paying member really gets. Pro's difference today is the
+// AI companion limit (server: activePro in server/routes/ai.mjs + chatQuota).
 const proFeatures = [
-  "Everything in Your Personal Guide",
-  "Expanded AI-guided reflection sessions",
-  "Advanced emotional insights",
-  "Guided healing journeys",
-  "Content studio access",
-  "Progress analytics",
-  "Priority support"
+  "Everything in Free",
+  "Unlimited AI companion messages (Free includes 3 a day)",
+  "Cancel anytime; Pro stays on until the end of the period you paid for"
 ];
-
-const eliteMonthly = {
-  name: "Your Transformation Partner",
-  legacyName: "Elite",
-  cta: "Get Maximum Support",
-  price: "$29.99",
-  period: "/month",
-  description: "Everything in Pro + human coaching support",
-  planId: "elite",
-  interval: "monthly",
+// Elite is "Coming soon" (same as Starter was): no price and no checkout until it is ready.
+const eliteComingSoon = {
+  name: "Elite",
+  price: "Coming soon",
+  period: "",
+  description: "Everything in Pro, plus voice affirmations and early access to new features. Not available yet.",
+  features: [
+    "Everything in Pro",
+    "Voice affirmations",
+    "Early access to new features"
+  ],
+  planId: null,
+  comingSoon: true,
   icon: Gem,
   popular: false,
 };
-
-const eliteYearly = {
-  name: "Your Transformation Partner",
-  legacyName: "Elite",
-  cta: "Get Maximum Support",
-  price: "$249",
-  period: "/year",
-  description: "Save 31% — everything in Pro + human coaching, billed annually",
-  planId: "elite",
-  interval: "yearly",
-  icon: Gem,
-  popular: false,
-  savings: "Save $111/year",
-};
-
-const eliteFeatures = [
-  "Everything in Your Full Companion",
-  "Voice affirmations",
-  "1-on-1 onboarding session",
-  "Early access to new features",
-  "Elite community access"
-];
 
 const VALUE_BRIDGE = [
+  { feature: "AI companion messages", free: "3 per day", paid: "Unlimited" },
   { feature: "Mood tracking & journaling", free: true, paid: true },
-  { feature: "AI chat sessions", free: "5 / day", paid: "Unlimited" },
+  { feature: "Daily reflection & guided journaling", free: true, paid: true },
+  { feature: "Community affirmation wall", free: true, paid: true },
   { feature: "Crisis support resources", free: true, paid: true },
-  { feature: "Journal insights & patterns", free: false, paid: true },
-  { feature: "Guided healing journeys", free: false, paid: true },
-  { feature: "Voice affirmations", free: false, paid: "Transformation Partner" },
-  { feature: "Priority support", free: false, paid: true },
 ];
 
 export default function Pricing() {
@@ -140,29 +83,56 @@ export default function Pricing() {
   const [, setLocation] = useLocation();
 
   const [checkingOut, setCheckingOut] = useState(false);
-  const [interval, setInterval] = useState("yearly");
   const [email, setEmail] = useState("");
   const [emailSubmitted, setEmailSubmitted] = useState(false);
+  // 0 unless the server offers the opt-in Pro free period (PRO_TRIAL_DAYS 90-180).
+  const proTrialDays = useProTrialDays();
 
   useEffect(() => {
-    const pricingViewToken = getAuthToken();
-    fetch("/api/billing/pricing-view", {
-      method: "POST",
-      credentials: "include",
-      headers: pricingViewToken ? { Authorization: `Bearer ${pricingViewToken}` } : {},
-    }).catch(() => {});
+    // Analytics beacon only. Without a Bearer token the server requires the CSRF
+    // token (x-csrf-token must match the csrf_secret cookie), so fetch it from the
+    // existing endpoint first, the same way privateHistoryRequest.js does.
+    // If the token cannot be confirmed, skip the beacon. CSRF checks are unchanged.
+    let cancelled = false;
+    (async () => {
+      try {
+        const pricingViewToken = getAuthToken();
+        const headers = {};
+        if (pricingViewToken) {
+          headers.Authorization = `Bearer ${pricingViewToken}`;
+        } else {
+          const tokenRes = await fetch("/api/session-boundary/csrf-token", {
+            credentials: "include",
+            cache: "no-store",
+          });
+          const tokenData = await tokenRes.json().catch(() => null);
+          if (
+            !tokenRes.ok ||
+            tokenData?.ok !== true ||
+            typeof tokenData.csrfToken !== "string" ||
+            tokenData.csrfToken.length < 32
+          ) {
+            return;
+          }
+          headers["x-csrf-token"] = tokenData.csrfToken;
+        }
+        if (cancelled) return;
+        await fetch("/api/billing/pricing-view", {
+          method: "POST",
+          credentials: "include",
+          headers,
+        });
+      } catch {
+        // Never block the pricing page.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const proTier = interval === "yearly" ? proYearly : proMonthly;
-  const eliteTier = interval === "yearly" ? eliteYearly : eliteMonthly;
-  const tiers = [
-    freeTier,
-    { ...starterTier },
-    { ...proTier, features: proFeatures },
-    { ...eliteTier, features: eliteFeatures },
-  ];
-
-  const startCheckout = async (plan, billingInterval) => {
+  const tiers = [freeTier, { ...proMonthly, features: proFeatures }, eliteComingSoon];
+  const startCheckout = async () => {
     if (!user) {
       setLocation("/login");
       return;
@@ -178,7 +148,7 @@ export default function Pricing() {
           ...(checkoutToken ? { Authorization: `Bearer ${checkoutToken}` } : {}),
         },
         credentials: "include",
-        body: JSON.stringify({ plan, interval: billingInterval }),
+        body: JSON.stringify({ plan: "pro", interval: "monthly" }),
       });
 
       const data = await res.json();
@@ -233,7 +203,7 @@ export default function Pricing() {
       <div className="hxos-vnext relative" style={{ background: 'var(--glp-paper, #F7F1E8)' }}>
       <SEO
         title="Pricing - MyMentalHealthBuddy"
-        description="Free emotional wellness companion. Optional Personal Guide, Full Companion, and Transformation Partner plans. Cancel anytime."
+        description="Compare Free and Pro. Pro is $12.99/month for unlimited AI companion messages. Cancel anytime."
       />
 
         <div className="relative z-10 py-12 md:py-16 px-4 md:px-6">
@@ -251,22 +221,22 @@ export default function Pricing() {
           {/* Hero */}
           <div className="text-center mb-12 animate-fade-in-up">
             <h1 className="text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold mb-6 font-display leading-tight" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-pricing-title">
-              Continue Your Journey <span style={{ background: 'linear-gradient(135deg, var(--glp-sage), var(--glp-gold))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>With Lumi</span>
+              Continue Your Journey <span>With Lumi</span>
             </h1>
-            <p className="text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', opacity: 0.78 }} data-testid="text-pricing-subtitle">
-              Core tools are free, always. Step up at your own pace — from a one-time unlock to unlimited
-              support or the full transformation experience. Cancel anytime, no questions asked.
+            <p className="text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)' }} data-testid="text-pricing-subtitle">
+              Compare the available tools and plans below. Review the amount, billing interval,
+              and cancellation terms at checkout before subscribing. These tools are not clinical care.
             </p>
 
             {/* V30 — Social proof stat */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6" data-testid="row-social-proof">
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm" style={{ border: '1px solid var(--glp-sage-20)' }}>
                 <Users className="w-4 h-4" style={{ color: 'var(--glp-sage-deep)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-stat-users">10,000+ gentle check-ins</span>
+                <span className="text-sm font-semibold" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-stat-users">Self-guided check-ins</span>
               </div>
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm" style={{ border: '1px solid var(--glp-sage-20)' }}>
                 <Star className="w-4 h-4 fill-current" style={{ color: 'var(--glp-gold-dark)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-stat-rating">4.8 average rating</span>
+                <span className="text-sm font-semibold" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-stat-rating">Reflection at your pace</span>
               </div>
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm" style={{ border: '1px solid var(--glp-sage-20)' }}>
                 <Shield className="w-4 h-4" style={{ color: 'var(--glp-sage-deep)' }} aria-hidden="true" />
@@ -274,45 +244,28 @@ export default function Pricing() {
               </div>
             </div>
 
-            <div className="mt-8 inline-flex items-center rounded-full p-1 bg-white shadow-sm" style={{ border: '1px solid var(--glp-sage-20)' }} data-testid="toggle-billing-interval">
-              <button
-                onClick={() => setInterval("monthly")}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${interval === "monthly" ? "shadow-sm text-white" : "opacity-70 hover:opacity-90"}`}
-                style={interval === "monthly" ? { background: 'linear-gradient(135deg, var(--glp-deep-teal, var(--glp-sage-deep)), var(--glp-sage))' } : { color: 'var(--glp-sage-deep)' }}
-                data-testid="button-interval-monthly"
-              >
-                Monthly
-              </button>
-              <button
-                onClick={() => setInterval("yearly")}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${interval === "yearly" ? "shadow-sm text-white" : "opacity-70 hover:opacity-90"}`}
-                style={interval === "yearly" ? { background: 'linear-gradient(135deg, var(--glp-deep-teal, var(--glp-sage-deep)), var(--glp-sage))' } : { color: 'var(--glp-sage-deep)' }}
-                data-testid="button-interval-yearly"
-              >
-                Yearly <span className="ml-1 inline-block px-1.5 py-0.5 rounded-full text-xs font-bold" style={interval === "yearly" ? { background: 'rgba(255,255,255,0.25)' } : { background: 'var(--glp-gold-30)', color: 'var(--glp-gold-dark)' }}>Save 31%</span>
-              </button>
-            </div>
           </div>
 
           {/* Tier cards — V28: white cards, circle icons, sage gradient buttons */}
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4 max-w-5xl mx-auto" style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', maxWidth: '64rem', margin: '0 auto' }}>
+          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 19rem), 1fr))', maxWidth: '48rem', margin: '0 auto' }} data-testid="grid-pricing-tiers">
             {tiers.map((tier, index) => {
               const Icon = tier.icon;
               return (
                 <div
-                  key={tier.legacyName}
+                  key={tier.name}
                   className="rounded-3xl p-8 relative animate-fade-in-scale transition-all hover:-translate-y-1"
                   style={{
                     animationDelay: `${index * 100}ms`,
                     position: 'relative',
-                    padding: '2rem',
+                    padding: tier.comingSoon ? '1.5rem' : '2rem',
+                    ...(tier.comingSoon ? { gridColumn: '1 / -1' } : {}),
                     background: 'linear-gradient(180deg, var(--glp-paper, #FAF9F7), color-mix(in srgb, var(--glp-sage) 7%, white))',
                     border: tier.popular ? '2px solid var(--glp-gold)' : '1px solid var(--glp-sage-20)',
                     boxShadow: tier.popular
                       ? '0 20px 50px -12px rgba(232, 145, 58, 0.25), 0 4px 12px rgba(0,0,0,0.04)'
                       : '0 12px 32px -10px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.03)'
                   }}
-                  data-testid={`card-pricing-${tier.legacyName.toLowerCase()}`}
+                  data-testid={`card-pricing-${tier.name.toLowerCase()}`}
                 >
                   {tier.popular && (
                     <div
@@ -337,21 +290,27 @@ export default function Pricing() {
                     >
                       <Icon className="w-7 h-7 text-white" />
                     </div>
-                    <h2 className="text-xl font-bold leading-tight" style={{ color: 'var(--glp-sage-deep)' }} data-testid={`text-tier-name-${tier.legacyName.toLowerCase()}`}>
+                    <h2 className="text-xl font-bold leading-tight" style={{ color: 'var(--glp-sage-deep)' }} data-testid={`text-tier-name-${tier.name.toLowerCase()}`}>
                       {tier.name}
                     </h2>
                   </div>
 
+                  {tier.comingSoon ? (
+                    <div className="flex items-baseline gap-2 mb-2">
+                      <span className="text-xl font-bold" style={{ color: 'var(--glp-sage-deep)' }} data-testid={`text-coming-soon-${tier.name.toLowerCase()}`}>Coming soon</span>
+                    </div>
+                  ) : (
                   <div className="flex items-baseline gap-2 mb-2">
                     <span className="text-[2rem] sm:text-[2.25rem] font-bold" style={{ color: tier.popular ? 'var(--glp-gold-dark)' : 'var(--glp-sage-deep)' }}>{tier.price}</span>
                     <span className="text-sm font-medium ml-1" style={{ color: 'var(--glp-sage-deep)', opacity: 0.78 }}>
                       {tier.period?.startsWith('/') ? tier.period : ` ${tier.period}`}
                     </span>
                   </div>
+                  )}
 
                   <p className="text-sm mb-6 leading-relaxed" style={{ color: 'var(--glp-sage-deep)', opacity: 0.82 }}>{tier.description}</p>
 
-                  <ul className="space-y-3 mb-6">
+                  <ul className={tier.comingSoon ? "flex flex-wrap gap-x-6 gap-y-3 mb-6" : "space-y-3 mb-6"}>
                     {tier.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-3 text-sm" style={{ color: 'var(--glp-sage-deep)' }}>
                         <div className="w-5 h-5 mt-0.5 shrink-0 rounded-full flex items-center justify-center" style={{ background: tier.popular ? 'var(--glp-gold-30)' : 'var(--glp-sage-20)', color: tier.popular ? 'var(--glp-gold-dark)' : 'var(--glp-sage-deep)' }}>
@@ -362,15 +321,30 @@ export default function Pricing() {
                     ))}
                   </ul>
 
-                  {tier.savings && (
-                    <div className="mb-3 inline-block px-3 py-1 rounded-full text-xs font-semibold" style={{ background: 'var(--glp-gold-30)', color: 'var(--glp-gold-dark)' }} data-testid="badge-savings">
-                      {tier.savings}
-                    </div>
+                  {tier.planId && (
+                    <AutoRenewDisclosure
+                      planName={tier.name}
+                      price={tier.price}
+                      period="month"
+                      trialDays={tier.planId === "pro" ? proTrialDays : 0}
+                      className="mb-4"
+                    />
                   )}
 
-                  {tier.planId ? (
+                  {tier.comingSoon ? (
                     <button
-                      onClick={() => startCheckout(tier.planId, tier.interval)}
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold cursor-not-allowed opacity-70"
+                      style={{ color: 'var(--glp-sage-deep)', border: '1px solid var(--glp-sage-20)', background: 'white' }}
+                      data-testid={`button-${tier.name.toLowerCase()}-coming-soon`}
+                    >
+                      Coming soon
+                    </button>
+                  ) : tier.planId ? (
+                    <button
+                      onClick={startCheckout}
                       disabled={checkingOut}
 className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut ? 'opacity-70 cursor-not-allowed' : ''}`}
                       style={{
@@ -381,22 +355,22 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                           ? '0 8px 20px rgba(232, 145, 58, 0.32)'
                           : '0 8px 20px rgba(95, 138, 110, 0.28)'
                       }}
-                      data-testid={`button-choose-${tier.legacyName.toLowerCase()}`}
+                      data-testid={`button-choose-${tier.name.toLowerCase()}`}
                     >
                       {checkingOut ? (
                         <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Redirecting…</span>
                       ) : (
                         <span className="flex flex-col items-center gap-0.5">
-                          <span>{tier.cta || "Continue Your Journey"}</span>
+                          <span>{tier.planId === "pro" && proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free` : tier.cta}</span>
                           <span className="text-xs font-medium text-white">
-                            {tier.interval === "one_time" ? tier.price : `${tier.price}${tier.period}`}
+                            {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.period}`}
                           </span>
                         </span>
                       )}
                     </button>
                   ) : (
                     <Link
-                      href="/register"
+                      href={user ? "/dashboard" : "/register"}
                       className="block w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 text-center rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg"
                       style={{
                         background: 'linear-gradient(135deg, var(--glp-deep-teal, var(--glp-sage-deep)), var(--glp-sage))',
@@ -404,19 +378,19 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                       }}
                       data-testid="button-get-started"
                     >
-                      Start Free
+                      {user ? "Go to dashboard" : "Start Free"}
                     </Link>
                   )}
 
                   {/* V30 — 30-day money-back on every paid tier */}
-                  {tier.planId && tier.planId !== null && (
+                  {tier.planId && (
                     <p
                       className="mt-3 text-xs text-center leading-relaxed flex items-center justify-center gap-1"
                       style={{ color: 'var(--glp-sage-deep)', opacity: 0.7 }}
-                      data-testid={`text-money-back-${tier.legacyName.toLowerCase()}`}
+                      data-testid={`text-money-back-${tier.name.toLowerCase()}`}
                     >
                       <Shield className="w-3 h-3" aria-hidden="true" />
-                      30-day money-back support intention
+                      <span>30-day money-back guarantee on your first payment. <Link href="/refund" className="underline">Refund Policy</Link></span>
                     </p>
                   )}
                 </div>
@@ -428,10 +402,10 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
           <section className="mt-16 rounded-3xl p-8 md:p-10 bg-white" style={{ border: '1px solid var(--glp-sage-20)', boxShadow: '0 12px 32px -10px rgba(0,0,0,0.08)' }} data-testid="section-value-bridge">
             <div className="text-center mb-8">
               <h2 className="text-3xl font-bold mb-3" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-value-bridge-title">
-                What grows when you upgrade
+                What changes when you upgrade
               </h2>
               <p className="text-base" style={{ color: 'var(--glp-sage)' }}>
-                A gentle look at what unlocks beyond Your Safe Space.
+                Pro removes the daily AI message limit. Everything else stays free.
               </p>
             </div>
             <div className="overflow-x-auto">
@@ -439,8 +413,8 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--glp-sage-20)' }}>
                     <th className="text-left py-3 px-2 font-semibold" style={{ color: 'var(--glp-sage-deep)' }}>Feature</th>
-                    <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-sage-deep)' }}>Your Safe Space</th>
-                    <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-gold-dark)' }}>Paid Tiers</th>
+                    <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-sage-deep)' }}>Free</th>
+                    <th className="text-center py-3 px-2 font-semibold" style={{ color: 'var(--glp-gold-dark)' }}>Pro</th>
                   </tr>
                 </thead>
                 <tbody>

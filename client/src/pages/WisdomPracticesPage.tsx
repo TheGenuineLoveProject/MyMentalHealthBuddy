@@ -1,3 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { readAccountDocument } from "../lib/accountDocument";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Sparkles, Sun, Heart, ArrowLeft, Play, Pause, RefreshCw, Check, Calendar, Quote } from 'lucide-react';
@@ -61,8 +64,9 @@ const MEDITATION_TYPES = [
 
 function loadProfile(): WisdomProfile {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    return readAccountDocument(STORAGE_KEY, {
+      contemplations: [], gratitudeEntries: [], meditations: [], streakDays: 0, lastPractice: "",
+    });
   } catch {}
   return {
     contemplations: [],
@@ -73,15 +77,15 @@ function loadProfile(): WisdomProfile {
   };
 }
 
-function saveProfile(profile: WisdomProfile) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
-}
 
 function getTodayStr() {
   return new Date().toISOString().split("T")[0];
 }
 
 export default function WisdomPracticesPage() {
+  const useState = usePrivateFormState("WisdomPracticesPage", [null,"profile","activeTab","currentPrompt","contemplationResponse","gratitudeItems","gratitudeSynthesis","selectedMeditation","meditationReflection",null,null]);
+  const account = usePrivateHistory<WisdomProfile>("wisdom:practices", loadProfile());
+  const [saveError, setSaveError] = useState("");
   const [profile, setProfile] = useState<WisdomProfile>(loadProfile);
   const [activeTab, setActiveTab] = useState<"contemplation" | "gratitude" | "meditation">("contemplation");
   const [currentPrompt, setCurrentPrompt] = useState(0);
@@ -105,13 +109,14 @@ export default function WisdomPracticesPage() {
     return () => { if (interval) clearInterval(interval); };
   }, [timerActive, timeRemaining]);
 
-  const saveContemplation = () => {
+  useUnsavedPrivateWarning(Boolean(contemplationResponse || gratitudeSynthesis || meditationReflection || gratitudeItems.some(Boolean)));
+  const saveContemplation = async () => {
     if (!contemplationResponse.trim()) return;
     
     const entry: DailyContemplation = {
-      id: `contemp-${Date.now()}`,
+      id: crypto.randomUUID(),
       prompt: CONTEMPLATION_PROMPTS[currentPrompt],
-      response: contemplationResponse.trim(),
+      response: contemplationResponse,
       date: new Date().toISOString()
     };
 
@@ -120,20 +125,20 @@ export default function WisdomPracticesPage() {
       contemplations: [...profile.contemplations, entry],
       lastPractice: getTodayStr()
     };
-    setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setProfile(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setContemplationResponse("");
     nextPrompt();
   };
 
-  const saveGratitude = () => {
+  const saveGratitude = async () => {
     const items = gratitudeItems.filter(i => i.trim());
     if (items.length === 0) return;
     
     const entry: GratitudeEntry = {
-      id: `grat-${Date.now()}`,
+      id: crypto.randomUUID(),
       items,
-      synthesis: gratitudeSynthesis.trim(),
+      synthesis: gratitudeSynthesis,
       date: new Date().toISOString()
     };
 
@@ -142,20 +147,20 @@ export default function WisdomPracticesPage() {
       gratitudeEntries: [...profile.gratitudeEntries, entry],
       lastPractice: getTodayStr()
     };
-    setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setProfile(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setGratitudeItems(["", "", ""]);
     setGratitudeSynthesis("");
   };
 
-  const saveMeditation = () => {
+  const saveMeditation = async () => {
     if (!selectedMeditation) return;
     
     const session: MeditationSession = {
-      id: `med-${Date.now()}`,
+      id: crypto.randomUUID(),
       type: selectedMeditation.name,
       duration: selectedMeditation.duration,
-      reflection: meditationReflection.trim(),
+      reflection: meditationReflection,
       date: new Date().toISOString()
     };
 
@@ -164,8 +169,8 @@ export default function WisdomPracticesPage() {
       meditations: [...profile.meditations, session],
       lastPractice: getTodayStr()
     };
-    setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setProfile(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setMeditationReflection("");
     setSelectedMeditation(null);
   };
@@ -191,7 +196,7 @@ export default function WisdomPracticesPage() {
   return (
     <WellnessPageShell
       title="Wisdom Practices"
-      subtitle="Daily contemplation and gratitude practices"
+      subtitle={saveError || "Daily contemplation and gratitude practices"}
       benefits={pickBenefits(["agency","calm","clarity"], 3)}
       clarity={{
         what: "Contemplation, gratitude, and meditation practices.",

@@ -1,15 +1,9 @@
 import express from "express";
-import { signToken } from "../auth/jwt.mjs";
 
 const router = express.Router();
 
 router.post("/login", (req, res) => {
-  const token = signToken({
-    id: "admin-1",
-    role: "admin",
-  });
-
-  res.json({ token });
+  res.status(410).json({ error: "Use the authenticated /api/auth/login endpoint." });
 });
 
 

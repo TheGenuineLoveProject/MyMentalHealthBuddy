@@ -1,0 +1,35 @@
+{
+  "schema": "MMHB_NATIVE_RESTART_V1",
+  "source": {
+    "server/routes/auth.mjs": "f8d41f7aafa21cdaa6251e4f3fe8ce0375dce35bb1115f91c67250e1636ca018",
+    "server/services/refreshTokens.service.mjs": "ba2848e88c44c801bdd9aa0ca0b3224e397883db5ee6a2b92ba5b46f835c5eae"
+  },
+  "prepared": {
+    "statuses": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "durable": {
+      "users": 1,
+      "refresh": 1
+    }
+  },
+  "verified": {
+    "postgresql_restarted": true,
+    "node_process_restarted": true,
+    "durable_before": {
+      "users": 1,
+      "refresh": 1
+    },
+    "predecessor_refresh": 409,
+    "revoked_successor_refresh": 409,
+    "independent_session_refresh": 200,
+    "profile": 200,
+    "durable_after": {
+      "users": 1,
+      "refresh": 1
+    }
+  }
+}

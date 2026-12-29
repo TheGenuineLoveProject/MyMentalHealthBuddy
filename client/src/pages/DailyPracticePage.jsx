@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { ArrowLeft, Sunrise, Moon, Heart, Sparkles, CheckCircle2, Clock, Target, Flame, Leaf, Shield, Wind, Waves, Sun } from 'lucide-react';
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
@@ -151,13 +154,14 @@ function PracticeSection({ title, icon: Icon, practices, completed, onToggle, ti
 }
 
 export default function DailyPracticePage() {
+  const useState = usePrivateFormState("DailyPracticePage", ["completedPractices"]);
   useSEO({
     title: "Daily Wellness Practice | The Genuine Love Project",
     description: "Build consistent wellness habits with morning, midday, and evening practices designed to support your emotional health throughout the day."
   });
   
   const [completedPractices, setCompletedPractices] = useState(() => {
-    const saved = localStorage.getItem("dailyPractices");
+    const saved = readAccountText("dailyPractices");
     const data = saved ? JSON.parse(saved) : { date: null, completed: [] };
     const today = new Date().toDateString();
     return data.date === today ? data.completed : [];
@@ -167,10 +171,10 @@ export default function DailyPracticePage() {
     setCompletedPractices(prev => {
       const next = prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id];
       try {
-        localStorage.setItem("dailyPractices", JSON.stringify({
+        accountAction(() => writeAccountText("dailyPractices", JSON.stringify({
           date: new Date().toDateString(),
           completed: next
-        }));
+        })))();
       } catch (err) { console.warn("[storage-safe-write]", err); }
       return next;
     });
@@ -182,6 +186,7 @@ export default function DailyPracticePage() {
 
   return (
     <WellnessPageShell>
+      <ToolDraftStatus scope="DailyPracticePage" />
       <div className="min-h-screen bg-gradient-to-b from-cream-50 to-white dark:from-slate-900 dark:to-slate-800">
         <div className="max-w-3xl mx-auto px-4 py-8">
           <Link href="/dashboard">

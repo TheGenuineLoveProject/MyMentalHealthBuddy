@@ -7,7 +7,11 @@
  */
 
 import { useMemo } from "react";
-import { MMHBCard, MMHBButton, colors, spacing, typography, radius } from "@/design-system";
+import { MMHBCard, MMHBButton } from "@/design-system";
+import { colors } from "@/design-system/tokens/colors";
+import { spacing } from "@/design-system/tokens/spacing";
+import { typography } from "@/design-system/tokens/typography";
+import { radius } from "@/design-system/tokens/radius";
 import {
   useMemoryConsent,
   useMemoryLiveEntries,
@@ -95,7 +99,7 @@ export function MemorySettingsPanel({ onChange }: MemorySettingsPanelProps) {
             ) : null}
           </div>
           <p style={styles.note}>
-            Lumi only remembers gentle preferences (pacing, greeting tone, UI). Never feelings, never vulnerability, never crisis history.
+            This panel controls optional interface preferences. Use the AI conversation controls above to clear saved conversation context.
           </p>
         </div>
 

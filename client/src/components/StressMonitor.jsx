@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Activity, TrendingUp, TrendingDown, Minus, Plus, BarChart3, Zap } from 'lucide-react';
 
 const STRESS_LEVELS = [
@@ -37,6 +41,7 @@ const COPING_SUGGESTIONS = {
 };
 
 export default function StressMonitor() {
+  const useState = usePrivateFormState("StressMonitor", ["currentLevel","selectedTriggers","history","showHistory","notes"]);
   const [currentLevel, setCurrentLevel] = useState(5);
   const [selectedTriggers, setSelectedTriggers] = useState([]);
   const [history, setHistory] = useState([]);
@@ -44,7 +49,7 @@ export default function StressMonitor() {
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    const saved = localStorage.getItem("stress_monitor_data");
+    const saved = readAccountText("stress_monitor_data");
     if (saved) {
       const data = JSON.parse(saved);
       setHistory(data.history || []);
@@ -63,7 +68,7 @@ export default function StressMonitor() {
     );
   };
 
-  const logStressLevel = () => {
+  const logStressLevel = async () => {
     const entry = {
       level: currentLevel,
       triggers: selectedTriggers,
@@ -71,10 +76,10 @@ export default function StressMonitor() {
       timestamp: new Date().toISOString(),
     };
     
-    const newHistory = [...history, entry].slice(-100);
+    const newHistory = [...history, entry];
     setHistory(newHistory);
     
-    localStorage.setItem("stress_monitor_data", JSON.stringify({
+    await writeAccountText("stress_monitor_data", JSON.stringify({
       history: newHistory,
       lastCheck: new Date().toISOString(),
     }));
@@ -115,7 +120,7 @@ export default function StressMonitor() {
   const trend = getTrend();
   const avgLevel = getAverageLevel();
 
-  return (
+  return (<> <ToolDraftStatus scope="StressMonitor" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="stress-monitor">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-blue-400/10 to-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -231,7 +236,7 @@ export default function StressMonitor() {
             </div>
 
             <button
-              onClick={logStressLevel}
+              onClick={accountAction(logStressLevel)}
               className="w-full py-4 rounded-xl btn-gradient font-semibold shadow-lg mb-6"
               data-testid="button-log"
             >
@@ -268,7 +273,7 @@ export default function StressMonitor() {
               <p className="text-center text-[var(--text-muted)] py-8">No entries yet. Start tracking!</p>
             ) : (
               <div className="space-y-3 max-h-96 overflow-y-auto">
-                {history.slice(-20).reverse().map((entry, i) => {
+                {history.slice().reverse().map((entry, i) => {
                   const level = STRESS_LEVELS[entry.level - 1];
                   return (
                     <div key={i} className="p-3 rounded-xl bg-[var(--surface)]">
@@ -309,5 +314,5 @@ export default function StressMonitor() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

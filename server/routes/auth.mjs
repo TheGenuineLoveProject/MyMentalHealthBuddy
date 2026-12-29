@@ -3,19 +3,12 @@ import bcrypt from "bcrypt";
 import {
   sql } from "drizzle-orm";
 import db from "../db/client.mjs";
-import { signUserToken, requireAuth } from "../middleware/auth.mjs";
-import { newRefreshToken } from "../auth/tokens.mjs";
+import { requireAuth } from "../middleware/auth.mjs";
+import { createSession, createSessionInTransaction, rotateSession, revokePresentedSessions, sessionError } from "../services/sessionBoundary.mjs";
 import { loginRateLimit,
   authRateLimit } from "../middleware/rateLimit.mjs";
 import { makeRefreshToken } from "../auth/tokens.mjs";
 import { getRefreshCookieOptions } from "../utils/cookies.mjs";
-import {
-  storeRefreshToken,
-  findValidRefreshToken,
-  revokeRefreshToken,
-  revokeRefreshTokenByToken,
-  rotateRefreshToken,
-} from "../services/refreshTokens.service.mjs";
 import {
   createMfaChallengeRecord,
   verifyMfaChallenge,
@@ -27,6 +20,7 @@ import {
   consumeMfaLoginChallenge,
 } from "../services/mfaChallenges.service.mjs";
 import { consumeMfaRecoveryLogin } from "../services/mfaRecoveryLogin.service.mjs";
+import { consumeMfaTotpLogin } from "../services/mfaTotpLogin.service.mjs";
 
 const router = express.Router();
 
@@ -131,14 +125,8 @@ async function findHydratedUserById(userId) {
   return result.rows?.[0] || null;
 }
 
-async function issueSession(res, user) {
-  const token = signUserToken(user);
-  const refreshToken = newRefreshToken();
-
-  await storeRefreshToken({
-    userId: user.id,
-    token: refreshToken,
-  });
+async function issueSession(res, user, proof = {}) {
+  const { token, refreshToken } = await createSession({ userId: user.id, ...proof });
 
   res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
 
@@ -181,7 +169,8 @@ router.post("/register", authRateLimit, async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const name = deriveNameFromEmail(email);
 
-    const created = await db.execute(sql`
+    const { user, token, refreshToken } = await db.transaction(async tx => {
+    const created = await tx.execute(sql`
       INSERT INTO users (email, password_hash, name, role)
       VALUES (${email}, ${passwordHash}, ${name}, 'user')
       RETURNING
@@ -196,7 +185,13 @@ router.post("/register", authRateLimit, async (req, res) => {
     `);
 
     const user = created.rows[0];
-    const token = await issueSession(res, user);
+    if (!user?.id) throw new Error("Account initialization was not confirmed");
+    const session = await createSessionInTransaction(tx, { userId: user.id });
+    return { user, token: session.token, refreshToken: session.refreshToken };
+    });
+
+    // No cookie or access credential is exposed before COMMIT succeeds.
+    res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
 
     return res.json({
       ok: true,
@@ -204,7 +199,13 @@ router.post("/register", authRateLimit, async (req, res) => {
       user: toPublicUser(user)
     });
   } catch (err) {
-    console.error("register error:", err);
+    // Concurrent registrations are serialized by the unique email constraint.
+    // Never log raw database errors: they may contain submitted identities.
+    const code = err?.cause?.code || err?.code;
+    if (code === "23505") {
+      return res.status(409).json({ error: "Email already registered" });
+    }
+    console.error("register error", { category: "registration_failed" });
     return res.status(500).json({ error: "Registration failed" });
   }
 });
@@ -277,7 +278,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
       });
     }
 
-    const token = await issueSession(res, user);
+    const token = await issueSession(res, user, { expectedPasswordHash: user.password_hash, expectedMfaEnabled: false });
 
     res.set("Cache-Control", "no-store");
 
@@ -377,16 +378,20 @@ router.post("/mfa/verify", authRateLimit, async (req, res) => {
      *
      * or rolls both back.
      *
-     * Session issuance occurs only after that transaction promise
-     * resolves successfully.
+     * Session creation joins consumption; only post-commit credentials leave.
      */
     if (recoverySupplied) {
-      const recoveryResult =
-        await consumeMfaRecoveryLogin({
+      const recoveryResult = await db.transaction(async tx => {
+        const consumed = await consumeMfaRecoveryLogin({
           userId: claims.sub,
           jti: claims.jti,
           code: recoveryCode,
+          executor: tx,
         });
+        if (!consumed) return null;
+        const session = await createSessionInTransaction(tx, { userId: consumed.user.id });
+        return { ...consumed, session };
+      });
 
       if (!recoveryResult) {
         return res.status(401).json({
@@ -395,11 +400,8 @@ router.post("/mfa/verify", authRateLimit, async (req, res) => {
         });
       }
 
-      const token =
-        await issueSession(
-          res,
-          recoveryResult.user
-        );
+      const { token, refreshToken } = recoveryResult.session;
+      res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
 
       res.set(
         "Cache-Control",
@@ -419,88 +421,16 @@ router.post("/mfa/verify", authRateLimit, async (req, res) => {
       });
     }
 
-    /*
-     * TOTP PATH
-     *
-     * Preserve the previously-qualified TOTP behavior.
-     */
-    const result = await db.execute(sql`
-      SELECT
-        id,
-        email,
-        name,
-        role,
-        mfa_enabled,
-        mfa_secret,
-        created_at,
-        subscription_status,
-        profile_image_url,
-        timezone
-      FROM users
-      WHERE id = ${claims.sub}
-      LIMIT 1
-    `);
-
-    const user = result.rows?.[0];
-
-    if (
-      !user ||
-      !user.mfa_enabled ||
-      !user.mfa_secret
-    ) {
-      return res.status(401).json({
-        error:
-          "MFA verification unavailable",
-      });
-    }
-
-    let secret;
-
-    try {
-      secret =
-        decryptMfaSecret(
-          user.mfa_secret
-        );
-    } catch {
-      return res.status(401).json({
-        error:
-          "MFA verification failed",
-      });
-    }
-
-    if (
-      !verifyTotpCode(
-        secret,
-        code
-      )
-    ) {
-      return res.status(401).json({
-        error:
-          "Invalid verification code",
-      });
-    }
-
-    /*
-     * TOTP validity alone cannot create a session.
-     */
-    const consumed =
-      await consumeMfaLoginChallenge({
-        userId: user.id,
-        jti: claims.jti,
-      });
-
-    if (!consumed) {
+    const outcome = await consumeMfaTotpLogin({ userId: claims.sub, jti: claims.jti, code });
+    if (!outcome) {
       return res.status(401).json({
         error:
           "Invalid, expired, or already used MFA challenge",
       });
     }
 
-    const token =
-      await issueSession(
-        res,
-        user
-      );
+    const { token, refreshToken, user } = outcome;
+    res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
 
     res.set(
       "Cache-Control",
@@ -513,10 +443,7 @@ router.post("/mfa/verify", authRateLimit, async (req, res) => {
       user: toPublicUser(user),
     });
   } catch (err) {
-    console.error(
-      "mfa login verification error:",
-      err
-    );
+    console.error("mfa login verification error", { category: "mfa_verification_failed" });
 
     return res.status(500).json({
       error:
@@ -584,155 +511,38 @@ router.get("/user", requireAuth, async (req, res) => {
 const REFRESH_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 router.post("/refresh", async (req, res) => {
+  // Only the durable boundary may issue a successor. Legacy cookies are not
+  // converted and stale responses must not clear a winning tab's cookie.
   try {
-    await ensureUsersTable();
-
-    const refreshToken = req.cookies?.refresh_token;
-    if (!refreshToken) {
-      return res.status(401).json({ error: "Refresh token required" });
-    }
-
-    /*
-     * Read-only preflight lookup lets us resolve the account before consuming
-     * the credential. Security does not depend on this read: the authoritative
-     * single-consumer decision occurs inside rotateRefreshToken().
-     */
-    const existing = await findValidRefreshToken(refreshToken);
-    if (!existing) {
-      /*
-       * A refresh cookie was presented, but this request may be stale because
-       * another same-browser request already consumed the predecessor and
-       * installed its successor. Do not clear shared cookie state from the
-       * stale response: doing so could erase the winning credential.
-       *
-       * The absence of a refresh cookie is still handled above as 401.
-       */
-      res.set("Cache-Control", "no-store");
-      return res.status(409).json({
-        error: "Refresh token unavailable or rotation conflict",
-        retryable: true,
-      });
-    }
-
-    const userRows = await db.execute(sql`
-      SELECT
-        id,
-        email,
-        name,
-        role,
-        created_at,
-        subscription_status,
-        profile_image_url,
-        timezone
-      FROM users
-      WHERE id = ${existing.userId}
-      LIMIT 1
-    `);
-
-    const user = userRows.rows?.[0];
-    if (!user) {
-      await revokeRefreshToken({
-        userId: existing.userId,
-        token: refreshToken,
-      });
-      clearRefreshCookie(res);
-      return res.status(401).json({ error: "User not found" });
-    }
-
-    /*
-     * Generate the successor before entering the transaction, but do not
-     * expose it to the client until PostgreSQL has atomically consumed the
-     * predecessor and persisted this replacement.
-     */
-    const replacementRefreshToken = newRefreshToken();
-
-    const rotation = await rotateRefreshToken({
-      token: refreshToken,
-      newToken: replacementRefreshToken,
-    });
-
-    /*
-     * A racing replay reaches this branch after the winning request has
-     * already consumed the predecessor. No successor credential is returned.
-     */
-    if (!rotation) {
-      /*
-       * This request passed the read-only preflight but lost the atomic
-       * consume race. Another same-browser tab/request may already have
-       * installed the successor cookie. Never clear shared browser credential
-       * state from the losing response.
-       */
-      res.set("Cache-Control", "no-store");
-      return res.status(409).json({
-        error: "Refresh token rotation conflict",
-        retryable: true,
-      });
-    }
-
-    /*
-     * Token hash ownership must remain stable across preflight and atomic
-     * consumption. Any impossible ownership disagreement is treated as a
-     * credential-integrity failure and the newly-created credential is
-     * immediately revoked.
-     */
-    if (String(rotation.userId) !== String(user.id)) {
-      await revokeRefreshToken({
-        userId: rotation.userId,
-        token: replacementRefreshToken,
-      });
-      clearRefreshCookie(res);
-      return res.status(401).json({
-        error: "Refresh credential integrity check failed",
-      });
-    }
-
-    const token = signUserToken(user);
-
-    res.cookie(
-      "refresh_token",
-      replacementRefreshToken,
-      getRefreshCookieOptions()
-    );
-
-    return res.json({
-      ok: true,
-      refreshed: true,
-      token,
-      user: toPublicUser(user),
-    });
-  } catch (err) {
-    console.error("refresh error:", err);
-    return res.status(500).json({
-      error: "We couldn't refresh your session right now. Please sign in again when you're ready.",
-    });
-  }
+    const result = await rotateSession(req.cookies?.refresh_token);
+    const user = await findHydratedUserById(result.user.id);
+    if (!user) return res.status(401).json({ error: "User not found" });
+    res.set("Cache-Control", "no-store");
+    res.cookie("refresh_token", result.refreshToken, getRefreshCookieOptions());
+    return res.json({ ok: true, refreshed: true, token: result.token, user: toPublicUser(user) });
+  } catch (error) { return sessionError(res, error); }
 });
-
 
 router.post("/logout", async (req, res) => {
   res.set("Cache-Control", "no-store");
 
   try {
-    await ensureUsersTable();
-
-    const refreshToken = req.cookies?.refresh_token;
-    if (refreshToken) {
-      const revocation = await revokeRefreshTokenByToken(refreshToken);
-
-      if (revocation.revokedCount > 1) {
-        console.warn(
-          "logout integrity warning: duplicate refresh-token hashes revoked"
-        );
-      }
-    }
+    await revokePresentedSessions({
+      tokens: [req.headers.authorization?.replace(/^Bearer /, ""), req.headers["x-admin-session"]],
+      refreshToken: req.cookies?.refresh_token,
+      oidcSessionId: req.sessionID,
+    });
+    if (req.session) await new Promise((resolve, reject) =>
+      req.session.destroy(error => error ? reject(error) : resolve()));
   } catch (err) {
-    console.warn("logout cleanup warning:", err?.message || err);
+    return sessionError(res, err);
   }
 
   try {
     clearRefreshCookie(res);
     res.clearCookie("authToken");
     res.clearCookie("refreshToken");
+    res.clearCookie("connect.sid", { path: "/", httpOnly: true, secure: true, sameSite: "none" });
   } catch {}
 
   return res.json({

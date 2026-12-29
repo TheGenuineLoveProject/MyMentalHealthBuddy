@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { readAccountDocument } from "../../lib/accountDocument";
 
 type TimelineEntry = {
   id: string;
@@ -18,18 +19,18 @@ function loadAllEntries(): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
 
   try {
-    const reflections = ((()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEYS.reflections) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+    const reflections = readAccountDocument<any[]>(STORAGE_KEYS.reflections, []);
     for (const r of reflections) {
       entries.push({
-        id: `r-${r.createdAt}`,
+        id: `r-${r.id}`,
         date: r.createdAt,
         type: "reflection",
-        content: r.reflection?.slice(0, 200) || "Reflection saved",
+        content: r.reflection || "Reflection saved",
         tags: r.tags,
       });
     }
 
-    const beliefs = ((()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEYS.beliefs) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+    const beliefs = readAccountDocument<any[]>(STORAGE_KEYS.beliefs, []);
     for (const b of beliefs) {
       entries.push({
         id: `b-${b.id}`,
@@ -39,13 +40,13 @@ function loadAllEntries(): TimelineEntry[] {
       });
     }
 
-    const silence = ((()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEYS.silence) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+    const silence = readAccountDocument<any[]>(STORAGE_KEYS.silence, []);
     for (const s of silence) {
       entries.push({
         id: `s-${s.id}`,
         date: s.createdAt,
         type: "insight",
-        content: s.text?.slice(0, 200) || "Private reflection",
+        content: s.text || "Private reflection",
       });
     }
   } catch {

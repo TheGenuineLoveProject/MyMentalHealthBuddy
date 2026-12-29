@@ -1,0 +1,19 @@
+{
+  "head": "3a0861ecb6057a15528e7441da7cbfb34e462b1d",
+  "initial_fingerprint": "caa5ebde610158f1458e8c994beb7a962f9c51f553efcf8b57d61f17b190185c",
+  "fingerprint": "e7675496e46d3877c2eed809f22dca2011f08a31f7f12d105ca928fbf8a04193",
+  "files": 5223,
+  "scope": "sorted tracked+nonignored files excluding docs/, attached_assets/, .local/, .agents/; SHA256(path NUL contents NUL)",
+  "installation": "Reused previously clean-installed dependencies; not a new clean install",
+  "environment": "Node24.13.0 PostgreSQL16.10 automated Chromium; disposable full package",
+  "cleanup": {
+    "ports_closed": {
+      "6088": true,
+      "45477": true
+    },
+    "postgres_stopped": true,
+    "shutdown_exit": 0,
+    "restart_exit": 0,
+    "receipt": "database_stopped=true"
+  }
+}

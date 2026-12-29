@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Brain, Heart, Zap, Users, Music, Palette, BookOpen, ChevronDown, Star, Check } from 'lucide-react';
 
 const STRATEGY_CATEGORIES = {
@@ -225,11 +228,12 @@ const STRATEGY_CATEGORIES = {
 };
 
 export default function CopingStrategies() {
+  const useState = usePrivateFormState("CopingStrategies", ["selectedCategory","selectedStrategy","completedSteps","favorites"]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedStrategy, setSelectedStrategy] = useState(null);
   const [completedSteps, setCompletedSteps] = useState([]);
   const [favorites, setFavorites] = useState(() => {
-    const saved = localStorage.getItem("favorite_strategies");
+    const saved = readAccountText("favorite_strategies");
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -239,18 +243,18 @@ export default function CopingStrategies() {
     );
   };
 
-  const toggleFavorite = (strategyId) => {
+  const toggleFavorite = async (strategyId) => {
     const newFavorites = favorites.includes(strategyId)
       ? favorites.filter(f => f !== strategyId)
       : [...favorites, strategyId];
     setFavorites(newFavorites);
-    try { localStorage.setItem("favorite_strategies", JSON.stringify(newFavorites)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("favorite_strategies", JSON.stringify(newFavorites));
   };
 
   const category = selectedCategory ? STRATEGY_CATEGORIES[selectedCategory] : null;
   const CategoryIcon = category?.icon;
 
-  return (
+  return (<> <ToolDraftStatus scope="CopingStrategies" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="coping-strategies">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-indigo-400/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -346,7 +350,7 @@ export default function CopingStrategies() {
                 {selectedStrategy.name}
               </h4>
               <button
-                onClick={() => toggleFavorite(selectedStrategy.id)}
+                onClick={accountAction(() => toggleFavorite(selectedStrategy.id))}
                 className={`p-2 rounded-lg ${favorites.includes(selectedStrategy.id) ? "bg-amber-100 dark:bg-amber-900/30" : "bg-[var(--surface)]"}`}
                 aria-label={favorites.includes(selectedStrategy.id) ? "Remove from favorites" : "Add to favorites"}
                 data-testid="button-favorite"
@@ -403,5 +407,5 @@ export default function CopingStrategies() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

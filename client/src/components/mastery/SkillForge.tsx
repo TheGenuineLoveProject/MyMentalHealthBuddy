@@ -1,13 +1,17 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { Flame, Target, X } from 'lucide-react';
 import {
   SkillDomain, MasteryProfile, DeliberatePractice,
   SKILL_LEVELS, PRACTICE_METHODS,
-  loadMasteryProfile, saveMasteryProfile
+  loadMasteryProfile
 } from "@/lib/mastery/deepWork";
 
 export default function SkillForge() {
-  const [profile, setProfile] = useState<MasteryProfile>(() => loadMasteryProfile());
+  const useState = usePrivateFormState("SkillForge", ["activeTab","newSkill","selectedSkill","practice"]);
+  const [profile, setProfile, draft] = useAccountDraft<MasteryProfile>("glp_mastery_profile", loadMasteryProfile);
   const [activeTab, setActiveTab] = useState<"skills" | "practice" | "add">("skills");
   const [newSkill, setNewSkill] = useState({
     name: "",
@@ -25,9 +29,6 @@ export default function SkillForge() {
     notes: ""
   });
 
-  useEffect(() => {
-    saveMasteryProfile(profile);
-  }, [profile]);
 
   const addSkill = () => {
     if (!newSkill.name.trim()) return;
@@ -84,8 +85,9 @@ export default function SkillForge() {
 
   const categories: SkillDomain["category"][] = ["cognitive", "physical", "creative", "interpersonal", "technical"];
 
-  return (
+  return (<> <ToolDraftStatus scope="SkillForge" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <Flame className="h-5 w-5 text-orange-400" />
         <h2 className="text-xl font-semibold">Skill Forge</h2>
@@ -352,5 +354,5 @@ export default function SkillForge() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

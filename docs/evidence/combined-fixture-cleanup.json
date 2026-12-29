@@ -1,0 +1,23 @@
+{
+  "supervisor_exit": 0,
+  "database_cleanup": "database_stopped=true",
+  "closed_ports": {
+    "6088": true,
+    "58109": true
+  },
+  "administrator_fixture_shutdown": [
+    {
+      "fixture": "/tmp/mmhb-full-admin-TkuuPP",
+      "stopped": true
+    },
+    {
+      "fixture": "/tmp/mmhb-full-admin-1gVXlV",
+      "stopped": true
+    }
+  ],
+  "locks_and_idle_transactions_before_shutdown": [
+    0,
+    0
+  ],
+  "reset_fixtures_remaining": []
+}

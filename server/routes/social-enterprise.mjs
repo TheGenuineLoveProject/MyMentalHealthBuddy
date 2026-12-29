@@ -32,12 +32,12 @@ function publishingActor(req) {
   if (req.dbUserId) {
     return { id: req.dbUserId, name: `admin-account:${req.dbUserId}` };
   }
-  if (req.user?.role !== "admin" || !Number.isFinite(req.user.timestamp) ||
-      !Number.isFinite(req.user.iat)) {
+  if (req.user?.role !== "admin" || req.user.sessionKind !== "exchanged_admin" ||
+      !req.user.sid) {
     throw new Error("Publishing requires an account or a verified administrator session");
   }
   const bytes = createHash("sha256")
-    .update(`narrative-admin-session:${req.user.timestamp}:${req.user.iat}`)
+    .update(`narrative-admin-session:${req.user.sid}`)
     .digest().subarray(0, 16);
   bytes[6] = (bytes[6] & 0x0f) | 0x80;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;

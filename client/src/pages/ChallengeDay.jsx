@@ -1,4 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useState, useEffect } from "react";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Link, useRoute, useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle, Clock, ArrowRight, Share2, Loader2, Sparkles } from 'lucide-react';
@@ -28,11 +30,15 @@ export default function ChallengeDay() {
   const { user } = useAuth();
   const { toast } = useToast();
   const dayNum = parseInt(params?.dayNum || "1", 10);
+  const useState = usePrivateFormState(`ChallengeDay/${dayNum}`, ["reflection",null,"showShare",null]);
   
   const day = CHALLENGE_DAYS.find(d => d.day === dayNum) || CHALLENGE_DAYS[0];
   const nextDay = CHALLENGE_DAYS.find(d => d.day === dayNum + 1);
   
   const [reflection, setReflection] = useState("");
+  const account = usePrivateHistory("challenge:state");
+  const cardsHistory = usePrivateHistory("challenge:reflection-cards", []);
+  useUnsavedPrivateWarning(Boolean(reflection));
   const [completed, setCompleted] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [xpEarned, setXpEarned] = useState(0);
@@ -44,42 +50,33 @@ export default function ChallengeDay() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("glp-challenge-progress");
-      const progress = saved ? JSON.parse(saved) : {};
-      const localCompleted = !!progress[dayNum];
+      const accountCompleted = !!account.value?.progress?.[dayNum];
       
       // Check server-side completion if user is authenticated
       if (user && progressData?.sessions) {
         const serverCompleted = progressData.sessions.some(
           s => s.toolName === `challenge-day-${dayNum}`
         );
-        setCompleted(serverCompleted || localCompleted);
+        setCompleted(serverCompleted || accountCompleted);
       } else {
-        setCompleted(localCompleted);
+        setCompleted(accountCompleted);
       }
     } catch {
       setCompleted(false);
     }
-  }, [dayNum, user, progressData]);
+  }, [dayNum, user, progressData, account.value]);
 
   const completeMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("POST", "/api/gamification/record-session", {
-        toolName: `challenge-day-${dayNum}`,
-        durationSeconds: dayNum === 7 ? 180 : 90,
-        metadata: { day: dayNum, title: day.title }
+      return account.save({
+        ...(account.value || {}),
+        progress: { ...(account.value?.progress || {}), [dayNum]: true },
+        reflections: { ...(account.value?.reflections || {}), [dayNum]: { text: reflection, title: day.title } },
       });
     },
     onSuccess: (data) => {
-      try {
-        const saved = localStorage.getItem("glp-challenge-progress");
-        const progress = saved ? JSON.parse(saved) : {};
-        progress[dayNum] = true;
-        try { localStorage.setItem("glp-challenge-progress", JSON.stringify(progress)); } catch (err) { console.warn("[storage-safe-write]", err); }
-      } catch {}
-      
       setCompleted(true);
-      setXpEarned(data?.xpEarned || 25);
+      setXpEarned(0);
       queryClient.invalidateQueries({ queryKey: ["/api/gamification/progress"] });
       queryClient.invalidateQueries({ queryKey: ["/api/badges"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
@@ -88,20 +85,14 @@ export default function ChallengeDay() {
       
       toast({
         title: "Day Complete!",
-        description: `You earned ${data?.xpEarned || 25} XP. Great work on your healing journey.`,
+        description: "Your practice and full reflection are confirmed in your account. No duplicate-prone XP award was submitted.",
       });
     },
-    onError: () => {
-      try {
-        const saved = localStorage.getItem("glp-challenge-progress");
-        const progress = saved ? JSON.parse(saved) : {};
-        progress[dayNum] = true;
-        try { localStorage.setItem("glp-challenge-progress", JSON.stringify(progress)); } catch (err) { console.warn("[storage-safe-write]", err); }
-      } catch {}
-      setCompleted(true);
+    onError: err => {
       toast({
-        title: "Day Complete!",
-        description: "Progress saved locally. Keep going!",
+        title: "Account progress not confirmed",
+        description: err.message,
+        variant: "destructive",
       });
     }
   });
@@ -110,32 +101,24 @@ export default function ChallengeDay() {
     if (user) {
       completeMutation.mutate();
     } else {
-      try {
-        const saved = localStorage.getItem("glp-challenge-progress");
-        const progress = saved ? JSON.parse(saved) : {};
-        progress[dayNum] = true;
-        try { localStorage.setItem("glp-challenge-progress", JSON.stringify(progress)); } catch (err) { console.warn("[storage-safe-write]", err); }
-      } catch {}
       setCompleted(true);
       toast({
         title: "Day Complete!",
-        description: "Sign in to earn XP and track your streak!",
+        description: "Completed for this visit only. Sign in to save account progress; nothing has been saved.",
       });
     }
   };
 
-  const handleSaveCard = ({ text, theme }) => {
+  const handleSaveCard = async ({ text, theme }) => {
     try {
-      const saved = localStorage.getItem("glp-reflection-cards");
-      const cards = saved ? JSON.parse(saved) : [];
-      cards.push({
-        id: Date.now(),
+      const card = {
+        id: crypto.randomUUID(),
         text,
         theme,
         day: dayNum,
         date: new Date().toISOString(),
-      });
-      try { localStorage.setItem("glp-reflection-cards", JSON.stringify(cards)); } catch (err) { console.warn("[storage-safe-write]", err); }
+      };
+      await cardsHistory.save([...cardsHistory.value, card]);
       toast({
         title: "Card Saved",
         description: "Your reflection card has been saved.",

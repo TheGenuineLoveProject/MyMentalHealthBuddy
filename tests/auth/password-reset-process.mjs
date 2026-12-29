@@ -28,7 +28,7 @@ if (!process.argv[2]) {
           resolve({ ...result, pid: processChild.pid });
         }
       });
-      processChild.send({ token });
+      processChild.send({ token: token?.token, journal: token?.journal });
     });
   }
   for (const [issueZone, confirmZone] of [
@@ -39,9 +39,9 @@ if (!process.argv[2]) {
   ]) {
     const issued = await child("issue", issueZone);
     // The issuer has fully exited before the fresh confirmation process starts.
-    const confirmed = await child("confirm", confirmZone, issued.token);
+    const confirmed = await child("confirm", confirmZone, issued);
     assert.equal(issued.pid !== confirmed.pid, true);
-    console.log(`PASS separate-process issuance ${issueZone} -> confirmation ${confirmZone}; fresh/expired/reused/login`);
+    console.log(`PASS separate-process issuance ${issueZone} -> confirmation ${confirmZone}; fresh/expired/reused/login; exact journal reopen and retry. Legacy requests without IDs produce separate records.`);
   }
 } else {
   const input = await new Promise(resolve => process.once("message", resolve));
@@ -62,6 +62,10 @@ if (!process.argv[2]) {
       user: "reset_fixture", ssl: false,
     });
     const db = drizzle(pool);
+    if (!(await pool.query("SELECT to_regclass('public.auth_session_families') AS name")).rows[0].name) {
+      const { readFile } = await import("node:fs/promises");
+      await pool.query(await readFile(new URL("../../migrations/manual/20261008_revocable_sessions.sql", import.meta.url), "utf8"));
+    }
     mock.module(new URL("../../server/db/connection.mjs", import.meta.url).href, {
       namedExports: { pool, db },
     });
@@ -79,16 +83,18 @@ if (!process.argv[2]) {
     });
     const account = (await import("../../server/routes/account.mjs")).default;
     const auth = (await import("../../server/routes/auth.mjs")).default;
+    const journals = (await import("../../server/routes/journal.mjs")).default;
     const { csrfProtection } = await import("../../server/security/csrf.mjs");
     const app = express();
     app.use(express.json(), csrfProtection);
     app.use("/api/account", account);
     app.use("/api/auth", auth);
+    app.use("/api/journal", journals);
     const email = "restart-fixture@example.invalid";
     const oldPassword = "Old-restart-fixture-password";
     const newPassword = "New-restart-fixture-password";
     if (process.argv[2] === "issue") {
-      for (const table of [schema.users, schema.passwordResetTokens, schema.auditLog]) {
+      for (const table of [schema.users, schema.passwordResetTokens, schema.auditLog, schema.journals]) {
         const config = getTableConfig(table);
         const columns = config.columns.map(c => {
           let defaults = "";
@@ -111,9 +117,29 @@ if (!process.argv[2]) {
       assert.equal(rows.length, 1);
       assert.equal(rows[0].tokenHash === crypto.createHash("sha256").update(issuedToken).digest("hex"), true);
       assert.equal(Math.abs(rows[0].expiresAt.getTime() - Date.now() - 3600000) < 5000, true);
+      const login = await request(app).post("/api/auth/login").set("Sec-Fetch-Site","same-origin").send({email,password:oldPassword});
+      assert.equal(login.status,200);
+      const journal = {id:crypto.randomUUID(),title:"Synthetic restart",content:"  Synthetic full content αβ\n".repeat(120)};
+      const saved = await request(app).post("/api/journal").set("Authorization",`Bearer ${login.body.token}`).send(journal);
+      assert.equal(saved.status,200);
+      assert.equal(saved.body.data.content,journal.content);
       await pool.end();
-      process.send({ ok: true, token: issuedToken }, () => process.disconnect());
+      process.send({ ok: true, token: issuedToken, journal:{...journal,accessToken:login.body.token} }, () => process.disconnect());
     } else {
+      const headers = {Authorization:`Bearer ${input.journal.accessToken}`};
+      const reopened = await request(app).get("/api/journal").set(headers);
+      assert.equal(reopened.status,200);
+      assert.equal(reopened.body.data.find(row=>row.id===input.journal.id).content,input.journal.content);
+      const {accessToken, ...journal} = input.journal;
+      const retried = await request(app).post("/api/journal").set(headers).send(journal);
+      assert.equal(retried.status,200);
+      assert.equal(retried.body.data.id,journal.id);
+      const {id,...legacy} = journal;
+      const firstLegacy = await request(app).post("/api/journal").set(headers).send(legacy);
+      const secondLegacy = await request(app).post("/api/journal").set(headers).send(legacy);
+      assert.equal(firstLegacy.status,200);
+      assert.equal(secondLegacy.status,200);
+      assert.notEqual(firstLegacy.body.data.id,secondLegacy.body.data.id);
       const tokenHash = crypto.createHash("sha256").update(input.token).digest("hex");
       const rows = await db.select().from(schema.passwordResetTokens)
         .where(eq(schema.passwordResetTokens.tokenHash, tokenHash));

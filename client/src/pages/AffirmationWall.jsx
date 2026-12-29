@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Heart, Send, Sparkles, MessageCircle, RefreshCw } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -17,6 +21,7 @@ const SAMPLE_AFFIRMATIONS = [
 ];
 
 export default function AffirmationWall() {
+  const useState = usePrivateFormState("AffirmationWall", ["showPostModal","newAffirmation","likedIds"]);
   const { user } = useAuth();
   const { toast } = useToast();
   const [showPostModal, setShowPostModal] = useState(false);
@@ -24,7 +29,7 @@ export default function AffirmationWall() {
   const [likedIds, setLikedIds] = useState(new Set());
 
   useEffect(() => {
-    const stored = localStorage.getItem("glp-liked-affirmations");
+    const stored = readAccountText("glp-liked-affirmations");
     if (stored) {
       setLikedIds(new Set(JSON.parse(stored)));
     }
@@ -62,12 +67,12 @@ export default function AffirmationWall() {
     }
   });
 
-  const handleLike = (id) => {
+  const handleLike = async (id) => {
     if (likedIds.has(id)) return;
     
     const newLiked = new Set([...likedIds, id]);
     setLikedIds(newLiked);
-    try { localStorage.setItem("glp-liked-affirmations", JSON.stringify([...newLiked])); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("glp-liked-affirmations", JSON.stringify([...newLiked]));
     likeMutation.mutate(id);
   };
 
@@ -78,7 +83,7 @@ export default function AffirmationWall() {
 
   const displayAffirmations = affirmations;
 
-  return (
+  return (<> <ToolDraftStatus scope="AffirmationWall" /> {(
     <PageLayout
       maxWidth="max-w-4xl"
       style={{ background: 'linear-gradient(to bottom, var(--glp-paper) 0%, var(--glp-sage-10) 100%)' }}
@@ -160,7 +165,7 @@ export default function AffirmationWall() {
                     {affirmation.displayName || "Anonymous Soul"}
                   </span>
                   <button
-                    onClick={() => handleLike(affirmation.id)}
+                    onClick={accountAction(() => handleLike(affirmation.id))}
                     disabled={likedIds.has(affirmation.id)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all ${
                       likedIds.has(affirmation.id) 
@@ -254,5 +259,5 @@ export default function AffirmationWall() {
         </div>
       )}
     </PageLayout>
-  );
+  )} </>);
 }

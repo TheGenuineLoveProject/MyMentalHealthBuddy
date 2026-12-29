@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "case": "reviewed baseline",
+      "exit": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "case": "altered server/routes/auth.mjs",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "missing server/routes/auth.mjs",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "altered server/services/refreshTokens.service.mjs",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "missing server/services/refreshTokens.service.mjs",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "altered server/routes/account.mjs",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "missing server/routes/account.mjs",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "invalid package JSON",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "incorrect pipeline",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "case": "missing package JSON",
+      "exit": 1,
+      "expected": 1,
+      "pass": true
+    }
+  ],
+  "temporary_copy_removed": true
+}

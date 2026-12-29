@@ -1,5 +1,5 @@
 import { Router } from "express";
-import jwt from "jsonwebtoken";
+import { requireVerifiedAdministrator as requireAdmin } from "../middleware/adminAccess.mjs";
 import { db } from "../db.mjs";
 import { narrativeDrafts } from "../../shared/schema.mjs";
 import { eq } from "drizzle-orm";
@@ -11,19 +11,6 @@ import { resolve } from "path";
 const router = Router();
 
 const VALID_STATUSES = ["draft", "review", "approved", "posted"];
-
-function requireAdmin(req, res, next) {
-  const header = req.headers?.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
-  if (!token) return res.status(401).json({ ok: false, message: "Unauthorized" });
-  try {
-    const payload = jwt.verify(token, ACCESS_SECRET);
-    if (payload.role !== "admin") throw new Error("Not admin");
-    return next();
-  } catch {
-    return res.status(401).json({ ok: false, message: "Unauthorized" });
-  }
-}
 
 router.get("/", requireAdmin, async (_req, res) => {
   try {

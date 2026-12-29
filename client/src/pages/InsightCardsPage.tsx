@@ -1,3 +1,6 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { readAccountDocument } from "../lib/accountDocument";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, Lightbulb, Tag, Search, Trash2, Plus, Calendar, Star, Bookmark } from 'lucide-react';
@@ -47,17 +50,16 @@ const SUGGESTED_TAGS = [
 
 const loadLibrary = (): InsightLibrary => {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    return readAccountDocument(STORAGE_KEY, { cards: [], themes: SUGGESTED_THEMES });
   } catch {}
   return { cards: [], themes: SUGGESTED_THEMES };
 };
 
-const saveLibrary = (library: InsightLibrary) => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(library)); } catch (err) { console.warn("[storage-safe-write]", err); }
-};
 
 export default function InsightCardsPage() {
+  const useState = usePrivateFormState("InsightCardsPage", [null,"library","searchTerm","selectedTheme","showForm","showStarredOnly","newCard"]);
+  const account = usePrivateHistory<InsightLibrary>("insights:cards", loadLibrary());
+  const [saveError, setSaveError] = useState("");
   const [library, setLibrary] = useState<InsightLibrary>(loadLibrary);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
@@ -71,13 +73,14 @@ export default function InsightCardsPage() {
     theme: SUGGESTED_THEMES[0]
   });
 
-  const addCard = () => {
+  useUnsavedPrivateWarning(Boolean(newCard.content || newCard.source));
+  const addCard = async () => {
     if (!newCard.content.trim()) return;
     
     const card: InsightCard = {
-      id: `card-${Date.now()}`,
-      content: newCard.content.trim(),
-      source: newCard.source.trim(),
+      id: crypto.randomUUID(),
+      content: newCard.content,
+      source: newCard.source,
       tags: newCard.tags.split(",").map(t => t.trim().toLowerCase()).filter(Boolean),
       theme: newCard.theme,
       starred: false,
@@ -85,25 +88,26 @@ export default function InsightCardsPage() {
     };
 
     const updated = { ...library, cards: [card, ...library.cards] };
-    setLibrary(updated);
-    saveLibrary(updated);
+    try { await account.save(updated); setLibrary(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setNewCard({ content: "", source: "", tags: "", theme: SUGGESTED_THEMES[0] });
     setShowForm(false);
   };
 
-  const deleteCard = (id: string) => {
+  const deleteCard = async (id: string) => {
+    if (!confirm("Delete this insight card from your account?")) return;
     const updated = { ...library, cards: library.cards.filter(c => c.id !== id) };
-    setLibrary(updated);
-    saveLibrary(updated);
+    try { await account.save(updated); setLibrary(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); }
   };
 
-  const toggleStar = (id: string) => {
+  const toggleStar = async (id: string) => {
     const updated = {
       ...library,
       cards: library.cards.map(c => c.id === id ? { ...c, starred: !c.starred } : c)
     };
-    setLibrary(updated);
-    saveLibrary(updated);
+    try { await account.save(updated); setLibrary(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); }
   };
 
   const filteredCards = library.cards.filter(card => {
@@ -123,7 +127,7 @@ export default function InsightCardsPage() {
   return (
   <WellnessPageShell
     title="InsightCardsPage"
-    subtitle="Educational reflection tools. Choose what feels safe and supportive."
+    subtitle={saveError || "Educational reflection tools. Choose what feels safe and supportive."}
     benefits={pickBenefits(["agency","calm","clarity","selfRespect","meaning"], 5)}
     clarity={{
       what: "A self-paced reflection tool you control.",

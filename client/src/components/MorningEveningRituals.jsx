@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Sun, Moon, CheckCircle, Flame, Heart, Star, Wind } from 'lucide-react';
 
 const MORNING_RITUALS = [
@@ -24,12 +28,13 @@ const EVENING_RITUALS = [
 ];
 
 export default function MorningEveningRituals({ onXpEarned }) {
+  const useState = usePrivateFormState("MorningEveningRituals", ["activeTab","completedMorning","completedEvening","streak","showCelebration"]);
   const [activeTab, setActiveTab] = useState(() => {
     const hour = new Date().getHours();
     return hour < 14 ? "morning" : "evening";
   });
   const [completedMorning, setCompletedMorning] = useState(() => {
-    const saved = localStorage.getItem("morningRituals");
+    const saved = readAccountText("morningRituals");
     const data = saved ? JSON.parse(saved) : { date: null, completed: [] };
     if (data.date !== new Date().toDateString()) {
       return [];
@@ -37,7 +42,7 @@ export default function MorningEveningRituals({ onXpEarned }) {
     return data.completed;
   });
   const [completedEvening, setCompletedEvening] = useState(() => {
-    const saved = localStorage.getItem("eveningRituals");
+    const saved = readAccountText("eveningRituals");
     const data = saved ? JSON.parse(saved) : { date: null, completed: [] };
     if (data.date !== new Date().toDateString()) {
       return [];
@@ -45,7 +50,7 @@ export default function MorningEveningRituals({ onXpEarned }) {
     return data.completed;
   });
   const [streak, setStreak] = useState(() => {
-    const saved = localStorage.getItem("ritualStreak");
+    const saved = readAccountText("ritualStreak");
     return saved ? JSON.parse(saved) : { count: 0, lastDate: null };
   });
   const [showCelebration, setShowCelebration] = useState(false);
@@ -58,17 +63,17 @@ export default function MorningEveningRituals({ onXpEarned }) {
   const maxXp = rituals.reduce((sum, r) => sum + r.xp, 0);
   const progressPercent = (completed.length / rituals.length) * 100;
 
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     const key = activeTab === "morning" ? "morningRituals" : "eveningRituals";
     try {
-      localStorage.setItem(key, JSON.stringify({
+      await writeAccountText(key, JSON.stringify({
         date: new Date().toDateString(),
         completed,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
-  }, [completed, activeTab]);
+    } catch (err) { throw err; }
+  })(); }, [completed, activeTab]);
 
-  useEffect(() => {
+  useEffect(() => { accountAction(async () => {
     const allMorningDone = completedMorning.length === MORNING_RITUALS.length;
     const allEveningDone = completedEvening.length === EVENING_RITUALS.length;
     
@@ -84,12 +89,12 @@ export default function MorningEveningRituals({ onXpEarned }) {
           lastDate: today,
         };
         setStreak(newStreak);
-        try { localStorage.setItem("ritualStreak", JSON.stringify(newStreak)); } catch (err) { console.warn("[storage-safe-write]", err); }
+        await writeAccountText("ritualStreak", JSON.stringify(newStreak));
         setShowCelebration(true);
         setTimeout(() => setShowCelebration(false), 4000);
       }
     }
-  }, [completedMorning, completedEvening, streak]);
+  })(); }, [completedMorning, completedEvening, streak]);
 
   const toggleRitual = (id) => {
     const ritual = rituals.find(r => r.id === id);
@@ -103,7 +108,7 @@ export default function MorningEveningRituals({ onXpEarned }) {
     }
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="MorningEveningRituals" /> {(
     <div 
       className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50"
       data-testid="morning-evening-rituals"
@@ -247,5 +252,5 @@ export default function MorningEveningRituals({ onXpEarned }) {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

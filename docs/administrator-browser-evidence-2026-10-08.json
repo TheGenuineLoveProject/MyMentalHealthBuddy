@@ -1,0 +1,505 @@
+[
+  {
+    "width": 320,
+    "errors": [],
+    "toolbar": true,
+    "checks": {
+      "overflow": false,
+      "openFocus": true,
+      "returnFocus": true,
+      "largeTextOverflow": false,
+      "zoomOverflow": false
+    },
+    "helpers": [
+      {
+        "id": "button-open-feedback",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-companion",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-a11y",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      }
+    ]
+  },
+  {
+    "width": 375,
+    "errors": [],
+    "toolbar": true,
+    "checks": {
+      "overflow": false,
+      "openFocus": true,
+      "returnFocus": true,
+      "largeTextOverflow": false,
+      "zoomOverflow": false
+    },
+    "helpers": [
+      {
+        "id": "button-open-feedback",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-companion",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-a11y",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      }
+    ],
+    "contrast": {
+      "failures": [],
+      "unmeasured": [
+        "Skip to main content"
+      ],
+      "scope": "Visible solid-color text only; gradients/alpha need manual review"
+    },
+    "keyboard": [
+      {
+        "tag": "A",
+        "label": "MyMentalHealthBuddy home",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Get StartedStart",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open menu",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Back to Home",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Monthly",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Yearly Save 31%",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Start Free",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Begin Your Journey$9.99",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Get Full Companion$109/year",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Get Maximum Support$249/year",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Can I switch between plans?",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Is the free tier really free forever?",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "What's the difference between Starter and Pro?",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Do you offer refunds?",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "What happens if I cancel Pro?",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "INPUT",
+        "label": "",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remind me gently",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Start with a free check-in",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Explore free tools",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Contact support",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Call or text 988",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Text HOME to 741741",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Blog",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Newsletter",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Disclaimer",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Privacy",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Crisis Resources",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Learn more about this tool",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Need urgent help? Visit crisis resources",
+        "visible": true,
+        "outline": "solid"
+      },
+      {
+        "tag": "A",
+        "label": "Glossary: Plain-language wellness terms",
+        "visible": true,
+        "outline": "none"
+      },
+      {
+        "tag": "A",
+        "label": "Wellness Glossary: Clear emotional wellness definitions",
+        "visible": true,
+        "outline": "none"
+      },
+      {
+        "tag": "A",
+        "label": "Research & Evidence: How we ground trust and safety",
+        "visible": true,
+        "outline": "none"
+      },
+      {
+        "tag": "A",
+        "label": "Professional Resources: Provider-aware educational resources",
+        "visible": true,
+        "outline": "none"
+      },
+      {
+        "tag": "A",
+        "label": "How-To Guides: Step-by-step support tools",
+        "visible": true,
+        "outline": "none"
+      },
+      {
+        "tag": "A",
+        "label": "Q&A: Common questions answered clearly",
+        "visible": true,
+        "outline": "none"
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "errors": [],
+    "toolbar": true,
+    "checks": {
+      "overflow": false,
+      "openFocus": true,
+      "returnFocus": true,
+      "largeTextOverflow": false,
+      "zoomOverflow": false
+    },
+    "helpers": [
+      {
+        "id": "button-open-feedback",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-companion",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-a11y",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "errors": [],
+    "toolbar": true,
+    "checks": {
+      "overflow": false,
+      "openFocus": true,
+      "returnFocus": true,
+      "largeTextOverflow": false,
+      "zoomOverflow": false
+    },
+    "helpers": [
+      {
+        "id": "button-open-feedback",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-companion",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      },
+      {
+        "id": "button-open-a11y",
+        "width": 48,
+        "height": 48,
+        "unobscured": true,
+        "insideViewport": true
+      }
+    ]
+  },
+  {
+    "storageDenied": true,
+    "errors": [],
+    "bodyPresent": true,
+    "consentVisible": true
+  },
+  {
+    "route": "/",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "A little space for you.A next step that fits.",
+      "overflow": false,
+      "unnamed": []
+    },
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/privacy",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "Privacy Policy",
+      "overflow": false,
+      "unnamed": []
+    },
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/safety",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "SafetyFirst.",
+      "overflow": false,
+      "unnamed": []
+    },
+    "inputHelpers": [
+      {
+        "id": "button-open-feedback",
+        "visible": false
+      },
+      {
+        "id": "button-open-companion",
+        "visible": false
+      }
+    ],
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/research",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "Research-backedhealing.",
+      "overflow": false,
+      "unnamed": []
+    },
+    "inputHelpers": [
+      {
+        "id": "button-open-feedback",
+        "visible": false
+      },
+      {
+        "id": "button-open-companion",
+        "visible": false
+      }
+    ],
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/faq",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "Frequently Asked Questions",
+      "overflow": false,
+      "unnamed": []
+    },
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/login",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "Welcome Back",
+      "overflow": false,
+      "unnamed": []
+    },
+    "inputHelpers": [
+      {
+        "id": "button-open-feedback",
+        "visible": false
+      },
+      {
+        "id": "button-open-companion",
+        "visible": false
+      }
+    ],
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/register",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "Create Your Account",
+      "overflow": false,
+      "unnamed": []
+    },
+    "inputHelpers": [
+      {
+        "id": "button-open-feedback",
+        "visible": false
+      },
+      {
+        "id": "button-open-companion",
+        "visible": false
+      }
+    ],
+    "cssZoom200Overflow": false
+  },
+  {
+    "route": "/admin",
+    "width": 320,
+    "errors": [],
+    "layout": {
+      "heading": "Command Center Access",
+      "overflow": false,
+      "unnamed": []
+    },
+    "inputHelpers": [
+      {
+        "id": "button-open-feedback",
+        "visible": false
+      },
+      {
+        "id": "button-open-companion",
+        "visible": false
+      }
+    ],
+    "cssZoom200Overflow": false
+  }
+]

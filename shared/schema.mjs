@@ -566,6 +566,14 @@ export const productPurchases = pgTable("product_purchases", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const contactMessages = pgTable("contact_messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  email: varchar("email", { length: 254 }).notNull(),
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [index("contact_messages_created_id_idx").on(table.createdAt, table.id)]);
+
 /* ================= LEADS (CRM) ================= */
 export const leads = pgTable("leads", {
   id: uuid("id").defaultRandom().primaryKey(),

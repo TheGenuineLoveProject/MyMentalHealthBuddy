@@ -1,0 +1,27 @@
+{
+  "assignmentId": "c3959d49-4928-4e89-94c1-5c13c8816bec",
+  "jobId": "private-failure-matrix-current:556",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "After confirming consent on /tools/grief-letter, the browser redirected to /login; no grief-letter editor was visible.",
+      "id": "8sp5io"
+    },
+    {
+      "description": "Navigation to /tools/meaning-map resolved to /login with transient loading content, not the editor.",
+      "id": "kzqfje"
+    },
+    {
+      "description": "Navigation to /tools/weekly-reflection resolved to /login; no Weekly Reflection UI or currentStep warning was visible.",
+      "id": "u99j2z"
+    },
+    {
+      "description": "The permitted /admin-login page shows a restricted-area Administrator Token form; no exchange qualification controls are visible.",
+      "id": "01ilt7"
+    }
+  ],
+  "status": "completed",
+  "text": "I began testing only against the isolated `http://127.0.0.1:6088` package. I did not use the configured workflow/port 5000, modify source/configuration/services/providers, or alter fixture data. One read-only query confirmed the fixture users table contains password hashes, but no plaintext synthetic credentials were supplied.\n\n**Per-surface status**\n- `/tools/grief-letter` — **UNRUN** for editor behavior. The route first presented the app’s consent screen; after I confirmed consent in the UI, it redirected to `/login`. No editor appeared, so I could not seed/check legacy marker bytes, inject a failed write, verify the exact multiline Unicode draft/retry, or check autosubmit on reconnect.\n- `/tools/meaning-map` — **UNRUN** for editor behavior. Direct navigation resolved to `/login`; no editor was available.\n- `/tools/weekly-reflection` — **UNRUN**. Direct navigation resolved to `/login`, so I could not inspect the `currentStep` warning against actual UI/requests or distinguish transient pending state from recovery-required.\n- Cross-account A-to-B privacy, second-tab switching, failed logout privacy, and delayed completion after a same-page identity change — **UNRUN**; no authenticated session was available.\n- `/admin/billing` Plan Distribution keyboard scrolling at 320/375 — **UNRUN**. The permitted `/admin-login` page presents an Administrator Token field, but no synthetic exchange control/instructions were visible; without a token, I did not promote an account or enter billing.\n\nThese are access blockers, not confirmed product defects. The observed 401 resource errors and transient loading/blank visuals were not tied to a requested editor behavior, so I’m not classifying them as bugs. I also did not repeat prior save/reopen tests or prior billing outage/restart tests.\n\nTo continue, please provide usable credentials for two synthetic fixture accounts and the known legacy device-marker storage key/bytes, plus either the synthetic admin token or the approved `/admin-login` exchange qualification procedure. I’ll then resume the requested gaps only. No fixture cleanup was performed; the isolated package was left as-is.",
+  "verdict": "general"
+}

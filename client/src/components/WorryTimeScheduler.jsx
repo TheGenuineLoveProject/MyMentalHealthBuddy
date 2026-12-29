@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Clock, Play, Check, AlertCircle, Trash2, Plus, Brain } from 'lucide-react';
 
 const WORRY_TIPS = [
@@ -11,6 +15,7 @@ const WORRY_TIPS = [
 ];
 
 export default function WorryTimeScheduler() {
+  const useState = usePrivateFormState("WorryTimeScheduler", ["worries","newWorry","isWorryTime",null,"worryTimeLength","processedWorries","showTips","totalSessions"]);
   const [worries, setWorries] = useState([]);
   const [newWorry, setNewWorry] = useState("");
   const [isWorryTime, setIsWorryTime] = useState(false);
@@ -22,7 +27,7 @@ export default function WorryTimeScheduler() {
   const intervalRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("worry_time_data");
+    const saved = readAccountText("worry_time_data");
     if (saved) {
       const data = JSON.parse(saved);
       setWorries(data.worries || []);
@@ -37,7 +42,7 @@ export default function WorryTimeScheduler() {
       intervalRef.current = setInterval(() => {
         setTimer((prev) => {
           if (prev <= 1) {
-            endWorryTime();
+            queueMicrotask(accountAction(endWorryTime));
             return 0;
           }
           return prev - 1;
@@ -47,11 +52,11 @@ export default function WorryTimeScheduler() {
     }
   }, [isWorryTime, timer]);
 
-  const saveData = (data) => {
-    try { localStorage.setItem("worry_time_data", JSON.stringify(data)); } catch (err) { console.warn("[storage-safe-write]", err); }
+  const saveData = async (data) => {
+    await writeAccountText("worry_time_data", JSON.stringify(data));
   };
 
-  const addWorry = () => {
+  const addWorry = async () => {
     if (!newWorry.trim()) return;
     const worry = {
       id: Date.now().toString(),
@@ -62,13 +67,13 @@ export default function WorryTimeScheduler() {
     const updated = [...worries, worry];
     setWorries(updated);
     setNewWorry("");
-    saveData({ worries: updated, processed: processedWorries, sessions: totalSessions, length: worryTimeLength });
+    await saveData({ worries: updated, processed: processedWorries, sessions: totalSessions, length: worryTimeLength });
   };
 
-  const removeWorry = (id) => {
+  const removeWorry = async (id) => {
     const updated = worries.filter((w) => w.id !== id);
     setWorries(updated);
-    saveData({ worries: updated, processed: processedWorries, sessions: totalSessions, length: worryTimeLength });
+    await saveData({ worries: updated, processed: processedWorries, sessions: totalSessions, length: worryTimeLength });
   };
 
   const startWorryTime = () => {
@@ -77,32 +82,32 @@ export default function WorryTimeScheduler() {
     setShowTips(true);
   };
 
-  const endWorryTime = () => {
+  const endWorryTime = async () => {
     setIsWorryTime(false);
     clearInterval(intervalRef.current);
     
     const now = new Date().toISOString();
     const processed = worries.map((w) => ({ ...w, processedAt: now }));
-    const newProcessed = [...processedWorries, ...processed].slice(-50);
+    const newProcessed = [...processedWorries, ...processed];
     const newSessions = totalSessions + 1;
     
     setProcessedWorries(newProcessed);
     setTotalSessions(newSessions);
     setWorries([]);
     
-    saveData({ worries: [], processed: newProcessed, sessions: newSessions, length: worryTimeLength });
+    await saveData({ worries: [], processed: newProcessed, sessions: newSessions, length: worryTimeLength });
   };
 
-  const markProcessed = (id) => {
+  const markProcessed = async (id) => {
     const worry = worries.find((w) => w.id === id);
     if (worry) {
       const updated = worries.filter((w) => w.id !== id);
       setWorries(updated);
       
-      const newProcessed = [...processedWorries, { ...worry, processedAt: new Date().toISOString() }].slice(-50);
+      const newProcessed = [...processedWorries, { ...worry, processedAt: new Date().toISOString() }];
       setProcessedWorries(newProcessed);
       
-      saveData({ worries: updated, processed: newProcessed, sessions: totalSessions, length: worryTimeLength });
+      await saveData({ worries: updated, processed: newProcessed, sessions: totalSessions, length: worryTimeLength });
     }
   };
 
@@ -112,7 +117,7 @@ export default function WorryTimeScheduler() {
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="WorryTimeScheduler" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="worry-time-scheduler">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-slate-400/10 to-gray-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -152,14 +157,14 @@ export default function WorryTimeScheduler() {
                   type="text"
                   value={newWorry}
                   onChange={(e) => setNewWorry(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && addWorry()}
+                  onKeyDown={accountAction((e) => e.key === "Enter" && addWorry())}
                   placeholder="What's on your mind?"
                   className="flex-1 px-4 py-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                   data-testid="input-worry"
                   aria-label="Add worry"
                 />
                 <button
-                  onClick={addWorry}
+                  onClick={accountAction(addWorry)}
                   disabled={!newWorry.trim()}
                   className="px-4 py-3 rounded-xl bg-[var(--primary)] text-white font-medium disabled:opacity-50"
                   data-testid="button-add-worry"
@@ -180,7 +185,7 @@ export default function WorryTimeScheduler() {
                     <div key={worry.id} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--surface)]">
                       <span className="flex-1 text-sm text-[var(--text)]">{worry.text}</span>
                       <button
-                        onClick={() => removeWorry(worry.id)}
+                        onClick={accountAction(() => removeWorry(worry.id))}
                         className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
                         data-testid={`button-remove-${worry.id}`}
                         aria-label="Remove worry"
@@ -203,11 +208,11 @@ export default function WorryTimeScheduler() {
                 max="30"
                 step="5"
                 value={worryTimeLength}
-                onChange={(e) => {
+                onChange={accountAction(async (e) => {
                   const val = parseInt(e.target.value);
                   setWorryTimeLength(val);
-                  saveData({ worries, processed: processedWorries, sessions: totalSessions, length: val });
-                }}
+                  await saveData({ worries, processed: processedWorries, sessions: totalSessions, length: val });
+                })}
                 className="w-full accent-[var(--primary)]"
                 data-testid="input-duration"
                 aria-label="Worry time duration"
@@ -250,7 +255,7 @@ export default function WorryTimeScheduler() {
               {worries.map((worry) => (
                 <div key={worry.id} className="flex items-center gap-3 p-4 rounded-xl bg-[var(--surface)]">
                   <button
-                    onClick={() => markProcessed(worry.id)}
+                    onClick={accountAction(() => markProcessed(worry.id))}
                     className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600"
                     data-testid={`button-process-${worry.id}`}
                     aria-label="Mark as processed"
@@ -263,7 +268,7 @@ export default function WorryTimeScheduler() {
             </div>
 
             <button
-              onClick={endWorryTime}
+              onClick={accountAction(endWorryTime)}
               className="w-full py-4 rounded-xl bg-emerald-500 text-white font-semibold shadow-lg flex items-center justify-center gap-2"
               data-testid="button-end"
             >
@@ -274,5 +279,5 @@ export default function WorryTimeScheduler() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

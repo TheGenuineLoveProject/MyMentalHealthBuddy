@@ -1,0 +1,23 @@
+{
+  "assignmentId": "9178a9fe-868e-4587-96c3-86381c72855c",
+  "jobId": "weekly-and-delivered-response:602",
+  "kind": "testing",
+  "name": "weekly-and-delivered-response",
+  "screenshots": [
+    {
+      "description": "A's original Weekly Reflection document immediately before the B storage switch, showing the held save in progress.",
+      "id": "l7hkxg"
+    },
+    {
+      "description": "After the switch and route release, the original document still has its nonce and displays the new B draft; runtime evidence records the A fetch AbortError and absent JSON handling.",
+      "id": "7avvzv"
+    },
+    {
+      "description": "The same-origin storage-writing tab after the B token/user replacement; its dashboard still displays an unconfirmed-work banner carrying A's reflection record ID, with no answer text visible.",
+      "id": "r1co7t"
+    }
+  ],
+  "status": "completed",
+  "text": "The separate B login and the reopened confirmed record checks succeeded, but the requested controlled response-delivery check is blocked by an application behavior bug.\n\n- Signed in as weekly-b in a separate browser context and verified `/api/auth/user` returned HTTP 200 for `weekly-b@fixture.invalid`; the authenticated dashboard was visible. The B token/user values were kept in notebook memory and were not logged.\n- Reopened confirmed record `weekly-reflection:d54f6528-82da-4f42-8280-288bc9172eb3` revision 1. All five answer strings matched the captured B inputs exactly, including whitespace, and the week range matched `Oct 4 - Oct 10`.\n- In a clean A context, held one actual Weekly Reflection PUT and installed a nonce/fetch observer. From a second same-origin tab, set B’s real `mmhb_token` and `mmhb_user` without logout or reloading A. Native storage events for both keys reached A; A’s original nonce/timeOrigin remained intact, `/api/auth/user` in the B tab returned 200 for weekly-b, and the original page switched to B’s reflection UI. I staged the distinct B draft `B newer draft after verified storage switch — keep isolated`.\n- **Failure:** the held A fetch promise rejected with `AbortError: signal is aborted without reason` immediately after the B storage switch, before the held response was released. The observer recorded `status: null`, `responseJsonStarted: false`, and `responseJsonHandled: false`. Releasing the route afterward did not deliver a response to the application callback, so the required response/JSON handling and post-response isolation check could not be completed. I did not retry.\n- After the abort/release, B’s token remained present, the current user remained weekly-b, and the B draft remained in the page; the same nonce persisted. The post-switch UI showed B’s answer, not A’s answer text. The storage-writing tab’s dashboard did retain an unconfirmed-work banner with A’s reflection record ID (no A answer text was visible there).\n\nThis is one controlled attempt; no logout or hard reload was used. The outstanding behavior to investigate is the abort of an in-flight private-history fetch on cross-tab auth-storage change, which prevents proving the intended response callback behavior.",
+  "verdict": "failure"
+}

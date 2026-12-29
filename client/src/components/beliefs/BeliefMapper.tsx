@@ -1,4 +1,7 @@
-import { useState } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { readAccountDocument } from "../../lib/accountDocument";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../../hooks/usePrivateHistory";
 
 type Belief = {
   id: string;
@@ -19,50 +22,52 @@ const STORAGE_KEY = "glp_beliefs";
 
 function loadBeliefs(): Belief[] {
   try {
-    return ((()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+    return readAccountDocument<Belief[]>(STORAGE_KEY, []);
   } catch {
     return [];
   }
 }
 
-function saveBeliefs(beliefs: Belief[]) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(beliefs)); } catch (err) { console.warn("[storage-safe-write]", err); }
-}
 
 export default function BeliefMapper() {
+  const useState = usePrivateFormState("BeliefMapper", [null,"beliefs","newBelief","category"]);
+  const account = usePrivateHistory<Belief[]>("beliefs:map", []);
+  const [error, setError] = useState("");
   const [beliefs, setBeliefs] = useState<Belief[]>(loadBeliefs);
   const [newBelief, setNewBelief] = useState("");
   const [category, setCategory] = useState<Belief["category"]>("self");
 
-  function addBelief() {
+  useUnsavedPrivateWarning(Boolean(newBelief));
+  async function addBelief() {
     if (!newBelief.trim()) return;
 
     const belief: Belief = {
-      id: Date.now().toString(),
-      text: newBelief.trim(),
+      id: crypto.randomUUID(),
+      text: newBelief,
       category,
       strength: 3,
       createdAt: new Date().toISOString(),
     };
 
     const updated = [belief, ...beliefs];
-    setBeliefs(updated);
-    saveBeliefs(updated);
+    try { await account.save(updated); setBeliefs(updated); setError(""); }
+    catch (err) { setError((err as Error).message); return; }
     setNewBelief("");
   }
 
-  function removeBelief(id: string) {
+  async function removeBelief(id: string) {
+    if (!confirm("Delete this belief from your account?")) return;
     const updated = beliefs.filter((b) => b.id !== id);
-    setBeliefs(updated);
-    saveBeliefs(updated);
+    try { await account.save(updated); setBeliefs(updated); setError(""); }
+    catch (err) { setError((err as Error).message); }
   }
 
-  function updateStrength(id: string, strength: Belief["strength"]) {
+  async function updateStrength(id: string, strength: Belief["strength"]) {
     const updated = beliefs.map((b) =>
       b.id === id ? { ...b, strength } : b
     );
-    setBeliefs(updated);
-    saveBeliefs(updated);
+    try { await account.save(updated); setBeliefs(updated); setError(""); }
+    catch (err) { setError((err as Error).message); }
   }
 
   const grouped = CATEGORIES.map((cat) => ({
@@ -70,8 +75,9 @@ export default function BeliefMapper() {
     beliefs: beliefs.filter((b) => b.category === cat.id),
   }));
 
-  return (
+  return (<> <ToolDraftStatus scope="BeliefMapper" /> {(
     <div className="space-y-6">
+      {error && <p role="alert">{error}</p>}
       <div>
         <h2 className="text-xl font-semibold">Belief Mapping</h2>
         <p className="text-sm text-muted-foreground mt-1">
@@ -157,5 +163,5 @@ export default function BeliefMapper() {
         You are the authority on your own beliefs. This is a mirror, not a judge.
       </p>
     </div>
-  );
+  )} </>);
 }

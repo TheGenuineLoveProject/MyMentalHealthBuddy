@@ -1,4 +1,5 @@
 import express from "express";
+import { requireVerifiedAdministrator } from "../middleware/adminAccess.mjs";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 
@@ -33,7 +34,7 @@ export function trackResponse(statusCode) {
   else if (statusCode >= 400) _4xxCount++;
 }
 
-router.get("/", (_req, res) => {
+router.get("/", (req, res, next) => requireVerifiedAdministrator(req, res, next, 404), (_req, res) => {
   const mem = process.memoryUsage();
   const uptimeSec = Math.floor(process.uptime());
   res.json({

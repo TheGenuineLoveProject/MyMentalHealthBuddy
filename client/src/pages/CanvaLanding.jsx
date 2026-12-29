@@ -32,7 +32,7 @@ export default function CanvaLanding() {
     </section>
     <section className="mp-wrap mp-section" aria-labelledby="meet-lumi-heading">
       <div className="mp-panel">
-        <p className="mp-eyebrow">An optional AI companion</p>
+        <p className="mp-eyebrow">An optional AI wellness companion</p>
         <h2 id="meet-lumi-heading">Meet Lumi</h2>
         <p>Lumi offers conversation and reflection prompts. Learn what it can help with, where its limits are, and how to use the platform without it.</p>
         <Link href="/lumi" className="mp-text-link" data-testid="link-meet-lumi">Get to know Lumi <span aria-hidden="true">→</span></Link>

@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import "../styles/mobile-utility-controls.css";
 import { Cookie, X, Settings, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +11,19 @@ export default function ConsentBanner() {
   const [visible, setVisible] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const bannerRef = useRef(null);
+  const previousSettings = useRef(false);
+  useEffect(() => {
+    if (!visible) return;
+    if (showSettings !== previousSettings.current) {
+      bannerRef.current?.querySelector(showSettings
+        ? '[data-testid="button-close-settings"]'
+        : '[data-testid="button-cookie-settings"]')?.focus();
+    } else if (document.activeElement?.closest('[data-testid="accessibility-toolbar"], [data-testid="button-open-companion"], [data-testid="button-open-feedback"]')) {
+      bannerRef.current?.querySelector("button")?.focus();
+    }
+    previousSettings.current = showSettings;
+  }, [visible, showSettings]);
   const [preferences, setPreferences] = useState({
     essential: true,
     analytics: false,
@@ -46,6 +60,9 @@ export default function ConsentBanner() {
       return;
     }
     setSaveError(false);
+    if (bannerRef.current?.contains(document.activeElement)) {
+      document.querySelector('main a[href], main button:not([disabled])')?.focus();
+    }
     setVisible(false);
   };
 
@@ -53,6 +70,14 @@ export default function ConsentBanner() {
 
   return (
     <div 
+      ref={bannerRef}
+      data-utility-consent=""
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && showSettings) {
+          event.stopPropagation();
+          setShowSettings(false);
+        }
+      }}
       className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 bg-background border-t shadow-lg"
       role="dialog"
       aria-label="Cookie consent"

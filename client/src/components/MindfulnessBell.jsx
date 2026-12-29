@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Bell, Play, Pause, Settings, Volume2, VolumeX, Clock, RefreshCw } from "lucide-react";
 
 const BELL_SOUNDS = [
@@ -32,6 +36,7 @@ const PROMPTS = [
 ];
 
 export default function MindfulnessBell() {
+  const useState = usePrivateFormState("MindfulnessBell", [null,"interval","sound","volume","isMuted","showSettings",null,"lastPrompt","bellCount","showPrompt"]);
   const [isActive, setIsActive] = useState(false);
   const [interval, setIntervalMinutes] = useState(15);
   const [sound, setSound] = useState(BELL_SOUNDS[0]);
@@ -47,7 +52,7 @@ export default function MindfulnessBell() {
   const audioRef = useRef(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("mindfulness_bell_settings");
+    const saved = readAccountText("mindfulness_bell_settings");
     if (saved) {
       const settings = JSON.parse(saved);
       setIntervalMinutes(settings.interval || 15);
@@ -55,7 +60,7 @@ export default function MindfulnessBell() {
       setSound(BELL_SOUNDS.find(s => s.id === settings.soundId) || BELL_SOUNDS[0]);
     }
     
-    const savedCount = localStorage.getItem("mindfulness_bell_count");
+    const savedCount = readAccountText("mindfulness_bell_count");
     if (savedCount) {
       const data = JSON.parse(savedCount);
       const today = new Date().toDateString();
@@ -65,18 +70,18 @@ export default function MindfulnessBell() {
     }
   }, []);
 
-  const saveSettings = () => {
+  const saveSettings = async () => {
     try {
-      localStorage.setItem("mindfulness_bell_settings", JSON.stringify({
+      await writeAccountText("mindfulness_bell_settings", JSON.stringify({
         interval: interval,
         volume,
         soundId: sound.id,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
   };
 
   useEffect(() => {
-    saveSettings();
+    accountAction(saveSettings)();
   }, [interval, volume, sound]);
 
   useEffect(() => {
@@ -86,7 +91,7 @@ export default function MindfulnessBell() {
       const countdown = setInterval(() => {
         setTimeUntilBell(prev => {
           if (prev <= 1) {
-            playBell();
+            queueMicrotask(accountAction(playBell));
             return interval * 60;
           }
           return prev - 1;
@@ -103,7 +108,7 @@ export default function MindfulnessBell() {
     }
   }, [isActive, interval]);
 
-  const playBell = () => {
+  const playBell = async () => {
     if (!isMuted) {
       const audio = new Audio();
       audio.volume = volume;
@@ -117,11 +122,11 @@ export default function MindfulnessBell() {
     const newCount = bellCount + 1;
     setBellCount(newCount);
     try {
-      localStorage.setItem("mindfulness_bell_count", JSON.stringify({
+      await writeAccountText("mindfulness_bell_count", JSON.stringify({
         date: new Date().toDateString(),
         count: newCount,
       }));
-    } catch (err) { console.warn("[storage-safe-write]", err); }
+    } catch (err) { throw err; }
 
     setTimeout(() => setShowPrompt(false), 10000);
   };
@@ -140,11 +145,11 @@ export default function MindfulnessBell() {
     }
   };
 
-  const testBell = () => {
-    playBell();
+  const testBell = async () => {
+    await playBell();
   };
 
-  return (
+  return (<> <ToolDraftStatus scope="MindfulnessBell" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="mindfulness-bell">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-violet-400/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -297,7 +302,7 @@ export default function MindfulnessBell() {
             </div>
 
             <button
-              onClick={testBell}
+              onClick={accountAction(testBell)}
               className="w-full py-2 rounded-xl bg-[var(--bg)] text-[var(--text-secondary)] hover:bg-[var(--primary)] hover:text-white transition-colors flex items-center justify-center gap-2"
               data-testid="button-test"
             >
@@ -315,5 +320,5 @@ export default function MindfulnessBell() {
         </div>
       </div>
     </div>
-  );
+  )} </>);
 }

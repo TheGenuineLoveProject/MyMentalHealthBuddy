@@ -69,6 +69,7 @@ export default function Login() {
             recoveryCode:
               "Enter one of your saved recovery codes.",
           });
+          document.querySelector('[data-testid="input-mfa-recovery-code"]')?.focus();
           return;
         }
       } else if (!/^\d{6}$/.test(mfaCode)) {
@@ -76,9 +77,11 @@ export default function Login() {
           mfaCode:
             "Enter the 6-digit code from your authenticator app.",
         });
+        document.querySelector('[data-testid="input-mfa-code"]')?.focus();
         return;
       }
     } else if (!validate()) {
+      requestAnimationFrame(() => document.querySelector('[data-testid="form-login"] [aria-invalid="true"]')?.focus());
       return;
     }
 
@@ -261,7 +264,7 @@ export default function Login() {
         description="Sign in to your MyMentalHealthBuddy account to access your wellness tools."
         noindex
       />
-      <div className="min-h-screen overflow-hidden relative flex items-center justify-center" style={{ background: 'var(--glp-paper)', padding: '3rem 1.5rem' }}>
+      <div className="min-h-screen overflow-hidden relative flex items-center justify-center" style={{ '--glp-sage': '#47655a', background: 'var(--glp-paper)', padding: '3rem 1.5rem' }}>
         <div className="absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full animate-pulse" style={{ background: 'radial-gradient(circle, var(--glp-sage-30), transparent 70%)' }} aria-hidden="true" />
         <div className="absolute bottom-0 -right-24 w-[450px] h-[450px] rounded-full animate-pulse" style={{ background: 'radial-gradient(circle, var(--glp-rose-20), transparent 70%)', animationDelay: '1s' }} aria-hidden="true" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full" style={{ background: 'radial-gradient(circle, var(--glp-gold-30), transparent 60%)' }} aria-hidden="true" />

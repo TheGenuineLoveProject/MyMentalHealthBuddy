@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useState } from "react";
+import { usePrivateHistory } from "../hooks/usePrivateHistory";
 import { Sparkles, Check, RotateCcw, Trophy, Heart, Brain, Users, Dumbbell } from 'lucide-react';
 
 const SELF_CARE_CATEGORIES = {
@@ -53,62 +55,34 @@ const SELF_CARE_CATEGORIES = {
 };
 
 export default function SelfCareChecklist() {
-  const [completed, setCompleted] = useState({});
-  const [totalPoints, setTotalPoints] = useState(0);
-  const [streak, setStreak] = useState(0);
+  const useState = usePrivateFormState("SelfCareChecklist", [null]);
+  const account = usePrivateHistory("self-care:checklist");
+  const [error, setError] = useState("");
+  const today = new Date().toDateString();
+  const completed = account.value?.days?.[today] || {};
+  const totalPoints = account.value?.totalPoints || 0;
+  const days = account.value?.days || {};
+  let streak = 0;
+  const date = new Date();
+  if (Object.values(days[date.toDateString()] || {}).filter(Boolean).length < 5) date.setDate(date.getDate() - 1);
+  while (Object.values(days[date.toDateString()] || {}).filter(Boolean).length >= 5) {
+    streak++; date.setDate(date.getDate() - 1);
+  }
 
-  useEffect(() => {
-    const today = new Date().toDateString();
-    const savedDate = localStorage.getItem("selfcare_date");
-    const savedCompleted = localStorage.getItem("selfcare_completed");
-    const savedStreak = localStorage.getItem("selfcare_streak");
-    const savedPoints = localStorage.getItem("selfcare_total_points");
-
-    if (savedStreak) setStreak(parseInt(savedStreak, 10));
-    if (savedPoints) setTotalPoints(parseInt(savedPoints, 10));
-
-    if (savedDate === today && savedCompleted) {
-      setCompleted(JSON.parse(savedCompleted));
-    } else if (savedDate && savedDate !== today) {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      if (savedDate === yesterday.toDateString() && savedCompleted) {
-        const prevCompleted = JSON.parse(savedCompleted);
-        const prevCount = Object.values(prevCompleted).filter(Boolean).length;
-        if (prevCount >= 5) {
-          const newStreak = streak + 1;
-          setStreak(newStreak);
-          try { localStorage.setItem("selfcare_streak", newStreak.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
-        } else {
-          setStreak(0);
-          localStorage.setItem("selfcare_streak", "0");
-        }
-      } else {
-        setStreak(0);
-        try { localStorage.setItem("selfcare_streak", "0"); } catch (err) { console.warn("[storage-safe-write]", err); }
-      }
-      localStorage.setItem("selfcare_date", today);
-      localStorage.setItem("selfcare_completed", JSON.stringify({}));
-    } else {
-      try { localStorage.setItem("selfcare_date", today); } catch (err) { console.warn("[storage-safe-write]", err); }
-    }
-  }, []);
-
-  const toggleItem = (itemId, points) => {
+  const toggleItem = async (itemId, points) => {
     const wasCompleted = completed[itemId];
     const updated = { ...completed, [itemId]: !wasCompleted };
-    setCompleted(updated);
-    try { localStorage.setItem("selfcare_completed", JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
 
     const pointChange = wasCompleted ? -points : points;
     const newTotal = totalPoints + pointChange;
-    setTotalPoints(newTotal);
-    try { localStorage.setItem("selfcare_total_points", newTotal.toString()); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await account.save({ days: { ...days, [today]: updated }, totalPoints: newTotal }); setError(""); }
+    catch (err) { setError(err.message); }
   };
 
-  const resetToday = () => {
-    setCompleted({});
-    try { localStorage.setItem("selfcare_completed", JSON.stringify({})); } catch (err) { console.warn("[storage-safe-write]", err); }
+  const resetToday = async () => {
+    if (!confirm("Reset today's account checklist? Earlier days remain preserved.")) return;
+    try { await account.save({ days: { ...days, [today]: {} }, totalPoints }); setError(""); }
+    catch (err) { setError(err.message); }
   };
 
   const completedCount = Object.values(completed).filter(Boolean).length;
@@ -140,6 +114,7 @@ export default function SelfCareChecklist() {
       <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-pink-400/10 to-rose-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center shadow-lg">

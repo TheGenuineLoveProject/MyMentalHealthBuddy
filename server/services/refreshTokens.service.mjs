@@ -2,6 +2,7 @@ import { db } from "../db/client.mjs";
 import { refreshTokens } from "../db/schema/index.mjs";
 import { and, eq, gt } from "drizzle-orm";
 import { hashToken, refreshExpiryDate } from "../auth/tokens.mjs";
+import { revokeAccountSessions } from "./sessionBoundary.mjs";
 
 export async function storeRefreshToken({ userId, token }) {
   const tokenHash = hashToken(token);
@@ -25,8 +26,10 @@ export async function verifyRefreshToken({ userId, token }) {
 
 export async function revokeAllRefreshTokens(
   userId,
-  executor = db
+  executor
 ) {
+  if (!executor) return db.transaction(tx => revokeAllRefreshTokens(userId, tx));
+  await revokeAccountSessions(userId, executor);
   await executor
     .delete(refreshTokens)
     .where(

@@ -219,7 +219,7 @@ router.get("/activity", isAuthenticated, async (req, res) => {
     });
 
     recentSessions.forEach(s => {
-      const flowLabel = s.flowType === "general" ? "AI Therapy Session" : `AI Session: ${s.flowType}`;
+      const flowLabel = s.flowType === "general" ? "AI wellness companion chat" : `AI Session: ${s.flowType}`;
       activities.push({
         type: "chat",
         title: flowLabel,
@@ -241,12 +241,13 @@ router.get("/activity", isAuthenticated, async (req, res) => {
   }
 });
 
+const CHAT_QUEST_TITLE = "Chat with your AI wellness companion";
 const QUEST_TEMPLATES = [
   { questType: "journal", title: "Write a journal entry", description: "Take a few minutes to reflect on your day and write your thoughts.", xp: 15 },
   { questType: "mood", title: "Log your mood", description: "Check in with how you're feeling right now.", xp: 10 },
   { questType: "gratitude", title: "Practice gratitude", description: "Write down three things you're grateful for today.", xp: 10 },
   { questType: "reflection", title: "Self-compassion check-in", description: "Pause and offer yourself some kindness with a reflection.", xp: 10 },
-  { questType: "chat", title: "Have an AI therapy session", description: "Explore your thoughts in a gentle AI-guided conversation.", xp: 25 },
+  { questType: "chat", title: CHAT_QUEST_TITLE, description: "Explore your thoughts in a gentle AI-guided conversation.", xp: 25 },
   { questType: "mindfulness", title: "5-minute mindful pause", description: "Take five minutes of quiet stillness or deep breathing.", xp: 10 },
   { questType: "affirmation", title: "Share an affirmation", description: "Post an encouraging affirmation to the community wall.", xp: 10 },
   { questType: "wisdom", title: "Read daily wisdom", description: "Visit the wisdom page and reflect on today's insight.", xp: 10 }
@@ -306,7 +307,7 @@ router.get("/tasks", isAuthenticated, async (req, res) => {
 
     const tasks = todaysQuests.map(q => ({
       id: q.id,
-      task: q.title,
+      task: q.questType === "chat" ? CHAT_QUEST_TITLE : q.title,
       description: q.description,
       questType: q.questType,
       done: q.isCompleted === 1,

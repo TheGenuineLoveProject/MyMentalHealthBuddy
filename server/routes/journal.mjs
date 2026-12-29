@@ -1,6 +1,7 @@
 // server/routes/journal.mjs
 import { Router } from "express";
-import jwt from "jsonwebtoken";
+import { eq } from "drizzle-orm";
+import { verifySessionToken, sessionError } from "../services/sessionBoundary.mjs";
 import { db } from "../db/client.mjs";
 import { anonymousReflections } from "../../shared/schema.mjs";
 import {
@@ -14,18 +15,19 @@ import {
 import { increment } from "../utils/metrics.mjs";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
+import { communityShareValues, isExactCommunityShare } from "../utils/communityShare.mjs";
 
 const router = Router();
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   try {
     const header = req.headers.authorization || "";
     const token = header.startsWith("Bearer ") ? header.slice(7) : null;
     if (!token) return res.status(401).json({ ok: false, message: "Unauthorized." });
 
-    const payload = jwt.verify(token, ACCESS_SECRET);
+    const payload = await verifySessionToken(token);
     if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
         !Object.hasOwn(payload, "id") || typeof payload.id !== "string" ||
         payload.id.trim().length === 0) {
@@ -35,8 +37,7 @@ function requireAuth(req, res, next) {
     req.dbUserId = payload.id;
     return next();
   } catch (authErr) {
-    logger.warn("Journal auth token verification failed", { error: authErr?.message || authErr });
-    return res.status(401).json({ ok: false, message: "Unauthorized." });
+    return sessionError(res, authErr);
   }
 }
 
@@ -47,7 +48,17 @@ function requireAuth(req, res, next) {
  */
 router.post("/", requireAuth, async (req, res) => {
   try {
-    const { title, content, shareWithCommunity, isAnonymous = true, mood = "neutral" } = req.body || {};
+    const { id, title, content, shareWithCommunity, isAnonymous = true, mood = "neutral" } = req.body || {};
+    if ((id !== undefined && !UUID_RE.test(id)) || typeof title !== "string" ||
+        typeof content !== "string" || title.length > 255 || content.length > 100000 ||
+        typeof mood !== "string" || mood.length > 50) {
+      return res.status(400).json({ ok: false, message: "Invalid journal fields." });
+    }
+
+    if ((shareWithCommunity !== undefined && typeof shareWithCommunity !== "boolean") ||
+        typeof isAnonymous !== "boolean") {
+      return res.status(400).json({ ok: false, message: "Sharing preferences must be booleans." });
+    }
 
     if (!title || String(title).trim().length === 0) {
       return res.status(400).json({ ok: false, message: "Title is required." });
@@ -57,33 +68,43 @@ router.post("/", requireAuth, async (req, res) => {
     }
 
     const row = await createJournalEntry({
+      id,
       userId: req.dbUserId,
-      title: String(title).trim(),
+      title: String(title),
       text: String(content),
       mood: mood || "neutral",
     });
 
-    increment("journal_entry_created", { plan: "unknown" });
+    if (row.newlyCreated) increment("journal_entry_created", { plan: "unknown" });
 
-    if (shareWithCommunity) {
+    let communityShare = { requested: shareWithCommunity === true, confirmed: false, retryable: false };
+    if (shareWithCommunity === true) {
       try {
         const displayName = isAnonymous ? null : (req.user?.name || req.user?.email?.split("@")[0] || null);
-        await db.insert(anonymousReflections).values({
-          content: String(content).slice(0, 500),
-          mood: mood || "neutral",
-          displayName,
-          isAnonymous: Boolean(isAnonymous),
+        const expectedShare = communityShareValues({
+          userId: req.dbUserId, journalId: row.id, content, mood, displayName, isAnonymous,
         });
+        const [inserted] = await db.insert(anonymousReflections).values(expectedShare).onConflictDoNothing().returning();
+        const [confirmedShare] = inserted ? [inserted] : await db.select().from(anonymousReflections)
+          .where(eq(anonymousReflections.id, expectedShare.id)).limit(1);
+        if (!isExactCommunityShare(confirmedShare, expectedShare)) throw new Error("Community share identity conflict");
+        communityShare = { requested: true, confirmed: true, retryable: false };
       } catch (err) {
         logger.error("Failed to share with community:", { error: err?.message || err });
+        communityShare = { requested: true, confirmed: false, retryable: true };
       }
     }
 
-    return res.status(200).json({ ok: true, data: mapJournalEntry(row) });
+    return res.status(200).json({
+      ok: true,
+      data: mapJournalEntry(row),
+      communityShare,
+      partial: communityShare.requested && !communityShare.confirmed,
+    });
   } catch (err) {
     logger.error("Failed to create journal entry", { error: err?.message || err });
     if (!res.headersSent) {
-      return res.status(500).json({ ok: false, message: "Something went wrong" });
+      return res.status(err.status === 409 ? 409 : 500).json({ ok: false, message: err.status === 409 ? err.message : "Could not confirm saving. Keep your text and retry." });
     }
   }
 });
@@ -147,8 +168,8 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     const fields = {};
     if (title != null) {
-      const t = String(title).trim();
-      if (t.length === 0) {
+      const t = String(title);
+      if (t.trim().length === 0) {
         return res.status(400).json({ ok: false, message: "Title cannot be empty." });
       }
       fields.title = t;

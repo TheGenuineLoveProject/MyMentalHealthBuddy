@@ -1,5 +1,7 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 // PHASE114L_AFFIRMATION_CARDS_ACCESSIBLE_ACTIONS_PATCH
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { usePrivateHistory } from "../hooks/usePrivateHistory";
 import { Heart, RefreshCw, Share2, Star, ChevronLeft, ChevronRight, Sparkles, Sun, Zap, Shield, Flower2 } from 'lucide-react';
 
 const AFFIRMATION_CATEGORIES = {
@@ -88,18 +90,15 @@ const AFFIRMATION_CATEGORIES = {
 const STORAGE_KEY = "affirmation-favorites";
 
 export default function AffirmationCards() {
+  const useState = usePrivateFormState("AffirmationCards", ["selectedCategory","currentIndex",null,null,"showFavorites"]);
   const [selectedCategory, setSelectedCategory] = useState("selfLove");
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [favorites, setFavorites] = useState([]);
+  const account = usePrivateHistory("affirmations:cards:favorites", []);
+  const favorites = account.value;
+  const [error, setError] = useState("");
   const [isFlipping, setIsFlipping] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
 
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      setFavorites(JSON.parse(saved));
-    }
-  }, []);
 
   const category = AFFIRMATION_CATEGORIES[selectedCategory];
   const affirmations = showFavorites ? favorites : category.affirmations;
@@ -134,7 +133,7 @@ export default function AffirmationCards() {
     }, 150);
   };
 
-  const toggleFavorite = () => {
+  const toggleFavorite = async () => {
     const affirmation = currentAffirmation;
     let updated;
     
@@ -144,8 +143,8 @@ export default function AffirmationCards() {
       updated = [...favorites, affirmation];
     }
     
-    setFavorites(updated);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch (err) { console.warn("[storage-safe-write]", err); }
+    try { await account.save(updated); setError(""); }
+    catch (err) { setError(err.message); }
   };
 
   const shareAffirmation = async () => {
@@ -174,6 +173,7 @@ export default function AffirmationCards() {
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-white/20 to-transparent rounded-full blur-3xl" />
       
       <div className="relative z-10">
+        {error && <p role="alert">{error}</p>}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${category.color} flex items-center justify-center shadow-lg`}>

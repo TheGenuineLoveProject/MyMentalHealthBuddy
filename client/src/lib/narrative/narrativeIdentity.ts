@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface LifeChapter {
   id: string;
   title: string;
@@ -76,8 +77,8 @@ export const STORAGE_KEY = "glp_life_narrative";
 
 export function loadNarrative(): LifeNarrative {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<LifeNarrative | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return {
     chapters: [],
@@ -90,6 +91,6 @@ export function loadNarrative(): LifeNarrative {
   };
 }
 
-export function saveNarrative(narrative: LifeNarrative): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(narrative)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveNarrative(narrative: LifeNarrative) {
+  return writeAccountDocument(STORAGE_KEY, narrative);
 }

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { readAccountText } from "@/lib/accountDocument";
 import { Link } from "wouter";
 import { ArrowRight, Sparkles, Heart, Brain, Shield, Sun, Target } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,7 +30,7 @@ const GOAL_TO_TAGS = {
 export function ToolRecommendations({ maxItems = 4, showHeader = true }) {
   const recommendations = useMemo(() => {
     try {
-      const prefs = ((()=>{try{return JSON.parse(localStorage.getItem("glp_onboarding_preferences") || "{}");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("{}");}})());
+      const prefs = JSON.parse(readAccountText("glp_onboarding_preferences") || "{}");
       const userGoals = prefs.selectedGoals || [];
       const timePreference = prefs.timePreference || "moderate";
       

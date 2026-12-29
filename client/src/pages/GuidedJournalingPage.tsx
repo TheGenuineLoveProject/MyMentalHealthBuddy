@@ -1,4 +1,7 @@
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { useState, useEffect } from "react";
+import { readAccountDocument } from "../lib/accountDocument";
+import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
 import { Link } from "wouter";
 import { ArrowLeft, BookOpen, Heart, Shield, Users, Compass, ChevronRight, Check, Sparkles, Save, RefreshCw } from "lucide-react";
 import BenefitsBlock from "@/components/BenefitsBlock";
@@ -109,20 +112,20 @@ const JOURNALING_PATHS = [
 
 const loadProfile = (): JournalingProfile => {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    return readAccountDocument(STORAGE_KEY, { entries: [], completedPaths: [], currentPath: null, currentPromptIndex: 0 });
   } catch {}
   return { entries: [], completedPaths: [], currentPath: null, currentPromptIndex: 0 };
 };
 
-const saveProfile = (profile: JournalingProfile) => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
-};
 
 export default function GuidedJournalingPage() {
+  const useState = usePrivateFormState("GuidedJournalingPage", [null,"profile","selectedPath","currentResponse","showPaths"]);
+  const account = usePrivateHistory<JournalingProfile>("journaling:guided", loadProfile());
+  const [saveError, setSaveError] = useState("");
   const [profile, setProfile] = useState<JournalingProfile>(loadProfile);
   const [selectedPath, setSelectedPath] = useState<typeof JOURNALING_PATHS[0] | null>(null);
   const [currentResponse, setCurrentResponse] = useState("");
+  useUnsavedPrivateWarning(Boolean(currentResponse));
   const [showPaths, setShowPaths] = useState(true);
 
   useEffect(() => {
@@ -135,22 +138,23 @@ export default function GuidedJournalingPage() {
     }
   }, []);
 
-  const startPath = (path: typeof JOURNALING_PATHS[0]) => {
+  const startPath = async (path: typeof JOURNALING_PATHS[0]) => {
     setSelectedPath(path);
     setShowPaths(false);
     const updated = { ...profile, currentPath: path.id, currentPromptIndex: 0 };
     setProfile(updated);
-    saveProfile(updated);
+    try { await account.save(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); }
   };
 
-  const saveEntry = () => {
+  const saveEntry = async () => {
     if (!selectedPath || !currentResponse.trim()) return;
     
     const entry: JourneyEntry = {
-      id: `entry-${Date.now()}`,
+      id: crypto.randomUUID(),
       pathId: selectedPath.id,
       promptIndex: profile.currentPromptIndex,
-      response: currentResponse.trim(),
+      response: currentResponse,
       date: new Date().toISOString()
     };
 
@@ -167,8 +171,9 @@ export default function GuidedJournalingPage() {
         : profile.completedPaths
     };
 
+    try { await account.save(updated); setSaveError(""); }
+    catch (err) { setSaveError((err as Error).message); return; }
     setProfile(updated);
-    saveProfile(updated);
     setCurrentResponse("");
 
     if (isComplete) {
@@ -205,6 +210,8 @@ export default function GuidedJournalingPage() {
     ]}
   >
       <SEO title="Guided Journaling — MyMentalHealthBuddy" description="Prompts and guidance for reflective writing." />
+      {saveError && <p role="alert">{saveError}</p>}
+      <Link href="/account/private-history" className="underline">Reopen full account documents</Link>
 
 
     <div className="min-h-screen v28-paper-bg">

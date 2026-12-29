@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useState } from "react";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import {
   COMMON_THINKING_PATTERNS,
   COGNITIVE_AREAS,
   createThinkingPattern,
   createMentalState,
   createMetacognitiveProfile,
-  saveMetacognitiveProfile,
   getMetacognitiveProfile,
   getRandomMetacognitivePrompt,
   calculateClarityTrend,
@@ -16,24 +18,20 @@ import {
 import { Brain, Plus, RefreshCw, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 export default function MetacognitionDashboard() {
-  const [profile, setProfile] = useState<MetacognitiveProfile | null>(null);
+  const useState = usePrivateFormState("MetacognitionDashboard", ["activeTab","prompt","newPatternName","currentState"]);
+  const [profile, setProfile, draft] = useAccountDraft<MetacognitiveProfile>("glp_metacognitive_profile", () => getMetacognitiveProfile() || createMetacognitiveProfile());
   const [activeTab, setActiveTab] = useState<"state" | "patterns" | "strengths">("state");
   const [prompt, setPrompt] = useState(() => getRandomMetacognitivePrompt());
   const [newPatternName, setNewPatternName] = useState("");
   const [currentState, setCurrentState] = useState<MentalState>(() => createMentalState());
 
-  useEffect(() => {
-    const stored = getMetacognitiveProfile();
-    setProfile(stored || createMetacognitiveProfile());
-  }, []);
 
   function handleRecordState() {
     if (!profile) return;
     const updated = {
       ...profile,
-      mentalStates: [currentState, ...profile.mentalStates].slice(0, 100)
+      mentalStates: [currentState, ...profile.mentalStates]
     };
-    saveMetacognitiveProfile(updated);
     setProfile(updated);
     setCurrentState(createMentalState());
   }
@@ -49,7 +47,6 @@ export default function MetacognitionDashboard() {
       ...profile,
       patterns: [...profile.patterns, pattern]
     };
-    saveMetacognitiveProfile(updated);
     setProfile(updated);
     setNewPatternName("");
   }
@@ -60,14 +57,12 @@ export default function MetacognitionDashboard() {
       ...profile,
       patterns: profile.patterns.map(p => p.id === patternId ? { ...p, ...updates } : p)
     };
-    saveMetacognitiveProfile(updated);
     setProfile(updated);
   }
 
   function handleUpdateOptimalConditions(conditions: string) {
     if (!profile) return;
     const updated = { ...profile, optimalConditions: conditions };
-    saveMetacognitiveProfile(updated);
     setProfile(updated);
   }
 
@@ -79,6 +74,7 @@ export default function MetacognitionDashboard() {
 
   return (
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-2">
         <Brain className="h-5 w-5 text-pink-400" />
         <h2 className="text-xl font-semibold">Metacognition Dashboard</h2>

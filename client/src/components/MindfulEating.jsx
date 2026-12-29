@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Apple, Play, Pause, Check, RefreshCw, Utensils } from 'lucide-react';
 
 const MINDFUL_EATING_STEPS = [
@@ -70,6 +74,7 @@ const EATING_TIPS = [
 ];
 
 export default function MindfulEating() {
+  const useState = usePrivateFormState("MindfulEating", ["mode","currentStep",null,null,"hungerBefore","hungerAfter","mealsLogged","showTips"]);
   const [mode, setMode] = useState("home");
   const [currentStep, setCurrentStep] = useState(0);
   const [timer, setTimer] = useState(0);
@@ -80,7 +85,7 @@ export default function MindfulEating() {
   const [showTips, setShowTips] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("mindful_eating_data");
+    const saved = readAccountText("mindful_eating_data");
     if (saved) {
       const data = JSON.parse(saved);
       setMealsLogged(data.meals || 0);
@@ -120,10 +125,10 @@ export default function MindfulEating() {
     setIsPlaying(true);
   };
 
-  const completeMeal = () => {
+  const completeMeal = async () => {
     const newCount = mealsLogged + 1;
     setMealsLogged(newCount);
-    try { localStorage.setItem("mindful_eating_data", JSON.stringify({ meals: newCount })); } catch (err) { console.warn("[storage-safe-write]", err); }
+    await writeAccountText("mindful_eating_data", JSON.stringify({ meals: newCount }));
     setMode("complete");
   };
 
@@ -141,7 +146,7 @@ export default function MindfulEating() {
     ? ((currentStep + (MINDFUL_EATING_STEPS[currentStep].duration - timer) / MINDFUL_EATING_STEPS[currentStep].duration) / MINDFUL_EATING_STEPS.length) * 100
     : 0;
 
-  return (
+  return (<> <ToolDraftStatus scope="MindfulEating" /> {(
     <div className="card-elevated p-6 relative overflow-hidden" data-testid="mindful-eating">
       <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-lime-400/10 to-green-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
 
@@ -315,7 +320,7 @@ export default function MindfulEating() {
             </div>
 
             <button
-              onClick={completeMeal}
+              onClick={accountAction(completeMeal)}
               className="w-full py-4 rounded-xl btn-gradient font-semibold shadow-lg"
               data-testid="button-complete"
             >
@@ -350,5 +355,5 @@ export default function MindfulEating() {
         )}
       </div>
     </div>
-  );
+  )} </>);
 }

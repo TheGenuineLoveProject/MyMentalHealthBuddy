@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { 
   COGNITIVE_BIASES, 
   ABSTRACTION_LADDER,
@@ -20,6 +22,7 @@ const CATEGORY_COLORS: Record<CognitiveBias["category"], string> = {
 };
 
 export default function MetaCognitionStudio() {
+  const useState = usePrivateFormState("MetaCognitionStudio", ["mode","selectedBiases","biasResponses","abstractionResponses","topic","currentAbstractionLevel","assumptionStatement","assumptionEvidence","assumptionCounter","assumptionConfidence","editingId","editingRevision"]);
   const { toast } = useToast();
   const [mode, setMode] = useState<StudioMode>("bias-check");
   const [selectedBiases, setSelectedBiases] = useState<CognitiveBias[]>(() => getRandomBiases(3));
@@ -31,15 +34,18 @@ export default function MetaCognitionStudio() {
   const [assumptionEvidence, setAssumptionEvidence] = useState("");
   const [assumptionCounter, setAssumptionCounter] = useState("");
   const [assumptionConfidence, setAssumptionConfidence] = useState(50);
+  const [editingId, setEditingId] = useState(() => crypto.randomUUID());
+  const [editingRevision, setEditingRevision] = useState<number | null>(null);
 
   function handleRefreshBiases() {
     setSelectedBiases(getRandomBiases(3));
     setBiasResponses({});
   }
 
-  function handleSaveBiasCheck() {
-    saveMetaCognitionSession({
-      id: `meta_${Date.now()}`,
+  async function handleSaveBiasCheck() {
+    await saveMetaCognitionSession({
+      id: editingId,
+      __accountHistoryRevision: editingRevision ?? undefined,
       type: "bias-check",
       topic: topic || "General reflection",
       responses: biasResponses,
@@ -47,13 +53,15 @@ export default function MetaCognitionStudio() {
       timestamp: new Date().toISOString()
     });
     toast({ title: "Bias check saved" });
+    setEditingId(crypto.randomUUID()); setEditingRevision(null);
     setBiasResponses({});
     setTopic("");
   }
 
-  function handleSaveAssumptionAudit() {
-    saveMetaCognitionSession({
-      id: `meta_${Date.now()}`,
+  async function handleSaveAssumptionAudit() {
+    await saveMetaCognitionSession({
+      id: editingId,
+      __accountHistoryRevision: editingRevision ?? undefined,
       type: "assumption-audit",
       topic: assumptionStatement,
       responses: {
@@ -65,15 +73,17 @@ export default function MetaCognitionStudio() {
       timestamp: new Date().toISOString()
     });
     toast({ title: "Assumption audit saved" });
+    setEditingId(crypto.randomUUID()); setEditingRevision(null);
     setAssumptionStatement("");
     setAssumptionEvidence("");
     setAssumptionCounter("");
     setAssumptionConfidence(50);
   }
 
-  function handleSaveAbstractionLadder() {
-    saveMetaCognitionSession({
-      id: `meta_${Date.now()}`,
+  async function handleSaveAbstractionLadder() {
+    await saveMetaCognitionSession({
+      id: editingId,
+      __accountHistoryRevision: editingRevision ?? undefined,
       type: "abstraction-ladder",
       topic: topic,
       responses: abstractionResponses,
@@ -81,12 +91,13 @@ export default function MetaCognitionStudio() {
       timestamp: new Date().toISOString()
     });
     toast({ title: "Abstraction exploration saved" });
+    setEditingId(crypto.randomUUID()); setEditingRevision(null);
     setAbstractionResponses({});
     setTopic("");
     setCurrentAbstractionLevel(0);
   }
 
-  return (
+  return (<> <ToolDraftStatus scope="MetaCognitionStudio" /> {(
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Eye className="h-5 w-5 text-indigo-400" />
@@ -162,7 +173,7 @@ export default function MetaCognitionStudio() {
           ))}
 
           <button
-            onClick={handleSaveBiasCheck}
+            onClick={accountAction(handleSaveBiasCheck)}
             disabled={Object.keys(biasResponses).length === 0}
             className="rounded-lg bg-indigo-500/20 border border-indigo-500/30 px-4 py-2 text-sm hover:bg-indigo-500/30 disabled:opacity-40"
             data-testid="button-save-bias-check"
@@ -234,7 +245,7 @@ export default function MetaCognitionStudio() {
           </div>
 
           <button
-            onClick={handleSaveAssumptionAudit}
+            onClick={accountAction(handleSaveAssumptionAudit)}
             disabled={!assumptionStatement.trim()}
             className="rounded-lg bg-indigo-500/20 border border-indigo-500/30 px-4 py-2 text-sm hover:bg-indigo-500/30 disabled:opacity-40"
             data-testid="button-save-assumption"
@@ -316,13 +327,13 @@ export default function MetaCognitionStudio() {
                   </button>
                 )}
                 <button
-                  onClick={() => {
+                  onClick={accountAction(async () => {
                     if (currentAbstractionLevel < ABSTRACTION_LADDER.length - 1) {
                       setCurrentAbstractionLevel(currentAbstractionLevel + 1);
                     } else {
-                      handleSaveAbstractionLadder();
+                      await handleSaveAbstractionLadder();
                     }
-                  }}
+                  })}
                   className="ml-auto flex items-center gap-2 rounded-lg bg-indigo-500/20 border border-indigo-500/30 px-4 py-2 text-sm hover:bg-indigo-500/30"
                   data-testid="button-abstraction-up"
                 >
@@ -338,5 +349,5 @@ export default function MetaCognitionStudio() {
         </div>
       )}
     </div>
-  );
+  )} </>);
 }

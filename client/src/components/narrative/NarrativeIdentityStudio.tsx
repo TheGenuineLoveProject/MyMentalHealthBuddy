@@ -1,20 +1,21 @@
-import { useState, useEffect } from "react";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
+import { useAccountDraft } from "../../hooks/useAccountDraft";
+import AccountDraftStatus from "../history/AccountDraftStatus";
 import { BookOpen, Plus, Trash2 } from 'lucide-react';
 import {
   LifeChapter, LifeNarrative,
   NARRATIVE_PATTERNS, MCADAMS_PROMPTS,
-  loadNarrative, saveNarrative
+  loadNarrative
 } from "@/lib/narrative/narrativeIdentity";
 
 export default function NarrativeIdentityStudio() {
-  const [narrative, setNarrative] = useState<LifeNarrative>(() => loadNarrative());
+  const useState = usePrivateFormState("NarrativeIdentityStudio", ["activeTab","editingChapter","newChapter"]);
+  const [narrative, setNarrative, draft] = useAccountDraft<LifeNarrative>("glp_life_narrative", loadNarrative);
   const [activeTab, setActiveTab] = useState<"chapters" | "prompts" | "themes">("chapters");
   const [editingChapter, setEditingChapter] = useState<LifeChapter | null>(null);
   const [newChapter, setNewChapter] = useState<{ title: string; timeframe: string; summary: string; tone: LifeChapter["tone"] }>({ title: "", timeframe: "", summary: "", tone: "neutral" });
 
-  useEffect(() => {
-    saveNarrative(narrative);
-  }, [narrative]);
 
   const addChapter = () => {
     if (!newChapter.title.trim() || !newChapter.summary.trim()) return;
@@ -41,8 +42,9 @@ export default function NarrativeIdentityStudio() {
 
   const tones: LifeChapter["tone"][] = ["neutral", "tragic", "comedic", "heroic", "ironic", "romantic"];
 
-  return (
+  return (<> <ToolDraftStatus scope="NarrativeIdentityStudio" /> {(
     <div className="space-y-6">
+      <AccountDraftStatus draft={draft} />
       <div className="flex items-center gap-3">
         <BookOpen className="h-5 w-5 text-amber-400" />
         <h2 className="text-xl font-semibold">Narrative Identity Studio</h2>
@@ -199,5 +201,5 @@ export default function NarrativeIdentityStudio() {
         </p>
       </footer>
     </div>
-  );
+  )} </>);
 }

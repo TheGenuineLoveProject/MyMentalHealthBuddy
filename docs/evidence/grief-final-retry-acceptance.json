@@ -1,0 +1,23 @@
+{
+  "assignmentId": "03d579d7-93e8-49b5-84c0-2e7d044672d3",
+  "jobId": "private-failure-matrix-current:573",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "Fresh C Grief Letter page after the matching draft Retry 200, showing the exact “Draft save confirmed. Choose Save Letter…” guidance.",
+      "id": "t0hdt0"
+    },
+    {
+      "description": "After the explicit Save Letter click, the page showed the green Saved status and “Letter saved — Your account save was confirmed.” toast.",
+      "id": "wmw26w"
+    },
+    {
+      "description": "Private history selected final record revision 2 and displayed the exact Mira content and record ID matching the final HTTP 200 response.",
+      "id": "48or4j"
+    }
+  ],
+  "status": "completed",
+  "text": "**Critical-fix verification passed in a fresh UI-registered synthetic C account.** A and B were left untouched, including B’s earlier conflict evidence; no source, provider, or configuration changes were made. The fixture remains running for parent cleanup.\n\nThe actual corrected flow used one fixed C letter and no edits between failure and retry:\n\n- Draft request operation `9beeca0e-97b4-4045-be83-4933f79b6e60` (`expectedRevision: 1`, record `eb57bd83-58b7-460a-bdb5-42b55fae2cc4`, recipient Mira, fixed C text) received the one synthetic 503.\n- After removing the handler, **Retry exact save** returned real HTTP **200** for the same operation and payload, as `draft:grief-letter` revision 2. Pending draft keys were empty.\n- The page showed the exact expected status: **“Draft save confirmed. Choose Save Letter to finish saving this version as a letter.”**\n- Only after the explicit **Save Letter** click did the final endpoint return HTTP **200**: operation `c8a6655c-bb59-4b30-a85b-5be26f43794e`, final record revision 2. Private history then showed the full matching JSON: recipient Mira, record ID `eb57bd83-58b7-460a-bdb5-42b55fae2cc4`, and content `Dear Mira,\\n\\nThis is the clean post-build retry verification for synthetic account C.\\n\\nWith care,\\nC.` The editor showed **Saved** and “Letter saved — Your account save was confirmed.”\n\n**Setup note:** The first Save click in C occurred after its normal draft autosave, so the armed failure handler did not fire; the request observer caught this (`injected: false`). That explicit setup-miss Save created final revision 1. I then corrected the injection timing using one fixed text in the same isolated C account; the intended 503 → matching Retry 200 → explicit final Save flow above completed successfully, updating final revision 2. There were no concurrent edits, race test, conflict recovery, or history-discard actions in the corrected flow. The private-history view showed its own working-selection/text banner, but the selected final record itself was present at confirmed revision 2 with the exact payload.",
+  "verdict": "success"
+}

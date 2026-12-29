@@ -9,6 +9,7 @@ import SEO from "../components/SEO";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
+import "../styles/mobile-utility-controls.css";
 
 const forgotPasswordSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -30,8 +31,11 @@ export default function ForgotPassword() {
   const resetMutation = useMutation({
     mutationFn: (data) => apiRequest("POST", "/api/account/password-reset/request", data),
     onError: (err) => {
+      const unavailable = err?.status === 503 || /^503\b/.test(err?.message || "");
       setError("root", { 
-        message: err.message || "Something went wrong. Please try again." 
+        message: unavailable
+          ? "Password recovery is temporarily unavailable. Your email address is still here. Please try sending the reset link again."
+          : "We couldn't request a password reset. Please try sending the reset link again."
       });
     },
   });
@@ -64,10 +68,10 @@ export default function ForgotPassword() {
       <>
         <SEO 
           title="Check Your Email"
-          description="Password reset instructions have been sent to your email address."
+          description="Review your password recovery request and next steps."
           noindex
         />
-        <div className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
+        <div data-auth-recovery="" className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
           <div className="decorative-orb decorative-orb-sage w-[400px] h-[400px] -top-20 -left-20 absolute" aria-hidden="true" />
           <div className="decorative-orb decorative-orb-gold w-[250px] h-[250px] bottom-10 -right-10 absolute" aria-hidden="true" />
           
@@ -84,7 +88,7 @@ export default function ForgotPassword() {
               aria-atomic="true"
               data-phase113hw="PHASE113HW_FORGOT_PASSWORD_SUCCESS_STATUS_ANNOUNCEMENT_FIX"
             >
-              If an account exists with that email address, we've sent instructions to reset your password.
+              Your request was received. If an eligible account exists and email processing succeeds, you may receive reset instructions. This does not confirm email delivery.
             </p>
             <div className="flex items-center justify-center text-[var(--text-muted)] text-sm bg-[var(--surface)]/50" style={{ gap: '0.5rem', marginBottom: '1.5rem', padding: '0.75rem', borderRadius: '0.75rem' }}>
               <Clock className="w-4 h-4" aria-hidden="true" />
@@ -134,7 +138,7 @@ export default function ForgotPassword() {
           description="Reset your MyMentalHealthBuddy password. We'll send you a secure link to create a new password."
           noindex
         />
-      <div className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
+      <div data-auth-recovery="" className="min-h-screen flex items-center justify-center overflow-hidden relative" style={{ background: 'var(--glp-paper)', padding: '1.5rem' }}>
         <div className="absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full animate-pulse motion-reduce:animate-none" style={{ background: 'radial-gradient(circle, var(--glp-sage-30), transparent 70%)' }} aria-hidden="true" />
         <div className="absolute bottom-0 -right-24 w-[450px] h-[450px] rounded-full animate-pulse motion-reduce:animate-none" style={{ background: 'radial-gradient(circle, var(--glp-rose-20), transparent 70%)', animationDelay: '1s' }} aria-hidden="true" />
         

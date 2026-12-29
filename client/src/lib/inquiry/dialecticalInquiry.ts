@@ -1,3 +1,6 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
+import { acknowledgeAccountEntry } from "../accountDocument";
+import { retainAccountEntry } from "../retainedEntry";
 export interface DialecticalStep {
   phase: "thesis" | "antithesis" | "synthesis" | "integration";
   prompt: string;
@@ -5,6 +8,8 @@ export interface DialecticalStep {
 }
 
 export interface DialecticalSession {
+  __accountHistoryRevision?: number;
+  id: string;
   topic: string;
   thesis: string;
   antithesis: string;
@@ -114,13 +119,14 @@ export function getRandomInquiryPrompt(domainId?: string): string {
   return allPrompts[Math.floor(Math.random() * allPrompts.length)];
 }
 
-export function saveDialecticalSession(session: DialecticalSession): void {
+export async function saveDialecticalSession(session: DialecticalSession) {
   const key = "glp_dialectical_sessions";
-  const existing = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify([session, ...existing].slice(0, 30)));
+  session = retainAccountEntry(key, session);
+  const existing = readAccountDocument<DialecticalSession[]>(key, []);
+  acknowledgeAccountEntry(session, await writeAccountDocument(key, [session, ...existing.filter(item => item.id !== session.id)]));
 }
 
 export function getDialecticalSessions(): DialecticalSession[] {
   const key = "glp_dialectical_sessions";
-  return ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument(key, []);
 }

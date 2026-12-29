@@ -99,6 +99,10 @@ try {
     return html;
   }
   const healthyHtml = render({ data: fixture });
+  assert.doesNotMatch(healthyHtml, /width:45%/);
+  const unreportedHtml = render({data:{...fixture, status:undefined, uptimeSeconds:undefined, buildVersion:undefined, environment:{}, system:{}}});
+  assert.match(unreportedHtml, /Uptime not reported/);
+  assert.match(unreportedHtml, /Unknown platform/);
   assert.match(healthyHtml, /System Health/);
   assert.match(healthyHtml, /2m/);
   assert.match(healthyHtml, /deep-health-error/);

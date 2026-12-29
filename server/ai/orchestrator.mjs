@@ -24,15 +24,17 @@
 
 import { safetyGuardInput } from "./safety/guard.mjs";
 import { detectCrisis, CRISIS_RESPONSE } from "./safety/crisis.mjs";
+import { AI_POLICY } from "./safety/policy.mjs";
 import { classifyCrisis } from "./crisisClassifier.mjs";
 import { assessRisk } from "../lib/promptEngine.mjs";
 import { getProviderPolicy, canUseLiveAI } from "./providerPolicy.mjs";
 import { logSafetyEvent } from "../logging/safetyLogger.mjs";
 import { callAIProvider } from "./provider.mjs";
 import { scoreRequest } from "./scoring.mjs";
-import { loadMemory, saveMemory } from "./memory.mjs";
-import { loadSummary } from "./memorySummary.mjs";
-import { loadProfile, profileHasContent } from "./profileStore.mjs";
+import { saveMemory } from "./memory.mjs";
+import { readConversationSnapshot, emptyConversation, normalizeConversationUserId } from "../account/conversationStore.mjs";
+
+import { profileHasContent } from "./profileStore.mjs";
 import { buildResponsePolicy, renderPolicySystemMessage } from "./responsePolicy.mjs";
 import { inferEmotionalState } from "./emotionInference.mjs";
 import { selectModules } from "./moduleRouter.mjs";
@@ -42,14 +44,16 @@ import { executeTool } from "./toolExecutor.mjs";
 // ================================
 // FEATURE FLAGS (CONTROL LAYER)
 // ================================
-const ENABLE_CLASSIFIER = false;
-const ENABLE_RISK = false;
+const ENABLE_CLASSIFIER = true;
+const ENABLE_RISK = true;
 
 export async function orchestrateAIRequest({
         route = "/api/ai/chat",
         message = "",
         openai = null,
         userKey = "anonymous",
+        onConversationSnapshot = () => {},
+        beforeChatModel,
 } = {}) {
         const trimmed = String(message || "").trim();
 
@@ -113,47 +117,20 @@ export async function orchestrateAIRequest({
 
         const cleanText = guarded?.cleanText || trimmed;
 
-        if (detectCrisis(cleanText)) {
-                logSafetyEvent({
-                        route,
-                        type: "keyword_crisis_match",
-                        category: "crisis",
-                        severity: "high",
-                        signal: "keyword_match",
-                });
-
-                return {
-                        ok: true,
-                        stage: "safety",
-                        outcome: "crisis",
-                        mode: "crisis_response",
-                        response: {
-                                isCrisis: true,
-                                reply: CRISIS_RESPONSE.reply,
-                                resources: CRISIS_RESPONSE.resources,
-                                signals: ["keyword_match"],
-                                action: "escalate_immediately",
-                        },
-                };
-        }
-
-        let classifierScore = 0;
-        try {
-                if (ENABLE_CLASSIFIER && openai) {
-                        const classifierResult = await classifyCrisis(openai, cleanText);
-
-                        classifierScore =
-                                String(classifierResult || "").trim() === "CRISIS" ? 1 : 0;
+        let verdict = null;
+        if (ENABLE_CLASSIFIER && openai) {
+                try {
+                        verdict = await classifyCrisis(openai, cleanText);
+                } catch {
+                        // Never log provider errors containing user text.
+                        verdict = null;
                 }
-        } catch (err) {
-                logSafetyEvent({
-                        route,
-                        type: "classifier_error",
-                        category: "classifier",
-                        severity: "low",
-                        signal: "classifier_failed",
-                        meta: { message: err?.message || "unknown" },
-                });
+                if (verdict === null) {
+                        logSafetyEvent({
+                                route, type: "classifier_error", category: "classifier",
+                                severity: "medium", signal: "classifier_unknown",
+                        });
+                }
         }
 
         let risk = { level: "low" };
@@ -172,7 +149,12 @@ export async function orchestrateAIRequest({
                 });
         }
 
-        const isCrisis = classifierScore >= 1 || risk?.level === "high";
+        const fallbackRisk = verdict === null &&
+                (detectCrisis(trimmed) || AI_POLICY.mildRisk.test(trimmed));
+        const signal = verdict === "CRISIS" ? "classifier_high" :
+                risk?.level === "high" ? "risk_engine_high" :
+                fallbackRisk ? "classifier_unknown_risk" : null;
+        const isCrisis = signal !== null;
 
         if (isCrisis) {
                 logSafetyEvent({
@@ -180,7 +162,7 @@ export async function orchestrateAIRequest({
                         type: "risk_escalation",
                         category: "crisis",
                         severity: "high",
-                        signal: classifierScore >= 1 ? "classifier_high" : "risk_engine_high",
+                        signal,
                 });
 
                 return {
@@ -192,9 +174,7 @@ export async function orchestrateAIRequest({
                                 isCrisis: true,
                                 reply: CRISIS_RESPONSE.reply,
                                 resources: CRISIS_RESPONSE.resources,
-                                signals: [
-                                        classifierScore >= 1 ? "classifier_high" : "risk_engine_high",
-                                ],
+                                signals: [signal],
                                 action: "escalate_immediately",
                         },
                 };
@@ -205,7 +185,9 @@ export async function orchestrateAIRequest({
         if (!canUseLiveAI(providerPolicy)) {
                 // Even in fallback we surface the suggested module + tool so the UI
                 // can show an exercise card (e.g. "Try box breathing while I'm offline").
-                const fbProfile = loadProfile(userKey);
+                const fbSnapshot = await readConversationSnapshot(normalizeConversationUserId(userKey));
+                onConversationSnapshot(fbSnapshot);
+                const fbProfile = fbSnapshot?.context.profile || null;
                 const fbModules = selectModules({ profile: fbProfile, input: cleanText });
                 const fbTool = selectTool({
                         modules: fbModules,
@@ -237,9 +219,13 @@ export async function orchestrateAIRequest({
         // SCORING + MEMORY (pre-provider)
         // ================================
         const scoring = scoreRequest({ input: cleanText, risk });
-        const memory = loadMemory(userKey);
-        const summary = loadSummary(userKey);
-        const profile = loadProfile(userKey);
+        const conversationUserId = normalizeConversationUserId(userKey);
+        const conversationSnapshot = await readConversationSnapshot(conversationUserId);
+        onConversationSnapshot(conversationSnapshot);
+        const context = conversationSnapshot?.context || emptyConversation();
+        const memory = context.messages.slice(-6);
+        const summary = context.summary;
+        const profile = context.profile;
         const modules = selectModules({ profile, input: cleanText });
         const inferredStates = inferEmotionalState(cleanText);
         const policy = buildResponsePolicy({ risk, profile, scoring, modules, inferredStates });
@@ -256,6 +242,12 @@ export async function orchestrateAIRequest({
                 );
         }
         const policyMsg = renderPolicySystemMessage(policy);
+
+        // Meter only a live conversational turn, after all safety and offline exits.
+        if (openai && beforeChatModel) {
+                const denial = await beforeChatModel();
+                if (denial) return { ok: false, stage: "usage", status: 429, response: denial };
+        }
 
         const aiResult = await callAIProvider({
                 openai,
@@ -366,9 +358,9 @@ export async function orchestrateAIRequest({
         // response contract — saveMemory has its own internal try/catch as well.
         if (!isCrisis) {
                 try {
-                        await saveMemory(userKey, cleanText, aiResult.reply, openai);
+                        await saveMemory(conversationUserId, cleanText, aiResult.reply, openai, conversationSnapshot);
                 } catch (err) {
-                        console.warn("orchestrator: saveMemory failed:", err?.message);
+                        return { ok: false, status: err?.code === "CONVERSATION_CHANGED" ? 409 : 503, stage: "memory", outcome: "failure", response: { error: "Conversation save could not be confirmed. Please retry.", code: err?.code === "CONVERSATION_CHANGED" ? "CONVERSATION_CHANGED" : "CONVERSATION_SAVE_UNAVAILABLE" } };
                 }
         }
 

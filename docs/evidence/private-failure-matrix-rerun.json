@@ -1,0 +1,43 @@
+{
+  "assignmentId": "a744d5a5-a36a-4dbd-b501-20c0ef641974",
+  "jobId": "private-failure-matrix-current:561",
+  "kind": "testing",
+  "name": "private-failure-matrix-current",
+  "screenshots": [
+    {
+      "description": "Account A's Grief Letter form before the failure attempt, showing recipient Mira and the exact multiline Unicode draft.",
+      "id": "k1munn"
+    },
+    {
+      "description": "After the matching synthetic 503, the draft remains in the editor and the failure toast is visible; the accompanying layout snapshot showed the unconfirmed-work panel and Retry control.",
+      "id": "e8cq9z"
+    },
+    {
+      "description": "After clicking manual Retry, the stale synthetic-failure alert remained visible, supporting the noted lack of a positive retry receipt.",
+      "id": "e5vfkf"
+    },
+    {
+      "description": "Offline Sign out failure in the second tab; the app reports sign-out could not be completed while the A-authenticated dashboard remains.",
+      "id": "zvzd63"
+    },
+    {
+      "description": "The first tab after B login shows B-session dashboard navigation and no A-specific draft content.",
+      "id": "atzdb3"
+    },
+    {
+      "description": "B's Meaning Map editor is rendered with empty fields; no A letter or sentinel text is visible.",
+      "id": "gb2q5c"
+    },
+    {
+      "description": "B's Grief Letter route rendered with an empty editor; the layout snapshot confirms blank recipient and letter fields.",
+      "id": "6vndqh"
+    },
+    {
+      "description": "Weekly Reflection after advancing to Question 2; the later snapshot no longer showed the transient currentStep warning.",
+      "id": "9tzp1r"
+    }
+  ],
+  "status": "completed",
+  "text": "**Focused continuation complete** against only the isolated package at `127.0.0.1:6088`. Both supplied accounts authenticated through the actual `/login` UI. I did not modify source/configuration or fixture DB data, use configured services/providers, send real messages, or clean up the fixture.\n\n| Surface / case | Result | Observed evidence |\n|---|---|---|\n| Grief Letter — one-time failed private write | **PASS** | A matching `PUT /api/private-history/draft%3Agrief-letter` was returned as a single synthetic 503. The UI retained recipient `Mira` and the exact multiline Unicode draft; the owner-bound pending record contained the same text and operation ID. The page exposed “Retry exact save.” |\n| Grief Letter — reconnect/no autosubmit | **PASS** | With Retry untouched, I toggled the browser offline then online while guarding only matching Grief Letter private PUTs. The guard observed **zero** writes; the pending draft and Retry affordance remained. |\n| Grief Letter — manual Retry outcome | **PARTIAL / not confirmed** | I clicked “Retry exact save.” Afterwards the owner-bound pending key was absent and the retry panel was gone, but the `Synthetic one-time write failure` alert remained and no positive Saved/receipt confirmation appeared. I cannot claim the retry was confirmed. |\n| Account A → B / failed logout privacy | **PASS for observed UI isolation** | Offline Sign out showed “Sign out could not be completed. Please try again.” and left the A session intact. After reconnect, ordinary UI Sign out succeeded; both tabs were unauthenticated and the A editor/draft text was absent. B then signed in through `/login`. The old tab followed the B session without showing A’s text. B’s Meaning Map and B’s same-route Grief Letter were blank; neither contained A’s distinctive letter text. |\n| `glp_gratitude` legacy sentinel | **PASS for this supplied sentinel only** | The exact supplied bytes remained unchanged in `localStorage` before/after both logins and in B’s session. Its text was absent from the visible UI on the checked pages. This does not claim coverage of other historical formats. |\n| Weekly Reflection `currentStep` warning | **PASS as transient in this run** | After entering one synthetic answer and clicking Next, the UI briefly showed an unconfirmed-work warning for `account:field:WeeklyReflectionTool/currentStep`. Actual requests included PUTs for `.../answers` and `.../currentStep` (payload `1`). After the requests settled, the warning was gone and there were no `private-history:pending:v1:` entries. I did not capture response status codes, so this is UI/request/storage evidence, not an independent receipt assertion. I did not complete or submit the reflection. |\n| Delayed completion across same-page identity change | **UNRUN** | No delayed callback was held and released across an identity change. |\n| Admin billing Plan Distribution at 320/375 | **UNRUN in this focused continuation** | No admin session or billing viewport test was performed. |\n\n**Important test setup miss:** My first attempted failure matcher used the unencoded `/api/private-history/grief-letter` path. The real write path contains an encoded kind/ID, so that first Save Letter click was **not** intercepted and the UI reported “Letter saved.” I did not reopen that record or repeat the happy save/reopen flow. I then corrected the matcher and performed the single intended 503 test described above. The resulting disposable A/B and Weekly Reflection data is left in the fixture for parent cleanup, as requested.\n\nThe initial failure-state request and manual retry therefore have a verification gap around the retry’s final server receipt; I found no confirmed application defect in the focused cases. The Weekly Reflection warning resolved in the observed transition rather than remaining as recovery-required work.",
+  "verdict": "success"
+}

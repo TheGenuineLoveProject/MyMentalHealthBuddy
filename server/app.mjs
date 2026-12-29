@@ -1,4 +1,6 @@
 import adminPublishingRoutes from "./routes/admin-publishing.mjs";
+import { administratorNamespaceGuard, extendedAdministratorGuard } from "./middleware/adminAccess.mjs";
+import { ordinaryRefreshOnly } from "./middleware/ordinaryRefresh.mjs";
 import socialEnterpriseRoutes from "./routes/social-enterprise.mjs";
 import adminSecurityRoutes from "./routes/admin-security.mjs";
 import auditLogRoutes from "./routes/audit-logs.mjs";
@@ -75,8 +77,6 @@ if (db) globalThis.db = db;
 // APP INIT
 // ----------------------------
 const app = express();
-const startupReadiness = createStartupReadiness({schemaBootstrap: ensureSchema});
-app.use(startupReadiness.middleware);
 
 // MMHB_SENSITIVE_PATH_GUARD_V1_BEGIN
 // Reject hidden-file probes before any router, static handler or SPA fallback.
@@ -109,6 +109,9 @@ app.use(function mmhbSensitivePathGuard(req, res, next) {
   return reject(400);
 });
 // MMHB_SENSITIVE_PATH_GUARD_V1_END
+
+const startupReadiness = createStartupReadiness({schemaBootstrap: ensureSchema});
+app.use(startupReadiness.middleware);
 
 // PHASE116Z43_INTERNAL_INTELLIGENCE_SERVER_REGISTRATION
 registerInternalIntelligenceServer(app);
@@ -346,6 +349,7 @@ app.use((req, res, next) => {
 // signature verification. Server-to-server only; no cookies/CSRF needed.
 app.use("/api/webhooks", webhookRoutes);
 app.use(express.json({
+  limit: "512kb",
   // v2.0 Prompt 3.4 — capture raw bytes for HMAC-signed webhooks
   // (HealthKit). Other handlers continue using req.body unchanged.
   verify: (req, _res, buf) => { if (buf?.length) req.rawBody = buf; },
@@ -367,12 +371,14 @@ import statesRoutes from "./routes/states.mjs";
 import badgesRoutes from "./routes/badges.mjs";
 import invitesRoutes from "./routes/invites.mjs";
 import leadsRoutes from "./routes/leads.mjs";
-import contactRoutes from "./routes/contact.mjs";
+import contactRoutes, { listContactMessages } from "./routes/contact.mjs";
 import mirrorRoutes from "./routes/mirror.mjs";
 import onboardingRoutes from "./routes/onboarding.mjs";
 import contentRoutes from "./routes/content.mjs";
 import moodRoutes from "./routes/mood.mjs";
 import wellnessToolsRoutes from "./routes/wellness-tools.mjs";
+import privateHistoryRoutes from "./routes/private-history.mjs";
+import ownedHistoryRoutes from "./routes/owned-history.mjs";
 import journalRoutes from "./routes/journal.mjs";
 import accountRoutes from "./routes/account.mjs";
 import gratitudeRoutes from "./routes/gratitude.mjs";
@@ -404,6 +410,7 @@ import userSettingsRoutes from "./routes/user-settings.mjs";
 import dashboardRoutes from "./routes/dashboard.mjs";
 import socialRoutes from "./routes/social.mjs";
 import systemRoutes from "./routes/system.mjs";
+import { isClientPath } from "./utils/spaPaths.mjs";
 import kernelRoutes from "./routes/kernel.mjs";
 import growthJourneyRoutes from "./routes/growth-journey.mjs";
 import journalsRoutes from "./routes/journals.mjs";
@@ -444,9 +451,10 @@ app.use(helmet({
         // 'unsafe-inline' required for the inline theme-bootstrap IIFE in client/index.html
         // (prevents FOUC / dark-mode flicker on a mental-wellness surface). External JS
         // is still locked to 'self' + Stripe.
-        "script-src": ["'self'", "'unsafe-inline'", "https://js.stripe.com"],
+        // cloud.umami.is: optional, consent-gated Umami analytics (client/src/lib/umami.js).
+        "script-src": ["'self'", "'unsafe-inline'", "https://js.stripe.com", "https://cloud.umami.is"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        "connect-src": ["'self'", "https://api.stripe.com", "https://api.openai.com", "https://r.stripe.com"],
+        "connect-src": ["'self'", "https://api.stripe.com", "https://api.openai.com", "https://r.stripe.com", "https://cloud.umami.is", "https://api-gateway.umami.dev"],
         "img-src": ["'self'", "data:", "blob:", "https:"],
         "font-src": ["'self'", "data:", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
         "frame-src": ["'self'", "https://js.stripe.com", "https://hooks.stripe.com", "https://m.stripe.network"],
@@ -484,6 +492,14 @@ app.use(csrfProtection);
 
 // ===== AI RATE LIMIT (single source of truth) =====
 const aiLimiter = rateLimit({
+  // Defer chat burst denials until after the orchestrator's safety checks.
+  handler(req, res, next, options) {
+    if (req.method === "POST" && /^\/chat\/?$/i.test(req.path)) {
+      res.locals.chatBurstLimited = true;
+      return next();
+    }
+    return res.status(options.statusCode).send(options.message);
+  },
   windowMs: 60 * 1000,
   max: 30,
   standardHeaders: true,
@@ -555,8 +571,12 @@ const adminLimiter = rateLimit({
 //   adminLoginLimiter → ONLY /api/admin/verify-token (strict brute-force)
 //   adminLimiter      → all other authenticated admin surfaces
 app.use("/api/admin/verify-token", adminLoginLimiter);
+app.use("/api/admin", administratorNamespaceGuard);
+app.use(extendedAdministratorGuard);
 app.use("/api/admin", adminLimiter);
+app.get("/api/admin/contact-messages", listContactMessages);
 
+app.use("/api/auth/refresh", ordinaryRefreshOnly);
 app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/ai/healing", aiHealingRoutes);
@@ -702,6 +722,8 @@ app.use("/api/content", contentRoutes);
 app.use("/api/mood", moodRoutes);
 app.use("/api/moods", moodRoutes);
 app.use("/api/wellness-tools", wellnessToolsRoutes);
+app.use("/api/private-history", privateHistoryRoutes);
+app.use("/api/owned-history", ownedHistoryRoutes);
 app.use("/api/journal", journalRoutes);
 app.use("/api/account", accountRoutes);
 app.use("/api/gratitude", gratitudeRoutes);
@@ -737,6 +759,7 @@ app.use("/api/system", systemRoutes);
 app.use("/api/kernel", kernelRoutes);
 app.use("/api/growth", optionalAuth, growthJourneyRoutes);
 app.use("/api/journals", journalsRoutes);
+app.use("/api", (_req, res) => res.status(404).json({ ok: false, error: "Not found" }));
 
 
 // Vite content-hashed assets are immutable: their filename changes on every
@@ -792,6 +815,11 @@ const BRAND_FULL = "MyMentalHealthBuddy by The Genuine Love Project";
 const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
 
 const ROUTE_META = {
+  "/disclaimer": {
+    title: "Disclaimer and AI limitations | MyMentalHealthBuddy",
+    description: "Learn what MyMentalHealthBuddy's AI wellness companion can and cannot do, when to seek professional care, and where to get urgent help in the US.",
+    canonical: `${SITE_ORIGIN}/disclaimer`,
+  },
   "/about": {
     title: `About | ${BRAND_FULL}`,
     description: "The mission of The Genuine Love Project — fostering self-love, healing, and emotional growth.",
@@ -969,6 +997,7 @@ app.get("*", async (req, res, next) => {
 
   console.log("[SPA ROUTE]", req.path);
 
+  if (!isClientPath(req.path)) res.status(404);
   const baseHtml = getIndexHtml();
 
   if (!baseHtml) {
@@ -1066,6 +1095,7 @@ app.get("*", async (req, res, next) => {
 ========================================================= */
 
 const PORT = process.env.PORT || 5000;
+const BIND_HOST = process.env.BIND_HOST || "0.0.0.0";
 
 // ===== PHASE 9A: CENTRALIZED ERROR HANDLER =====
 // Mounted last so any throw from earlier middleware/routes funnels through
@@ -1120,92 +1150,22 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 const SERVER_START_ISO = new Date().toISOString();
 
-// Restart handoff is a race: the Replit supervisor spawns this new process and
-// signals the previous one almost simultaneously, so for a brief window the old
-// instance is still releasing port 5000. Rather than crash the workflow on that
-// transient EADDRINUSE, retry the bind a bounded number of times. The previous
-// instance releases the port immediately on shutdown (closeAllConnections), so
-// a retry typically succeeds within a few hundred ms. If the port is held by a
-// truly stuck process, retries are exhausted and we exit so it surfaces.
+// A restart handoff can briefly leave the port occupied. Retry for a bounded
+// window without assuming who owns the port or signalling other processes.
+// The workflow/supervisor owns process replacement; persistent conflicts fail
+// startup visibly after the retry budget is exhausted.
 const MAX_LISTEN_RETRIES = 15;
 const RELISTEN_DELAY_MS = 400;
 let listenRetries = 0;
 let relistenTimer = null;
 let shuttingDown = false;
 
-// ===== SINGLE-INSTANCE ENFORCEMENT (port reclaim) =====
-// Publish/redeploy cycles can leave a stale copy of THIS server (an older
-// `node server/app.mjs` whose shutdown signal never arrived) squatting :5000,
-// which made the workflow fail with EADDRINUSE after every deploy. If the bind
-// keeps failing past the normal handoff window, find that stale duplicate and
-// reclaim the port. Strictly scoped — a candidate must be ALL of:
-//   1. a node process whose argv includes server/app.mjs (this exact app),
-//   2. running in this same workspace (same cwd, when readable),
-//   3. started BEFORE this process (only older generations; two racing fresh
-//      starters can never kill each other — newest deterministically wins).
-// It can never touch npm, shells, the supervisor, or any unrelated process.
-function procStartTicks(pid) {
-  try {
-    const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
-    // comm field may contain spaces/parens — parse after the last ')'
-    const rest = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-    return Number(rest[19]); // field 22 = starttime (clock ticks since boot)
-  } catch {
-    return null;
-  }
-}
-
-function findStaleDuplicateServers() {
-  const found = [];
-  const selfStart = procStartTicks(process.pid);
-  let selfCwd = null;
-  try { selfCwd = fs.readlinkSync("/proc/self/cwd"); } catch {}
-  let entries = [];
-  try { entries = fs.readdirSync("/proc"); } catch { return found; }
-  for (const name of entries) {
-    if (!/^\d+$/.test(name)) continue;
-    const pid = Number(name);
-    if (pid === process.pid) continue;
-    let argv;
-    try {
-      argv = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").filter(Boolean);
-    } catch { continue; }
-    if (!argv.length || !/(^|\/)node$/.test(argv[0])) continue;
-    if (!argv.some((a) => a === "server/app.mjs" || a.endsWith("/server/app.mjs"))) continue;
-    const start = procStartTicks(pid);
-    if (selfStart == null || start == null || start >= selfStart) continue; // fail closed: only provably-older candidates
-    try {
-      const cwd = fs.readlinkSync(`/proc/${pid}/cwd`);
-      if (selfCwd && cwd && cwd !== selfCwd) continue; // different workspace — leave it alone
-    } catch {}
-    found.push(pid);
-  }
-  return found;
-}
-
-function reclaimPortFromStaleDuplicates(signal) {
-  const stale = findStaleDuplicateServers();
-  for (const pid of stale) {
-    try {
-      process.kill(pid, signal);
-      console.warn(
-        `[SERVER] port ${PORT} reclaim: sent ${signal} to stale duplicate server pid=${pid} ` +
-        `(older server/app.mjs left over from a previous restart/redeploy)`,
-      );
-    } catch {}
-  }
-  if (!stale.length) {
-    console.warn(`[SERVER] port ${PORT} reclaim: no stale duplicate server found (holder is not this app)`);
-  }
-  return stale.length;
-}
-
-const server = app.listen(PORT, "0.0.0.0");
+const server = app.listen(PORT, BIND_HOST);
 
 server.on("listening", () => {
   const r = countRegisteredRoutes();
   console.log(`[SERVER] Listening on port ${PORT}`);
-  console.log(`[SERVER] http://0.0.0.0:${PORT}`);
+  console.log(`[SERVER] http://${BIND_HOST}:${PORT}`);
   console.log(`[SERVER] NODE_ENV=${process.env.NODE_ENV || "development"}`);
   console.log(`[SERVER] started_at=${SERVER_START_ISO} uptime=${process.uptime().toFixed(3)}s`);
   console.log(`[SERVER] routes registered: ${r.total} (direct=${r.routes}, routers=${r.routers})`);
@@ -1225,18 +1185,15 @@ server.on("error", (err) => {
   if (!shuttingDown && err && err.code === "EADDRINUSE" && listenRetries < MAX_LISTEN_RETRIES) {
     listenRetries++;
     console.warn(
-      `[SERVER] port ${PORT} busy (EADDRINUSE) — previous instance still releasing it; retry ${listenRetries}/${MAX_LISTEN_RETRIES} in ${RELISTEN_DELAY_MS}ms`,
+      `[SERVER] port ${PORT} busy (EADDRINUSE) — holder unconfirmed; retry ${listenRetries}/${MAX_LISTEN_RETRIES} in ${RELISTEN_DELAY_MS}ms`,
     );
-    // Normal graceful handoff resolves within ~2 retries. If we're still locked
-    // out after 3 (~1.2s), the holder is a stale duplicate that never got its
-    // shutdown signal (post-publish orphan) — reclaim gracefully (it has SIGTERM
-    // handlers that release the port instantly). If it STILL holds the port by
-    // retry 8 (~3.2s), it's wedged — force it. Retries continue either way.
-    if (listenRetries === 3) reclaimPortFromStaleDuplicates("SIGTERM");
-    else if (listenRetries === 8) reclaimPortFromStaleDuplicates("SIGKILL");
-    relistenTimer = setTimeout(() => server.listen(PORT, "0.0.0.0"), RELISTEN_DELAY_MS);
+    relistenTimer = setTimeout(() => server.listen(PORT, BIND_HOST), RELISTEN_DELAY_MS);
     return;
   }
   console.error("[SERVER] fatal listen error:", err);
   process.exit(1);
 });
+
+// Durable legacy-file cleanup retries after restarts.
+import { startConversationCleanup } from "./account/conversationStore.mjs";
+startConversationCleanup();

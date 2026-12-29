@@ -1,0 +1,15 @@
+{
+  "assignmentId": "3ebb1e82-1263-4240-8879-361673b96fcf",
+  "jobId": "weekly-and-delivered-response:592",
+  "kind": "testing",
+  "name": "weekly-and-delivered-response",
+  "screenshots": [
+    {
+      "description": "Weekly reflection page after the exact retry returned HTTP 200 with a matching operationId receipt; the UI still displays “Account save is not confirmed. Keep your text and retry.”",
+      "id": "5nb8zs"
+    }
+  ],
+  "status": "completed",
+  "text": "**Failure: successful exact retry is not recognized by the UI.** Tested only the isolated `http://127.0.0.1:6088` fixture. Signed in as `weekly-a@fixture.invalid`, opened `/tools/weekly-reflection`, and entered all five multiline Unicode answers; browser `inputValue()` checks and the intercepted request body showed the leading/trailing whitespace and newlines intact.\n\nThe first explicit save was intercepted in the browser and returned one synthetic 503. The actual operation was `PUT /api/private-history/weekly-reflection%3A02cf400b-e55d-412a-b68b-dbffdd55ad83`; its captured body contained operationId `9d75a8cb-0e32-427d-bd59-26271f3139d1`, expectedRevision `0`, weekRange `Oct 4 - Oct 10`, and all five exact answers. The UI correctly retained the content, said “Account save is not confirmed. Keep your text and retry,” and offered an exact retry—no saved claim appeared after the 503.\n\nClicking **Retry exact save** sent the same URL and byte-for-byte identical body and received HTTP 200. Its response contained `{ok:true}`, the matching operationId, and a persisted item at revision 1. **Despite that valid matching receipt, the UI continued to show “Account save is not confirmed. Keep your text and retry.”** It did not show confirmation or clear the error. This is the blocking observed defect; screenshot `5nb8zs` shows the stale warning after the 200 receipt.\n\nThe successful retry created A’s fixture private-history item (item id `9b4d4038-5f4d-42f1-8065-d51c4b024ae9`). No source, services, or workflows were changed. The fixture parent should perform its normal cleanup.\n\n**Not run:** offline→online/no-auto-write; pending-account-request/leave-warning settlement and newer-edits behavior; reopening to verify exact persisted answers; and the held A response after B is active with a newer B draft (read/save success/failure/denied-credential cells). I stopped after the weekly-reflection retry handling contradicted its valid server receipt, rather than treating an HTTP 200 as UI success or fabricating cross-identity coverage. Browser tooling did capture and deliver this retry response; it was not a cancelled request or destroyed-page callback.",
+  "verdict": "failure"
+}

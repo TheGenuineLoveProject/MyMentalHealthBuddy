@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface PersonalValue {
   id: string;
   name: string;
@@ -62,14 +63,14 @@ export const STORAGE_KEY = "glp_values_profile";
 
 export function loadValuesProfile(): ValuesProfile {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    const stored = readAccountDocument<ValuesProfile | null>(STORAGE_KEY, null);
+    if (stored) return stored;
   } catch (e) { console.error(e); }
   return { coreValues: [], conflicts: [], hierarchy: [], reflections: [] };
 }
 
-export function saveValuesProfile(profile: ValuesProfile): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (err) { console.warn("[storage-safe-write]", err); }
+export async function saveValuesProfile(profile: ValuesProfile) {
+  return writeAccountDocument(STORAGE_KEY, profile);
 }
 
 export function calculateAlignmentGap(profile: ValuesProfile): { value: PersonalValue; gap: number }[] {

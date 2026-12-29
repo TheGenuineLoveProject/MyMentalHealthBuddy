@@ -8,7 +8,11 @@
  * is optional. Storage is localStorage only — the point is presence,
  * not data collection.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { readAccountText, writeAccountText } from "@/lib/accountDocument";
+import { accountAction } from "@/lib/accountAction";
+import ToolDraftStatus from "@/components/history/ToolDraftStatus";
+import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
 import { OfficialLumi } from "@/lumi-registry";
 import SEO from "@/components/SEO";
@@ -48,6 +52,7 @@ const INTENSITIES = [
 ];
 
 export default function CheckIn() {
+  const useState = usePrivateFormState("CheckIn", ["phase","emotion","intensity","note","streak"]);
   const [phase, setPhase] = useState("select"); // select | intensity | note | complete
   const [emotion, setEmotion] = useState(null);
   const [intensity, setIntensity] = useState(null);
@@ -64,7 +69,7 @@ export default function CheckIn() {
   // Compute streak from localStorage on mount.
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem("mmhb-checkin-streak");
+      const raw = readAccountText("mmhb-checkin-streak");
       const parsed = raw ? JSON.parse(raw) : null;
       const today = new Date().toISOString().slice(0, 10);
       if (parsed?.date === today) {
@@ -106,20 +111,20 @@ export default function CheckIn() {
     setIntensity(v);
     setPhase("note");
   }
-  function finish() {
+  async function finish() {
     try {
       const today = new Date().toISOString().slice(0, 10);
-      window.localStorage.setItem(
+      await writeAccountText(
         "mmhb-last-checkin",
         JSON.stringify({ at: Date.now(), emotion, intensity, note }),
       );
       try {
-        window.localStorage.setItem(
+        await writeAccountText(
           "mmhb-checkin-streak",
           JSON.stringify({ date: today, count: streak }),
         );
-      } catch (err) { console.warn("[storage-safe-write]", err); }
-    } catch { /* private mode */ }
+      } catch (err) { throw err; }
+    } catch (err) { throw err; }
     setPhase("complete");
   }
   function reset() {
@@ -171,7 +176,7 @@ export default function CheckIn() {
     [crisisDetected, vulnerableState, governance],
   );
 
-  return (
+  return (<> <ToolDraftStatus scope="CheckIn" /> {(
     <div
       className="hxos-vnext checkin-polish min-h-screen"
       style={{ background: 'var(--glp-paper, #F7F4EE)' }}
@@ -318,7 +323,7 @@ export default function CheckIn() {
                   Back
                 </button>
                 <button
-                  onClick={finish}
+                  onClick={accountAction(finish)}
                   className="rounded-full px-6 py-2.5 text-white text-sm font-semibold transition-all hover:scale-[1.02] hover:shadow-lg focus:outline-none focus-visible:ring-2"
                   style={{ background: 'linear-gradient(135deg, var(--glp-sage-deep), var(--glp-sage))', boxShadow: '0 8px 20px rgba(95, 138, 110, 0.28)' }}
                   data-testid="button-finish"
@@ -388,5 +393,5 @@ export default function CheckIn() {
         <SafetyFooter />
       </div>
     </div>
-  );
+  )} </>);
 }

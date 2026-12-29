@@ -1,0 +1,1901 @@
+{
+  "version": 1,
+  "reviewKind": "source-pins-and-explicit-projections",
+  "reviewedAt": "2026-11-14T06:20:00Z",
+  "scope": "Bounded source inventory. No live schema, ownership, or export behavior proof.",
+  "sources": [
+    {
+      "path": "shared/schema.mjs",
+      "sha256": "bcd740ef7e5ffcb76d41c375ad8018a1d620c9854a995e86cd3ee2236607efa9"
+    },
+    {
+      "path": "server/db/schema/refreshTokens.js",
+      "sha256": "bfdcd9c2b31c1de68eb3be1a350803d39ed9b15e3602eea251f4d9562dc83f85"
+    },
+    {
+      "path": "database/schema/index.ts",
+      "sha256": "654486629dc63c9b3dabea9921cd2d9fa82d753ff46c61626f8ddfdb7939e673"
+    },
+    {
+      "path": "server/db/schema.canonical.sql",
+      "sha256": "e92e18c4d6bbfdf6faef7760e1116aa786b7b9dddc266db37c2f03998913e712"
+    },
+    {
+      "path": "migrations/manual/20261008_revocable_sessions.sql",
+      "sha256": "d66927c4463a55a25959f94d364b8286f2b21a3f4e1352cb7f4208689a7e013c"
+    },
+    {
+      "path": "server/db/migrations/private-history-additive.sql",
+      "sha256": "64694f79fd5662c01b0e6aba24ac5d18e778c4637be27fa54e9588b05c33923e"
+    },
+    {
+      "path": "migrations/007_metrics_log.sql",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "server/migrations/20260429034917_add_lumi_theme.sql",
+      "sha256": "bbb7fadc5161d201e9cc41d455de5816e9d2e62259c9af8997983e31bd6be9b9"
+    },
+    {
+      "path": "drizzle/0000_useful_warbound.sql",
+      "sha256": "f4ee0d4957a71e9f6e553dc94b9b1726d5600ad9d2039cb42009f1f9744afb5e"
+    },
+    {
+      "path": "migrations/manual/20261114_account_lifecycle.sql",
+      "sha256": "79334be5074d84afef960b8e002d3222f8234f107688f9b88abfe9156b06174c"
+    }
+  ],
+  "schemaDirectories": [
+    "shared",
+    "server/db/schema",
+    "database/schema"
+  ],
+  "drizzleSources": [
+    "shared/schema.mjs",
+    "server/db/schema/refreshTokens.js"
+  ],
+  "migrationDirectories": [
+    "migrations",
+    "server/db/migrations",
+    "server/migrations",
+    "drizzle"
+  ],
+  "migrationSources": [
+    "migrations/manual/20261008_revocable_sessions.sql",
+    "server/db/migrations/private-history-additive.sql",
+    "migrations/007_metrics_log.sql",
+    "server/migrations/20260429034917_add_lumi_theme.sql",
+    "drizzle/0000_useful_warbound.sql",
+    "migrations/manual/20261114_account_lifecycle.sql"
+  ],
+  "additiveSources": [
+    "migrations/manual/20261008_revocable_sessions.sql",
+    "server/db/migrations/private-history-additive.sql",
+    "migrations/manual/20261114_account_lifecycle.sql"
+  ],
+  "canonicalSqlSource": "server/db/schema.canonical.sql",
+  "canonicalTables": {
+    "users": {
+      "fields": {
+        "id": "uuid",
+        "email": "varchar",
+        "password_hash": "varchar",
+        "name": "varchar",
+        "created_at": "timestamp",
+        "updated_at": "timestamp",
+        "role": "text",
+        "refresh_token_hash": "text",
+        "mfa_enabled": "boolean",
+        "mfa_secret": "text",
+        "mfa_backup_codes": "text",
+        "stripe_customer_id": "text",
+        "subscription_status": "text",
+        "subscription_expires_at": "timestamp",
+        "github_id": "text",
+        "replit_id": "text",
+        "profile_image_url": "text",
+        "timezone": "varchar"
+      },
+      "owners": [
+        {
+          "column": "id",
+          "type": "uuid",
+          "kind": "account-root"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "journals": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "title": "varchar",
+        "text": "text",
+        "mood": "varchar",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "moods": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "rating": "varchar",
+        "content": "text",
+        "created_at": "timestamp",
+        "score": "integer",
+        "note": "text",
+        "emotion": "varchar",
+        "energy_level": "integer",
+        "sleep_quality": "integer",
+        "activities": "text",
+        "triggers": "text",
+        "weather": "varchar",
+        "location": "varchar"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "ai_messages": {
+      "fields": {
+        "id": "text",
+        "user_id": "uuid",
+        "session_id": "text",
+        "role": "text",
+        "content": "text",
+        "flow_type": "text",
+        "is_crisis": "boolean",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "therapy_sessions": {
+      "fields": {
+        "id": "text",
+        "user_id": "uuid",
+        "flow_type": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "analytics": {
+      "fields": {
+        "id": "integer",
+        "user_id": "uuid"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "ai_recommendations": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "circle_members": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "healthkit_webhook_nonces": {
+      "fields": {
+        "nonce": "varchar",
+        "user_id": "uuid",
+        "received_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records; safe metadata may be separately approved"
+    },
+    "healing_journeys": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "scheduled_reminders": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "subscriptions": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "unknown-live-type; runtime expects account UUID",
+          "kind": "runtime-schema-drift"
+        }
+      ],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "notifications": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "support_circles": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "user_preferences": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "onboarding_completed": "boolean",
+        "wellness_goals": "text",
+        "support_mode": "varchar",
+        "reminder_time": "varchar",
+        "reminder_days": "text",
+        "disclaimer_accepted": "boolean",
+        "disclaimer_accepted_at": "timestamp",
+        "theme": "varchar",
+        "notifications": "boolean",
+        "preferences": "jsonb",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "wellness_insights": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "user_journey_progress": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "gratitude_entries": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "prompt": "text",
+        "response": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "shared_reflections": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "journal_id": "uuid",
+        "content": "text",
+        "emotion": "varchar",
+        "is_anonymous": "boolean",
+        "display_name": "varchar",
+        "heart_count": "integer",
+        "is_blessed": "boolean",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "user_favorites": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "item_type": "varchar",
+        "item_content": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "wellness_goals": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "journey_steps": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "wellness_streaks": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "tool_sessions": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "tool_name": "varchar",
+        "duration_seconds": "integer",
+        "xp_earned": "integer",
+        "completed_at": "timestamp",
+        "metadata": "text"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "user_progress": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "total_xp": "integer",
+        "level": "integer",
+        "current_streak": "integer",
+        "longest_streak": "integer",
+        "last_activity_date": "timestamp",
+        "tools_used_today": "integer",
+        "total_tools_used": "integer",
+        "total_session_minutes": "integer",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "user_achievements": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "daily_quests": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "quest_type": "varchar",
+        "title": "varchar",
+        "description": "text",
+        "target_count": "integer",
+        "current_count": "integer",
+        "xp_reward": "integer",
+        "is_completed": "integer",
+        "expires_at": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "webhook_events": {
+      "fields": {
+        "id": "text",
+        "event_type": "varchar",
+        "status": "varchar",
+        "processed_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "audit_log": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "action": "varchar",
+        "resource_type": "varchar",
+        "resource_id": "varchar",
+        "metadata": "text",
+        "ip_address": "varchar",
+        "user_agent": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "mfa_login_challenges": {
+      "fields": {
+        "jti_hash": "varchar",
+        "user_id": "uuid",
+        "expires_at": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records; safe metadata may be separately approved"
+    },
+    "password_reset_tokens": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "token_hash": "varchar",
+        "expires_at": "timestamp",
+        "used_at": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records; safe metadata may be separately approved"
+    },
+    "achievements": {
+      "fields": {
+        "id": "uuid"
+      },
+      "owners": [],
+      "disposition": "hold-incomplete-keepalive-schema"
+    },
+    "states": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "energy": "varchar",
+        "clarity": "varchar",
+        "openness": "varchar",
+        "regulation": "varchar",
+        "presence": "varchar",
+        "pace": "varchar",
+        "note": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "blog_posts": {
+      "fields": {
+        "id": "uuid",
+        "title": "varchar",
+        "slug": "varchar",
+        "content": "text",
+        "excerpt": "text",
+        "author_id": "uuid",
+        "status": "varchar",
+        "content_type": "varchar",
+        "visibility": "varchar",
+        "published_at": "timestamp",
+        "reading_time_minutes": "integer",
+        "tags": "text",
+        "featured_image": "text",
+        "view_count": "integer",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "author_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "blog_comments": {
+      "fields": {
+        "id": "uuid",
+        "post_id": "uuid",
+        "user_id": "uuid",
+        "content": "text",
+        "parent_id": "uuid",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "community_affirmations": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "content": "text",
+        "is_anonymous": "boolean",
+        "heart_count": "integer",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "daily_reflections": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "text",
+        "content": "text",
+        "mood": "text",
+        "gratitude": "text",
+        "intention": "text",
+        "shared_to_community": "boolean",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "text",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "anonymous_reflections": {
+      "fields": {
+        "id": "uuid",
+        "content": "text",
+        "mood": "text",
+        "display_name": "text",
+        "is_anonymous": "boolean",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "shared_questions": {
+      "fields": {
+        "id": "uuid",
+        "question": "text",
+        "active_date": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "reflections": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "text": "text",
+        "mode": "varchar",
+        "tags": "text",
+        "insight_cards": "text",
+        "state_snapshot": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "daily_rituals": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "date": "timestamp",
+        "state_id": "uuid",
+        "reflection_id": "uuid",
+        "prompt_used": "text",
+        "insight_id": "text",
+        "completed_steps": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "concepts": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "title": "varchar",
+        "description": "text",
+        "tags": "text",
+        "linked_journals": "text",
+        "linked_insights": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "content_drafts": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "title": "varchar",
+        "source_content": "text",
+        "outputs": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "social_campaigns": {
+      "fields": {
+        "id": "uuid",
+        "name": "varchar",
+        "goal": "text",
+        "start_date": "timestamp",
+        "end_date": "timestamp",
+        "status": "varchar",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "social_posts": {
+      "fields": {
+        "id": "uuid",
+        "title": "varchar",
+        "content": "text",
+        "platform": "varchar",
+        "media_url": "text",
+        "scheduled_at": "timestamp",
+        "published_at": "timestamp",
+        "status": "varchar",
+        "hashtags": "text",
+        "author_id": "uuid",
+        "created_at": "timestamp",
+        "updated_at": "timestamp",
+        "theme": "varchar",
+        "origin_type": "varchar",
+        "origin_id": "uuid",
+        "captions": "jsonb",
+        "gentle_cta_url": "text",
+        "safety_note": "text",
+        "crisis_link_required": "integer",
+        "posted_platforms": "jsonb",
+        "reviewed_at": "timestamp",
+        "approved_at": "timestamp",
+        "posted_at": "timestamp",
+        "created_by": "varchar",
+        "reviewed_by": "varchar",
+        "approved_by": "varchar",
+        "audience": "varchar",
+        "campaign_id": "uuid",
+        "scheduled_for": "timestamp",
+        "canva_url": "text",
+        "media_asset_url": "text",
+        "utm_url": "text"
+      },
+      "owners": [
+        {
+          "column": "author_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "redirects": {
+      "fields": {
+        "id": "uuid",
+        "slug": "varchar",
+        "url": "text",
+        "clicks": "integer",
+        "campaign_id": "uuid",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "digital_products": {
+      "fields": {
+        "id": "uuid",
+        "title": "varchar",
+        "slug": "varchar",
+        "description": "text",
+        "long_description": "text",
+        "type": "varchar",
+        "price": "integer",
+        "cover_image": "text",
+        "download_url": "text",
+        "preview_url": "text",
+        "status": "varchar",
+        "featured": "integer",
+        "category": "varchar",
+        "tags": "text",
+        "author_id": "uuid",
+        "sales_count": "integer",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "author_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "product_purchases": {
+      "fields": {
+        "id": "uuid",
+        "product_id": "uuid",
+        "user_id": "uuid",
+        "price_paid": "integer",
+        "payment_method": "varchar",
+        "transaction_id": "varchar",
+        "downloaded_at": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "leads": {
+      "fields": {
+        "id": "uuid",
+        "email": "varchar",
+        "consent": "boolean",
+        "interests": "text",
+        "source": "varchar",
+        "utm_source": "varchar",
+        "utm_medium": "varchar",
+        "utm_campaign": "varchar",
+        "utm_content": "varchar",
+        "utm_term": "varchar",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "email",
+          "type": "varchar",
+          "kind": "email-associated-unverified"
+        }
+      ],
+      "disposition": "hold-unverified-email-ownership"
+    },
+    "post_drafts": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "platform": "varchar",
+        "hook": "text",
+        "caption": "text",
+        "cta": "text",
+        "hashtags": "text",
+        "disclaimer": "text",
+        "status": "varchar",
+        "scheduled_for": "timestamp",
+        "theme": "varchar",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "content_templates": {
+      "fields": {
+        "id": "uuid",
+        "type": "varchar",
+        "name": "varchar",
+        "structure": "text",
+        "voice_rules": "text",
+        "level": "varchar",
+        "is_active": "boolean",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "calendar_entries": {
+      "fields": {
+        "id": "uuid",
+        "draft_id": "uuid",
+        "scheduled_date": "timestamp",
+        "platform": "varchar",
+        "theme": "varchar",
+        "status": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "draft_id",
+          "type": "uuid",
+          "kind": "join"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist-after-join-test"
+    },
+    "values_entries": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "core_values": "text",
+        "reflections": "text",
+        "priority_ranking": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "boundary_scripts": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "situation": "text",
+        "boundary_type": "varchar",
+        "script": "text",
+        "soft_version": "text",
+        "practice_notes": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "movement_logs": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "movement_type": "varchar",
+        "duration_seconds": "integer",
+        "energy_before": "integer",
+        "energy_after": "integer",
+        "notes": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "coherence_entries": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "alignment_level": "integer",
+        "body_state": "text",
+        "mind_state": "text",
+        "heart_state": "text",
+        "integration_notes": "text",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "badges": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "badge_id": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "invites": {
+      "fields": {
+        "id": "uuid",
+        "sender_id": "uuid",
+        "email": "varchar",
+        "status": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "sender_id",
+          "type": "uuid",
+          "kind": "direct"
+        },
+        {
+          "column": "email",
+          "type": "varchar",
+          "kind": "email-associated-unverified"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "user_settings": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "reminders": "jsonb",
+        "preferences": "jsonb",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "narrative_drafts": {
+      "fields": {
+        "id": "uuid",
+        "post_id": "varchar",
+        "status": "varchar",
+        "edited_caption": "text",
+        "notes": "text",
+        "updated_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "soft_launch_feedback": {
+      "fields": {
+        "id": "uuid",
+        "category": "varchar",
+        "message": "text",
+        "contact_email": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "contact_email",
+          "type": "varchar",
+          "kind": "email-associated-unverified"
+        }
+      ],
+      "disposition": "hold-unverified-email-ownership"
+    },
+    "newsletter_subscribers": {
+      "fields": {
+        "id": "uuid",
+        "email": "varchar",
+        "status": "varchar",
+        "source_path": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "email",
+          "type": "varchar",
+          "kind": "email-associated-unverified"
+        }
+      ],
+      "disposition": "hold-unverified-email-ownership"
+    },
+    "publishing_events": {
+      "fields": {
+        "id": "uuid",
+        "type": "varchar",
+        "meta": "jsonb",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "analytics_events": {
+      "fields": {
+        "id": "uuid",
+        "created_at": "timestamp",
+        "user_id": "uuid",
+        "session_id": "varchar",
+        "event_name": "varchar",
+        "event_category": "varchar",
+        "path": "varchar",
+        "meta": "jsonb",
+        "privacy_level": "varchar"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "user_avatars": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "palette": "varchar",
+        "accessory": "varchar",
+        "peacescape_theme": "varchar",
+        "evolution_stage": "integer",
+        "journal_count_at_unlock": "integer",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "sessions": {
+      "fields": {
+        "sid": "varchar",
+        "sess": "jsonb",
+        "expire": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "sess",
+          "type": "jsonb",
+          "kind": "indirect-credential-session"
+        }
+      ],
+      "disposition": "hold-security-records; never export raw sess/sid"
+    },
+    "agent_registry": {
+      "fields": {
+        "id": "uuid",
+        "agent_key": "varchar",
+        "agent_role": "varchar",
+        "division": "varchar",
+        "persona_config": "jsonb",
+        "status": "varchar",
+        "version": "integer",
+        "human_supervisor_id": "uuid",
+        "budget_tokens_daily": "integer",
+        "kill_switch": "boolean",
+        "notes": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "human_supervisor_id",
+          "type": "uuid",
+          "kind": "person-reference-not-owner"
+        }
+      ],
+      "disposition": "hold-organizational-supervisor-reference"
+    },
+    "agent_decisions": {
+      "fields": {
+        "id": "uuid",
+        "agent_id": "uuid",
+        "decision_type": "varchar",
+        "input_digest": "jsonb",
+        "reasoning": "jsonb",
+        "outcome": "jsonb",
+        "priority_escalated": "boolean",
+        "confidence": "integer",
+        "review_status": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "protocol_registry": {
+      "fields": {
+        "id": "uuid",
+        "code": "varchar",
+        "name": "varchar",
+        "modality": "varchar",
+        "description": "text",
+        "target_symptoms": "text",
+        "evidence_level": "varchar",
+        "duration_weeks": "integer",
+        "sessions_per_week": "integer",
+        "human_required": "boolean",
+        "phases": "jsonb",
+        "status": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "protocol_sessions": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "protocol_id": "uuid",
+        "agent_id": "uuid",
+        "status": "varchar",
+        "current_node_id": "varchar",
+        "visited_node_ids": "text",
+        "node_states": "jsonb",
+        "user_variables": "jsonb",
+        "responses": "jsonb",
+        "started_at": "timestamp",
+        "last_activity_at": "timestamp",
+        "completed_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "outcome_measures": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "session_id": "uuid",
+        "measure_code": "varchar",
+        "score": "integer",
+        "subscores": "jsonb",
+        "severity": "varchar",
+        "flag_items": "text",
+        "recorded_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "content_scores": {
+      "fields": {
+        "id": "uuid",
+        "content_source": "varchar",
+        "content_ref": "varchar",
+        "user_id": "uuid",
+        "compassion_index": "integer",
+        "truth_index": "integer",
+        "love_index": "integer",
+        "integration_score": "integer",
+        "epistemic_score": "integer",
+        "signals": "jsonb",
+        "detector_layer": "varchar",
+        "severity": "varchar",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "biometric_connections": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "device_source": "varchar",
+        "status": "varchar",
+        "encrypted_access_token": "text",
+        "encrypted_refresh_token": "text",
+        "token_expires_at": "timestamp",
+        "scopes": "text",
+        "external_account_id": "varchar",
+        "last_sync_at": "timestamp",
+        "last_sync_error": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "biometric_readings": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "device_source": "varchar",
+        "metric_type": "varchar",
+        "value": "text",
+        "unit": "varchar",
+        "quality_score": "integer",
+        "recorded_at": "timestamp",
+        "ingested_at": "timestamp",
+        "metadata": "jsonb"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "biometric_ingestion_failures": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "device_source": "varchar",
+        "metric_type": "varchar",
+        "failure_reason": "varchar",
+        "retry_count": "integer",
+        "recoverable": "boolean",
+        "status": "varchar",
+        "last_retry_at": "timestamp",
+        "next_retry_at": "timestamp",
+        "completed_at": "timestamp",
+        "exhausted_at": "timestamp",
+        "payload": "jsonb",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "nervous_system_states": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "state": "varchar",
+        "confidence": "integer",
+        "drivers": "jsonb",
+        "window_start": "timestamp",
+        "window_end": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "discernment_lessons": {
+      "fields": {
+        "id": "uuid",
+        "belt": "varchar",
+        "sequence": "integer",
+        "title": "varchar",
+        "category": "varchar",
+        "scenario": "text",
+        "options": "jsonb",
+        "correct_option_id": "varchar",
+        "awareness_rule_id": "varchar",
+        "teaching": "text",
+        "learn_more_url": "varchar",
+        "points_award": "integer",
+        "active": "boolean",
+        "created_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "discernment_user_progress": {
+      "fields": {
+        "user_id": "uuid",
+        "current_belt": "varchar",
+        "points_total": "integer",
+        "lessons_passed": "integer",
+        "real_world_detections": "integer",
+        "last_advanced_at": "timestamp",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "discernment_attempts": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "lesson_id": "uuid",
+        "selected_option_id": "varchar",
+        "correct": "boolean",
+        "points_earned": "integer",
+        "time_ms": "integer",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "awareness_rules": {
+      "fields": {
+        "id": "uuid",
+        "rule_key": "varchar",
+        "tactic": "varchar",
+        "category": "varchar",
+        "severity": "varchar",
+        "pattern_type": "varchar",
+        "pattern_source": "text",
+        "base_confidence_x100": "integer",
+        "active": "boolean",
+        "teaching": "text",
+        "notes": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [],
+      "disposition": "not-directly-account-owned"
+    },
+    "awareness_detections": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "content_source": "varchar",
+        "content_ref": "varchar",
+        "rule_key": "varchar",
+        "tactic": "varchar",
+        "category": "varchar",
+        "severity": "varchar",
+        "ensemble_confidence_x100": "integer",
+        "flagged": "boolean",
+        "detector_layer": "varchar",
+        "layers": "jsonb",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "candidate-owner-filtered-field-allowlist"
+    },
+    "refresh_tokens": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "token_hash": "text",
+        "expires_at": "timestamp",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records; safe metadata may be separately approved"
+    }
+  },
+  "additiveTables": {
+    "auth_session_families": {
+      "fields": {
+        "id": "uuid",
+        "kind": "text",
+        "user_id": "uuid",
+        "oidc_session_hash": "text",
+        "created_at": "timestamptz",
+        "expires_at": "timestamptz",
+        "revoked_at": "timestamptz"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records; separately allowlist metadata"
+    },
+    "auth_session_refresh_credentials": {
+      "fields": {
+        "token_hash": "text",
+        "session_id": "uuid",
+        "created_at": "timestamptz",
+        "expires_at": "timestamptz",
+        "consumed_at": "timestamptz"
+      },
+      "owners": [
+        {
+          "column": "session_id",
+          "type": "uuid",
+          "kind": "join"
+        }
+      ],
+      "disposition": "hold-security-records; separately allowlist metadata"
+    },
+    "private_history_items": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "tool_kind": "varchar(200)",
+        "schema_version": "integer",
+        "payload": "jsonb",
+        "revision": "integer",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz",
+        "deleted_at": "timestamptz"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-until-additive-schema-presence-verified"
+    },
+    "private_history_operations": {
+      "fields": {
+        "user_id": "uuid",
+        "operation_id": "uuid",
+        "request_fingerprint": "text",
+        "target_id": "uuid",
+        "operation_kind": "varchar(16)",
+        "result": "jsonb",
+        "created_at": "timestamptz"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-until-additive-schema-presence-verified"
+    },
+    "account_deletion_requests": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "request_key": "uuid",
+        "status": "text",
+        "created_at": "timestamptz",
+        "updated_at": "timestamptz"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "owner-filtered request receipts; private retry key excluded"
+    },
+    "account_conversation_state": {
+      "fields": {
+        "user_id": "uuid",
+        "generation": "integer",
+        "revision": "integer",
+        "context": "jsonb",
+        "cleanup_pending": "boolean",
+        "updated_at": "timestamptz"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "explicit conversationContext reader only; internal counters and cleanup receipts excluded"
+    }
+  },
+  "forbiddenFields": [
+    "password_hash",
+    "refresh_token_hash",
+    "mfa_secret",
+    "mfa_backup_codes",
+    "token_hash",
+    "jti_hash",
+    "nonce",
+    "oidc_session_hash",
+    "sid",
+    "sess",
+    "encrypted_access_token",
+    "encrypted_refresh_token",
+    "last_sync_error",
+    "metadata",
+    "meta",
+    "preferences",
+    "reminders",
+    "payload",
+    "result",
+    "request_fingerprint",
+    "ip_address",
+    "user_agent"
+  ],
+  "policyEnvelopeSha256": "48fb4fbd0e816e02edf4acb711a09cb1d3ca98a67039201d31b676649abeb0ab",
+  "approvedProjections": [
+    {
+      "section": "user",
+      "table": "users",
+      "ownerColumn": "id",
+      "fields": {
+        "id": "id",
+        "email": "email",
+        "name": "name",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at",
+        "timezone": "timezone"
+      }
+    },
+    {
+      "section": "moods",
+      "table": "moods",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "rating": "rating",
+        "content": "content",
+        "createdAt": "created_at",
+        "score": "score",
+        "note": "note",
+        "emotion": "emotion",
+        "energyLevel": "energy_level",
+        "sleepQuality": "sleep_quality",
+        "activities": "activities",
+        "triggers": "triggers",
+        "weather": "weather",
+        "location": "location"
+      }
+    },
+    {
+      "section": "journals",
+      "table": "journals",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "title": "title",
+        "text": "text",
+        "mood": "mood",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      }
+    },
+    {
+      "section": "aiMessages",
+      "table": "ai_messages",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "sessionId": "session_id",
+        "role": "role",
+        "content": "content",
+        "flowType": "flow_type",
+        "isCrisis": "is_crisis",
+        "createdAt": "created_at"
+      }
+    },
+    {
+      "section": "userPreferences",
+      "table": "user_preferences",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "onboardingCompleted": "onboarding_completed",
+        "wellnessGoals": "wellness_goals",
+        "supportMode": "support_mode",
+        "reminderTime": "reminder_time",
+        "reminderDays": "reminder_days",
+        "disclaimerAccepted": "disclaimer_accepted",
+        "disclaimerAcceptedAt": "disclaimer_accepted_at",
+        "theme": "theme",
+        "notifications": "notifications",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      }
+    },
+    {
+      "section": "gratitudeEntries",
+      "table": "gratitude_entries",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "prompt": "prompt",
+        "response": "response",
+        "createdAt": "created_at"
+      }
+    },
+    {
+      "section": "userFavorites",
+      "table": "user_favorites",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "itemType": "item_type",
+        "itemContent": "item_content",
+        "createdAt": "created_at"
+      }
+    },
+    {
+      "section": "therapySessions",
+      "table": "therapy_sessions",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "flowType": "flow_type",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      }
+    },
+    {
+      "section": "toolSessions",
+      "table": "tool_sessions",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "toolName": "tool_name",
+        "durationSeconds": "duration_seconds",
+        "xpEarned": "xp_earned",
+        "completedAt": "completed_at"
+      }
+    },
+    {
+      "section": "userProgress",
+      "table": "user_progress",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "totalXp": "total_xp",
+        "level": "level",
+        "currentStreak": "current_streak",
+        "longestStreak": "longest_streak",
+        "lastActivityDate": "last_activity_date",
+        "toolsUsedToday": "tools_used_today",
+        "totalToolsUsed": "total_tools_used",
+        "totalSessionMinutes": "total_session_minutes",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      }
+    },
+    {
+      "section": "dailyQuests",
+      "table": "daily_quests",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "questType": "quest_type",
+        "title": "title",
+        "description": "description",
+        "targetCount": "target_count",
+        "currentCount": "current_count",
+        "xpReward": "xp_reward",
+        "isCompleted": "is_completed",
+        "expiresAt": "expires_at",
+        "createdAt": "created_at"
+      }
+    },
+    {
+      "section": "biometricConnections",
+      "table": "biometric_connections",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "deviceSource": "device_source",
+        "status": "status",
+        "lastSyncAt": "last_sync_at",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      }
+    },
+    {
+      "section": "biometricReadings",
+      "table": "biometric_readings",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "deviceSource": "device_source",
+        "metricType": "metric_type",
+        "value": "value",
+        "unit": "unit",
+        "qualityScore": "quality_score",
+        "recordedAt": "recorded_at",
+        "ingestedAt": "ingested_at"
+      }
+    },
+    {
+      "section": "deletionRequests",
+      "table": "account_deletion_requests",
+      "ownerColumn": "user_id",
+      "fields": {
+        "id": "id",
+        "userId": "user_id",
+        "status": "status",
+        "createdAt": "created_at",
+        "updatedAt": "updated_at"
+      }
+    }
+  ],
+  "explicitHolds": [
+    "All email-associated joins lack independently verified ownership.",
+    "Fourteen ID-only keepalive schemas require live metadata reconciliation.",
+    "Manual-additive table presence is unverified.",
+    "The legacy 27-table schema and superseded user_profiles migration are classified historical, never executed by this gate.",
+    "No dynamic auto-export: reviewed projections must change through separate review."
+  ]
+}

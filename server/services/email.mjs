@@ -134,7 +134,7 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
           </p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="https://genuineloveproject.com/challenge/day/${dayNumber}" 
+            <a href="https://www.mymentalhealthbuddy.com/challenge/day/${dayNumber}" 
                style="background: #2d5a4a; color: white; padding: 14px 28px; 
                       text-decoration: none; border-radius: 8px; font-size: 16px;">
               Continue Your Journey
@@ -313,32 +313,34 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
   }
 }
 
-export async function sendUpgradeConfirmation(toEmail, userName) {
+export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0 } = {}) {
+  const trialNote = trialDays > 0
+    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free period lasts ${trialDays} days. You will not be charged until it ends. After that, Pro is $12.99/month (plus any tax) until you cancel. To avoid any charge, cancel before day ${trialDays} in Account → Billing → Manage Subscription.</p>`
+    : "";
   try {
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
       from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
       to: toEmail,
-      subject: 'Welcome to Pro — Your Healing Tools Are Unlocked',
+      subject: 'Welcome to Pro — unlimited AI companion messages are on',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Welcome to Pro, ${userName || 'friend'}</h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
             Thank you for choosing to invest in yourself. Your Pro membership is now active, 
-            and all premium tools are unlocked.
+            and the daily limit on AI companion messages is removed.
           </p>
+          ${trialNote}
           
           <div style="background: #f8f5f0; padding: 20px; border-radius: 8px; margin: 30px 0;">
             <p style="color: #2d5a4a; font-size: 16px; margin: 0 0 10px 0; font-weight: bold;">
               What's now available to you:
             </p>
             <ul style="color: #555; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px;">
-              <li>Unlimited AI wellness conversations</li>
-              <li>Advanced insights and analytics</li>
-              <li>Full healing journey access</li>
-              <li>All premium wellness tools</li>
+              <li>Unlimited AI companion messages (no daily limit)</li>
+              <li>Everything in Free: mood tracking, journaling, daily reflections, guided journaling and crisis resources</li>
             </ul>
           </div>
           
@@ -349,7 +351,7 @@ export async function sendUpgradeConfirmation(toEmail, userName) {
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
             You can manage your subscription anytime from your 
-            <a href="https://genuineloveproject.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">billing page</a>.
+            <a href="https://www.mymentalhealthbuddy.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">billing page</a>.
           </p>
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
@@ -399,7 +401,7 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
           <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">We hear you, ${userName || 'friend'}</h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            Your Pro subscription has been canceled. You'll continue to have access to all Pro features 
+            Your Pro subscription has been canceled. You'll keep unlimited AI companion messages 
             until <strong>${endDate}</strong>.
           </p>
           
@@ -412,7 +414,7 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
             <p style="color: #2d5a4a; font-size: 16px; margin: 0;">
               <strong>Changed your mind?</strong><br>
               You can resubscribe anytime from your 
-              <a href="https://genuineloveproject.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">billing page</a>. 
+              <a href="https://www.mymentalhealthbuddy.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">billing page</a>. 
               No pressure — come back whenever feels right.
             </p>
           </div>
@@ -448,6 +450,60 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
     return { success: true, id: messageId };
   } catch (error) {
     logger.error("[Email] Failed to send cancellation acknowledgment", { error: error?.message || error });
+    return { success: false, error: error.message };
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Sent when Stripe reports customer.subscription.trial_will_end (3 days before a
+// trial ends). California's automatic-renewal law requires a reminder before the
+// first charge after a free trial longer than 31 days.
+// trialEnd: Unix seconds (subscription.trial_end). cancelAtPeriodEnd: already cancelled.
+export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = null, cancelAtPeriodEnd = false } = {}) {
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const endDate = trialEnd
+      ? new Date(trialEnd * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' })
+      : 'the end of your free period';
+    const chargeNote = cancelAtPeriodEnd
+      ? `<p style="color: #2C3E50; line-height: 1.6;">Your subscription is already set to cancel, so you will not be charged. Pro access ends on ${escapeHtml(endDate)}, and your account returns to the Free plan.</p>`
+      : `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free period ends on ${escapeHtml(endDate)}. After that, Pro renews automatically at $12.99/month (plus any tax) until you cancel.</p>
+          <p style="color: #2C3E50; line-height: 1.6;">If you don't want to be charged, cancel before ${escapeHtml(endDate)} in Account → Billing → Manage Subscription. It only takes a moment, and you won't be charged.</p>`;
+    const result = await client.emails.send({
+      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      to: toEmail,
+      subject: cancelAtPeriodEnd ? 'Your Pro free period is ending' : 'Reminder: your Pro free period ends soon',
+      html: `
+        <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+          <h1 style="color: #2d5a4a; font-size: 24px; margin-bottom: 20px;">Hi ${escapeHtml(userName || 'friend')},</h1>
+          ${chargeNote}
+          <p style="color: #2C3E50; line-height: 1.6;">
+            You can review or cancel anytime on your
+            <a href="https://www.mymentalhealthbuddy.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">billing page</a>.
+          </p>
+          <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+          <p style="color: #999; font-size: 12px;">
+            MyMentalHealthBuddy offers educational support only, not therapy.<br>
+            Crisis support: call or text 988 | Text HOME to 741741
+          </p>
+        </div>
+      `
+    });
+    if (result?.error != null) {
+      throw new Error('Billing email provider rejected the request');
+    }
+    logger.info("[Email] Trial ending reminder accepted", { toEmail });
+    return { success: true, id: result?.data?.id };
+  } catch (error) {
+    logger.error("[Email] Failed to send trial ending reminder", { error: error?.message || error });
     return { success: false, error: error.message };
   }
 }

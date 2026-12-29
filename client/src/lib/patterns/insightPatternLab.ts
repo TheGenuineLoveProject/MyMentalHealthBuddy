@@ -1,3 +1,4 @@
+import { readAccountDocument, writeAccountDocument } from "../accountDocument";
 export interface StatePattern {
   dimension: string;
   average: number;
@@ -168,12 +169,12 @@ export function getRandomExperiment(): typeof PATTERN_EXPERIMENTS[0] {
   return PATTERN_EXPERIMENTS[Math.floor(Math.random() * PATTERN_EXPERIMENTS.length)];
 }
 
-export function savePatternLabSession(session: PatternLabSession): void {
+export async function savePatternLabSession(session: PatternLabSession): Promise<void> {
   const key = "glp_pattern_lab_sessions";
-  const existing = ((()=>{try{return JSON.parse(localStorage.getItem(key) || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
-  localStorage.setItem(key, JSON.stringify([session, ...existing].slice(0, 20)));
+  const existing = readAccountDocument<PatternLabSession[]>(key, []);
+  await writeAccountDocument(key, [session, ...existing]);
 }
 
 export function getPatternLabSessions(): PatternLabSession[] {
-  return ((()=>{try{return JSON.parse(localStorage.getItem("glp_pattern_lab_sessions") || "[]");}catch(err){console.warn("[storage-safe-read]",err);return JSON.parse("[]");}})());
+  return readAccountDocument<PatternLabSession[]>("glp_pattern_lab_sessions", []);
 }

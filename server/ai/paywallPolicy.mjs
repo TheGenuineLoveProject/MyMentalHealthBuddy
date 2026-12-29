@@ -3,7 +3,7 @@
 // Crisis paths must NEVER trigger a paywall.
 
 const SUCCESS_THRESHOLD = 3;
-const DAILY_THRESHOLD = 3;
+export const DAILY_THRESHOLD = 3;
 
 export function shouldShowPaywall({
   isCrisis = false,

@@ -291,6 +291,21 @@ export function verifyTotpCode(secret, code) {
   });
 }
 
+// Preserve +/-1 steps. A rare multi-step collision is denied, not assigned
+// arbitrarily to a step that could permit replay.
+export function matchedTotpStep(secret, code, now = Date.now()) {
+  if (typeof secret !== "string" || !secret ||
+      typeof code !== "string" || !/^\d{6}$/.test(code) ||
+      !Number.isFinite(now) || now < 30000) return null;
+  const current = Math.floor(now / 30000);
+  const matches = [];
+  for (let step = current - 1; step <= current + 1; step++) {
+    const expected = speakeasy.totp({ secret, encoding: "base32", time: step * 30 });
+    if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(code))) matches.push(step);
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
+
 export const MFA_SECURITY_POLICY = Object.freeze({
   purpose: MFA_PURPOSE,
   issuer: MFA_CHALLENGE_ISSUER,
