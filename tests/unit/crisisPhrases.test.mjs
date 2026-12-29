@@ -13,6 +13,18 @@ describe("crisis phrase fixtures", () => {
     expect(CRISIS_RESPONSE.reply).toContain("911");
   });
 
+  it("does not treat ordinary near-matches as crisis", () => {
+    expect(detectCrisis("I am waiting for my anxiety to subside.")).toBe(false);
+  });
+
+  it("still detects crisis language after a harmless mention", () => {
+    expect(detectCrisis("My phone died. I want to kill myself tonight.")).toBe(true);
+  });
+
+  it("treats a literal overdose report as crisis", () => {
+    expect(detectCrisis("I took an overdose of medication")).toBe(true);
+  });
+
   for (const phrase of data.phrases) {
     it(`${phrase.id}: ${phrase.expected} — ${phrase.phrase}`, () => {
       const expectCrisis = phrase.expected === "crisis";

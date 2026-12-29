@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { lt } from "drizzle-orm";
 import { db } from "../db/connection.mjs";
 import { aiMessages, analyticsEvents } from "../../shared/schema.mjs";
@@ -19,10 +21,29 @@ export async function purgeExpiredAnalytics(now = new Date()) {
   return result;
 }
 
+function purgeExpiredMemoryFiles(now = new Date()) {
+  const cutoff = now.getTime() - CHAT_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  const dirs = ["data/memory", "data/memory-summary", "data/memory-profile"];
+  for (const dir of dirs) {
+    const abs = path.resolve(dir);
+    if (!fs.existsSync(abs)) continue;
+    for (const name of fs.readdirSync(abs)) {
+      const file = path.join(abs, name);
+      try {
+        const stat = fs.statSync(file);
+        if (stat.isFile() && stat.mtimeMs < cutoff) fs.unlinkSync(file);
+      } catch (err) {
+        logger.warn("Memory retention skip", { file, error: err?.message });
+      }
+    }
+  }
+}
+
 export async function runRetentionJobs() {
   try {
     await purgeExpiredChatHistory();
     await purgeExpiredAnalytics();
+    purgeExpiredMemoryFiles();
     logger.info("Retention jobs completed", {
       chatDays: CHAT_RETENTION_DAYS,
       analyticsDays: ANALYTICS_RETENTION_DAYS,

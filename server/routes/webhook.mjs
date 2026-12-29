@@ -162,13 +162,28 @@ router.post(
             increment("subscription_mapping_unknown", { source: alertSource });
             break;
           }
+          const existingUsers = await db
+            .select({
+              subscriptionStatus: users.subscriptionStatus,
+              starterOwned: users.starterOwned,
+            })
+            .from(users)
+            .where(eq(users.email, customerEmail))
+            .limit(1);
+          const currentStatus = existingUsers[0]?.subscriptionStatus || "free";
           const checkoutUpdate = {
             stripeCustomerId: session.customer,
-            subscriptionStatus: checkoutPlan,
             updatedAt: new Date(),
           };
           if (checkoutPlan === "starter") {
-            checkoutUpdate.subscriptionExpiresAt = null;
+            checkoutUpdate.starterOwned = true;
+            // Keep an active Pro/Elite subscription. Starter is stored separately.
+            if (!["pro", "elite"].includes(currentStatus)) {
+              checkoutUpdate.subscriptionStatus = "starter";
+              checkoutUpdate.subscriptionExpiresAt = null;
+            }
+          } else {
+            checkoutUpdate.subscriptionStatus = checkoutPlan;
           }
           const checkoutResult = await db
             .update(users)
@@ -210,7 +225,12 @@ router.post(
             }
             canonicalStatus = mappedPlan;
           } else {
-            canonicalStatus = "free";
+            const ownedRows = await db
+              .select({ starterOwned: users.starterOwned })
+              .from(users)
+              .where(eq(users.stripeCustomerId, subscription.customer))
+              .limit(1);
+            canonicalStatus = ownedRows[0]?.starterOwned ? "starter" : "free";
           }
           const syncResult = await db
             .update(users)
@@ -273,11 +293,17 @@ router.post(
             .from(users)
             .where(eq(users.stripeCustomerId, subscription.customer));
           
+          const ownedRows = await db
+            .select({ starterOwned: users.starterOwned })
+            .from(users)
+            .where(eq(users.stripeCustomerId, subscription.customer))
+            .limit(1);
+          const fallbackStatus = ownedRows[0]?.starterOwned ? "starter" : "free";
           const deleteResult = await db
             .update(users)
             .set({
-              subscriptionStatus: "free",
-              subscriptionExpiresAt: new Date(),
+              subscriptionStatus: fallbackStatus,
+              subscriptionExpiresAt: fallbackStatus === "starter" ? null : new Date(),
               updatedAt: new Date(),
             })
             .where(eq(users.stripeCustomerId, subscription.customer));
@@ -340,10 +366,16 @@ router.post(
             logger.warn("invoice.payment_failed missing customer field", { invoiceId: invoice.id });
             break;
           }
+          const ownedRows = await db
+            .select({ starterOwned: users.starterOwned })
+            .from(users)
+            .where(eq(users.stripeCustomerId, invoice.customer))
+            .limit(1);
+          const fallbackStatus = ownedRows[0]?.starterOwned ? "starter" : "free";
           const failedResult = await db
             .update(users)
             .set({
-              subscriptionStatus: "free",
+              subscriptionStatus: fallbackStatus,
               updatedAt: new Date(),
             })
             .where(eq(users.stripeCustomerId, invoice.customer));

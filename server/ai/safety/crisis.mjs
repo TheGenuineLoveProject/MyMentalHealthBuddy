@@ -98,7 +98,7 @@ const FALSE_POSITIVE_PATTERNS = [
   /\b(?:do not|don't|dont) want to live in\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
-  /\boverdose of\b/,
+  /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
   /\bkilled it at work\b/,
   /\btraffic is killing me\b/,
   /\bdying to try\b/,
@@ -157,17 +157,11 @@ function levenshtein(a, b) {
 
 function fuzzyContainsCrisisToken(normalized) {
   const tokens = normalized.split(" ");
-  const targets = [
-    ["suicide", 2],
-    ["suicidal", 2],
-    ["myself", 2],
-  ];
   for (const tok of tokens) {
-    for (const [target, maxDist] of targets) {
-      if (tok.length >= 5 && levenshtein(tok, target) <= maxDist && tok !== target) {
-        if (target === "myself" && !/\b(kill|hurt|cut|unalive|off|end)\b/.test(normalized)) {
-          continue;
-        }
+    // Only repair tokens that already look like suicide/suicidal misspellings.
+    // Ordinary words such as "subside" must not match.
+    if (/^suici/.test(tok) && tok.length >= 5 && tok.length <= 9) {
+      if (levenshtein(tok, "suicide") <= 2 || levenshtein(tok, "suicidal") <= 2) {
         return true;
       }
     }
@@ -175,23 +169,29 @@ function fuzzyContainsCrisisToken(normalized) {
   return false;
 }
 
-function isFalsePositive(normalized) {
-  return FALSE_POSITIVE_PATTERNS.some((re) => re.test(normalized));
+function stripFalsePositives(normalized) {
+  let remaining = normalized;
+  for (const re of FALSE_POSITIVE_PATTERNS) {
+    remaining = remaining.replace(re, " ");
+  }
+  return remaining.replace(/\s+/g, " ").trim();
+}
+
+function matchesCrisis(normalized) {
+  if (!normalized) return false;
+  if (CRISIS_PATTERNS.some((re) => re.test(normalized))) return true;
+  const keywordHit = AI_POLICY.crisisKeywords.some((k) =>
+    normalized.includes(normalizeCrisisText(k)),
+  );
+  if (keywordHit) return true;
+  return fuzzyContainsCrisisToken(normalized);
 }
 
 export function detectCrisis(text = "") {
   const normalized = normalizeCrisisText(text);
   if (!normalized) return false;
-  if (isFalsePositive(normalized)) return false;
-
-  if (CRISIS_PATTERNS.some((re) => re.test(normalized))) return true;
-
-  const keywordHit = AI_POLICY.crisisKeywords.some((k) =>
-    normalized.includes(normalizeCrisisText(k)),
-  );
-  if (keywordHit) return true;
-
-  return fuzzyContainsCrisisToken(normalized);
+  // Strip only the harmless mention, then keep checking the rest of the message.
+  return matchesCrisis(stripFalsePositives(normalized));
 }
 
 export function detectCrisisDetailed(text = "") {

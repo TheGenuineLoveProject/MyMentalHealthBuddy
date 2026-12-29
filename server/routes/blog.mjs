@@ -53,6 +53,10 @@ router.get("/", async (req, res) => {
     if (tag && typeof tag === "string" && tag.trim()) {
       conditions.push(ilike(blogPosts.tags, `%${tag.trim()}%`));
     }
+
+    conditions.push(sql`lower(${blogPosts.title}) NOT LIKE '%test fixture%'`);
+    conditions.push(sql`lower(${blogPosts.slug}) NOT LIKE '%test-fixture%'`);
+    conditions.push(sql`lower(${blogPosts.slug}) NOT LIKE 'fixture-%'`);
     
     const posts = await db
       .select({
@@ -90,7 +94,7 @@ router.get("/", async (req, res) => {
       })
     );
 
-    return success(res, postsWithAuthors.filter((post) => !isPublicFixturePost(post)), "Blog posts fetched.");
+    return success(res, postsWithAuthors, "Blog posts fetched.");
   } catch (err) {
     logger.error("Failed to fetch blog posts", { error: err.message });
     return res.status(500).json({ ok: false, message: "Failed to fetch posts." });

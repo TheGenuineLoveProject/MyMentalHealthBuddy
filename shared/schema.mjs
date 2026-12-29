@@ -24,6 +24,7 @@ export const users = pgTable("users", {
   stripeCustomerId: text("stripe_customer_id"),
   subscriptionStatus: text("subscription_status").default("free"),
   subscriptionExpiresAt: timestamp("subscription_expires_at"),
+  starterOwned: boolean("starter_owned").default(false).notNull(),
   githubId: text("github_id"),
   replitId: text("replit_id").unique(),
   profileImageUrl: text("profile_image_url"),
