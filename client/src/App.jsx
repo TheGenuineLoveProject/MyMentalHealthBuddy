@@ -297,6 +297,7 @@ import {
   OrderHistory,
   PricingPage,
   PricingReal,
+  EliteOnboarding,
   RefundHelp,
   LegalPage,
   SafetyCenter,
@@ -464,6 +465,7 @@ export default function App() {
               <Route path="/meet-lumi">{() => <Redirect to="/lumi" />}</Route>
               <Route path="/start" component={Start} />
               <Route path="/pricing" component={PricingReal} />
+              <Route path="/elite/onboarding" component={EliteOnboarding} />
               <Route path="/coming-soon">{() => <ComingSoon />}</Route>
               <Route path="/challenge" component={Challenge} />
               <Route path="/challenge/day/:dayNum" component={ChallengeDay} />
@@ -502,10 +504,12 @@ export default function App() {
               <Route path="/ai-chat">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>
-              <Route path="/therapy">
+              <Route path="/wellness-chat">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>
-              <Route path="/therapy-tools"><ToolsPage /></Route>
+              <Route path="/therapy">{() => <Redirect to="/wellness-chat" />}</Route>
+              <Route path="/wellness-tools"><ToolsPage /></Route>
+              <Route path="/therapy-tools">{() => <Redirect to="/wellness-tools" />}</Route>
               <Route path="/coach">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>

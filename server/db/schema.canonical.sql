@@ -852,9 +852,11 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"mfa_secret" text,
 	"mfa_backup_codes" text,
 	"stripe_customer_id" text,
+	"stripe_subscription_id" text,
 	"subscription_status" text DEFAULT 'free',
 	"subscription_expires_at" timestamp,
 	"starter_owned" boolean DEFAULT false NOT NULL,
+	"billing_flag" text,
 	"github_id" text,
 	"replit_id" text,
 	"profile_image_url" text,
@@ -991,3 +993,7 @@ CREATE TABLE IF NOT EXISTS "contact_messages" (
 CREATE INDEX IF NOT EXISTS "contact_messages_created_id_idx" ON "contact_messages" USING btree ("created_at","id");
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "starter_owned" boolean DEFAULT false NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "stripe_subscription_id" text;
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "billing_flag" text;

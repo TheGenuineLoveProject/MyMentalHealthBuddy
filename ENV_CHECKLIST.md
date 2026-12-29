@@ -44,6 +44,9 @@
 | `STRIPE_PRICE_PRO_MONTHLY` | Billing routes | Pro $12.99/month price ID |
 | `STRIPE_PRICE_ELITE_MONTHLY` | Billing routes | Elite $29.99/month price ID |
 | `STARTER_CHECKOUT_ENABLED` | `server/routes/billing.mjs` | Must be set to `true` to allow Starter checkout |
+| `ELITE_CHECKOUT_ENABLED` | `server/routes/billing.mjs` | Must be set to `true` to allow Elite checkout |
+| `PRO_TRIAL_DAYS` | `server/routes/billing.mjs` | Pro free-period length. Defaults to `90` when unset. Set `0` to turn the trial off |
+| `ELITE_OWNER_EMAIL` | `server/services/email.mjs` | Optional. Inbox that receives Elite purchase notices for onboarding booking |
 | `ENABLE_CRISIS_CLASSIFIER` | `server/ai/orchestrator.mjs` | Optional. Set `true` to enable the AI crisis classifier second layer |
 | `AI_GUEST_RATE_LIMIT_PER_MIN` | `server/app.mjs` | Signed-out AI chat limit (default 8) |
 | `AI_AUTH_RATE_LIMIT_PER_MIN` | `server/app.mjs` | Signed-in AI chat limit (default 30) |

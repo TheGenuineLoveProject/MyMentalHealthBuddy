@@ -6,7 +6,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 import NewsletterSignup from "../components/NewsletterSignup";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED } from "@/config/launchFlags";
+import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED } from "@/config/launchFlags";
 
 const PLANS = [
   {
@@ -17,7 +17,7 @@ const PLANS = [
     description: "Core wellness tools, always free",
     features: [
       "Mood tracking & journaling",
-      "5 AI chat sessions per day",
+      "3 AI companion messages per day",
       "Daily reflection prompts",
       "Community affirmation wall",
       "Crisis support resources",
@@ -34,9 +34,7 @@ const PLANS = [
     description: "A gentle step up — unlock deeper tools with a single payment",
     features: [
       "Everything in Free",
-      "25 AI chat sessions per day",
-      "Journal insights & patterns",
-      "Guided reflection exercises"
+      "25 AI companion messages per day",
     ],
     cta: "Get Starter",
     popular: false
@@ -48,13 +46,9 @@ const PLANS = [
     period: "/month",
     description: "Unlimited AI sessions and the full wellness toolkit",
     features: [
-      "Everything in Starter",
-      "Expanded AI-guided reflection sessions",
-      "Advanced emotional insights",
-      "Guided healing journeys",
-      "Content studio access",
-      "Progress analytics",
-      "Priority support"
+      "Everything in Free",
+      "Unlimited AI companion messages",
+      "Cancel anytime"
     ],
     cta: "Upgrade to Pro",
     popular: true
@@ -67,10 +61,9 @@ const PLANS = [
     description: "The complete experience with premium tools and early access",
     features: [
       "Everything in Pro",
+      "Unlimited AI companion messages",
       "Voice affirmations",
-      "1-on-1 onboarding session",
-      "Early access to new features",
-      "Elite community access"
+      "1-on-1 onboarding and human coaching"
     ],
     cta: "Go Elite",
     popular: false
@@ -101,7 +94,7 @@ export default function PricingPage() {
   const [expandedFaq, setExpandedFaq] = useState(null);
   const visiblePlans = PLANS.filter((plan) => {
     if (plan.id === "starter" && !STARTER_PURCHASE_ENABLED) return false;
-    if (plan.id === "elite") return false;
+    if (plan.id === "elite" && !ELITE_PURCHASE_ENABLED) return false;
     return true;
   });
   const period = SHOW_YEARLY_BILLING ? billingPeriod : "monthly";

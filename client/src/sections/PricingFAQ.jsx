@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "What does Pro add to Free?",
-    a: "Pro is $12.99/month and removes the daily AI companion limit: unlimited messages instead of 3 per day. Everything else, including mood tracking, journaling, guided journaling, daily reflections and crisis resources, stays free.",
+    a: "Starter is a one-time $9.99 unlock for 25 AI companion messages a day. Pro is $12.99/month and removes the daily limit: unlimited messages instead of 3 per day. Elite is $29.99/month and adds voice affirmations plus 1-on-1 onboarding and human coaching. Mood tracking, journaling, guided journaling, daily reflections and crisis resources stay free.",
   },
   {
     q: "Do you offer refunds?",

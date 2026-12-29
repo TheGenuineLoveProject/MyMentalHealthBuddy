@@ -13,7 +13,8 @@ import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
-import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED } from "@/config/launchFlags";
+import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED } from "@/config/launchFlags";
+import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
 import "@/styles/glp-pane.css";
 
 const freeTier = {
@@ -53,16 +54,47 @@ const proFeatures = [
   "Unlimited AI companion messages (Free includes 3 a day)",
   "Cancel anytime; Pro stays on until the end of the period you paid for"
 ];
-// Elite is "Coming soon" (same as Starter was): no price and no checkout until it is ready.
+const starterTier = {
+  name: "Starter",
+  cta: "Get Starter",
+  price: STARTER_PRICE_LABEL,
+  period: "one-time",
+  description: "A one-time unlock for more daily AI companion messages.",
+  features: [
+    "Everything in Free",
+    `${STARTER_DAILY_MESSAGES} AI companion messages per day`,
+  ],
+  planId: "starter",
+  icon: Star,
+  popular: false,
+};
+
+const eliteTier = {
+  name: "Elite",
+  cta: "Get Elite",
+  price: "$29.99",
+  period: "/month",
+  description: "Unlimited AI companion messages, plus 1-on-1 onboarding and human coaching with Maria.",
+  features: [
+    "Everything in Pro",
+    "Unlimited AI companion messages",
+    "Voice affirmations",
+    "1-on-1 onboarding and human coaching",
+  ],
+  planId: "elite",
+  icon: Gem,
+  popular: false,
+};
+
 const eliteComingSoon = {
   name: "Elite",
   price: "Coming soon",
   period: "",
-  description: "Everything in Pro, plus voice affirmations and early access to new features. Not available yet.",
+  description: "Everything in Pro, plus voice affirmations and 1-on-1 onboarding. Not available yet.",
   features: [
     "Everything in Pro",
     "Voice affirmations",
-    "Early access to new features"
+    "1-on-1 onboarding and human coaching",
   ],
   planId: null,
   comingSoon: true,
@@ -132,8 +164,13 @@ export default function Pricing() {
     };
   }, []);
 
-  const tiers = [freeTier, { ...proMonthly, features: proFeatures }, eliteComingSoon];
-  const startCheckout = async () => {
+  const tiers = [
+    freeTier,
+    ...(STARTER_PURCHASE_ENABLED ? [starterTier] : []),
+    { ...proMonthly, features: proFeatures },
+    ELITE_PURCHASE_ENABLED ? eliteTier : eliteComingSoon,
+  ];
+  const startCheckout = async (planId = "pro") => {
     if (!user) {
       setLocation("/login");
       return;
@@ -149,7 +186,10 @@ export default function Pricing() {
           ...(checkoutToken ? { Authorization: `Bearer ${checkoutToken}` } : {}),
         },
         credentials: "include",
-        body: JSON.stringify({ plan: "pro", interval: "monthly" }),
+        body: JSON.stringify({
+          plan: planId,
+          interval: planId === "starter" ? "one_time" : "monthly",
+        }),
       });
 
       const data = await res.json();
@@ -204,7 +244,7 @@ export default function Pricing() {
       <div className="hxos-vnext relative" style={{ background: 'var(--glp-paper, #F7F1E8)' }}>
       <SEO
         title="Pricing - MyMentalHealthBuddy"
-        description="Compare Free and Pro. Pro is $12.99/month for unlimited AI companion messages. Cancel anytime."
+        description="Compare Free, Starter, Pro, and Elite. Pro is $12.99/month and Elite is $29.99/month. Cancel anytime."
       />
 
         <div className="relative z-10 py-12 md:py-16 px-4 md:px-6">
@@ -232,7 +272,7 @@ export default function Pricing() {
               <p className="mt-4 text-sm" data-testid="pricing-yearly-toggle">Yearly billing is not offered at checkout yet.</p>
             ) : null}
             {STARTER_PURCHASE_ENABLED ? (
-              <p className="mt-2 text-sm" data-testid="pricing-starter-offer">Starter is not listed until checkout can fulfill it.</p>
+              <p className="mt-2 text-sm" data-testid="pricing-starter-offer">Starter is a one-time {STARTER_PRICE_LABEL} unlock for {STARTER_DAILY_MESSAGES} AI companion messages a day.</p>
             ) : null}
 
             {/* V30 — Social proof stat */}
@@ -351,7 +391,7 @@ export default function Pricing() {
                     </button>
                   ) : tier.planId ? (
                     <button
-                      onClick={startCheckout}
+                      onClick={() => startCheckout(tier.planId)}
                       disabled={checkingOut}
 className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut ? 'opacity-70 cursor-not-allowed' : ''}`}
                       style={{

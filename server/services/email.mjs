@@ -508,6 +508,29 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
   }
 }
 
+export async function sendEliteOnboardingNotice({ buyerEmail, buyerName = "" } = {}) {
+  const ownerEmail = process.env.ELITE_OWNER_EMAIL || process.env.CONTACT_NOTIFY_EMAIL || "support@thegenuineloveproject.com";
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const result = await client.emails.send({
+      from: fromEmail,
+      to: ownerEmail,
+      subject: "New Elite purchase — book onboarding",
+      html: `<p>An Elite subscription was purchased.</p>
+        <p>Buyer: ${buyerName || "Unknown"} &lt;${buyerEmail || "unknown"}&gt;</p>
+        <p>Please book the 1-on-1 onboarding and coaching session.</p>`,
+    });
+    if (result?.error != null) {
+      throw new Error("Billing email provider rejected the request");
+    }
+    logger.info("[Email] Elite onboarding notice accepted", { ownerEmail });
+    return { success: true, id: result?.data?.id };
+  } catch (error) {
+    logger.error("[Email] Failed to send Elite onboarding notice", { error: error?.message || error });
+    return { success: false, error: error.message };
+  }
+}
+
 export async function testEmailConnection() {
   try {
     await getCredentials();

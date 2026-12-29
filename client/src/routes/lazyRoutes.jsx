@@ -256,6 +256,7 @@ export const Subscription = lazy(() => import("../pages/account/Subscription.jsx
 export const OrderHistory = lazy(() => import("../pages/account/OrderHistory.jsx"));
 export const PricingPage = lazy(() => import("../pages/PricingPage.jsx"));
 export const PricingReal = lazy(() => import("../pages/Pricing.jsx"));
+export const EliteOnboarding = lazy(() => import("../pages/EliteOnboarding.jsx"));
 export const RefundHelp = lazy(() => import("../pages/help/RefundHelp.jsx"));
 export const LegalPage = lazy(() => import("../pages/LegalPage.jsx"));
 

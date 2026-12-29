@@ -96,7 +96,10 @@ export default function Billing() {
   }, []);
 
   const checkoutMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/billing/checkout", { plan: "pro", interval: "monthly" }),
+    mutationFn: (plan = "pro") => apiRequest("POST", "/api/billing/checkout", {
+      plan,
+      interval: plan === "starter" ? "one_time" : "monthly",
+    }),
     onSuccess: (data) => {
       if (data.url) {
         window.location.href = data.url;
@@ -128,10 +131,10 @@ export default function Billing() {
     },
   });
 
-  const handleUpgrade = () => {
+  const handleUpgrade = (plan = "pro") => {
     if (checkoutMutation.isPending) return;
     setUpgrading(true);
-    checkoutMutation.mutate();
+    checkoutMutation.mutate(plan);
   };
 
   const handleOpenPortal = () => {
@@ -341,16 +344,18 @@ export default function Billing() {
                 </div>
               </div>
 
-              {/* Elite is "Coming soon": shown for clarity, cannot be purchased yet. */}
-              <div className="card-bordered mt-6 text-center opacity-80" data-testid="plan-elite">
+              <div className="card-bordered mt-6 text-center" data-testid="plan-elite">
                 <div className="icon-container icon-lg mx-auto mb-3 icon-soft-sage">
                   <Crown className="h-6 w-6" />
                 </div>
                 <h3 className="text-heading-sm text-teal">Elite</h3>
-                <p className="text-body-sm mb-4">Everything in Pro, plus voice affirmations and early access to new features.</p>
-                <Button className="w-full" variant="outline" disabled aria-disabled="true" data-testid="button-elite-coming-soon">
-                  Coming soon
+                <p className="text-body-sm mb-4">$29.99/month. Unlimited AI companion messages, voice affirmations, and 1-on-1 onboarding with Maria.</p>
+                <Button className="w-full" variant="outline" onClick={() => handleUpgrade("elite")} data-testid="button-elite-checkout">
+                  Get Elite
                 </Button>
+                <p className="text-body-sm mt-3">
+                  <Link href="/elite/onboarding">Book Elite onboarding</Link>
+                </p>
               </div>
             </section>
 
