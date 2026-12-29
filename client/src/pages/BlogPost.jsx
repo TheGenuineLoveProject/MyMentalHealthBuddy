@@ -237,7 +237,7 @@ export default function BlogPost() {
     >
     <div className="min-h-screen bg-[var(--glp-paper)]">
       <SEO
-        title={`${post.title} | The Genuine Love Project Blog`}
+        title={`${post.title} | MyMentalHealthBuddy Blog`}
         description={post.excerpt || post.content?.substring(0, 160)}
       />
 
