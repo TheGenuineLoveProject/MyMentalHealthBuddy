@@ -131,6 +131,21 @@ router.post(
     }
 
     const risk = assessRisk(userText);
+    if (risk.crisis) {
+      return res.json({
+        engine: "healing",
+        promptId: null,
+        risk,
+        isCrisis: true,
+        reply:
+          "I hear you, and I’m genuinely concerned. Call or text 988, text HOME to 741741, or call 911 if you are in immediate danger.",
+        resources: [
+          { name: "988 Suicide & Crisis Lifeline (US/Canada)", contact: "988" },
+          { name: "Crisis Text Line (US)", contact: "Text HOME to 741741" },
+          { name: "Emergency services (US)", contact: "911" },
+        ],
+      });
+    }
     const promptId = routePrompt({ engine: "healing", userText, intentHint });
 
     let mod;

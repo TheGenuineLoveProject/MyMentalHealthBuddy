@@ -59,6 +59,7 @@ jobs:
       - run: npm run build
 
       - run: npm run verify:safety-guardrails
+      - run: npx vitest run tests/unit/crisisPhrases.test.mjs
 
       - run: npm run verify:rate-limit
 

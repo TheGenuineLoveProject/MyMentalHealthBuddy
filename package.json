@@ -47,7 +47,7 @@
     "verify:security-full": "npm run verify:rate-limit && npm run verify:biometric-full",
     "verify:stripe-contract": "node scripts/billing/verify-stripe-contract.mjs",
     "verify:monetization-full": "npm run verify:stripe-contract && npm run verify:security-full && npm run verify:foundation",
-    "verify:safety-guardrails": "node scripts/safety/verify-safety-guardrails.mjs",
+    "verify:safety-guardrails": "node scripts/safety/verify-safety-guardrails.mjs && node scripts/safety/verify-crisis-phrases.mjs",
     "verify:release-full": "npm run typecheck && npm test && npm run verify:backup-env-example && npm run verify:backup-env-docs && npm run verify:backup-readiness && npm run verify:production-backup-launch-proof && npm run verify:real-backup-env && npm run verify:deployment-target-health && npm run verify:clinical-safety-taxonomy && npm run build",
     "db:backup": "bash scripts/db/backup-database.sh",
     "db:restore:verify": "bash scripts/db/verify-restore.sh",

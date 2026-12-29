@@ -198,10 +198,23 @@ router.post("/buddy", async (req, res) => {
       });
     }
   } catch (err) {
-    logger?.warn?.("[buddy] crisis detection failed; continuing safely", {
+    logger?.warn?.("[buddy] crisis detection failed; showing resources", {
       err: err?.message,
     });
-    // Non-fatal — continue with normal flow.
+    return res.json({
+      ok: true,
+      state: "crisis",
+      text: ensureCrisisLineInText(
+        "I hear you, and I’m genuinely concerned. Call or text 988, text HOME to 741741, or call 911 if you are in immediate danger.",
+      ),
+      buddy: buildBuddyBlock("crisis"),
+      crisis: true,
+      resources: [
+        { name: "988 Suicide & Crisis Lifeline (US/Canada)", contact: "988" },
+        { name: "Crisis Text Line (US)", contact: "Text HOME to 741741" },
+        { name: "Emergency services (US)", contact: "911" },
+      ],
+    });
   }
 
   // === Normal flow: classify -> reply ===
