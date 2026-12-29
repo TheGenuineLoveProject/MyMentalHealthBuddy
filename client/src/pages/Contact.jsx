@@ -6,6 +6,7 @@ import SEO from "../components/SEO";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { apiRequest } from "@/lib/queryClient";
+import { SUPPORT_EMAIL } from "@/config/supportEmail";
 import "./Contact.css";
 
 export default function Contact() {
@@ -81,6 +82,9 @@ export default function Contact() {
                   </div>
 
                   <p className="contact-notice">This inbox is not monitored for emergencies. In the U.S., call or text 988 for crisis support. <Link href="/crisis">Crisis resources</Link></p>
+                  <p className="contact-notice">
+                    Email: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+                  </p>
                   <form className="contact-entry" onSubmit={handleSubmit} data-testid="form-contact">
                     <div className="contact-person">
                       <div>

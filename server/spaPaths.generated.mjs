@@ -225,6 +225,7 @@ export default [
   "/courageous",
   "/course",
   "/courses",
+  "/courses/:id",
   "/create-account",
   "/creators",
   "/crisis",

@@ -10,6 +10,14 @@ import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { trackEvent, trackPageView } from "../hooks/useAnalytics.mjs";
 
+const FIXTURE_AUTHORS = new Set(["test fixture user", "test user", "fixture user", "fixture"]);
+
+function publicBlogAuthor(post) {
+  const name = String(post?.authorName || "").trim();
+  if (!name || FIXTURE_AUTHORS.has(name.toLowerCase())) return "MyMentalHealthBuddy Team";
+  return name;
+}
+
 function CommentItem({ comment, postId, slug }) {
   const { user } = useAuth();
   const [showReplyForm, setShowReplyForm] = useState(false);
@@ -266,7 +274,7 @@ export default function BlogPost() {
             <div className="flex flex-wrap items-center gap-4 mt-4 text-sm text-[var(--glp-ink)]/60">
               <span className="flex items-center gap-1">
                 <User className="w-4 h-4" />
-                {post.authorName}
+                {publicBlogAuthor(post)}
               </span>
               <span className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />

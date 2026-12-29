@@ -69,7 +69,7 @@ import { createStartupReadiness } from "./startupReadiness.mjs";
 import { blogPosts as blogPostsTable, users as usersTable } from "../shared/schema.mjs";
 import { eq, and, sql } from "drizzle-orm";
 import crypto from "node:crypto";
-import { verifySessionToken } from "./middleware/auth.mjs";
+import { verifySessionToken } from "./services/sessionBoundary.mjs";
 
 // Expose to session-boundary helpers without touching working modules.
 globalThis.issueCsrfToken = issueCsrfToken;
@@ -1082,13 +1082,14 @@ app.get("*", async (req, res, next) => {
 
   console.log("[SPA ROUTE]", req.path);
 
-  if (!isClientPath(req.path)) res.status(404);
+  const unknownPath = !isClientPath(req.path);
+  if (unknownPath) res.status(404);
   const baseHtml = getIndexHtml();
 
   if (!baseHtml) {
     const indexFile = path.join(CLIENT_DIST, "index.html");
     // cacheControl:false so sendFile doesn't overwrite the no-store header above.
-    return res.sendFile(path.resolve(indexFile), { cacheControl: false });
+    return res.status(unknownPath ? 404 : 200).sendFile(path.resolve(indexFile), { cacheControl: false });
   }
 
   const staticMeta = ROUTE_META[req.path] || null;
@@ -1172,7 +1173,7 @@ app.get("*", async (req, res, next) => {
     }
   }
 
-  return res.type("html").send(baseHtml);
+  return res.status(unknownPath ? 404 : 200).type("html").send(baseHtml);
 });
 
 /* =========================================================

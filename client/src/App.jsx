@@ -309,6 +309,8 @@ import {
   CreatorProfile,
   PressKit,
   CourseCatalog,
+  CourseDetail,
+  WellnessGlossaryPage,
   PracticeLibrary,
   RolesPermissions,
   FeatureFlags,
@@ -590,6 +592,8 @@ export default function App() {
               <Route path="/tools/boundary-builder"><BoundaryBuilderTool /></Route>
               <Route path="/tools/sleep-quality-calculator"><SleepQualityCalculator /></Route>
               <Route path="/tools/nervous-system-check"><NervousSystemCheck /></Route>
+              <Route path="/tools/breath"><WellnessRoute><BreathTool /></WellnessRoute></Route>
+              <Route path="/tools/reframe"><WellnessRoute><ReframePage /></WellnessRoute></Route>
               <ToolRoutes path="/tools/*" WellnessRoute={WellnessRoute} ConfigRoute={ConfigRoute} />
               <HubRoutes path={/^\/(?:hubs(?:\/.*)?|explore\/(?:topics|pathways|search))\/?$/} WellnessRoute={WellnessRoute} ProtectedRoute={ProtectedRoute} />
               <Route path="/twelve-practices">
@@ -1341,7 +1345,7 @@ export default function App() {
               <Route path="/news">{() => <ConfigRoute route="/news" />}</Route>
               <Route path="/research">{() => <ConfigRoute route="/research" />}</Route>
               <Route path="/glossary">{() => <ConfigRoute route="/glossary" />}</Route>
-              <Route path="/wellness-glossary">{() => <ConfigRoute route="/wellness-glossary" />}</Route>
+              <Route path="/wellness-glossary" component={WellnessGlossaryPage} />
               <Route path="/research-evidence">{() => <ConfigRoute route="/research-evidence" />}</Route>
               <Route path="/glossary-full">{() => <ConfigRoute route="/glossary-full" />}</Route>
               <Route path="/how-to-guides">{() => <ConfigRoute route="/how-to-guides" />}</Route>
@@ -1552,6 +1556,7 @@ export default function App() {
               <Route path="/our-story">{() => <CreatorProfile />}</Route>
               <Route path="/press">{() => <PressKit />}</Route>
               <Route path="/courses">{() => <CourseCatalog />}</Route>
+              <Route path="/courses/:id" component={CourseDetail} />
               <Route path="/learn/courses">{() => <CourseCatalog />}</Route>
               <Route path="/practices">{() => <PracticeLibrary />}</Route>
               <AdminRoutes path={/^(?:\/admin\/roles|\/admin\/feature-flags|\/admin\/alerts|\/admin\/feedback|\/admin\/narrative|\/admin\/engagement|\/admin\/analytics|\/admin\/users|\/admin\/tools)\/?$/i} AdminGuard={AdminGuard} RolesPermissions={RolesPermissions} FeatureFlags={FeatureFlags} SystemAlerts={SystemAlerts} FeedbackAggregator={FeedbackAggregator} NarrativeDrafts={NarrativeDrafts} EngagementDashboard={EngagementDashboard} AnalyticsDashboard={AnalyticsDashboard} AdminUsers={AdminUsers} AdminTools={AdminTools} />

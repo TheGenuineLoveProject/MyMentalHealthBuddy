@@ -270,6 +270,8 @@ export const PublicRoadmap = lazy(() => import("../pages/PublicRoadmap.jsx"));
 export const CreatorProfile = lazy(() => import("../pages/CreatorProfile.jsx"));
 export const PressKit = lazy(() => import("../pages/PressKit.jsx"));
 export const CourseCatalog = lazy(() => import("../pages/CourseCatalog.jsx"));
+export const CourseDetail = lazy(() => import("../pages/CourseDetail.jsx"));
+export const WellnessGlossaryPage = lazy(() => import("../pages/WellnessGlossaryPage.jsx"));
 export const PracticeLibrary = lazy(() => import("../pages/PracticeLibrary.jsx"));
 export const RolesPermissions = lazy(() => import("../pages/admin/RolesPermissions.jsx"));
 
