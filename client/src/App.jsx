@@ -465,7 +465,7 @@ export default function App() {
               <Route path="/meet-lumi">{() => <Redirect to="/lumi" />}</Route>
               <Route path="/start" component={Start} />
               <Route path="/pricing" component={PricingReal} />
-              <Route path="/elite/onboarding" component={EliteOnboarding} />
+              <Route path="/elite/onboarding"><ProtectedRoute><EliteOnboarding /></ProtectedRoute></Route>
               <Route path="/coming-soon">{() => <ComingSoon />}</Route>
               <Route path="/challenge" component={Challenge} />
               <Route path="/challenge/day/:dayNum" component={ChallengeDay} />

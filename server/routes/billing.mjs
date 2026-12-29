@@ -156,25 +156,35 @@ router.post("/checkout", async (req, res) => {
     }
     const customerId = await getOrCreateStripeCustomer(dbUserId, req.user?.email || req.user?.claims?.email);
     if (isElite) {
+      const stored = await db.execute(sql`
+        SELECT stripe_subscription_id, subscription_status, billing_flag
+        FROM users WHERE id = ${dbUserId} LIMIT 1
+      `);
+      const storedSubscriptionId = stored.rows?.[0]?.stripe_subscription_id || null;
       const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
-      const current = existing.data.find((sub) => ["active", "trialing", "past_due"].includes(sub.status));
+      const live = existing.data.filter((sub) => ["active", "trialing", "past_due"].includes(sub.status));
+      const current = live.find((sub) => sub.id === storedSubscriptionId) || live[0] || null;
       const currentPrice = current?.items?.data?.[0]?.price?.id;
       if (current && currentPrice && currentPrice !== resolvedPriceId) {
         const itemId = current.items.data[0].id;
+        // Invoice the price difference now. pending_if_incomplete leaves the
+        // subscription on the current plan until that invoice is paid.
         await stripe.subscriptions.update(current.id, {
           items: [{ id: itemId, price: resolvedPriceId }],
-          proration_behavior: "create_prorations",
+          proration_behavior: "always_invoice",
+          payment_behavior: "pending_if_incomplete",
           metadata: { userId: dbUserId, plan: "elite" },
+        }, {
+          idempotencyKey: generateIdempotencyKey(dbUserId, `elite-upgrade-${current.id}`, Date.now()),
         });
         await db.execute(sql`
           UPDATE users
-          SET subscription_status = 'elite',
-              stripe_subscription_id = ${current.id},
-              billing_flag = NULL,
+          SET stripe_subscription_id = ${current.id},
+              billing_flag = 'elite_upgrade_pending',
               updated_at = NOW()
           WHERE id = ${dbUserId}
         `);
-        logger.info("Upgraded existing subscription to Elite with proration", {
+        logger.info("Started Elite upgrade; access waits for the paid invoice", {
           userId: dbUserId,
           subscriptionId: current.id,
         });
@@ -189,7 +199,7 @@ router.post("/checkout", async (req, res) => {
         const upgradeBase = /^https?:\/\//.test(candidateUpgradeUrl)
           ? candidateUpgradeUrl.replace(/\/$/, "")
           : "http://localhost:5000";
-        return ok(res, { url: `${upgradeBase}/elite/onboarding?billing=success`, upgraded: true });
+        return ok(res, { url: `${upgradeBase}/account/billing?elite=pending`, upgraded: false, pending: true });
       }
       if (current && currentPrice === resolvedPriceId) {
         return badRequest(res, "Elite is already active on this account.");
@@ -276,6 +286,26 @@ router.post("/portal", async (req, res) => {
     });
     return ok(res, { url: portal.url });
   } catch (err) {
+    return serverError(res, err);
+  }
+});
+
+router.get("/elite-onboarding", async (req, res) => {
+  try {
+    if (!req.dbUserId) return unauthorized(res);
+    const userResult = await db.execute(sql`
+      SELECT subscription_status, billing_flag
+      FROM users WHERE id = ${req.dbUserId} LIMIT 1
+    `);
+    const user = userResult.rows?.[0];
+    const flag = user?.billing_flag || "";
+    const held = flag === "revoked" || flag.startsWith("disputed:");
+    if (!user || user.subscription_status !== "elite" || held) {
+      return res.status(403).json({ error: "Elite onboarding is available to active Elite members." });
+    }
+    return ok(res, { allowed: true });
+  } catch (err) {
+    logger.error("Elite onboarding access check failed", { error: err.message });
     return serverError(res, err);
   }
 });

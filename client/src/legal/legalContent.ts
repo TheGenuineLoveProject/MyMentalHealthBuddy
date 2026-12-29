@@ -374,8 +374,8 @@ export const PRIVACY: LegalDoc = {
       "heading": "4a. California medical information privacy (CMIA)",
       "paragraphs": [
         "California's Confidentiality of Medical Information Act (CMIA) protects \"medical information.\" MyMentalHealthBuddy is a wellness and reflection tool, not a clinic or licensed health care provider.",
-        "If a court or regulator treated this Service as a \"provider of health care\" for CMIA purposes, that would not make the Service a health care provider under other laws, and it would not make the Service medical care.",
-        "Lawyer review is recommended before treating this CMIA language as final."
+        "If a court or regulator treated this Service as a \"provider of health care\" for CMIA purposes, that would not make the Service a health care provider under other laws, and it would not make the Service medical care."
+        // Lawyer review is recommended before treating this CMIA language as final.
       ]
     },
     {

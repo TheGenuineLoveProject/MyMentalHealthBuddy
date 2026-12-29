@@ -21,6 +21,7 @@ const sessions = new Map();
 const created = [];
 const updatedSubscriptions = [];
 const canceledSubscriptions = [];
+let cancelFailures = 0;
 const fixture = {
   webhooks: Stripe.webhooks,
   subscriptions: {
@@ -30,12 +31,20 @@ const fixture = {
       return { id, status: 'active', items: { data: [{ id: 'si_elite', price: { id: args.items[0].price } }] } };
     },
     cancel: async (id) => {
+      if (cancelFailures > 0) {
+        cancelFailures -= 1;
+        throw new Error('synthetic cancel failure');
+      }
       canceledSubscriptions.push(id);
       return { id, status: 'canceled' };
     },
   },
   charges: {
-    retrieve: async (id) => ({ id, customer: 'cus_test', invoice: 'in_1' }),
+    retrieve: async (id) => ({
+      id,
+      customer: 'cus_test',
+      invoice: globalThis.starterFixture?.chargeInvoice === undefined ? 'in_1' : globalThis.starterFixture.chargeInvoice,
+    }),
   },
   checkout: { sessions: {
     async retrieve(key, options) {
@@ -72,7 +81,7 @@ test('Starter and subscription checkout', async t => {
       STRIPE_PRICE_STARTER:'price_once', STRIPE_PRICE_PRO_MONTHLY:'price_month',
       STRIPE_PRICE_ELITE_MONTHLY:'price_elite',
       ELITE_CHECKOUT_ENABLED:'false', STARTER_CHECKOUT_ENABLED:'true', PRO_TRIAL_DAYS:'90', PRO_TRIAL_END_DATE:'2099-01-01', APP_BASE_URL:'https://example.invalid' });
-    globalThis.starterFixture = { db, fixture, id, subscriptions: [] };
+    globalThis.starterFixture = { db, fixture, id, subscriptions: [], chargeInvoice: 'in_1' };
     const mocks = {
       'stripe': 'export default class { constructor(){return globalThis.starterFixture.fixture} }',
       '../db/client.mjs': 'export const db=globalThis.starterFixture.db; export default db',
@@ -197,17 +206,61 @@ test('Starter and subscription checkout', async t => {
       await reset('pro');
       await post(signed('charge.dispute.created', { id: 'dp_1', customer: 'cus_test', charge: 'ch_1' }));
       assert.equal((await account()).subscription_status, 'free');
-      assert.equal((await account()).billing_flag, 'disputed:pro');
+      assert.match((await account()).billing_flag, /^disputed:pro:0:dp_1$/);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_test', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      await post(signed('invoice.paid', {
+        id: 'in_restore', customer: 'cus_test', subscription: 'sub_test',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'free');
+      assert.match((await account()).billing_flag, /^disputed:/);
       await post(signed('charge.dispute.closed', { id: 'dp_1', customer: 'cus_test', charge: 'ch_1', status: 'won' }));
       assert.equal((await account()).subscription_status, 'pro');
-      assert.equal((await account()).billing_flag, null);
+      assert.equal((await account()).billing_flag, 'dispute_won:dp_1');
+    });
+    await t.test('won dispute stays restored if the created event arrives later', async () => {
+      await reset('pro');
+      await post(signed('charge.dispute.closed', { id: 'dp_late', customer: 'cus_test', charge: 'ch_late', status: 'won' }));
+      await post(signed('charge.dispute.created', { id: 'dp_late', customer: 'cus_test', charge: 'ch_late' }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).billing_flag, 'dispute_won:dp_late');
     });
     await t.test('lost dispute keeps access revoked', async () => {
       await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      canceledSubscriptions.length = 0;
       await post(signed('charge.dispute.created', { id: 'dp_2', charge: 'ch_2' }));
       await post(signed('charge.dispute.closed', { id: 'dp_2', charge: 'ch_2', status: 'lost' }));
       assert.equal((await account()).subscription_status, 'free');
-      assert.equal((await account()).billing_flag, 'dispute_lost');
+      assert.equal((await account()).billing_flag, 'revoked');
+      assert.deepEqual(canceledSubscriptions, ['sub_pro']);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      await post(signed('invoice.paid', {
+        id: 'in_after_loss', customer: 'cus_test', subscription: 'sub_pro',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'free');
+      assert.equal((await account()).billing_flag, 'revoked');
+    });
+    await t.test('Starter dispute clears starter ownership until the dispute is won', async () => {
+      await reset();
+      await post(event());
+      globalThis.starterFixture.chargeInvoice = null;
+      await post(signed('charge.dispute.created', { id: 'dp_starter', charge: 'ch_starter' }));
+      let row = await account();
+      assert.equal(row.starter_owned, false);
+      assert.equal(row.subscription_status, 'free');
+      await post(signed('charge.dispute.closed', { id: 'dp_starter', charge: 'ch_starter', status: 'won' }));
+      row = await account();
+      assert.equal(row.starter_owned, true);
+      assert.equal(row.subscription_status, 'starter');
+      globalThis.starterFixture.chargeInvoice = 'in_1';
     });
     await t.test('async payment failure flags the buyer and does not grant Starter', async () => {
       await reset();
@@ -237,8 +290,15 @@ test('Starter and subscription checkout', async t => {
       assert.equal(created.length, before);
       assert.equal(updatedSubscriptions.at(-1).id, 'sub_pro');
       assert.equal(updatedSubscriptions.at(-1).args.items[0].price, 'price_elite');
-      assert.equal(updatedSubscriptions.at(-1).args.proration_behavior, 'create_prorations');
-      assert.match(upgraded.body.url, /\/elite\/onboarding/);
+      assert.equal(updatedSubscriptions.at(-1).args.proration_behavior, 'always_invoice');
+      assert.equal(updatedSubscriptions.at(-1).args.payment_behavior, 'pending_if_incomplete');
+      assert.match(upgraded.body.url, /\/account\/billing\?elite=pending/);
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).billing_flag, 'elite_upgrade_pending');
+      await post(signed('invoice.paid', {
+        id: 'in_elite_upgrade', customer: 'cus_test', subscription: 'sub_pro',
+        lines: { data: [{ price: { id: 'price_elite' } }] },
+      }));
       assert.equal((await account()).subscription_status, 'elite');
       process.env.ELITE_CHECKOUT_ENABLED = 'false';
       globalThis.starterFixture.subscriptions = [];
@@ -246,6 +306,7 @@ test('Starter and subscription checkout', async t => {
     await t.test('Elite checkout webhook cancels a leftover Pro subscription', async () => {
       await reset('pro');
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      canceledSubscriptions.length = 0;
       globalThis.starterFixture.subscriptions = [
         { id: 'sub_pro', status: 'active' },
         { id: 'sub_elite', status: 'active' },
@@ -254,6 +315,31 @@ test('Starter and subscription checkout', async t => {
       assert.equal((await account()).subscription_status, 'elite');
       assert.deepEqual(canceledSubscriptions, ['sub_pro']);
       globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('failed leftover cancel stays retryable and does not mark the event processed', async () => {
+      await reset('pro');
+      canceledSubscriptions.length = 0;
+      cancelFailures = 1;
+      globalThis.starterFixture.subscriptions = [
+        { id: 'sub_pro', status: 'active' },
+        { id: 'sub_elite', status: 'active' },
+      ];
+      const eliteCheckout = event({ mode: 'subscription', subscription: 'sub_elite', metadata: { plan: 'elite' } }, 'price_elite');
+      await post(eliteCheckout, 500);
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await pool.query('SELECT * FROM webhook_events')).rowCount, 0);
+      await post(eliteCheckout);
+      assert.equal((await account()).subscription_status, 'elite');
+      assert.deepEqual(canceledSubscriptions, ['sub_pro']);
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('Elite onboarding API rejects accounts that are not active Elite', async () => {
+      await reset('pro');
+      await request(app).get('/elite-onboarding').expect(403);
+      await reset('elite');
+      await request(app).get('/elite-onboarding').expect(200);
+      await pool.query(`UPDATE users SET billing_flag = 'revoked' WHERE id = $1`, [id]);
+      await request(app).get('/elite-onboarding').expect(403);
     });
   } finally {
     await pool.end();run('pg_ctl','-D',dir+'/db','-m','fast','-w','stop');

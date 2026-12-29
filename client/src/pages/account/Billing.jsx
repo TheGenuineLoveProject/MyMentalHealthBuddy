@@ -353,9 +353,11 @@ export default function Billing() {
                 <Button className="w-full" variant="outline" onClick={() => handleUpgrade("elite")} data-testid="button-elite-checkout">
                   Get Elite
                 </Button>
-                <p className="text-body-sm mt-3">
-                  <Link href="/elite/onboarding">Book Elite onboarding</Link>
-                </p>
+                {currentPlan === "elite" && (
+                  <p className="text-body-sm mt-3">
+                    <Link href="/elite/onboarding">Book Elite onboarding</Link>
+                  </p>
+                )}
               </div>
             </section>
 

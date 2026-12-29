@@ -67,7 +67,9 @@ import db from "./db/client.mjs";
 import { ensureSchema } from "./db/ensureSchema.mjs";
 import { createStartupReadiness } from "./startupReadiness.mjs";
 import { blogPosts as blogPostsTable, users as usersTable } from "../shared/schema.mjs";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
+import crypto from "node:crypto";
+import { verifySessionToken } from "./middleware/auth.mjs";
 
 // Expose to session-boundary helpers without touching working modules.
 globalThis.issueCsrfToken = issueCsrfToken;
@@ -1018,6 +1020,50 @@ function getIndexHtml() {
 }
 
 const BLOG_SLUG_RE = /^\/blog\/([^/]+)$/;
+
+async function eliteMemberFromRequest(req) {
+  let userId = null;
+  const auth = req.headers?.authorization || "";
+  if (auth.startsWith("Bearer ")) {
+    const decoded = await verifySessionToken(auth.slice("Bearer ".length).trim());
+    userId = decoded.id;
+  } else if (req.cookies?.refresh_token && db) {
+    const tokenHash = crypto.createHash("sha256").update(req.cookies.refresh_token).digest("hex");
+    const session = await db.execute(sql`
+      SELECT f.user_id
+      FROM auth_session_refresh_credentials c
+      JOIN auth_session_families f ON f.id = c.session_id
+      WHERE c.token_hash = ${tokenHash}
+        AND c.consumed_at IS NULL
+        AND c.expires_at > clock_timestamp()
+        AND f.revoked_at IS NULL
+        AND f.expires_at > clock_timestamp()
+      LIMIT 1
+    `);
+    userId = session.rows?.[0]?.user_id || null;
+  }
+  if (!userId || !db) return { status: 401 };
+  const userResult = await db.execute(sql`
+    SELECT subscription_status, billing_flag FROM users WHERE id = ${userId} LIMIT 1
+  `);
+  const user = userResult.rows?.[0];
+  const flag = user?.billing_flag || "";
+  if (!user || user.subscription_status !== "elite" || flag === "revoked" || flag.startsWith("disputed:")) {
+    return { status: 403 };
+  }
+  return { status: 200 };
+}
+
+app.get("/elite/onboarding", async (req, res, next) => {
+  try {
+    const gate = await eliteMemberFromRequest(req);
+    if (gate.status === 401) return res.status(401).json({ error: "Authentication required" });
+    if (gate.status !== 200) return res.status(403).json({ error: "Elite onboarding is available to active Elite members." });
+    return next();
+  } catch {
+    return res.status(401).json({ error: "Authentication required" });
+  }
+});
 
 app.get("*", async (req, res, next) => {
 

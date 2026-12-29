@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Calendar, Mail, Sparkles } from "lucide-react";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
@@ -6,6 +7,38 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 const OWNER_EMAIL = "support@thegenuineloveproject.com";
 
 export default function EliteOnboarding() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["/api/billing/elite-onboarding"],
+    retry: false,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen" style={{ background: "var(--glp-paper, #F7F1E8)" }}>
+        <main className="container mx-auto max-w-3xl px-4 py-12">
+          <p>Checking Elite access…</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || data?.allowed !== true) {
+    return (
+      <div className="min-h-screen" style={{ background: "var(--glp-paper, #F7F1E8)" }}>
+        <SEO title="Elite onboarding - MyMentalHealthBuddy" description="Elite onboarding is available to active Elite members." />
+        <main className="container mx-auto max-w-3xl px-4 py-12">
+          <h1 className="text-3xl font-bold" style={{ color: "var(--glp-sage-deep)" }}>Elite onboarding</h1>
+          <p className="mt-4">This booking page is available to active Elite members.</p>
+          <p className="mt-6 text-sm">
+            <Link href="/account/billing" className="underline" style={{ color: "var(--glp-sage-deep)" }}>
+              Back to billing
+            </Link>
+          </p>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen" style={{ background: "var(--glp-paper, #F7F1E8)" }}>
       <SEO

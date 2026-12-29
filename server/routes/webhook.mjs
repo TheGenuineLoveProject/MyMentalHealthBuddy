@@ -102,7 +102,7 @@ async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId) {
   for (const sub of listed.data || []) {
     if (sub.id === keepSubscriptionId) continue;
     if (!["active", "trialing", "past_due"].includes(sub.status)) continue;
-    await stripe.subscriptions.cancel(sub.id);
+    await cancelSubscriptionQuietly(sub.id);
     logger.info("Canceled previous subscription after Elite became active", {
       customer: customerId,
       canceled: sub.id,
@@ -111,17 +111,46 @@ async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId) {
   }
 }
 
-async function customerIdForDispute(dispute) {
-  if (dispute?.customer) return dispute.customer;
-  const chargeId = typeof dispute?.charge === "string" ? dispute.charge : dispute?.charge?.id;
-  if (!chargeId || !stripe?.charges?.retrieve) return null;
-  const charge = await stripe.charges.retrieve(chargeId);
-  return charge?.customer || null;
+function accessHeld(flag) {
+  return typeof flag === "string" && (flag === "revoked" || flag.startsWith("disputed:"));
 }
 
-function disputedPlanFromFlag(flag) {
-  if (typeof flag === "string" && flag.startsWith("disputed:")) return flag.slice("disputed:".length) || null;
+function parseDisputeFlag(flag) {
+  if (typeof flag !== "string" || !flag.startsWith("disputed:")) return null;
+  const [, plan, starterBit, disputeId] = flag.split(":");
+  return {
+    plan: plan || "free",
+    starterOwned: starterBit === "1",
+    disputeId: disputeId || null,
+  };
+}
+
+function wonDisputeId(flag) {
+  if (typeof flag === "string" && flag.startsWith("dispute_won:")) return flag.slice("dispute_won:".length) || null;
   return null;
+}
+
+async function chargeForDispute(dispute) {
+  if (dispute?.customer && Object.prototype.hasOwnProperty.call(dispute, "invoice")) {
+    return { customer: dispute.customer, invoice: dispute.invoice };
+  }
+  const chargeId = typeof dispute?.charge === "string" ? dispute.charge : dispute?.charge?.id;
+  if (!chargeId || !stripe?.charges?.retrieve) {
+    return { customer: dispute?.customer || null, invoice: dispute?.invoice ?? null };
+  }
+  const charge = await stripe.charges.retrieve(chargeId);
+  return { customer: charge?.customer || dispute?.customer || null, invoice: charge?.invoice ?? null };
+}
+
+async function cancelSubscriptionQuietly(subscriptionId) {
+  if (!subscriptionId || !stripe?.subscriptions?.cancel) return;
+  try {
+    await stripe.subscriptions.cancel(subscriptionId);
+  } catch (err) {
+    const message = String(err?.message || "");
+    if (/canceled|cancelled|No such subscription/i.test(message)) return;
+    throw err;
+  }
 }
 
 // One-time payments have no subscription. A paid, independently expanded
@@ -278,6 +307,11 @@ router.post(
           const ids = buyerIdsFromSession(session, authoritativeSession);
           if (ids.size > 1) throw new Error("Conflicting checkout buyer identifiers");
           const [userId] = ids;
+          // Cancel a leftover subscription before the event is marked processed,
+          // so a failed cancel is retried and both subscriptions cannot keep billing.
+          if (checkoutPlan === "elite") {
+            await cancelOtherActiveSubscriptions(session.customer, session.subscription);
+          }
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = userId
               ? await findUserByStripeLink(tx, { userId })
@@ -301,6 +335,9 @@ router.post(
               });
               throw new Error("Checkout buyer customer mismatch");
             }
+            if (accessHeld(linked.billingFlag)) {
+              return { linked, checkoutPlan, held: true };
+            }
             await tx.update(users).set({
               stripeCustomerId: session.customer,
               stripeSubscriptionId: session.subscription,
@@ -308,9 +345,10 @@ router.post(
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
-            return { linked, checkoutPlan, previousSubscriptionId: linked.stripeSubscriptionId };
+            return { linked, checkoutPlan, held: false };
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          if (outcome.held) return res.json({ received: true });
           logger.info("Subscription activated via checkout", {
             customer: session.customer,
             status: checkoutPlan,
@@ -330,7 +368,6 @@ router.post(
             }).catch(err => {
               logger.warn("Failed to send Elite onboarding notice", { error: err.message });
             });
-            await cancelOtherActiveSubscriptions(session.customer, session.subscription);
           }
           return res.json({ received: true });
         }
@@ -383,6 +420,9 @@ router.post(
               });
               throw new Error("Subscription buyer not found");
             }
+            if (accessHeld(linked.billingFlag)) {
+              return { canonicalStatus: linked.subscriptionStatus, held: true };
+            }
             const inGrace = ["active", "trialing", "past_due"].includes(subscription.status);
             let canonicalStatus;
             if (inGrace) {
@@ -400,17 +440,20 @@ router.post(
             } else {
               canonicalStatus = planAfterSubscriptionEnds(linked);
             }
+            const pendingElite = linked.billingFlag === "elite_upgrade_pending" && canonicalStatus !== "elite";
             await tx.update(users).set({
-              subscriptionStatus: canonicalStatus,
+              subscriptionStatus: pendingElite ? linked.subscriptionStatus : canonicalStatus,
               stripeCustomerId: subscription.customer,
               stripeSubscriptionId: subscription.id,
               subscriptionExpiresAt: subscription.current_period_end
                 ? new Date(subscription.current_period_end * 1000)
                 : null,
-              billingFlag: subscription.status === "past_due" ? "past_due" : null,
+              billingFlag: pendingElite
+                ? "elite_upgrade_pending"
+                : subscription.status === "past_due" ? "past_due" : null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
-            return { canonicalStatus };
+            return { canonicalStatus: pendingElite ? linked.subscriptionStatus : canonicalStatus };
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           logger.info("Subscription status synced", {
@@ -467,11 +510,16 @@ router.post(
               });
               throw new Error("Subscription buyer not found");
             }
-            const fallbackStatus = planAfterSubscriptionEnds(linked);
+            const held = accessHeld(linked.billingFlag);
+            const fallbackStatus = held && linked.billingFlag === "revoked"
+              ? (linked.starterOwned ? "starter" : "free")
+              : held
+                ? linked.subscriptionStatus
+                : planAfterSubscriptionEnds(linked);
             await tx.update(users).set({
               subscriptionStatus: fallbackStatus,
               subscriptionExpiresAt: fallbackStatus === "starter" ? null : new Date(),
-              billingFlag: null,
+              billingFlag: held ? linked.billingFlag : null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
             return { linked, fallbackStatus };
@@ -518,6 +566,7 @@ router.post(
               });
               throw new Error("Invoice buyer not found");
             }
+            if (accessHeld(linked.billingFlag)) return;
             await tx.update(users).set({
               subscriptionStatus: invoicePlan,
               billingFlag: null,
@@ -546,6 +595,7 @@ router.post(
               });
               throw new Error("Invoice buyer not found");
             }
+            if (accessHeld(linked.billingFlag)) return;
             // Keep the paid plan during Stripe dunning / past_due.
             await tx.update(users).set({
               billingFlag: "past_due",
@@ -560,9 +610,10 @@ router.post(
         case "charge.refunded":
         case "charge.dispute.created": {
           const charge = event.data.object;
-          const customerId = event.type === "charge.dispute.created"
-            ? await customerIdForDispute(charge)
-            : charge.customer;
+          const disputeCharge = event.type === "charge.dispute.created"
+            ? await chargeForDispute(charge)
+            : { customer: charge.customer, invoice: charge.invoice };
+          const customerId = disputeCharge.customer;
           if (!customerId) {
             await flagUnmatchedPayment(event, { reason: "charge_missing_customer", chargeId: charge.id });
             break;
@@ -580,10 +631,15 @@ router.post(
               throw new Error("Charge buyer not found");
             }
             if (event.type === "charge.dispute.created") {
+              if (wonDisputeId(linked.billingFlag) === charge.id || linked.billingFlag === "revoked") {
+                return;
+              }
               const previous = linked.subscriptionStatus || "free";
+              const starterDispute = linked.starterOwned && (previous === "starter" || !disputeCharge.invoice);
               await tx.update(users).set({
-                subscriptionStatus: linked.starterOwned ? "starter" : "free",
-                billingFlag: `disputed:${previous}`,
+                starterOwned: starterDispute ? false : linked.starterOwned,
+                subscriptionStatus: starterDispute ? "free" : (linked.starterOwned ? "starter" : "free"),
+                billingFlag: `disputed:${previous}:${linked.starterOwned ? "1" : "0"}:${charge.id}`,
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
               return;
@@ -605,10 +661,15 @@ router.post(
 
         case "charge.dispute.closed": {
           const dispute = event.data.object;
-          const customerId = await customerIdForDispute(dispute);
+          const disputeCharge = await chargeForDispute(dispute);
+          const customerId = disputeCharge.customer;
           if (!customerId) {
             await flagUnmatchedPayment(event, { reason: "dispute_missing_customer", disputeId: dispute.id });
             break;
+          }
+          const linkedBefore = await findUserByStripeLink(db, { customerId });
+          if (dispute.status === "lost" && linkedBefore?.stripeSubscriptionId) {
+            await cancelSubscriptionQuietly(linkedBefore.stripeSubscriptionId);
           }
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = await findUserByStripeLink(tx, { customerId });
@@ -620,17 +681,29 @@ router.post(
               throw new Error("Dispute buyer not found");
             }
             if (dispute.status === "won") {
-              const restored = disputedPlanFromFlag(linked.billingFlag) || linked.subscriptionStatus || "free";
+              const saved = parseDisputeFlag(linked.billingFlag);
+              const restoredPlan = saved?.plan || linked.subscriptionStatus || "free";
+              const restoredStarter = saved ? saved.starterOwned : linked.starterOwned;
               await tx.update(users).set({
-                subscriptionStatus: restored,
-                billingFlag: null,
+                starterOwned: restoredStarter,
+                subscriptionStatus: restoredPlan,
+                billingFlag: `dispute_won:${dispute.id}`,
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
               return;
             }
+            if (dispute.status !== "lost") {
+              return;
+            }
+            const saved = parseDisputeFlag(linked.billingFlag);
+            const starterDispute = saved
+              ? saved.starterOwned && (saved.plan === "starter" || !disputeCharge.invoice)
+              : linked.starterOwned && (linked.subscriptionStatus === "starter" || !disputeCharge.invoice);
+            const starterRemains = !starterDispute && (saved ? saved.starterOwned : linked.starterOwned);
             await tx.update(users).set({
-              subscriptionStatus: linked.starterOwned ? "starter" : "free",
-              billingFlag: "dispute_lost",
+              starterOwned: starterRemains,
+              subscriptionStatus: starterRemains ? "starter" : "free",
+              billingFlag: "revoked",
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
           });

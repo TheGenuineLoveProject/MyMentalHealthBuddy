@@ -29,5 +29,7 @@ test('legal pages use the December 2026 legal content', () => {
   assert.match(read('client/src/pages/Privacy.jsx'), /legalContent/);
   assert.match(read('client/src/pages/help/RefundHelp.jsx'), /legalContent/);
   assert.doesNotMatch(read('client/src/pages/Terms.tsx'), /Draft summary/);
-  assert.match(read('client/src/legal/legalContent.ts'), /Lawyer review is recommended/);
+  const privacy = read('client/src/legal/legalContent.ts');
+  assert.match(privacy, /\/\/ Lawyer review is recommended/);
+  assert.doesNotMatch(privacy, /"Lawyer review is recommended before treating this CMIA language as final\."/);
 });
