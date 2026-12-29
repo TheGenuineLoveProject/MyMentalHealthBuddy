@@ -35,6 +35,8 @@ assertHas("billing creates checkout session", billing, /checkout\.sessions\.crea
 assertHas("billing has customer portal", billing, /billingPortal|portal\.sessions\.create|customer portal/i);
 
 assertHas("webhook handles checkout completed", webhook, /checkout\.session\.completed/);
+assertHas("webhook handles one-time starter payment", webhook, /mode === "payment"|async_payment_succeeded/);
+assertHas("billing starter kill switch", billing, /STARTER_CHECKOUT_ENABLED/);
 assertHas("webhook handles subscription created", webhook, /customer\.subscription\.created/);
 assertHas("webhook handles subscription updated", webhook, /customer\.subscription\.updated/);
 assertHas("webhook handles subscription deleted", webhook, /customer\.subscription\.deleted/);

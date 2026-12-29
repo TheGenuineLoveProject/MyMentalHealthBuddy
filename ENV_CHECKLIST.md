@@ -40,9 +40,13 @@
 | `STRIPE_SECRET_KEY` | `server/utils/stripe.mjs` | Stripe secret key |
 | `VITE_STRIPE_PUBLIC_KEY` | Frontend | Stripe publishable key |
 | `STRIPE_WEBHOOK_SECRET` | `server/routes/webhook.mjs` | Stripe webhook secret |
-| `STRIPE_PRICE_BASIC` | Billing routes | Basic plan price ID |
-| `STRIPE_PRICE_PRO` | Billing routes | Pro plan price ID |
-| `STRIPE_PRICE_PREMIUM` | Billing routes | Premium plan price ID |
+| `STRIPE_PRICE_STARTER` | Billing routes / webhook | Starter one-time $9.99 price ID |
+| `STRIPE_PRICE_PRO_MONTHLY` | Billing routes | Pro $12.99/month price ID |
+| `STRIPE_PRICE_ELITE_MONTHLY` | Billing routes | Elite $29.99/month price ID |
+| `STARTER_CHECKOUT_ENABLED` | `server/routes/billing.mjs` | Must be set to `true` to allow Starter checkout |
+| `ENABLE_CRISIS_CLASSIFIER` | `server/ai/orchestrator.mjs` | Optional. Set `true` to enable the AI crisis classifier second layer |
+| `AI_GUEST_RATE_LIMIT_PER_MIN` | `server/app.mjs` | Signed-out AI chat limit (default 8) |
+| `AI_AUTH_RATE_LIMIT_PER_MIN` | `server/app.mjs` | Signed-in AI chat limit (default 30) |
 
 ### Monitoring (Optional)
 | Variable | Location Used | Description |

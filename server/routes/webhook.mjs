@@ -97,10 +97,23 @@ router.post(
       }
 
       switch (event.type) {
-        case "checkout.session.completed": {
+        case "checkout.session.completed":
+        case "checkout.session.async_payment_succeeded": {
           const session = event.data.object;
-          if (!session.customer || !session.subscription) {
+          const isOneTimePayment = session.mode === "payment" || !session.subscription;
+          if (!session.customer) {
+            logger.warn(`${event.type} missing customer`, { sessionId: session.id });
+            break;
+          }
+          if (!isOneTimePayment && !session.subscription) {
             logger.warn("checkout.session.completed missing customer or subscription", { sessionId: session.id });
+            break;
+          }
+          if (isOneTimePayment && session.payment_status && session.payment_status !== "paid") {
+            logger.warn(`${event.type}: one-time payment not paid yet`, {
+              sessionId: session.id,
+              paymentStatus: session.payment_status,
+            });
             break;
           }
           // Stripe leaves session.customer_email null when a Customer is
@@ -149,13 +162,17 @@ router.post(
             increment("subscription_mapping_unknown", { source: alertSource });
             break;
           }
+          const checkoutUpdate = {
+            stripeCustomerId: session.customer,
+            subscriptionStatus: checkoutPlan,
+            updatedAt: new Date(),
+          };
+          if (checkoutPlan === "starter") {
+            checkoutUpdate.subscriptionExpiresAt = null;
+          }
           const checkoutResult = await db
             .update(users)
-            .set({
-              stripeCustomerId: session.customer,
-              subscriptionStatus: checkoutPlan,
-              updatedAt: new Date(),
-            })
+            .set(checkoutUpdate)
             .where(eq(users.email, customerEmail));
           const checkoutRowsAffected = checkoutResult?.rowCount ?? checkoutResult?.changes ?? 0;
           if (checkoutRowsAffected === 0) {
