@@ -1,0 +1,231 @@
+[
+  {
+    "id": "somatic-healing",
+    "name": "Somatic Healing",
+    "description": "Stress and trauma can show up in the body. Somatic practices focus on body awareness, grounding, and calming the stress response.",
+    "expanded": {
+      "explanation": "Somatic grounding uses the body and senses to feel more present and settled, such as noticing your senses, temperature, or movement.",
+      "metaphor": "It's like putting down roots into the ground, so you feel steadier.",
+      "example": "You feel shaky after bad news. You press your feet into the floor, hold a warm mug, and notice the warmth.",
+      "practiceSteps": [
+        "Press your feet into the floor and notice the support.",
+        "Notice something you can touch, see, or hear.",
+        "Try gentle movement, like stretching or shaking out your hands."
+      ],
+      "reflectionQuestion": "What can you notice with your senses right now?",
+      "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
+      "sources": [],
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "nervous-system",
+    "name": "Nervous System Regulation",
+    "description": "Learn to shift from fight-flight-freeze states to calm, connected presence through polyvagal-informed practices.",
+    "expanded": {
+      "explanation": "Nervous system literacy means learning how your body responds to stress and safety. Understanding these responses can help you be kinder to yourself and choose helpful practices. Some popular explanations, such as polyvagal theory, are debated by scientists.",
+      "metaphor": "It's like learning how your home's heating and alarm systems work, so you understand why they turn on.",
+      "example": "You notice your heart races before presentations. Learning that this is a normal stress response helps you respond with patience.",
+      "practiceSteps": [
+        "Learn one basic idea about stress responses.",
+        "Notice how your own body responds to stress.",
+        "Try one calming practice and notice its effect."
+      ],
+      "reflectionQuestion": "What have you noticed about how your body responds to stress?",
+      "evidenceNote": "Polyvagal theory is popular, but a 2026 expert evaluation argued that key claims are not supported by the evidence. Slow breathing and relaxation may help some people feel calmer regardless.",
+      "sources": [
+        {
+          "citation": "Grossman P, et al. Why the polyvagal theory is untenable: an international expert evaluation of the polyvagal theory. Clinical Neuropsychiatry, 2026. PubMed 41768017. https://pubmed.ncbi.nlm.nih.gov/41768017/"
+        }
+      ],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "mindfulness",
+    "name": "Mindfulness & Meditation",
+    "description": "Train attention and awareness to reduce reactivity, increase presence, and cultivate inner peace.",
+    "expanded": {
+      "explanation": "Mindfulness means paying attention to the present moment on purpose, with openness and without judgment. It can be practiced in many ways, including breathing, walking, or everyday activities.",
+      "metaphor": "It's like turning on a gentle light in the present moment, so you can see what's here more clearly.",
+      "example": "While washing dishes, you notice the warmth of the water and the sound of the dishes, instead of planning tomorrow.",
+      "practiceSteps": [
+        "Choose an activity or your breath as a focus.",
+        "Notice sensations, thoughts, and feelings as they arise.",
+        "When your mind wanders, gently bring it back."
+      ],
+      "reflectionQuestion": "What do you notice when you give this moment your full attention?",
+      "evidenceNote": "Reviews of meditation programs found small to moderate improvements in anxiety, depression, and stress for some people. Mindfulness is not helpful for everyone, and some people find it uncomfortable.",
+      "sources": [
+        {
+          "citation": "Goyal M, Singh S, Sibinga EMS, et al. Meditation programs for psychological stress and well-being: a systematic review and meta-analysis. JAMA Internal Medicine, 2014. PubMed 24395196. https://pubmed.ncbi.nlm.nih.gov/24395196/"
+        },
+        {
+          "citation": "Khoury B, Lecomte T, Fortin G, et al. Mindfulness-based therapy: a comprehensive meta-analysis. Clinical Psychology Review, 2013. PubMed 23796855. https://pubmed.ncbi.nlm.nih.gov/23796855/"
+        }
+      ],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "cognitive-reframing",
+    "name": "Cognitive Reframing",
+    "description": "Challenge and transform unhelpful thought patterns through evidence-based cognitive behavioral techniques.",
+    "expanded": {
+      "explanation": "Cognitive reframing, a core CBT skill, means noticing thoughts and asking whether they are accurate or helpful. Thoughts can feel like facts, but they are often one possible view. Looking for a more balanced view can ease distress.",
+      "metaphor": "A thought is like a pair of glasses. It colors what you see. Sometimes changing the lens helps you see more clearly.",
+      "example": "You make a mistake at work and think, \"I ruin everything.\" You pause and reframe: \"I made a mistake today. I can fix what I can and learn from it.\"",
+      "practiceSteps": [
+        "Write down the thought that's bothering you.",
+        "Ask: Is this thought completely true? Is there another way to see this?",
+        "Write a more balanced thought that feels fair and believable."
+      ],
+      "reflectionQuestion": "If a good friend had this thought, what might you gently say to them?",
+      "evidenceNote": "CBT is one of the most studied talk therapies. Reviews of meta-analyses support it for many concerns, including anxiety and depression. Self-guided exercises borrow from CBT but are not the same as therapy.",
+      "sources": [
+        {
+          "citation": "Hofmann SG, Asnaani A, Vonk IJJ, Sawyer AT, Fang A. The efficacy of cognitive behavioral therapy: a review of meta-analyses. Cognitive Therapy and Research, 2012. PubMed 23459093. https://pubmed.ncbi.nlm.nih.gov/23459093/"
+        },
+        {
+          "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
+        }
+      ],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "narrative-healing",
+    "name": "Narrative Healing",
+    "description": "Rewrite your story. How we narrate our experiences shapes meaning, identity, and possibilities for growth.",
+    "expanded": {
+      "explanation": "Meaning-making means finding or creating a sense of meaning in your experiences, including difficult ones. It doesn't mean the difficulty was good. It means noticing what matters to you and how you want to move forward.",
+      "metaphor": "It's like weaving loose threads into a tapestry. The threads stay the same, but together they can form a pattern.",
+      "example": "After a hard year, you notice it deepened your compassion for others, and you choose to volunteer.",
+      "practiceSteps": [
+        "Notice the story you're telling about an experience.",
+        "Ask what matters to you in light of it.",
+        "Choose one small action that reflects that meaning."
+      ],
+      "reflectionQuestion": "What story are you telling about this, and is there another way to understand it?",
+      "evidenceNote": "Research on expressive writing suggests small benefits for some people. Effects vary, and writing about painful experiences can feel intense.",
+      "sources": [
+        {
+          "citation": "Pennebaker JW. Expressive writing in psychological science. Perspectives on Psychological Science, 2018. PubMed 28992443. https://pubmed.ncbi.nlm.nih.gov/28992443/"
+        },
+        {
+          "citation": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychological Bulletin, 2006. PubMed 17073523. https://pubmed.ncbi.nlm.nih.gov/17073523/"
+        }
+      ],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "self-compassion",
+    "name": "Self-Compassion",
+    "description": "Treat yourself with the same kindness you would offer a good friend. Self-compassion is the foundation of healing.",
+    "expanded": {
+      "explanation": "Kindness practice means speaking to yourself the way you would speak to a good friend. It can soften harsh self-talk.",
+      "metaphor": "It's like switching from a critic's microphone to a friend's gentle voice.",
+      "example": "You make a mistake and think, \"I'm so stupid.\" You pause and ask what you'd say to a friend, then offer yourself those words.",
+      "practiceSteps": [
+        "Notice harsh self-talk.",
+        "Ask, \"What would I say to a friend in this situation?\"",
+        "Say those kind words to yourself."
+      ],
+      "reflectionQuestion": "What would you say to a friend who felt the way you do?",
+      "evidenceNote": "Research links higher self-compassion with lower anxiety, depression, and stress. Much of this research shows associations, not proof of cause. Compassion-based programs have shown benefits in trials, with varying quality.",
+      "sources": [
+        {
+          "citation": "MacBeth A, Gumley A. Exploring compassion: a meta-analysis of the association between self-compassion and psychopathology. Clinical Psychology Review, 2012. PubMed 22796446. https://pubmed.ncbi.nlm.nih.gov/22796446/"
+        },
+        {
+          "citation": "Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behavior Therapy, 2017. PubMed 29029675. https://pubmed.ncbi.nlm.nih.gov/29029675/"
+        }
+      ],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "meaning-making",
+    "name": "Meaning & Purpose",
+    "description": "Discover what truly matters. Finding purpose and meaning provides direction and resilience in difficult times.",
+    "expanded": {
+      "explanation": "Meaning-making means finding or creating a sense of meaning in your experiences, including difficult ones. It doesn't mean the difficulty was good. It means noticing what matters to you and how you want to move forward.",
+      "metaphor": "It's like weaving loose threads into a tapestry. The threads stay the same, but together they can form a pattern.",
+      "example": "After a hard year, you notice it deepened your compassion for others, and you choose to volunteer.",
+      "practiceSteps": [
+        "Notice the story you're telling about an experience.",
+        "Ask what matters to you in light of it.",
+        "Choose one small action that reflects that meaning."
+      ],
+      "reflectionQuestion": "What story are you telling about this, and is there another way to understand it?",
+      "evidenceNote": "Research on expressive writing suggests small benefits for some people. Effects vary, and writing about painful experiences can feel intense.",
+      "sources": [
+        {
+          "citation": "Pennebaker JW. Expressive writing in psychological science. Perspectives on Psychological Science, 2018. PubMed 28992443. https://pubmed.ncbi.nlm.nih.gov/28992443/"
+        },
+        {
+          "citation": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychological Bulletin, 2006. PubMed 17073523. https://pubmed.ncbi.nlm.nih.gov/17073523/"
+        }
+      ],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "spiritual-connection",
+    "name": "Spiritual Connection",
+    "description": "Connect with something larger than yourself, whether nature, community, art, or transcendent experience.",
+    "expanded": {
+      "explanation": "Spiritual connection means connecting with something larger than yourself, such as nature, community, art, faith, or moments of awe. It looks different for everyone, and it can include religious or non-religious paths.",
+      "metaphor": "It's like standing by the ocean and feeling part of something much bigger than your worries.",
+      "example": "You take a quiet walk in a park, sit with a community, or listen to music that moves you, and feel a sense of connection.",
+      "practiceSteps": [
+        "Notice what gives you a sense of connection or meaning.",
+        "Spend a few minutes with it, without pressure.",
+        "Reflect on how it felt."
+      ],
+      "reflectionQuestion": "What helps you feel connected to something larger than yourself?",
+      "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
+      "sources": [],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "inner-parts",
+    "name": "Inner Parts Work",
+    "description": "Understand and integrate different parts of yourself. Honor protective strategies while healing wounded aspects.",
+    "expanded": {
+      "explanation": "Parts mapping means noticing different inner parts of yourself, such as a critic, a worrier, or a protector. This idea comes from Internal Family Systems (IFS). Each part often has a protective purpose.",
+      "metaphor": "It's like an inner team. Each member has a role, and understanding them helps the team work together.",
+      "example": "Part of you wants to speak up, and part of you wants to stay quiet to avoid conflict. Noticing both helps you understand the tension.",
+      "practiceSteps": [
+        "Notice a feeling or voice inside.",
+        "Ask what this part is trying to protect or achieve.",
+        "Thank it for trying to help, even if its approach isn't working now."
+      ],
+      "reflectionQuestion": "What part of you is speaking right now, and what does it care about?",
+      "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
+      "sources": [],
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  },
+  {
+    "id": "integration",
+    "name": "Holistic Integration",
+    "description": "True healing integrates body, mind, and spirit. Create coherence across all dimensions of your being.",
+    "expanded": {
+      "explanation": "Holistic integration means bringing together different kinds of support, such as caring for your body, understanding your thoughts and feelings, connecting with what gives you meaning, and leaning on relationships. What helps is personal, and small steady practices often matter more than doing everything at once.",
+      "metaphor": "It's like a garden with several beds. Tending each one a little, over time, helps the whole garden grow.",
+      "example": "You notice you feel better when you sleep well, take short walks, journal once a week, and talk with a friend. You choose to keep those small supports going.",
+      "practiceSteps": [
+        "Notice which practices or supports have helped you, even a little.",
+        "Choose one for your body, one for your mind, and one for connection or meaning.",
+        "Keep them small and repeat them regularly."
+      ],
+      "reflectionQuestion": "What combination of supports helps you feel most like yourself?",
+      "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
+      "sources": [],
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+    }
+  }
+]

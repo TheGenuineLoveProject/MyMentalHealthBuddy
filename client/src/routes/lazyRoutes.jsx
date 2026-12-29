@@ -261,6 +261,8 @@ export const LegalPage = lazy(() => import("../pages/LegalPage.jsx"));
 
 // Batch 14 - Trust, Safety, Community, Learning (P351-P400)
 export const SafetyCenter = lazy(() => import("../pages/SafetyCenter.jsx"));
+export const SafetyPage = lazy(() => import("../pages/SafetyPage.jsx"));
+export const HealingLibraryPage = lazy(() => import("../pages/HealingLibraryPage.jsx"));
 export const DataRetention = lazy(() => import("../pages/DataRetention.jsx"));
 export const CommunityGuidelines = lazy(() => import("../pages/CommunityGuidelines.jsx"));
 export const PublicRoadmap = lazy(() => import("../pages/PublicRoadmap.jsx"));

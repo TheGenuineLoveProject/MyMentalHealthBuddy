@@ -300,6 +300,8 @@ import {
   RefundHelp,
   LegalPage,
   SafetyCenter,
+  SafetyPage,
+  HealingLibraryPage,
   DataRetention,
   CommunityGuidelines,
   PublicRoadmap,
@@ -1203,7 +1205,7 @@ export default function App() {
 
               {/* Healing Pages - Config Driven */}
               <Route path="/inner-child">{() => <ConfigRoute route="/inner-child" />}</Route>
-              <Route path="/healing-library">{() => <ConfigRoute route="/healing-library" />}</Route>
+              <Route path="/healing-library">{() => <HealingLibraryPage />}</Route>
               <Route path="/healing-journeys">{() => <ConfigRoute route="/healing-journeys" />}</Route>
               <Route path="/healing-journey">{() => <ConfigRoute route="/healing" />}</Route>
               <Route path="/emotional-wellness"><WellnessRoute><MoodPage /></WellnessRoute></Route>
@@ -1534,7 +1536,7 @@ export default function App() {
               <Route path="/legal">{() => <ConfigRoute route="/legal" />}</Route>
               <Route path="/ethics">{() => <ConfigRoute route="/ethics" />}</Route>
               <Route path="/disclaimer" component={Disclaimer} />
-              <Route path="/safety">{() => <ConfigRoute route="/safety" />}</Route>
+              <Route path="/safety">{() => <SafetyPage />}</Route>
               <Route path="/accessibility">{() => <ConfigRoute route="/accessibility" />}</Route>
               <Route path="/cookies">{() => <ConfigRoute route="/cookies" />}</Route>
 
