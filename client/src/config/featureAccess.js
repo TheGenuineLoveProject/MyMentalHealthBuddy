@@ -1,12 +1,10 @@
-import { STARTER_DAILY_MESSAGES } from "@shared/starter.mjs";
-
 export const PLAN_HIERARCHY = ["free", "starter", "pro", "elite"];
 
 export const FEATURE_ACCESS = {
   aiChat: {
     requiredPlan: "free",
     freeLimit: 3,
-    starterLimit: STARTER_DAILY_MESSAGES,
+    starterLimit: 25,
     proLimit: null,
     eliteLimit: null,
     label: "AI Wellness Chat",
@@ -53,7 +51,7 @@ export const FEATURE_ACCESS = {
   extendedAiChat: {
     requiredPlan: "starter",
     label: "Extended AI Chat",
-    description: `${STARTER_DAILY_MESSAGES} AI chat sessions per day`,
+    description: "25 AI chat sessions per day",
   },
 
   journalInsights: {

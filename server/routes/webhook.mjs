@@ -3,7 +3,7 @@ import express from "express";
 import Stripe from "stripe";
 import { db } from "../db/client.mjs";
 import { users, webhookEvents } from "../../shared/schema.mjs";
-import { and, eq, isNull, notInArray, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
 import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder } from "../services/email.mjs";
@@ -50,52 +50,6 @@ async function markProcessed(event) {
   }
 }
 
-
-// One-time payments have no subscription. Never use the mapper’s metadata-only
-// fallback here: a paid, independently expanded Starter price is mandatory.
-async function fulfillStarter(event, session) {
-  if (session.payment_status !== "paid") return null;
-  const verified = await stripe.checkout.sessions.retrieve(session.id, { expand: ["line_items"] });
-  if (verified.id !== session.id || verified.mode !== "payment" || verified.subscription ||
-      verified.payment_status !== "paid") return null;
-
-  const items = verified.line_items?.data;
-  if (!items?.[0]?.price?.id) throw new Error("Missing verified checkout price");
-  if (items.length !== 1 || verified.line_items.has_more ||
-      items[0].price.id !== process.env.STRIPE_PRICE_STARTER ||
-      resolvePlanFromCheckoutSession(verified) !== "starter") return null;
-
-  const ids = new Set();
-  for (const source of [session, verified]) {
-    if (source.metadata?.plan != null && source.metadata.plan !== "starter") return null;
-    if (source.metadata?.userId) ids.add(source.metadata.userId);
-    if (source.client_reference_id) ids.add(source.client_reference_id);
-  }
-  if (ids.size > 1) throw new Error("Conflicting Starter buyer identifiers");
-  const [userId] = ids;
-  const email = verified.customer_details?.email || verified.customer_email ||
-    session.customer_details?.email || session.customer_email;
-  if (!userId && !email) throw new Error("Missing Starter buyer");
-  const buyer = userId ? eq(users.id, userId) : eq(users.email, email);
-
-  // The unique event ID and the conditional grant commit together. Concurrent
-  // deliveries either wait for the winner or retry after its rollback.
-  return db.transaction(async tx => {
-    const inserted = await tx.insert(webhookEvents).values({
-      id: event.id, eventType: event.type, status: "processed", processedAt: new Date(),
-    }).onConflictDoNothing().returning({ id: webhookEvents.id });
-    if (!inserted.length) return { received: true, duplicate: true };
-    const updated = await tx.update(users).set({
-      subscriptionStatus: "starter", subscriptionExpiresAt: null, updatedAt: new Date(),
-    }).where(and(buyer, or(isNull(users.subscriptionStatus),
-      notInArray(users.subscriptionStatus, ["pro", "elite"])))).returning({ id: users.id });
-    if (!updated.length) {
-      const [existing] = await tx.select({ id: users.id }).from(users).where(buyer);
-      if (!existing) throw new Error("Starter buyer not found");
-    }
-    return { received: true };
-  });
-}
 
 router.get("/", (_req, res) => {
   res.json({ ok: true, module: "webhooks", status: "operational", timestamp: new Date().toISOString() });
@@ -145,12 +99,6 @@ router.post(
       switch (event.type) {
         case "checkout.session.completed": {
           const session = event.data.object;
-          if (session.mode === "payment") {
-            if (session.subscription) break;
-            const receipt = await fulfillStarter(event, session);
-            if (receipt) return res.json(receipt);
-            break; // Unpaid or unrelated purchase; no subscription handling.
-          }
           if (!session.customer || !session.subscription) {
             logger.warn("checkout.session.completed missing customer or subscription", { sessionId: session.id });
             break;
@@ -185,7 +133,7 @@ router.post(
             throw expandErr; // outer catch → 500 → no markProcessed → Stripe retries
           }
           const checkoutPlan = resolvePlanFromCheckoutSession(authoritativeSession);
-          if (!checkoutPlan || checkoutPlan === "starter") {
+          if (!checkoutPlan) {
             const diag = diagnosePlanResolution(authoritativeSession);
             const alertSource = diag.mismatch ? "checkout_mismatch" : "checkout";
             logger.error(

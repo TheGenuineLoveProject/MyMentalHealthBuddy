@@ -1,4 +1,3 @@
-import { STARTER_DAILY_MESSAGES } from "../../shared/starter.mjs";
 import { DAILY_THRESHOLD } from '../ai/paywallPolicy.mjs';
 
 const pacific = new Intl.DateTimeFormat('en-CA', {
@@ -22,23 +21,18 @@ export function createChatQuota(env = process.env) {
   const guestLimit = configuredLimit(env.GUEST_DAILY_MESSAGE_LIMIT, Math.min(3, freeLimit));
   const counts = new Map();
   let day;
-  return function reserve({ userId, ip, sessionId, plan }, now) {
+  return function reserve({ userId, ip, sessionId }, now) {
     const today = chatDay(now);
     if (day !== today) {
       counts.clear();
       day = today;
     }
-    const starter = userId && plan === 'starter';
-    const limit = !userId ? guestLimit : starter ? STARTER_DAILY_MESSAGES : freeLimit;
+    const limit = userId ? freeLimit : guestLimit;
     const keys = userId ? [`user:${userId}`] : [`ip:${ip}`];
     // Retain an IP ceiling too: a client can discard or change x-guest-id.
     if (!userId && sessionId) keys.push(JSON.stringify([ip, String(sessionId).slice(0, 128)]));
     // Check and reserve synchronously, with no await between them.
     if (keys.some(key => (counts.get(key) || 0) >= limit)) {
-      if (starter) return {
-        ok: false, error: 'starter_limit', upgradeUrl: '/pricing',
-        reply: "You've reached today's Starter limit. You can chat again tomorrow or upgrade to Pro for unlimited chats.",
-      };
       return userId ? {
         ok: false, error: 'free_limit',
         reply: "You've reached today's free limit. Upgrade to Pro for unlimited chats.",
