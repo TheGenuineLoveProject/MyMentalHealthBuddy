@@ -1,3 +1,4 @@
+import { STARTER_FEATURE } from "@shared/starter.mjs";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 
 const PLAN_FEATURES = {
   free: ["Mood tracking", "Basic journaling", "Core wellness tools"],
+  starter: ["Everything in Free", STARTER_FEATURE, "One-time purchase · No subscription"],
   pro: ["Expanded AI-guided reflection sessions", "All wellness tools", "Advanced analytics", "Healing journeys"],
   team: ["Everything in Pro", "Team dashboard", "Admin controls", "Priority support"],
   premium: ["Expanded AI-guided reflection sessions", "All wellness tools", "Priority support", "Advanced analytics"]
@@ -99,9 +101,9 @@ export default function Subscription() {
           <CardContent>
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-foreground mb-1 capitalize">
-                {subData.plan === "pro" ? "Pro" : !subData.plan || subData.plan === "free" ? "Free" : "Existing subscription"}
+                {subData.plan === "starter" ? "Starter" : subData.plan === "pro" ? "Pro" : !subData.plan || subData.plan === "free" ? "Free" : "Existing subscription"}
               </h2>
-              {subData.currentPeriodEnd && (
+              {subData.plan !== "starter" && subData.currentPeriodEnd && (
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
                   {subData.cancelAtPeriodEnd 
@@ -123,7 +125,7 @@ export default function Subscription() {
             </div>
 
             <div className="flex gap-4">
-              {subData.plan !== "free" ? (
+              {subData.plan !== "free" && subData.plan !== "starter" ? (
                 <>
                   <Button 
                     variant="outline" 

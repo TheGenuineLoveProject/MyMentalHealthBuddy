@@ -43,6 +43,11 @@ localPort = 5157
 localPort = 5168
 
 [[ports]]
+localPort = 5173
+externalPort = 5173
+exposeLocalhost = true
+
+[[ports]]
 localPort = 5998
 
 [[ports]]

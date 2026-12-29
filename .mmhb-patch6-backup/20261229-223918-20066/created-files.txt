@@ -1,0 +1,7 @@
+client/src/content/library.js
+client/src/pages/LearnLibrary.jsx
+client/src/pages/LearnDownloads.jsx
+client/src/pages/Books.jsx
+client/src/components/learn/EducationNotice.jsx
+client/public/files/guides/mmhb-stress-window-of-tolerance-v1.pdf
+client/public/files/guides/mmhb-unhooking-from-overthinking-v1.pdf

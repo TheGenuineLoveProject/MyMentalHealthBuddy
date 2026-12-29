@@ -17,7 +17,7 @@ import { ChevronDown } from "lucide-react";
 const FAQ_ITEMS = [
   {
     q: "Can I switch between plans?",
-    a: "Yes, anytime. When you upgrade, unlimited AI companion messages start right away. If you cancel, Pro stays on until the end of the period you paid for, then you're back on Free.",
+    a: "Starter is a one-time $9.99 purchase for 25 AI companion messages per day. Pro is a monthly subscription with unlimited messages. If you cancel, Pro stays on until the end of the period you paid for, then you're back on Free.",
   },
   {
     q: "Is the free tier really free forever?",

@@ -1,7 +1,15 @@
 import { Link } from "wouter";
-import { BookOpen, FileText, GraduationCap, Heart, ArrowRight, ArrowLeft } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Heart, ArrowRight, ArrowLeft, Library, Download, BookMarked } from "lucide-react";
 
 const CARDS = [
+  {
+    href: "/learn/library",
+    testId: "card-library",
+    icon: Library,
+    title: "Wellness Library",
+    desc: "Short, plain-language lessons with evidence labels and sources for every idea.",
+    cta: "Open the Library",
+  },
   {
     href: "/learn/guides",
     testId: "card-guides",
@@ -25,6 +33,22 @@ const CARDS = [
     title: "Self-Paced Courses",
     desc: "Comprehensive courses to support your personal growth journey.",
     cta: "View Courses",
+  },
+  {
+    href: "/learn/downloads",
+    testId: "card-downloads",
+    icon: Download,
+    title: "Free Downloadable Guides",
+    desc: "Printable PDF slide guides that go with the Wellness Library lessons.",
+    cta: "Get the Guides",
+  },
+  {
+    href: "/books",
+    testId: "card-books",
+    icon: BookMarked,
+    title: "Recommended Books",
+    desc: "Well-regarded books for each topic, with plain (non-affiliate) links.",
+    cta: "See the Books",
   },
 ];
 
