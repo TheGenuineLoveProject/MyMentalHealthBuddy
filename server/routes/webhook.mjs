@@ -96,6 +96,34 @@ function planAfterSubscriptionEnds(user) {
   return user?.starterOwned ? "starter" : "free";
 }
 
+async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId) {
+  if (!customerId || !keepSubscriptionId || !stripe?.subscriptions?.list || !stripe?.subscriptions?.cancel) return;
+  const listed = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
+  for (const sub of listed.data || []) {
+    if (sub.id === keepSubscriptionId) continue;
+    if (!["active", "trialing", "past_due"].includes(sub.status)) continue;
+    await stripe.subscriptions.cancel(sub.id);
+    logger.info("Canceled previous subscription after Elite became active", {
+      customer: customerId,
+      canceled: sub.id,
+      kept: keepSubscriptionId,
+    });
+  }
+}
+
+async function customerIdForDispute(dispute) {
+  if (dispute?.customer) return dispute.customer;
+  const chargeId = typeof dispute?.charge === "string" ? dispute.charge : dispute?.charge?.id;
+  if (!chargeId || !stripe?.charges?.retrieve) return null;
+  const charge = await stripe.charges.retrieve(chargeId);
+  return charge?.customer || null;
+}
+
+function disputedPlanFromFlag(flag) {
+  if (typeof flag === "string" && flag.startsWith("disputed:")) return flag.slice("disputed:".length) || null;
+  return null;
+}
+
 // One-time payments have no subscription. A paid, independently expanded
 // Starter price is mandatory. Match by app user id or Stripe customer id only.
 async function fulfillStarter(event, session) {
@@ -280,7 +308,7 @@ router.post(
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
-            return { linked, checkoutPlan };
+            return { linked, checkoutPlan, previousSubscriptionId: linked.stripeSubscriptionId };
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           logger.info("Subscription activated via checkout", {
@@ -302,6 +330,7 @@ router.post(
             }).catch(err => {
               logger.warn("Failed to send Elite onboarding notice", { error: err.message });
             });
+            await cancelOtherActiveSubscriptions(session.customer, session.subscription);
           }
           return res.json({ received: true });
         }
@@ -531,7 +560,9 @@ router.post(
         case "charge.refunded":
         case "charge.dispute.created": {
           const charge = event.data.object;
-          const customerId = charge.customer;
+          const customerId = event.type === "charge.dispute.created"
+            ? await customerIdForDispute(charge)
+            : charge.customer;
           if (!customerId) {
             await flagUnmatchedPayment(event, { reason: "charge_missing_customer", chargeId: charge.id });
             break;
@@ -539,7 +570,6 @@ router.post(
           if (event.type === "charge.refunded" && charge.refunded !== true && !(charge.amount_refunded > 0)) {
             break;
           }
-          const flag = event.type === "charge.dispute.created" ? "disputed" : "refunded";
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = await findUserByStripeLink(tx, { customerId });
             if (!linked) {
@@ -549,18 +579,63 @@ router.post(
               });
               throw new Error("Charge buyer not found");
             }
+            if (event.type === "charge.dispute.created") {
+              const previous = linked.subscriptionStatus || "free";
+              await tx.update(users).set({
+                subscriptionStatus: linked.starterOwned ? "starter" : "free",
+                billingFlag: `disputed:${previous}`,
+                updatedAt: new Date(),
+              }).where(eq(users.id, linked.id));
+              return;
+            }
             const oneTimeStarter = !charge.invoice;
             if (oneTimeStarter && linked.starterOwned) {
-              await revokeStarterEntitlement(tx, customerId, flag);
+              await revokeStarterEntitlement(tx, customerId, "refunded");
             } else {
               await tx.update(users).set({
-                billingFlag: flag,
+                billingFlag: "refunded",
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
             }
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           logger.info("Charge refund or dispute handled", { type: event.type, customer: customerId });
+          return res.json({ received: true });
+        }
+
+        case "charge.dispute.closed": {
+          const dispute = event.data.object;
+          const customerId = await customerIdForDispute(dispute);
+          if (!customerId) {
+            await flagUnmatchedPayment(event, { reason: "dispute_missing_customer", disputeId: dispute.id });
+            break;
+          }
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, { customerId });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "dispute_customer_not_found",
+                customerId,
+              });
+              throw new Error("Dispute buyer not found");
+            }
+            if (dispute.status === "won") {
+              const restored = disputedPlanFromFlag(linked.billingFlag) || linked.subscriptionStatus || "free";
+              await tx.update(users).set({
+                subscriptionStatus: restored,
+                billingFlag: null,
+                updatedAt: new Date(),
+              }).where(eq(users.id, linked.id));
+              return;
+            }
+            await tx.update(users).set({
+              subscriptionStatus: linked.starterOwned ? "starter" : "free",
+              billingFlag: "dispute_lost",
+              updatedAt: new Date(),
+            }).where(eq(users.id, linked.id));
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          logger.info("Dispute closed", { customer: customerId, status: dispute.status });
           return res.json({ received: true });
         }
 

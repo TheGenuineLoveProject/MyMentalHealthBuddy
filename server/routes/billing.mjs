@@ -27,7 +27,9 @@ const PUBLIC_PLANS = { free: PLANS.free, starter: PLANS.starter, pro: PLANS.pro,
 
 // Starter and Elite checkout stay behind kill switches. Each opens only when the
 // matching secret is exactly "true". Yearly checkout stays closed.
-const ELITE_CHECKOUT_ENABLED = process.env.ELITE_CHECKOUT_ENABLED === "true";
+function eliteCheckoutEnabled() {
+  return process.env.ELITE_CHECKOUT_ENABLED === "true";
+}
 const ELITE_MONTHLY_PRICE_ID = process.env.STRIPE_PRICE_ELITE_MONTHLY || process.env.STRIPE_PRICE_ELITE || null;
 const ELITE_PRICE_IDS = new Set(
   [process.env.STRIPE_PRICE_ELITE, process.env.STRIPE_PRICE_ELITE_MONTHLY, process.env.STRIPE_PRICE_ELITE_YEARLY].filter(Boolean)
@@ -121,11 +123,11 @@ router.post("/checkout", async (req, res) => {
     const isStarter = plan === "starter";
     const hasClientPrice = priceId != null && priceId !== "";
     const isEliteRequest = plan === "elite" || (hasClientPrice && ELITE_PRICE_IDS.has(priceId));
-    if (isEliteRequest && !ELITE_CHECKOUT_ENABLED) {
+    if (isEliteRequest && !eliteCheckoutEnabled()) {
       logger.info("Elite checkout refused by ELITE_CHECKOUT_ENABLED kill switch", { userId: req.dbUserId });
       return badRequest(res, "Elite checkout is not enabled");
     }
-    const isElite = plan === "elite" && ELITE_CHECKOUT_ENABLED;
+    const isElite = plan === "elite" && eliteCheckoutEnabled();
     if (isStarter && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
       return badRequest(res, "Starter checkout is not enabled");
     }
@@ -153,6 +155,46 @@ router.post("/checkout", async (req, res) => {
       }
     }
     const customerId = await getOrCreateStripeCustomer(dbUserId, req.user?.email || req.user?.claims?.email);
+    if (isElite) {
+      const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
+      const current = existing.data.find((sub) => ["active", "trialing", "past_due"].includes(sub.status));
+      const currentPrice = current?.items?.data?.[0]?.price?.id;
+      if (current && currentPrice && currentPrice !== resolvedPriceId) {
+        const itemId = current.items.data[0].id;
+        await stripe.subscriptions.update(current.id, {
+          items: [{ id: itemId, price: resolvedPriceId }],
+          proration_behavior: "create_prorations",
+          metadata: { userId: dbUserId, plan: "elite" },
+        });
+        await db.execute(sql`
+          UPDATE users
+          SET subscription_status = 'elite',
+              stripe_subscription_id = ${current.id},
+              billing_flag = NULL,
+              updated_at = NOW()
+          WHERE id = ${dbUserId}
+        `);
+        logger.info("Upgraded existing subscription to Elite with proration", {
+          userId: dbUserId,
+          subscriptionId: current.id,
+        });
+        increment("checkout_initiated", { plan: "elite_upgrade" });
+        const replitDomainUpgrade = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
+        const candidateUpgradeUrl =
+          process.env.APP_BASE_URL ||
+          process.env.PUBLIC_APP_URL ||
+          process.env.CLIENT_URL ||
+          process.env.CORS_ORIGIN ||
+          (replitDomainUpgrade ? `https://${replitDomainUpgrade}` : "http://localhost:5000");
+        const upgradeBase = /^https?:\/\//.test(candidateUpgradeUrl)
+          ? candidateUpgradeUrl.replace(/\/$/, "")
+          : "http://localhost:5000";
+        return ok(res, { url: `${upgradeBase}/elite/onboarding?billing=success`, upgraded: true });
+      }
+      if (current && currentPrice === resolvedPriceId) {
+        return badRequest(res, "Elite is already active on this account.");
+      }
+    }
     let trialDays = 0;
     if (plan === "pro" && interval === "monthly" && checkoutMode === "subscription") {
       const offeredDays = getProTrialDays();
