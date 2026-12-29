@@ -16,7 +16,7 @@ export default function DataRetention() {
     {
       category: "Journal Entries",
       retention: "Until you delete them",
-      details: "Your private journal entries remain encrypted and under your control. Delete anytime.",
+      details: "Your private journal entries stay in your account and under your control. They are protected in transit with HTTPS. Delete anytime.",
       icon: Database
     },
     {
@@ -61,7 +61,7 @@ export default function DataRetention() {
             and what happens when you choose to delete it.
           </p>
           <p className="text-sm text-muted-foreground mt-4">
-            Last updated: January 2026
+            Last updated: December 29, 2026
           </p>
         </header>
 
