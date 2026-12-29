@@ -124,6 +124,12 @@ export const LearnGuides = lazy(() => import("../pages/LearnGuides.jsx"));
 export const LearnArticles = lazy(() => import("../pages/LearnArticles.jsx"));
 export const LearnGuideDetail = lazy(() => import("../pages/LearnDetail.jsx").then(m => ({ default: m.LearnGuideDetail })));
 export const LearnArticleDetail = lazy(() => import("../pages/LearnDetail.jsx").then(m => ({ default: m.LearnArticleDetail })));
+// Patch #6: Wellness Library (/learn/library), free PDF guides (/learn/downloads), recommended books (/books).
+export const LearnLibraryIndex = lazy(() => import("../pages/LearnLibrary.jsx"));
+export const LearnTopicPage = lazy(() => import("../pages/LearnLibrary.jsx").then(m => ({ default: m.LearnTopicPage })));
+export const LearnConceptPage = lazy(() => import("../pages/LearnLibrary.jsx").then(m => ({ default: m.LearnConceptPage })));
+export const LearnDownloads = lazy(() => import("../pages/LearnDownloads.jsx"));
+export const BooksPage = lazy(() => import("../pages/Books.jsx"));
 export const ThoughtworkHubPage = lazy(() => import("../pages/hubs/ThoughtworkHubPage.jsx"));
 export const LifePurposeHubPage = lazy(() => import("../pages/hubs/LifePurposeHubPage.jsx"));
 export const CommunicationHubPage = lazy(() => import("../pages/hubs/CommunicationHubPage.jsx"));

@@ -323,4 +323,6 @@ tmp/governance/registry-semantic-audit.json
 # Local patch/rollback snapshots from Replit repair sessions. Not used by the app.
 .mmhb-patch*-backup/
 .mmhb-launch-backup/
+apply*.sh
+rollback*.sh
 
