@@ -1,1 +1,0 @@
-import{r as c}from"./privateHistoryClient-BNigA8uZ.js";function i(r){return(...n)=>{try{const t=r(...n);t&&typeof t.catch=="function"&&t.catch(a=>o(a))}catch(t){o(t)}}}function o(r){try{c().draftWarning("tool:action",r.message)}catch{window.alert(r.message||"Account history is unavailable. Keep your working text and retry.")}}export{i as t};

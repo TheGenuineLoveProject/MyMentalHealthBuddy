@@ -1,1 +1,0 @@
-import{n}from"./rolldown-runtime-xSXa1GVp.js";import{d as s}from"./vendor-forms-C1xPt06C.js";import{T as c}from"./index-Zwjg3Niu.js";var o=n(s(),1);function S(u,a){const t=(0,o.useRef)(0);return t.current=0,function(r){const e=a[t.current++];return e===null?(0,o.useState)(r):c(`${u}/${e}`,r)}}export{S as t};

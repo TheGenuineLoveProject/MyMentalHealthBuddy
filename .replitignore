@@ -11,6 +11,13 @@
 # =============================================================================
 
 # ---- Local backups (huge, never needed in production) ----
+*.zip
+MMHB-*
+mmhb-*
+source_review/
+codex/
+artifacts/
+platform-audit/
 backups/
 .backups_deleting/
 .quarantine/

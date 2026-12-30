@@ -576,7 +576,6 @@ export default function App() {
                 <ProtectedRoute><AgentInteraction /></ProtectedRoute>
               </Route>
               <Route path="/presence"><Presence /></Route>
-              <Route path="/lumi-design-system">{import.meta.env.DEV ? <DesignSystemV2 /> : <Redirect to="/" />}</Route>
               <Route path="/affirmations">{() => <ConfigRoute route="/affirmations" />}</Route>
               <Route path="/wellness-dashboard">
                 <WellnessRoute><WellnessDashboard /></WellnessRoute>
@@ -616,7 +615,6 @@ export default function App() {
               </Route>
               <Route path="/welcome"><OnboardingFlow /></Route>
               {/* Internal QA labs: only in local development. Public visitors go home. */}
-              <Route path="/avatar-lab">{import.meta.env.DEV ? <AvatarLab /> : <Redirect to="/" />}</Route>
               <Route path="/rig-lab">{import.meta.env.DEV ? <RigLab /> : <Redirect to="/" />}</Route>
               <Route path="/motion-lab">{import.meta.env.DEV ? <MotionLab /> : <Redirect to="/" />}</Route>
               <Route path="/profile">
