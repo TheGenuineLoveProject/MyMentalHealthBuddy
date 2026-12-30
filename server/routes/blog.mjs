@@ -8,6 +8,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { validatePublishingContent } from "../../shared/publishingRules.mjs";
 import { publicAuthorName, isPublicFixturePost } from "../blog/publicAuthor.mjs";
+import { slugForExistingPost, slugForNewPost } from "../blog/slug.mjs";
 
 const router = express.Router();
 
@@ -15,14 +16,6 @@ const router = express.Router();
 router.get('/posts', (req, res) => {
   res.json({ posts: [] });
 });
-
-function generateSlug(title) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-    .substring(0, 100) + "-" + Date.now().toString(36);
-}
 
 function calculateReadingTime(content) {
   const wordsPerMinute = 200;
@@ -354,7 +347,7 @@ router.post("/", requireAuth, async (req, res) => {
     const safeContentType = validContentTypes.includes(contentType) ? contentType : "blog_post";
     const safeVisibility = validVisibilities.includes(visibility) ? visibility : "public";
 
-    const slug = generateSlug(title);
+    const slug = slugForNewPost(title, req.body?.slug);
     const readingTimeMinutes = calculateReadingTime(content);
     const publishedAt = status === "published" ? new Date() : null;
 
@@ -409,7 +402,9 @@ router.put("/:id", requireAuth, async (req, res) => {
     const updateValues = { updatedAt: new Date() };
     if (title) {
       updateValues.title = title;
-      updateValues.slug = generateSlug(title);
+      updateValues.slug = slugForExistingPost(existing[0].slug, title, req.body?.slug);
+    } else if (!String(existing[0].slug || "").trim()) {
+      updateValues.slug = slugForExistingPost("", existing[0].title, req.body?.slug);
     }
     if (content) {
       updateValues.content = content;
@@ -558,7 +553,7 @@ router.post("/admin/create", requireAuth, requireAdmin, async (req, res) => {
       return badRequest(res, "Title and content are required.");
     }
 
-    const slug = generateSlug(title);
+    const slug = slugForNewPost(title, req.body?.slug);
     const readingTimeMinutes = calculateReadingTime(content);
 
     const inserted = await db
@@ -609,7 +604,12 @@ router.put("/admin/:id", requireAuth, requireAdmin, async (req, res) => {
     }
 
     const updateValues = { updatedAt: new Date() };
-    if (title) { updateValues.title = title; updateValues.slug = generateSlug(title); }
+    if (title) {
+      updateValues.title = title;
+      updateValues.slug = slugForExistingPost(post.slug, title, req.body?.slug);
+    } else if (!String(post.slug || "").trim()) {
+      updateValues.slug = slugForExistingPost("", post.title, req.body?.slug);
+    }
     if (content) { updateValues.content = content; updateValues.readingTimeMinutes = calculateReadingTime(content); }
     if (excerpt !== undefined) updateValues.excerpt = excerpt;
     if (tags !== undefined) updateValues.tags = tags;
