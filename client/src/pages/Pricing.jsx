@@ -296,9 +296,9 @@ export default function Pricing() {
               and cancellation terms at checkout before subscribing. These tools are not clinical care.
             </p>
             {SHOW_YEARLY_BILLING ? (
-              <div className="mt-4 flex items-center justify-center gap-2" data-testid="pricing-yearly-toggle">
-                <button type="button" onClick={() => setBillingPeriod("monthly")} aria-pressed={billingPeriod === "monthly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "monthly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "monthly" ? "white" : "var(--glp-sage-deep)" }}>Monthly</button>
-                <button type="button" onClick={() => setBillingPeriod("yearly")} aria-pressed={billingPeriod === "yearly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "yearly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "yearly" ? "white" : "var(--glp-sage-deep)" }}>Yearly</button>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2" data-testid="pricing-yearly-toggle">
+                <button type="button" onClick={() => setBillingPeriod("monthly")} aria-pressed={billingPeriod === "monthly"} className="shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "monthly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "monthly" ? "white" : "var(--glp-sage-deep)" }}>Monthly</button>
+                <button type="button" onClick={() => setBillingPeriod("yearly")} aria-pressed={billingPeriod === "yearly"} className="shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "yearly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "yearly" ? "white" : "var(--glp-sage-deep)" }}>Yearly</button>
                 <span className="text-sm" data-testid="pricing-yearly-savings">Save ${PRO_YEARLY_SAVINGS.toFixed(2)} a year with Pro yearly</span>
               </div>
             ) : null}

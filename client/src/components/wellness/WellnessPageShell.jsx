@@ -22,12 +22,15 @@ export function WellnessPageShell({
     { id: "clarity", label: "What This Is", icon: Info },
     { id: "examples", label: "Examples", icon: Lightbulb },
   ];
+  // Some pages still pass the component name, such as WellnessGlossaryPage.
+  // Those are not public headings. The page's own title stays visible below.
+  const publicTitle = title && !/^[A-Z][A-Za-z0-9]+$/.test(title) ? title : null;
 
   return (
     <div className="wellness-shell mx-auto max-w-5xl px-4 py-8" data-testid="wellness-page-shell">
-      {title ? (
+      {publicTitle ? (
         <header className="mb-6">
-          <h1 className="text-3xl font-semibold text-foreground">{title}</h1>
+          <h1 className="text-3xl font-semibold text-foreground">{publicTitle}</h1>
           {subtitle ? <p className="mt-2 text-muted-foreground">{subtitle}</p> : null}
         </header>
       ) : null}

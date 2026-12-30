@@ -447,6 +447,7 @@ export default function WellnessGlossaryPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              data-icon-search="true"
               data-testid="input-search-glossary"
             />
           </div>

@@ -271,12 +271,12 @@ a[class*="Gold"],
   color: var(--lumi-readable-on-gold) !important;
 }
 
-button[class*="primary"],
-button[class*="Primary"],
-a[class*="primary"],
-a[class*="Primary"],
-[class*="primary"] button,
-[class*="Primary"] button {
+button.btn-primary,
+button.primary,
+button.bg-primary,
+a.btn-primary,
+a.bg-primary,
+.lumi-button-primary {
   color: var(--lumi-readable-on-dark);
 }
 
@@ -457,10 +457,10 @@ a[class*="Button"],
 
 .btn-primary,
 button.primary,
-[class*="primary"],
-[class*="Primary"],
-[class*="premium"],
-[class*="Premium"] {
+button.bg-primary,
+a.btn-primary,
+a.bg-primary,
+.lumi-button-primary {
   color: var(--lumi-readable-on-dark, #fffdf9);
 }
 
@@ -477,10 +477,9 @@ button.primary,
 /* Ensure black text issue does not happen on dark/filled CTAs */
 button[style*="background"],
 a[style*="background"],
-[class*="primary"] button,
-[class*="Primary"] button,
-[class*="premium"] button,
-[class*="Premium"] button {
+button.btn-primary,
+button.bg-primary,
+.lumi-button-primary {
   -webkit-text-fill-color: currentColor;
 }
 

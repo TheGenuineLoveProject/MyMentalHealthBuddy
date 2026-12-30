@@ -118,7 +118,7 @@ export default function CourseCatalog() {
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="relative flex-1">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none z-10"
               style={{ color: '#5a6a5a' }}
               aria-hidden="true"
             />
@@ -127,7 +127,8 @@ export default function CourseCatalog() {
               placeholder="Search courses..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 min-h-[44px] placeholder:text-[#5a6a5a]"
+              className="pl-11 min-h-[44px] placeholder:text-[#5a6a5a]"
+              data-icon-search="true"
               style={{
                 background: '#f4f7f4',
                 color: '#1a1917',
@@ -137,7 +138,7 @@ export default function CourseCatalog() {
               data-testid="input-search-courses"
             />
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 min-w-0">
             {filters.map(filter => {
               const isActive = activeFilter === filter.id;
               return (
@@ -146,7 +147,7 @@ export default function CourseCatalog() {
                   variant="outline"
                   size="sm"
                   onClick={() => setActiveFilter(filter.id)}
-                  className="min-h-[40px] px-4 rounded-lg whitespace-nowrap font-semibold"
+                  className="min-h-[40px] shrink-0 px-4 rounded-lg whitespace-nowrap font-semibold"
                   style={
                     isActive
                       ? {
@@ -247,7 +248,7 @@ export default function CourseCatalog() {
                       </span>
                     ) : (
                       <button
-                        className="min-h-[36px] px-4 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                        className="min-h-[36px] shrink-0 whitespace-nowrap px-4 py-1.5 rounded-lg text-sm font-medium transition-colors"
                         style={{
                           background: '#faf9f6',
                           color: '#1a1917',

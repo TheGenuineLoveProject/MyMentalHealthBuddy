@@ -213,14 +213,13 @@ a[role="button"],
   letter-spacing: -0.01em;
 }
 
-/* Primary CTAs */
-button[class*="primary"],
-button[class*="Primary"],
-a[class*="primary"],
-a[class*="Primary"],
-[class*="CTA"],
-[class*="cta"],
-.btn-primary,
+/* Primary CTAs. Match real button classes only. Tailwind utilities such as
+   text-primary and border-primary must not turn cards and text links into pills. */
+button.btn-primary,
+button.primary,
+button.bg-primary,
+a.btn-primary,
+a.bg-primary,
 .lumi-button-primary {
   color: #fffdf8 !important;
   background:
@@ -232,10 +231,9 @@ a[class*="Primary"],
 }
 
 /* Soft CTAs */
-button[class*="secondary"],
-button[class*="Secondary"],
-a[class*="secondary"],
-a[class*="Secondary"],
+button.btn-secondary,
+button.secondary,
+a.btn-secondary,
 .lumi-button-soft {
   color: var(--phase64-evergreen) !important;
   background:
