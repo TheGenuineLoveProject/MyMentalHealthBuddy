@@ -21,6 +21,7 @@ import RouteGuard from "./components/RouteGuard.jsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { SafeBoundary } from "./components/SafeBoundary.jsx";
 import SkipToContent from "./components/SkipToContent.jsx";
+import FunnelBeacon from "./components/FunnelBeacon.jsx";
 import TglpNavbar from "./components/TglpNavbar.jsx";
 import { MMHBAvatarRuntimeProvider } from "./avatar-life/components/MMHBAvatarRuntimeProvider.tsx";
 const AutopilotPage = lazy(() =>
@@ -289,6 +290,7 @@ import {
   SocialStudioAdmin,
   ContactMessages,
   NewsletterAdmin,
+  FunnelAdmin,
   AdminPublishing,
   AdminPublishingToday,
   BlogDraftViewer,
@@ -438,6 +440,7 @@ export default function App() {
                 <MicroWinPrompt />
               </Suspense>
             </SafeBoundary>
+            <FunnelBeacon />
             <main id="main-content" tabIndex={-1}>
             <SafeBoundary label="WelcomeBackBanner">
               <Suspense fallback={null}>
@@ -1498,6 +1501,9 @@ export default function App() {
               </Route>
               <Route path="/admin/newsletter">
                 <AdminGuard><NewsletterAdmin /></AdminGuard>
+              </Route>
+              <Route path="/admin/funnel">
+                <AdminGuard><FunnelAdmin /></AdminGuard>
               </Route>
               <Route path="/admin/publishing/today">
                 <AdminGuard><AdminPublishingToday /></AdminGuard>

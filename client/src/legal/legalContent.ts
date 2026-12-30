@@ -343,7 +343,7 @@ export const PRIVACY: LegalDoc = {
         "**Optional connected data:** if you choose to connect a supported health or fitness app or device, the data you allow it to share."
       ],
       "after": [
-        "**Information collected automatically:** device and browser type, IP address, approximate location based on IP address, pages and features used, dates and times, and security and error logs. We use cookies and similar browser storage to keep you signed in, remember your settings and consent choices, and keep the Service secure. We do not use advertising cookies or cross-site tracking."
+        "**Information collected automatically:** device and browser type, IP address, approximate location based on IP address, pages and features used, dates and times, and security and error logs. We use cookies and similar browser storage to keep you signed in, remember your settings and consent choices, and keep the Service secure. We do not use advertising cookies, advertising pixels, or cross-site tracking. If first-party analytics is turned on, we count visits, signups, trial starts, checkout successes, and cancellations. Those counts do not include journal entries, mood notes, or other health content."
       ]
     },
     {
