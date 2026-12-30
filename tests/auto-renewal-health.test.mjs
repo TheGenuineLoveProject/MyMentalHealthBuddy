@@ -47,7 +47,7 @@ test("health paths stay out of analytics and third-party scripts", () => {
     assert.equal(allowedAnalyticsPath(path), false, path);
   }
   assert.equal(allowedAnalyticsPath("/pricing"), true);
-  assert.match(read("client/src/lib/umami.js"), /HEALTH_PATH/);
+  assert.match(read("client/src/lib/umami.js"), /isUmamiBlockedPath/);
   assert.match(read("client/src/lib/funnel.ts"), /checkin\|check-in\|wellness-tools\|tools/);
   assert.match(read("client/src/lib/funnel.ts"), /analyticsConsentGranted/);
   assert.match(read("client/src/legal/legalContent.ts"), /not use data sent through its business API to train/);

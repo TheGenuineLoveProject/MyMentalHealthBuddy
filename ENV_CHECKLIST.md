@@ -49,6 +49,7 @@
 | `PRO_TRIAL_DAYS` | `server/routes/billing.mjs` | Pro free-trial length from 0 to 180. Defaults to `7` when unset. Set `0` to turn the trial off. `PRO_TRIAL_END_DATE` is ignored |
 | `SUPPORT_EMAIL` | `shared/supportEmail.mjs` | Public support address. Defaults to `positivetalkspace@gmail.com` when unset |
 | `VITE_SUPPORT_EMAIL` | `client/src/config/supportEmail.ts` | Client support address. Defaults to `positivetalkspace@gmail.com` when unset |
+| `VITE_UMAMI_WEBSITE_ID` | `client/src/lib/umami.js` | Optional Umami website ID. Analytics stays off unless this is set and the visitor allows analytics. Do Not Track and Global Privacy Control keep it off |
 | `ELITE_OWNER_EMAIL` | `server/services/email.mjs` | Optional. Inbox that receives Elite purchase notices. Falls back to `CONTACT_NOTIFY_EMAIL`, then `SUPPORT_EMAIL`, then `positivetalkspace@gmail.com` |
 | `RESEND_FROM_EMAIL` | Email services | Verified Resend sender. Required to send. Replies go to the support address |
 | `MAILING_ADDRESS` | Lead emails | Physical mailing address included in signup email |

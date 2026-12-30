@@ -465,7 +465,7 @@ app.use(helmet({
     ? {
       useDefaults: true,
       directives: {
-        "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cloud.umami.is"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         "connect-src": ["'self'", "ws:", "wss:", "http:", "https:"],
         "img-src": ["'self'", "data:", "blob:", "https:"],
@@ -483,7 +483,7 @@ app.use(helmet({
         // cloud.umami.is: optional, consent-gated Umami analytics (client/src/lib/umami.js).
         "script-src": ["'self'", (_req, res) => `'nonce-${res.locals.cspNonce}'`, "https://js.stripe.com", "https://cloud.umami.is"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        "connect-src": ["'self'", "https://api.stripe.com", "https://api.openai.com", "https://r.stripe.com", "https://cloud.umami.is", "https://api-gateway.umami.dev"],
+        "connect-src": ["'self'", "https://api.stripe.com", "https://api.openai.com", "https://r.stripe.com", "https://cloud.umami.is", "https://gateway.umami.is", "https://api-gateway.umami.dev"],
         "img-src": ["'self'", "data:", "blob:", "https:"],
         "font-src": ["'self'", "data:", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
         "frame-src": ["'self'", "https://js.stripe.com", "https://hooks.stripe.com", "https://m.stripe.network"],

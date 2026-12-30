@@ -1,23 +1,81 @@
-// Optional Umami analytics loader (privacy-first, consent-gated).
+// Optional Umami analytics loader (privacy-first, consent-gated, off by default).
 // Loads https://cloud.umami.is/script.js only when ALL are true:
-//   1. the build has VITE_UMAMI_WEBSITE_ID (the Website ID from Umami Cloud > Settings > Websites),
-//   2. the visitor turned analytics on in the cookie settings (no Do Not Track / GPC signal).
-// Automatic page-view tracking is OFF: only the named public-page events in
-// projectAnalytics.js are sent, so no journal, mood, or account URLs reach Umami.
+//   1. the build has VITE_UMAMI_WEBSITE_ID,
+//   2. the visitor turned analytics on in cookie settings,
+//   3. Do Not Track and Global Privacy Control are off,
+//   4. the current path is a marketing page.
+// data-auto-track stays false. Page views are sent only for marketing paths.
 import { isAnalyticsAllowed, ANALYTICS_CONSENT_CHANGED_EVENT } from "./analyticsConsent.js";
 
-const WEBSITE_ID = String(import.meta.env.VITE_UMAMI_WEBSITE_ID || "").trim();
+const WEBSITE_ID = String(import.meta.env?.VITE_UMAMI_WEBSITE_ID || "").trim();
 const SCRIPT_SRC = "https://cloud.umami.is/script.js";
-let loaded = false;
+const MARKETING_PATHS = new Set([
+  "/",
+  "/pricing",
+  "/about",
+  "/features",
+  "/landing",
+  "/blog",
+  "/learn",
+  "/books",
+  "/contact",
+  "/faq",
+]);
 
-const HEALTH_PATH = /^\/(chat|journal|checkin|check-in|wellness-tools|tools)(\/|$)/i;
+let loaded = false;
+let pendingPageView = false;
+
+function normalizePath(pathname = "") {
+  const path = String(pathname || "").split("?")[0].split("#")[0];
+  if (!path || path === "/") return "/";
+  return path.replace(/\/+$/, "") || "/";
+}
+
+export function isUmamiMarketingPath(pathname = "") {
+  const path = normalizePath(pathname);
+  if (MARKETING_PATHS.has(path)) return true;
+  if (path.startsWith("/blog/") && path.length > "/blog/".length) return true;
+  if (path.startsWith("/learn/") && path.length > "/learn/".length) return true;
+  return false;
+}
+
+export function isUmamiBlockedPath(pathname = "") {
+  return !isUmamiMarketingPath(pathname);
+}
+
+function currentNonce() {
+  const existing = document.querySelector("script[nonce]");
+  return existing?.nonce || existing?.getAttribute("nonce") || "";
+}
+
+function canLoad() {
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  if (!WEBSITE_ID) return false;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(WEBSITE_ID)) return false;
+  if (!isAnalyticsAllowed()) return false;
+  if (!isUmamiMarketingPath(window.location.pathname)) return false;
+  return true;
+}
+
+function sendPageView() {
+  try {
+    if (!isUmamiMarketingPath(window.location.pathname)) return;
+    if (window.location.search || window.location.hash) return;
+    if (!window.umami?.track) {
+      pendingPageView = true;
+      return;
+    }
+    pendingPageView = false;
+    const result = window.umami.track();
+    result?.catch?.(() => {});
+  } catch {
+    // Optional analytics must never break the app.
+  }
+}
 
 function loadUmami() {
   try {
-    if (loaded || typeof document === "undefined") return;
-    if (HEALTH_PATH.test(window.location.pathname)) return;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(WEBSITE_ID)) return;
-    if (!isAnalyticsAllowed()) return;
+    if (loaded || !canLoad()) return;
     loaded = true;
     const script = document.createElement("script");
     script.defer = true;
@@ -25,7 +83,22 @@ function loadUmami() {
     script.setAttribute("data-website-id", WEBSITE_ID);
     script.setAttribute("data-auto-track", "false");
     script.setAttribute("data-do-not-track", "true");
+    const nonce = currentNonce();
+    if (nonce) script.setAttribute("nonce", nonce);
+    script.addEventListener("load", () => {
+      if (pendingPageView) sendPageView();
+    });
     document.head.appendChild(script);
+  } catch {
+    loaded = false;
+  }
+}
+
+export function trackUmamiPageView() {
+  try {
+    if (!canLoad() || !isUmamiMarketingPath(window.location.pathname)) return;
+    loadUmami();
+    sendPageView();
   } catch {
     // Optional analytics must never break the app.
   }
@@ -33,10 +106,21 @@ function loadUmami() {
 
 export function initUmami() {
   loadUmami();
+  trackUmamiPageView();
   try {
     window.addEventListener(ANALYTICS_CONSENT_CHANGED_EVENT, (event) => {
-      if (event?.detail?.analyticsEnabled) loadUmami();
+      if (event?.detail?.analyticsEnabled) {
+        loadUmami();
+        trackUmamiPageView();
+      }
     });
+    window.addEventListener("popstate", () => trackUmamiPageView());
+    const push = history.pushState.bind(history);
+    history.pushState = (...args) => {
+      const result = push(...args);
+      trackUmamiPageView();
+      return result;
+    };
   } catch {
     // ignore
   }
