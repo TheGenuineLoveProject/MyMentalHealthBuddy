@@ -36,6 +36,16 @@ async function ensureLeadColumns() {
   await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS confirmed_at timestamp`);
   await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS unsubscribe_token varchar(64)`);
   await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS status varchar(20) DEFAULT 'pending'`);
+  await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS confirm_sent_at timestamp`);
+}
+
+export function mailingConfigured(env = process.env) {
+  return Boolean(env.MAILING_ADDRESS?.trim() && env.RESEND_FROM_EMAIL?.trim());
+}
+
+export function confirmationExpired(sentAt, now = Date.now()) {
+  if (!sentAt) return true;
+  return now - new Date(sentAt).getTime() > 48 * 60 * 60 * 1000;
 }
 
 function appOrigin() {
@@ -54,8 +64,15 @@ async function sendLeadEmail(to, subject, html) {
   }
 }
 
+router.get("/config", (_req, res) => {
+  res.json({ enabled: mailingConfigured() });
+});
+
 router.post("/", authRateLimit, async (req, res) => {
   try {
+    if (!mailingConfigured()) {
+      return res.status(503).json({ ok: false, message: "Email signup is not available." });
+    }
     if (typeof req.body?.company === "string" && req.body.company.trim()) {
       return success(res, { subscribed: true }, "Check your email to confirm your subscription.");
     }
@@ -104,6 +121,7 @@ router.post("/", authRateLimit, async (req, res) => {
       SET consent = true,
           consent_at = NOW(),
           confirm_token = ${confirmToken},
+          confirm_sent_at = NOW(),
           unsubscribe_token = ${unsubscribeToken},
           status = 'pending',
           source = ${source || "newsletter"},
@@ -135,9 +153,9 @@ router.get("/confirm", async (req, res) => {
   const token = typeof req.query.token === "string" ? req.query.token : "";
   if (!/^[a-f0-9]{48}$/.test(token)) return res.status(400).send("Invalid confirmation link.");
   await ensureLeadColumns();
-  const rows = await db.execute(sql`SELECT id, email, unsubscribe_token FROM leads WHERE confirm_token = ${token} LIMIT 1`);
+  const rows = await db.execute(sql`SELECT id, email, unsubscribe_token, confirm_sent_at FROM leads WHERE confirm_token = ${token} LIMIT 1`);
   const lead = rows.rows?.[0];
-  if (!lead) return res.status(404).send("This confirmation link is no longer valid.");
+  if (!lead || confirmationExpired(lead.confirm_sent_at)) return res.status(404).send("This confirmation link is no longer valid.");
   await db.execute(sql`UPDATE leads SET status = 'confirmed', confirmed_at = NOW(), confirm_token = NULL, updated_at = NOW() WHERE id = ${lead.id}`);
   const guideUrl = `${appOrigin()}/healing-library-starter-guide`;
   const unsubscribeUrl = `${appOrigin()}/api/leads/unsubscribe?token=${lead.unsubscribe_token}`;

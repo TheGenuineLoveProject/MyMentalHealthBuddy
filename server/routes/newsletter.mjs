@@ -51,6 +51,10 @@ const subscribeSchema = z.object({
 
 router.post('/subscribe', rateLimit, async (req, res) => {
   try {
+    const { mailingConfigured } = await import("./leads.mjs");
+    if (!mailingConfigured()) {
+      return res.status(503).json({ ok: false, error: { code: "UNAVAILABLE", message: "Email signup is not available." } });
+    }
     const { email } = subscribeSchema.parse(req.body);
     
     logger.info("[Newsletter] Subscription request", { email: `${email.substring(0, 3)}***@***` });
@@ -63,28 +67,43 @@ router.post('/subscribe', rateLimit, async (req, res) => {
       .where(eq(leads.email, normalizedEmail))
       .limit(1);
 
-    if (existing.length > 0) {
-      return res.json({ 
-        ok: true, 
-        message: 'You are already subscribed. Thank you!' 
+    if (existing.length === 0) {
+      await db.insert(leads).values({
+        email: normalizedEmail,
+        source: req.body.source || "newsletter-subscribe",
+        consent: true,
+        interests: JSON.stringify([]),
       });
     }
 
-    await db.insert(leads).values({
-      email: normalizedEmail,
-      source: req.body.source || "newsletter-subscribe",
-      consent: true,
-      interests: JSON.stringify([]),
-    });
-
+    const crypto = await import("crypto");
+    const { sql } = await import("drizzle-orm");
+    await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS confirm_token varchar(64)`);
+    await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS confirm_sent_at timestamp`);
+    await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS unsubscribe_token varchar(64)`);
+    await db.execute(sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS status varchar(20) DEFAULT 'pending'`);
+    const confirmToken = crypto.randomBytes(24).toString("hex");
+    const unsubscribeToken = crypto.randomBytes(24).toString("hex");
+    await db.execute(sql`
+      UPDATE leads
+      SET consent = true,
+          confirm_token = ${confirmToken},
+          confirm_sent_at = NOW(),
+          unsubscribe_token = ${unsubscribeToken},
+          status = 'pending',
+          updated_at = NOW()
+      WHERE email = ${normalizedEmail}
+    `);
+    const { sendTransactionalEmail } = await import("../utils/email.mjs");
+    const origin = (process.env.APP_BASE_URL || "https://mymentalhealthbuddy.com").replace(/\/$/, "");
     try {
-      await db.insert(newsletterSubscribers).values({
-        email: normalizedEmail,
-        status: "active",
-        sourcePath: req.body.source || null,
+      await sendTransactionalEmail({
+        to: normalizedEmail,
+        subject: "Confirm your Healing Library Starter Guide",
+        html: `<p>Please confirm your email.</p><p><a href="${origin}/api/leads/confirm?token=${confirmToken}">Confirm subscription</a></p><p>${process.env.MAILING_ADDRESS}</p>`,
       });
-    } catch (dupErr) {
-      logger.debug("[Newsletter] Subscriber already exists in dedicated table", { email: `${normalizedEmail.substring(0, 3)}***` });
+    } catch (error) {
+      logger.warn("[Newsletter] Confirmation email was not sent", { error: error.message });
     }
 
     db.insert(analyticsEvents).values({
@@ -97,7 +116,7 @@ router.post('/subscribe', rateLimit, async (req, res) => {
 
     res.json({ 
       ok: true, 
-      message: 'Subscription received. Thank you for joining us.' 
+      message: 'Check your email to confirm your subscription.' 
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

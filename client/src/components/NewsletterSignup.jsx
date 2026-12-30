@@ -29,6 +29,11 @@ function storeUtmParams() {
 }
 
 export default function NewsletterSignup({ variant = "footer", source = "newsletter" }) {
+  const [signupEnabled, setSignupEnabled] = useState(false);
+  useEffect(() => {
+    if (window.location.pathname === "/crisis" || window.location.pathname.startsWith("/crisis/")) return;
+    fetch("/api/leads/config").then((res) => res.json()).then((data) => setSignupEnabled(data?.enabled === true)).catch(() => {});
+  }, []);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [company, setCompany] = useState("");
@@ -108,6 +113,8 @@ export default function NewsletterSignup({ variant = "footer", source = "newslet
       </div>
     );
   }
+
+  if (!signupEnabled) return null;
 
   return (
     <form onSubmit={handleSubmit} className={variant === "footer" ? "max-w-md" : ""} data-testid="form-newsletter">
