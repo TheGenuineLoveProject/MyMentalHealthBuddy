@@ -1,5 +1,5 @@
 import { deleteUserAccount } from "./deleteUserAccount.mjs";
-import { sendTransactionalEmail } from "../services/email.mjs";
+import { sendTransactionalEmail } from "../utils/email.mjs";
 import { logger } from "../utils/logger.mjs";
 
 async function sendAccountDeletionConfirmation(toEmail, userName) {

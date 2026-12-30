@@ -35,3 +35,9 @@ test("privacy policy states OpenAI retention for abuse monitoring", () => {
   assert.match(privacy, /does not use data sent through its business API to train its models by default/);
   assert.match(privacy, /up to 30 days for abuse monitoring/);
 });
+
+test("account deletion processor imports the transactional email helper", async () => {
+  assert.match(read("server/account/processDeletionRequests.mjs"), /from "\.\.\/utils\/email\.mjs"/);
+  const mod = await import("../server/account/processDeletionRequests.mjs");
+  assert.equal(typeof mod.processDueDeletionRequests, "function");
+});
