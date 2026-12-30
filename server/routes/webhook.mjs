@@ -123,7 +123,13 @@ function accessHeld(flag) {
 
 function refundHoldSubscriptionId(flag) {
   if (typeof flag !== "string" || !flag.startsWith("refunded_hold:")) return null;
-  return flag.slice("refunded_hold:".length) || null;
+  const subscriptionId = flag.slice("refunded_hold:".length) || null;
+  return subscriptionId && subscriptionId !== "unknown" ? subscriptionId : null;
+}
+
+function eventTargetsCurrentSubscription(linked, subscriptionId) {
+  if (!subscriptionId || !linked?.stripeSubscriptionId) return true;
+  return linked.stripeSubscriptionId === subscriptionId;
 }
 
 async function subscriptionIdForInvoice(invoiceRef) {
@@ -364,6 +370,9 @@ router.post(
             if (accessHeld(linked.billingFlag) && !newPurchaseAfterRefund) {
               return { linked, checkoutPlan, held: true };
             }
+            if (linked.billingFlag?.startsWith?.("refunded_hold:") && !newPurchaseAfterRefund) {
+              return { linked, checkoutPlan, held: true };
+            }
             let expiresAt = null;
             let trialEndIso = null;
             try {
@@ -477,6 +486,9 @@ router.post(
               });
               throw new Error("Subscription buyer not found");
             }
+            if (!eventTargetsCurrentSubscription(linked, subscription.id)) {
+              return { canonicalStatus: linked.subscriptionStatus, held: true };
+            }
             if (accessHeld(linked.billingFlag)) {
               return { canonicalStatus: linked.subscriptionStatus, held: true };
             }
@@ -576,6 +588,9 @@ router.post(
               });
               throw new Error("Subscription buyer not found");
             }
+            if (!eventTargetsCurrentSubscription(linked, subscription.id)) {
+              return { linked, fallbackStatus: linked.subscriptionStatus, ignored: true };
+            }
             const held = accessHeld(linked.billingFlag);
             const fallbackStatus = held && linked.billingFlag === "revoked"
               ? (linked.starterOwned ? "starter" : "free")
@@ -591,6 +606,7 @@ router.post(
             return { linked, fallbackStatus };
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          if (outcome.ignored) return res.json({ received: true });
           increment("subscription_transition", { plan: "subscription_ended" });
           if (outcome.linked?.email) {
             sendCancellationAcknowledgment(
@@ -646,6 +662,7 @@ router.post(
               });
               throw new Error("Invoice buyer not found");
             }
+            if (!eventTargetsCurrentSubscription(linked, subscriptionId)) return;
             if (accessHeld(linked.billingFlag)) return;
             // A paid Elite subscription must not be written back to Pro by a
             // later invoice whose first line is an unused Pro credit.
@@ -680,6 +697,10 @@ router.post(
               });
               throw new Error("Invoice buyer not found");
             }
+            const failedSubscriptionId = typeof invoice.subscription === "string"
+              ? invoice.subscription
+              : invoice.subscription?.id;
+            if (!eventTargetsCurrentSubscription(linked, failedSubscriptionId)) return;
             if (accessHeld(linked.billingFlag)) return;
             // Keep the paid plan during Stripe dunning / past_due.
             await tx.update(users).set({
@@ -709,8 +730,11 @@ router.post(
           let refundedSubscriptionId = null;
           if (event.type === "charge.refunded" && charge.refunded === true && charge.invoice) {
             refundedSubscriptionId = await subscriptionIdForInvoice(charge.invoice);
+            if (!refundedSubscriptionId) {
+              throw new Error("Refunded invoice subscription unavailable");
+            }
             const linkedBefore = await findUserByStripeLink(db, { customerId });
-            if (refundedSubscriptionId && linkedBefore?.stripeSubscriptionId === refundedSubscriptionId) {
+            if (linkedBefore?.stripeSubscriptionId === refundedSubscriptionId) {
               await cancelSubscriptionQuietly(refundedSubscriptionId);
             }
           }
@@ -742,7 +766,10 @@ router.post(
               await revokeStarterEntitlement(tx, customerId, "refunded");
             } else if (charge.refunded === true) {
               // A full refund of an older invoice must not remove a newer paid plan.
-              if (refundedSubscriptionId && linked.stripeSubscriptionId && refundedSubscriptionId !== linked.stripeSubscriptionId) {
+              if (!refundedSubscriptionId) {
+                throw new Error("Refunded invoice subscription unavailable");
+              }
+              if (linked.stripeSubscriptionId && refundedSubscriptionId !== linked.stripeSubscriptionId) {
                 return;
               }
               // Full refund ends paid access. Hold the refunded subscription so a
@@ -751,7 +778,7 @@ router.post(
               await tx.update(users).set({
                 subscriptionStatus: linked.starterOwned ? "starter" : "free",
                 subscriptionExpiresAt: linked.starterOwned ? null : new Date(),
-                billingFlag: `refunded_hold:${refundedSubscriptionId || linked.stripeSubscriptionId || "unknown"}`,
+                billingFlag: `refunded_hold:${refundedSubscriptionId}`,
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
             } else {

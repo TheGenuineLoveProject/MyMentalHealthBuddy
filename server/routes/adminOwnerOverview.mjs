@@ -50,9 +50,12 @@ async function requireOwnerSession(req, res, next) {
     try {
       const { verifySessionToken } = await import("../services/sessionBoundary.mjs");
       const user = await verifySessionToken(accountToken);
-      req.user = user;
-      req.dbUserId = user.id;
-      return next();
+      if (isOwnerOrAdmin(user) || !(typeof req.headers["x-admin-session"] === "string" && req.headers["x-admin-session"])) {
+        req.user = user;
+        req.dbUserId = user.id;
+        return next();
+      }
+      // A signed-in non-admin account must not hide a valid administrator session.
     } catch {
       // A leftover account token must not block a valid administrator session.
     }

@@ -57,7 +57,9 @@ const fixture = {
   invoices: {
     retrieve: async (id) => ({
       id,
-      subscription: globalThis.starterFixture?.invoiceSubscriptions?.[id] || 'sub_pro',
+      subscription: Object.hasOwn(globalThis.starterFixture?.invoiceSubscriptions || {}, id)
+        ? globalThis.starterFixture.invoiceSubscriptions[id]
+        : 'sub_pro',
     }),
   },
   checkout: { sessions: {
@@ -279,6 +281,20 @@ test('Starter and subscription checkout', async t => {
       await post(event({ mode: 'subscription', subscription: 'sub_new', metadata: { plan: 'pro' } }, 'price_month'));
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).billing_flag, null);
+      await post(signed('customer.subscription.deleted', {
+        id: 'sub_pro', customer: 'cus_test', status: 'canceled', current_period_end: 2000000000,
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).stripe_subscription_id, 'sub_new');
+    });
+    await t.test('full refund stays retryable when the invoice subscription cannot be read', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      globalThis.starterFixture.invoiceSubscriptions = { in_missing: null };
+      await post(signed('charge.refunded', { id: 'ch_missing_sub', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_missing' }), 500);
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await pool.query('SELECT * FROM webhook_events')).rowCount, 0);
+      globalThis.starterFixture.invoiceSubscriptions = {};
     });
     await t.test('refund of an older invoice does not cancel the current subscription', async () => {
       await reset('pro');
