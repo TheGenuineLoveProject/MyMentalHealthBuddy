@@ -51,3 +51,27 @@ test("health paths stay out of analytics and third-party scripts", () => {
   assert.match(read("client/src/legal/legalContent.ts"), /not use data sent through its business API to train/);
   assert.match(read("client/src/legal/legalContent.ts"), /up to 30 days for abuse monitoring/);
 });
+
+test("public Facebook links use the live Genuine Love Project page", () => {
+  const facebookUrl = "https://www.facebook.com/thegenuineloveproject";
+  const deadUrl = /facebook\.com\/genuineloveproj/;
+  for (const path of [
+    "client/src/components/ui/Footer.jsx",
+    "client/src/config/social.ts",
+    "client/src/components/SacredFooter.jsx",
+    "client/index.html",
+    "seo_meta_blocks.json",
+    "server/services/social-platforms.mjs",
+    "server/seo/crawlerMeta.mjs",
+  ]) {
+    const source = read(path);
+    assert.doesNotMatch(source, deadUrl, path);
+  }
+  const escaped = facebookUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  assert.match(read("client/src/components/ui/Footer.jsx"), new RegExp(escaped));
+  assert.match(read("client/src/config/social.ts"), new RegExp(escaped));
+  assert.match(read("client/index.html"), new RegExp(`"sameAs":[\\s\\S]*${escaped}`));
+  assert.match(read("seo_meta_blocks.json"), new RegExp(escaped));
+  assert.match(read("server/seo/crawlerMeta.mjs"), new RegExp(escaped));
+  assert.match(read("client/src/components/SacredFooter.jsx"), /SOCIAL_LINKS\.facebook/);
+});

@@ -5,7 +5,7 @@
  * YouTube (Primary): @GenuineLoveProject - youtube.com/@GenuineLoveProject
  * TikTok: @genuineloveproject - tiktok.com/@genuineloveproject
  * Instagram: @thegenuineloveproject - instagram.com/thegenuineloveproject
- * Facebook: facebook.com/profile.php?id=61583664864191
+ * Facebook: facebook.com/thegenuineloveproject
  * X (Twitter): @GenuineLoveProj
  */
 
@@ -30,8 +30,8 @@ export const VERIFIED_CHANNELS = {
   },
   facebook: {
     name: 'Facebook',
-    handle: 'MyMentalHealthBuddy',
-    url: 'https://facebook.com/profile.php?id=61583664864191',
+    handle: 'The Genuine Love Project',
+    url: 'https://www.facebook.com/thegenuineloveproject',
     status: 'live',
   },
   x: {

@@ -166,6 +166,7 @@ export function structuredDataForPath(pathname) {
       legalName: "Aaliyah Draws Art LLC",
       url: SITE_ORIGIN,
       logo: `${SITE_ORIGIN}/brand/logo.png`,
+      sameAs: ["https://www.facebook.com/thegenuineloveproject"],
     },
     {
       "@type": "WebSite",

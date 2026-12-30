@@ -19,7 +19,7 @@ const PLATFORMS = [
   { id: "youtube", name: "YouTube", icon: Youtube, color: "#FF0000", handle: "@GenuineLoveProject", url: "https://youtube.com/@GenuineLoveProject", status: "verified" },
   { id: "tiktok", name: "TikTok", icon: MessageCircle, color: "#000000", handle: "@genuineloveproject", url: "https://tiktok.com/@genuineloveproject", status: "live" },
   { id: "instagram", name: "Instagram", icon: Instagram, color: "#E4405F", handle: "@thegenuineloveproject", url: "https://instagram.com/thegenuineloveproject", status: "active" },
-  { id: "facebook", name: "Facebook", icon: MessageCircle, color: "#1877F2", handle: "Page", url: "https://facebook.com/profile.php?id=61583664864191", status: "live" },
+  { id: "facebook", name: "Facebook", icon: MessageCircle, color: "#1877F2", handle: "Page", url: "https://www.facebook.com/thegenuineloveproject", status: "live" },
   { id: "x", name: "X", icon: Twitter, color: "#000000", handle: "@GenuineLoveProj", url: "https://x.com/GenuineLoveProj", status: "active" },
   { id: "threads", name: "Threads", icon: MessageCircle, color: "#000000", handle: null, status: "pending" },
   { id: "pinterest", name: "Pinterest", icon: MessageCircle, color: "#E60023", handle: null, status: "pending" },
