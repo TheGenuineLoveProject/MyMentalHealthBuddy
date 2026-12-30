@@ -144,6 +144,7 @@ diagnostics/visual-submit-check/lumi-motion-search.txt
 *.tgz
 MMHB-*
 mmhb-*
+!client/public/files/guides/mmhb-*.pdf
 source_review/
 *.sqlite
 *.sqlite3
