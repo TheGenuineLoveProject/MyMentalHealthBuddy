@@ -5,6 +5,7 @@ import SEO from "../components/SEO";
 import { apiRequest } from "../lib/queryClient";
 import { useToast } from "../hooks/use-toast";
 import { useAuth } from "../context/AuthContext.jsx";
+import { recordFunnelEvent } from "@/lib/funnel";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
 
 export default function Register() {
@@ -51,6 +52,7 @@ export default function Register() {
         setSubmitting(false);
         return;
       }
+      recordFunnelEvent("signup");
       login(data?.token, data?.user);
       toast({ title: "Welcome to MyMentalHealthBuddy", description: "Your account is ready. Let's begin." });
       setLocation("/onboarding");

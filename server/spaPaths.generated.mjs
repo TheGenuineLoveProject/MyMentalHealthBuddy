@@ -39,6 +39,7 @@ export default [
   "/admin/engagement",
   "/admin/feature-flags",
   "/admin/feedback",
+  "/admin/funnel",
   "/admin/health",
   "/admin/narrative",
   "/admin/newsletter",

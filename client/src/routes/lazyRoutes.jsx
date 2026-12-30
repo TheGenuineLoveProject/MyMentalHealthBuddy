@@ -246,6 +246,7 @@ export const ContentStudioAdmin = lazy(() => import("../pages/admin/ContentStudi
 export const SocialStudioAdmin = lazy(() => import("../pages/admin/SocialStudioAdmin.jsx"));
 export const ContactMessages = lazy(() => import("../pages/admin/ContactMessages.jsx"));
 export const NewsletterAdmin = lazy(() => import("../pages/admin/NewsletterAdmin.jsx"));
+export const FunnelAdmin = lazy(() => import("../pages/admin/FunnelAdmin.jsx"));
 export const AdminPublishing = lazy(() => import("../pages/admin/AdminPublishing.jsx"));
 export const AdminPublishingToday = lazy(() => import("../pages/admin/AdminPublishingToday.jsx"));
 export const BlogDraftViewer = lazy(() => import("../pages/BlogDraftViewer.jsx"));

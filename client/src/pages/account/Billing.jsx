@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getProFeatures, getFreeFeatures } from "@/config/featureAccess";
 import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
 import { useProTrialDays } from "@/config/promo";
+import { recordFunnelEvent } from "@/lib/funnel";
 
 const PRO_PLAN = {
   id: "pro",
@@ -87,6 +88,7 @@ export default function Billing() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("canceled") === "true") {
+      recordFunnelEvent("cancel");
       toast({
         title: "Checkout canceled",
         description: "No worries — you can upgrade whenever you're ready.",

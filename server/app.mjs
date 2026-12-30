@@ -364,6 +364,7 @@ import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import cookieParser from "cookie-parser";
 import gamificationRoutes from "./routes/gamification.mjs";
 import analyticsEventsRoutes from "./routes/analytics-events.mjs";
+import funnelRoutes from "./routes/funnel.mjs";
 import blogRoutes from "./routes/blog.mjs";
 import reflectionRoutes from "./routes/reflection.mjs";
 import communityRoutes from "./routes/community.mjs";
@@ -744,6 +745,7 @@ app.get("/metrics", (_req, res) => {
 // Phase 87C: mounted previously orphaned API route modules.
 app.use("/api/gamification", gamificationRoutes);
 app.use("/api/analytics", analyticsEventsRoutes);
+app.use("/api/funnel", funnelRoutes);
 app.use("/api/blog", blogRoutes);
 // Mount route modules the frontend already calls but that were never wired
 // (verified live 404s: route file exists + exports a router, but no app.use).

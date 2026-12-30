@@ -1,6 +1,7 @@
 import { useCallback, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { isAnalyticsAllowed } from "../lib/analyticsConsent.js";
+import { csrfHeaders } from "../lib/csrfToken";
 
 let sessionId = null;
 function getSessionId() {
@@ -13,12 +14,15 @@ function getSessionId() {
 async function sendEvent(eventName, eventCategory, path, meta) {
   if (!isAnalyticsAllowed()) return;
   try {
+    const csrf = await csrfHeaders();
     await fetch("/api/analytics/event", {
       method: "POST",
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
         "x-session-id": getSessionId(),
+        "x-analytics-consent": "granted",
+        ...csrf,
       },
       body: JSON.stringify({
         event_name: eventName,

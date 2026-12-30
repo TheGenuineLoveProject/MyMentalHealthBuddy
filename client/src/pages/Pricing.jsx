@@ -12,6 +12,7 @@ import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
+import { recordFunnelEvent } from "@/lib/funnel";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
 import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
@@ -200,6 +201,7 @@ export default function Pricing() {
 
       const data = await res.json();
       if (data.url) {
+        if (planId === "pro" && proTrialDays > 0) recordFunnelEvent("trial_start");
         window.location.href = data.url;
       } else {
         toast({
