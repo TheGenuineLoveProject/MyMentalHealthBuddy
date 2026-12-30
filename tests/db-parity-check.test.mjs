@@ -564,3 +564,100 @@ test("parity check adds a missing identity column with the source sequence optio
     await admin(`DROP DATABASE IF EXISTS ${targetName}`);
   }
 });
+
+test("parity check reports an identity sequence value difference without changing it", async () => {
+  const sourceName = "mmhb_parity_ident_val_source";
+  const targetName = "mmhb_parity_ident_val_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE TABLE tickets (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, label text NOT NULL);
+      INSERT INTO tickets (label) VALUES ('one'), ('two');
+    `);
+    await target.query(`CREATE TABLE tickets (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, label text NOT NULL)`);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const checked = runParity([], env);
+    assert.equal(checked.status, 0, checked.stderr || checked.stdout);
+    assert.match(checked.stdout, /MANUAL REVIEW: sequence tickets_id_seq value differs/);
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    const current = await target.query(`SELECT is_called FROM tickets_id_seq`);
+    assert.equal(current.rows[0].is_called, false);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
+test("parity check does not treat an unreadable sequence value as unused", async () => {
+  const sourceName = "mmhb_parity_seq_priv_source";
+  const targetName = "mmhb_parity_seq_priv_target";
+  const role = "mmhb_parity_seq_reader";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`DROP ROLE IF EXISTS ${role}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  await admin(`CREATE ROLE ${role} LOGIN`);
+  await admin(`GRANT CONNECT ON DATABASE ${sourceName} TO ${role}`);
+  await admin(`GRANT CONNECT ON DATABASE ${targetName} TO ${role}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE TABLE ledger (id serial PRIMARY KEY);
+      INSERT INTO ledger DEFAULT VALUES;
+      GRANT USAGE ON SCHEMA public TO ${role};
+      GRANT SELECT ON ledger TO ${role};
+    `);
+    await target.query(`
+      CREATE TABLE ledger (id serial PRIMARY KEY);
+      INSERT INTO ledger DEFAULT VALUES;
+      GRANT USAGE ON SCHEMA public TO ${role};
+      GRANT SELECT ON ledger TO ${role};
+    `);
+    const readerUrl = (database) => {
+      const url = new URL(urlFor(database));
+      url.username = role;
+      url.password = "";
+      return url.toString();
+    };
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: readerUrl(sourceName),
+      TARGET_DATABASE_URL: readerUrl(targetName),
+    };
+    const checked = runParity([], env);
+    assert.equal(checked.status, 0, checked.stderr || checked.stdout);
+    assert.match(checked.stdout, /MANUAL REVIEW: sequence ledger_id_seq value could not be read/);
+    assert.doesNotMatch(checked.stdout, /sequence ledger_id_seq value differs/);
+    assert.doesNotMatch(checked.stdout, /setval/);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+    await admin(`DROP ROLE IF EXISTS ${role}`);
+  }
+});

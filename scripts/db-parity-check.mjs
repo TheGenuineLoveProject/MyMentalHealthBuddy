@@ -195,6 +195,7 @@ async function readSchema(client) {
            s.seqcache,
            s.seqcycle,
            ps.last_value,
+           (has_sequence_privilege(seq.oid, 'SELECT') OR has_sequence_privilege(seq.oid, 'USAGE')) AS can_read_value,
            tbl.relname AS owned_table,
            attr.attname AS owned_column,
            dep.deptype AS ownership
@@ -329,11 +330,34 @@ function compare(source, target) {
       if (sourceSequence?.owned_table) {
         manual.push(`MANUAL REVIEW: sequence ${name} is created unowned. Suggested: -- ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(sourceSequence.owned_table)}.${quoteIdent(sourceSequence.owned_column)};`);
       }
-      if (sourceSequence?.last_value != null) {
-        manual.push(`MANUAL REVIEW: sequence ${name} value differs. source=${sourceSequence.last_value} target=unused. Suggested: -- SELECT setval('${quoteQualified(rawName)}', ${sourceSequence.last_value}, true);`);
-      }
+      reviewCreatedSequenceValue(name, quoteQualified(rawName), sourceSequence);
     } else {
       reviewExistingSequence(sourceSequence || { name, data_type: sequenceType }, targetSequence);
+    }
+  };
+  const sequenceValueLabel = (sequence) => {
+    if (sequence?.can_read_value === false) return "unreadable";
+    return sequence?.last_value ?? "unused";
+  };
+  const reviewCreatedSequenceValue = (name, quotedName, sourceSequence) => {
+    if (!sourceSequence) return;
+    if (sourceSequence.can_read_value === false) {
+      manual.push(`MANUAL REVIEW: sequence ${name} value could not be read on the source. The new sequence was left unused.`);
+      return;
+    }
+    if (sourceSequence.last_value != null) {
+      manual.push(`MANUAL REVIEW: sequence ${name} value differs. source=${sourceSequence.last_value} target=unused. Suggested: -- SELECT setval('${quotedName}', ${sourceSequence.last_value}, true);`);
+    }
+  };
+  const reviewSequenceValue = (name, sourceSequence, targetSequence) => {
+    if (sourceSequence.can_read_value === false || targetSequence.can_read_value === false) {
+      manual.push(`MANUAL REVIEW: sequence ${name} value could not be read. source=${sequenceValueLabel(sourceSequence)} target=${sequenceValueLabel(targetSequence)}.`);
+      return;
+    }
+    if (String(sourceSequence.last_value ?? "") !== String(targetSequence.last_value ?? "")) {
+      const value = sourceSequence.last_value == null ? sourceSequence.seqstart : sourceSequence.last_value;
+      const called = sourceSequence.last_value == null ? "false" : "true";
+      manual.push(`MANUAL REVIEW: sequence ${name} value differs. source=${sourceSequence.last_value ?? "unused"} target=${targetSequence.last_value ?? "unused"}. Suggested: -- SELECT setval('${quoteIdent(name)}', ${value}, ${called});`);
     }
   };
   const reviewExistingSequence = (sourceSequence, targetSequence) => {
@@ -342,6 +366,7 @@ function compare(source, target) {
       if (sourceSequence.ownership !== targetSequence.ownership || sourceSequence.owned_table !== targetSequence.owned_table || sourceSequence.owned_column !== targetSequence.owned_column) {
         manual.push(`MANUAL REVIEW: identity sequence ${name} differs.`);
       }
+      reviewSequenceValue(name, sourceSequence, targetSequence);
       return;
     }
     if (sourceSequence.data_type && (targetSequence.data_type !== sourceSequence.data_type || sequenceOptionsDiffer(sourceSequence, targetSequence))) {
@@ -355,11 +380,7 @@ function compare(source, target) {
         : `-- ALTER SEQUENCE ${quoteIdent(name)} OWNED BY NONE;`;
       manual.push(`MANUAL REVIEW: sequence ${name} ownership differs. source=${sourceSequence.owned_table || "unowned"} target=${targetSequence.owned_table || "unowned"}. Suggested: ${suggestion}`);
     }
-    if (String(sourceSequence.last_value ?? "") !== String(targetSequence.last_value ?? "")) {
-      const value = sourceSequence.last_value == null ? sourceSequence.seqstart : sourceSequence.last_value;
-      const called = sourceSequence.last_value == null ? "false" : "true";
-      manual.push(`MANUAL REVIEW: sequence ${name} value differs. source=${sourceSequence.last_value ?? "unused"} target=${targetSequence.last_value ?? "unused"}. Suggested: -- SELECT setval('${quoteIdent(name)}', ${value}, ${called});`);
-    }
+    reviewSequenceValue(name, sourceSequence, targetSequence);
   };
   const constraintsToAdd = [];
   const foreignKeys = [];
@@ -484,9 +505,7 @@ function compare(source, target) {
       if (sequence.owned_table) {
         manual.push(`MANUAL REVIEW: sequence ${sequence.name} is created unowned. Suggested: -- ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
       }
-      if (sequence.last_value != null) {
-        manual.push(`MANUAL REVIEW: sequence ${sequence.name} value differs. source=${sequence.last_value} target=unused. Suggested: -- SELECT setval('${quoteIdent(sequence.name)}', ${sequence.last_value}, true);`);
-      }
+      reviewCreatedSequenceValue(sequence.name, quoteIdent(sequence.name), sequence);
       continue;
     }
     reviewExistingSequence(sequence, other);
