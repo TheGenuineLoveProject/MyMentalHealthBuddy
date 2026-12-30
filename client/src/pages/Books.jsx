@@ -70,7 +70,7 @@ export default function BooksPage() {
                   )}
                   <div className="flex flex-wrap gap-3 text-sm">
                     {book.links.map((link) => (
-                      <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">
+                      <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm bg-primary/10 text-primary no-underline">
                         {link.label} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     ))}

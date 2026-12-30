@@ -25,8 +25,15 @@ const PLANS = {
 
 const PUBLIC_PLANS = { free: PLANS.free, starter: PLANS.starter, pro: PLANS.pro, elite: PLANS.elite };
 
+function listedPublicPlans() {
+  const listed = { free: PLANS.free, pro: PLANS.pro };
+  if (process.env.STARTER_CHECKOUT_ENABLED === "true") listed.starter = PLANS.starter;
+  if (eliteCheckoutEnabled()) listed.elite = PLANS.elite;
+  return listed;
+}
+
 // Starter and Elite checkout stay behind kill switches. Each opens only when the
-// matching secret is exactly "true". Yearly checkout stays closed.
+// matching secret is exactly "true". Pro yearly checkout stays available.
 function eliteCheckoutEnabled() {
   return process.env.ELITE_CHECKOUT_ENABLED === "true";
 }
@@ -84,7 +91,7 @@ async function getOrCreateStripeCustomer(userId, email) {
 
 router.get("/plans", async (req, res) => {
   return ok(res, {
-    plans: Object.entries(PUBLIC_PLANS).map(([key, plan]) => ({
+    plans: Object.entries(listedPublicPlans()).map(([key, plan]) => ({
       id: key,
       name: plan.name,
       features: plan.features,

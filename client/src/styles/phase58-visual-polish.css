@@ -16,7 +16,7 @@ body {
 main,
 section,
 article {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -43,7 +43,8 @@ a[role="button"],
   line-height: 1.15;
   text-align: center;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 button:not(:disabled),

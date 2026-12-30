@@ -6108,6 +6108,11 @@ a, a:visited {
     padding: 12px 16px;
   }
 
+  /* Search fields keep room for the leading icon on small screens. */
+  input[data-icon-search]:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    padding-left: 2.75rem;
+  }
+
   input[type="checkbox"],
   input[type="radio"] {
     width: 1.15rem;
@@ -7671,7 +7676,7 @@ li {
 main,
 section,
 article {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 table,
@@ -8485,7 +8490,8 @@ button:disabled,
     font-size: clamp(0.875rem, 3.45vw, 1rem);
     line-height: 1.18;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
     padding-inline: max(1rem, 4vw);
   }
 
@@ -8755,7 +8761,8 @@ button:disabled,
     font-size: clamp(0.8125rem, 3.35vw, 0.9375rem) !important;
     line-height: 1.16 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
     text-align: center;
     padding-inline: max(0.875rem, 3.5vw);
   }

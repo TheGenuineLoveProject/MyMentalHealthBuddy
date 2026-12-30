@@ -60,7 +60,7 @@ export default function SafetyFooter({
           >
             Text 988
           </a>
-          <span className="text-[var(--glp-text-muted)]">|</span>
+          <span className="text-[var(--glp-text-muted)]" aria-hidden="true">|</span>
           <a 
             href="sms:741741?&body=HOME"
             aria-label="Text HOME to 741741, Crisis Text Line"

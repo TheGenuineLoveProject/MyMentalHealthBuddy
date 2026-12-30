@@ -1,12 +1,18 @@
 import { Link } from "wouter";
 import { GraduationCap, ArrowLeft, ArrowRight, BookOpen, Heart, Sparkles, Shield, Brain } from "lucide-react";
 import { GUIDES } from "@/content/learn";
+import { SEO } from "@/components/SEO";
 
 const ICON_MAP = { Heart, Shield, Sparkles, Brain, BookOpen };
 
 export default function LearnGuides() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
+      <SEO
+        title="Healing Guides"
+        description="Step-by-step educational guides for stress, sleep, boundaries, and everyday emotional skills."
+        canonicalUrl="/learn/guides"
+      />
       <div className="container mx-auto px-4 py-16 max-w-5xl">
         <Link href="/learn">
           <span className="inline-flex items-center gap-2 text-primary hover:underline cursor-pointer mb-8" data-testid="link-back-learn">

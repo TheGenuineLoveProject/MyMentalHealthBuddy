@@ -75,12 +75,17 @@ export default function ToolDraftStatus({ scope }) {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
+  if (!client) {
+    return <aside className="my-3 rounded-lg border border-amber-300/50 p-3 text-sm" aria-label="Private working fields">
+      <p>Practice is available this visit. <a className="underline" href="/login">Sign in</a> to save it to your account.</p>
+    </aside>;
+  }
   return <aside className="my-3 rounded-lg border border-amber-300/50 p-3 text-sm" aria-label="Private working fields">
-    <p>{client ? "Working fields belong only to this account. Pending drafts are not completed history." : "Practice is available this visit. Sign in to retain private working fields."}</p>
+    <p>Working fields belong only to this account. Pending drafts are not completed history.</p>
     {error && <p role="alert">{error}</p>}
     <div className="mt-2 flex flex-wrap gap-4">
-      <button type="button" className="underline" disabled={!client || busy} onClick={() => run(false)}>Confirm working fields</button>
-      <button type="button" className="underline" disabled={!client || busy} onClick={() => run(true)}>Reopen full working fields</button>
+      <button type="button" className="underline" disabled={busy} onClick={() => run(false)}>Confirm working fields</button>
+      <button type="button" className="underline" disabled={busy} onClick={() => run(true)}>Reopen full working fields</button>
       <a className="underline" href="/account/private-history">Review account history and pending versions</a>
     </div>
     {resource && <details className="mt-3">

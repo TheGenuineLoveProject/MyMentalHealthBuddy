@@ -1,10 +1,16 @@
 import { Link } from "wouter";
 import { FileText, ArrowLeft, ArrowRight, Clock, User } from "lucide-react";
 import { ARTICLES } from "@/content/learn";
+import { SEO } from "@/components/SEO";
 
 export default function LearnArticles() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
+      <SEO
+        title="Wellness Articles"
+        description="Evidence-informed articles on stress, habits, relationships, and emotional skills."
+        canonicalUrl="/learn/articles"
+      />
       <div className="container mx-auto px-4 py-16 max-w-5xl">
         <Link href="/learn">
           <span className="inline-flex items-center gap-2 text-primary hover:underline cursor-pointer mb-8" data-testid="link-back-learn">

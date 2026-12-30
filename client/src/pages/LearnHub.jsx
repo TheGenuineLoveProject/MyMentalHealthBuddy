@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { BookOpen, FileText, GraduationCap, Heart, ArrowRight, ArrowLeft, Library, Download, BookMarked } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 const CARDS = [
   {
@@ -55,6 +56,11 @@ const CARDS = [
 export default function LearnHub() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
+      <SEO
+        title="Learn and Grow"
+        description="Wellness Library lessons, healing guides, articles, courses, downloadable guides, and recommended books."
+        canonicalUrl="/learn"
+      />
       <div className="container mx-auto px-4 py-16 max-w-5xl">
         <div className="text-center mb-12">
           <p className="text-sm uppercase tracking-widest text-primary/70 mb-4 flex items-center justify-center gap-2">

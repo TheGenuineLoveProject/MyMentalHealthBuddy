@@ -105,12 +105,12 @@ a[role="button"],
 }
 
 /* Primary CTA visibility */
-button[class*="primary"],
-a[class*="primary"],
-.btn-primary,
-[class*="PrimaryButton"],
-[class*="cta"],
-[class*="CTA"] {
+button.btn-primary,
+button.primary,
+button.bg-primary,
+a.btn-primary,
+a.bg-primary,
+.lumi-button-primary {
   color: var(--lumi-text-inverse);
   background:
     linear-gradient(135deg, var(--lumi-sage-600), var(--lumi-sage-500));
