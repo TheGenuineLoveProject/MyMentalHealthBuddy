@@ -54,6 +54,29 @@ test("Sentry drops bodies, emails, and journal or chat text", async () => {
   assert.match(read("server/app.mjs"), /req\.path === "\/" \|\| req\.path === "\/index\.html"/);
 });
 
+test("Sentry drops sentinel journal and chat text from user-content events", async () => {
+  const { scrubSentryEvent } = await import("../server/utils/sentry.mjs");
+  const sentinel = "SENTINEL_JOURNAL_CHAT_TEXT";
+  const event = scrubSentryEvent({
+    message: sentinel,
+    transaction: "/api/chat",
+    request: { url: "https://www.mymentalhealthbuddy.com/api/chat", data: { message: sentinel, text: sentinel } },
+    extra: { content: sentinel, note: "ok" },
+    contexts: { state: { value: sentinel } },
+    exception: { values: [{ value: `failed while saving ${sentinel}` }] },
+    breadcrumbs: [
+      { category: "console", message: sentinel, data: { text: sentinel } },
+      { category: "http", message: sentinel, data: { url: "/api/journal", content: sentinel } },
+      { category: "ui.click", message: sentinel },
+    ],
+  });
+  const serialized = JSON.stringify(event);
+  assert.equal(serialized.includes(sentinel), false);
+  assert.equal(event.request.data, undefined);
+  assert.equal(event.exception.values[0].value, "Request failed");
+  assert.equal(event.message, "Request failed");
+});
+
 test("privacy policy states OpenAI retention for abuse monitoring", () => {
   const privacy = read("client/src/legal/legalContent.ts");
   assert.match(privacy, /does not use data sent through its business API to train its models by default/);

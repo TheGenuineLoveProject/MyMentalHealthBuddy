@@ -89,7 +89,28 @@ async function deleteWhere(table, column, value) {
   await pool.query(`DELETE FROM ${table} WHERE ${column} = $1`, [value]);
 }
 
+export async function purgeUserSessions(userId) {
+  if (await tableExists("auth_session_families")) {
+    await pool.query(
+      `UPDATE auth_session_families
+       SET revoked_at = COALESCE(revoked_at, clock_timestamp())
+       WHERE user_id = $1`,
+      [userId],
+    );
+  }
+  if ((await tableExists("auth_session_refresh_credentials")) && (await tableExists("auth_session_families"))) {
+    await pool.query(
+      `DELETE FROM auth_session_refresh_credentials
+       WHERE session_id IN (SELECT id FROM auth_session_families WHERE user_id = $1)`,
+      [userId],
+    );
+  }
+  await deleteWhere("auth_session_families", "user_id", userId);
+  await deleteWhere("refresh_tokens", "user_id", userId);
+}
+
 export async function purgeUserContent(userId, email) {
+  await purgeUserSessions(userId);
   for (const [table, column] of USER_CONTENT_TABLES) {
     await deleteWhere(table, column, userId);
   }
@@ -114,6 +135,23 @@ export async function remainingUserContent(userId, email) {
     );
     if (result.rowCount > 0) leftovers.push("users");
   }
+  if (await tableExists("auth_session_families")) {
+    const result = await pool.query(`SELECT 1 FROM auth_session_families WHERE user_id = $1 LIMIT 1`, [userId]);
+    if (result.rowCount > 0) leftovers.push("auth_session_families");
+  }
+  if ((await tableExists("auth_session_refresh_credentials")) && (await tableExists("auth_session_families"))) {
+    const result = await pool.query(
+      `SELECT 1 FROM auth_session_refresh_credentials c
+       JOIN auth_session_families f ON f.id = c.session_id
+       WHERE f.user_id = $1 LIMIT 1`,
+      [userId],
+    );
+    if (result.rowCount > 0) leftovers.push("auth_session_refresh_credentials");
+  }
+  if (await tableExists("refresh_tokens")) {
+    const result = await pool.query(`SELECT 1 FROM refresh_tokens WHERE user_id = $1 LIMIT 1`, [userId]);
+    if (result.rowCount > 0) leftovers.push("refresh_tokens");
+  }
   return leftovers;
 }
 
@@ -133,6 +171,7 @@ export async function deleteUserAccount(userId) {
     return { deleted: false, userId };
   }
 
+  await purgeUserSessions(userId);
   await cancelStripeSubscriptions(userRows[0].stripeCustomerId);
 
   for (const entry of DELETE_TABLES) {

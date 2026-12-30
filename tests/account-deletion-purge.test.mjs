@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import pg from "pg";
 
-test("account deletion removes journal, mood, reflection, check-in, chat, newsletter, and consent rows", async () => {
+test("account deletion removes content, consent, and session rows and rejects the old token", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "mmhb-del-"));
   const socket = path.join(dir, "socket");
   execFileSync("mkdir", ["-p", socket]);
@@ -29,7 +29,8 @@ test("account deletion removes journal, mood, reflection, check-in, chat, newsle
         name varchar(255) NOT NULL,
         health_data_consent_at timestamp,
         educational_ack_at timestamp,
-        stripe_customer_id text
+        stripe_customer_id text,
+        role text DEFAULT 'user'
       );
       CREATE TABLE journals (id uuid PRIMARY KEY, user_id uuid NOT NULL, title varchar(255) NOT NULL, text text NOT NULL);
       CREATE TABLE moods (id uuid PRIMARY KEY, user_id uuid NOT NULL, rating varchar(50) NOT NULL, content text);
@@ -38,6 +39,28 @@ test("account deletion removes journal, mood, reflection, check-in, chat, newsle
       CREATE TABLE ai_messages (id text PRIMARY KEY, user_id uuid NOT NULL, role text NOT NULL, content text NOT NULL);
       CREATE TABLE account_conversation_state (user_id uuid PRIMARY KEY, context jsonb);
       CREATE TABLE newsletter_subscribers (id uuid PRIMARY KEY, email varchar(255) NOT NULL);
+      CREATE TABLE auth_session_families (
+        id uuid PRIMARY KEY,
+        kind text NOT NULL,
+        user_id uuid,
+        oidc_session_hash text,
+        created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        expires_at timestamptz NOT NULL,
+        revoked_at timestamptz
+      );
+      CREATE TABLE auth_session_refresh_credentials (
+        token_hash text PRIMARY KEY,
+        session_id uuid NOT NULL REFERENCES auth_session_families(id),
+        created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        expires_at timestamptz NOT NULL,
+        consumed_at timestamptz
+      );
+      CREATE TABLE refresh_tokens (
+        id uuid PRIMARY KEY,
+        user_id uuid NOT NULL,
+        token_hash text NOT NULL,
+        expires_at timestamp NOT NULL
+      );
     `);
     await pool.query(
       `INSERT INTO users (id, email, name, health_data_consent_at, educational_ack_at)
@@ -51,15 +74,32 @@ test("account deletion removes journal, mood, reflection, check-in, chat, newsle
     await pool.query(`INSERT INTO ai_messages (id, user_id, role, content) VALUES ('m1', $1, 'user', 'chat secret text')`, [userId]);
     await pool.query(`INSERT INTO account_conversation_state (user_id, context) VALUES ($1, $2::jsonb)`, [userId, JSON.stringify({ messages: ["chat secret text"] })]);
     await pool.query(`INSERT INTO newsletter_subscribers (id, email) VALUES ($1, $2)`, [randomUUID(), email]);
+    process.env.JWT_SECRET = "synthetic-deletion-session-secret-" + "x".repeat(24);
+    const { createSession, verifySessionToken, rotateSession } = await import("../server/services/sessionBoundary.mjs");
+    const session = await createSession({ userId });
+    await pool.query(
+      `INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at) VALUES ($1, $2, 'legacy-refresh', NOW() + interval '1 day')`,
+      [randomUUID(), userId],
+    );
+    await verifySessionToken(session.token);
 
     const { deleteUserAccount, remainingUserContent } = await import("../server/account/deleteUserAccount.mjs");
     const result = await deleteUserAccount(userId);
     assert.equal(result.deleted, true);
     assert.deepEqual(await remainingUserContent(userId, email), []);
-    for (const table of ["users", "journals", "moods", "reflections", "states", "ai_messages", "account_conversation_state", "newsletter_subscribers"]) {
+    for (const table of ["users", "journals", "moods", "reflections", "states", "ai_messages", "account_conversation_state", "newsletter_subscribers", "auth_session_families", "auth_session_refresh_credentials", "refresh_tokens"]) {
       const count = await pool.query(`SELECT COUNT(*)::int AS n FROM ${table}`);
       assert.equal(count.rows[0].n, 0, table);
     }
+    await assert.rejects(() => verifySessionToken(session.token));
+    await assert.rejects(() => rotateSession(session.refreshToken));
+    const express = (await import("express")).default;
+    const request = (await import("supertest")).default;
+    const { requireAuth } = await import("../server/middleware/auth.mjs");
+    const app = express();
+    app.get("/api/private", requireAuth, (_req, res) => res.json({ ok: true }));
+    const denied = await request(app).get("/api/private").set("Authorization", `Bearer ${session.token}`);
+    assert.equal(denied.status, 401);
   } finally {
     await pool.end().catch(() => {});
     try { execFileSync("pg_ctl", ["-D", path.join(dir, "db"), "-m", "fast", "-w", "-t", "15", "stop"]); } catch {}
