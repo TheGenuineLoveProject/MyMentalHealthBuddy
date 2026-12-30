@@ -1000,8 +1000,8 @@ export default function Start() {
               If you're in crisis, please reach out for immediate support.
             </p>
             <ul className="text-sm text-rose-800 dark:text-rose-200" style={{ display: "flex", flexDirection: "column", gap: "0.25rem", marginBottom: "1rem" }}>
-              <li><strong>988</strong> — Suicide & Crisis Lifeline (call or text)</li>
-              <li><strong>Text HOME to 741741</strong> — Crisis Text Line</li>
+              <li><a href="tel:988"><strong>Call 988</strong></a> or <a href="sms:988"><strong>text 988</strong></a> — Suicide & Crisis Lifeline</li>
+              <li><a href="sms:741741?&body=HOME"><strong>Text HOME to 741741</strong></a> — Crisis Text Line</li>
             </ul>
             <Link
               href="/crisis"

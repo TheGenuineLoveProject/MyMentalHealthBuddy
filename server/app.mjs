@@ -9,6 +9,7 @@ import { setupAuth } from "./replit_integrations/auth/index.mjs";
 import billingRoutes from "./routes/billing.mjs";
 import { injectCrawlerMeta } from "./seo/crawlerMeta.mjs";
 import { canonicalRedirect, rewritePublicHost } from "./canonicalHost.mjs";
+import { crisisFirst } from "./middleware/crisisFirst.mjs";
 import { publicOrigin } from "../shared/publicOrigin.mjs";
 import webhookRoutes from "./routes/webhook.mjs";
 process.on('uncaughtException', (err) => {
@@ -529,6 +530,10 @@ app.use("/api/health/metrics", (req, res, next) => {
   });
 });
 app.use("/api/health", healthRoutes);
+
+// Crisis detection runs before CSRF and rate limits so a crisis message
+// still receives 988 / 741741 / 911 / /crisis when those checks would fail.
+app.use(crisisFirst);
 
 // ===== THEN APPLY CSRF GLOBALLY =====
 app.use(csrfProtection);

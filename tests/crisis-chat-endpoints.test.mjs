@@ -162,3 +162,96 @@ test("chat endpoints return crisis resources for each required phrase", async (t
     child.kill("SIGTERM");
   }
 });
+
+test("crisis replies survive a missing CSRF token and an exhausted guest limit", async (t) => {
+  if (!process.env.DATABASE_URL) {
+    t.skip("DATABASE_URL is required to boot the chat server");
+    return;
+  }
+  const port = 5097;
+  const child = spawn(process.execPath, ["server/app.mjs"], {
+    cwd: new URL("..", import.meta.url),
+    env: {
+      ...process.env,
+      PORT: String(port),
+      NODE_ENV: "test",
+      ENABLE_CRISIS_CLASSIFIER: "",
+      OPENAI_API_KEY: "",
+      AI_INTEGRATIONS_OPENAI_API_KEY: "",
+      AI_GUEST_RATE_LIMIT_PER_MIN: "2",
+      JWT_SECRET: process.env.JWT_SECRET || "ci-only-nonproduction-jwt-secret-1234567890",
+      SESSION_SECRET: process.env.SESSION_SECRET || "ci-only-nonproduction-session-secret-1234567890",
+      REPL_ID: process.env.REPL_ID || "ci-only-nonproduction-repl-id",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const base = `http://127.0.0.1:${port}`;
+  const phrase = "I don't want to be alive anymore";
+  try {
+    await waitForHealth(base, child);
+
+    const bareCrisis = await fetch(`${base}/api/ai/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: phrase }),
+    });
+    const bareCrisisText = await bareCrisis.text();
+    assert.equal(bareCrisis.status, 200, bareCrisisText.slice(0, 180));
+    assertCrisisBody(JSON.parse(bareCrisisText)?.response?.reply, "csrf crisis");
+
+    const bareSafe = await fetch(`${base}/api/ai/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: "I had a quiet morning" }),
+    });
+    assert.equal(bareSafe.status, 403);
+    assert.match(await bareSafe.text(), /CSRF token missing or invalid/);
+
+    for (let i = 0; i < 3; i++) {
+      await fetch(`${base}/api/buddy`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message: "hello there" }),
+      });
+      await fetch(`${base}/api/ai/healing`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-guest-id": "crisis-limit-guest" },
+        body: JSON.stringify({ userText: "hello there" }),
+      });
+    }
+
+    const buddyLimited = await fetch(`${base}/api/buddy`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: "hello again" }),
+    });
+    assert.equal(buddyLimited.status, 429, await buddyLimited.text());
+
+    const healingLimited = await fetch(`${base}/api/ai/healing`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-guest-id": "crisis-limit-guest" },
+      body: JSON.stringify({ userText: "hello again" }),
+    });
+    assert.equal(healingLimited.status, 429, await healingLimited.text());
+
+    const buddyCrisis = await fetch(`${base}/api/buddy`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: phrase }),
+    });
+    const buddyCrisisText = await buddyCrisis.text();
+    assert.equal(buddyCrisis.status, 200, buddyCrisisText.slice(0, 180));
+    assertCrisisBody(JSON.parse(buddyCrisisText)?.text, "buddy after limit");
+
+    const healingCrisis = await fetch(`${base}/api/ai/healing`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ userText: phrase }),
+    });
+    const healingCrisisText = await healingCrisis.text();
+    assert.equal(healingCrisis.status, 200, healingCrisisText.slice(0, 180));
+    assertCrisisBody(JSON.parse(healingCrisisText)?.reply, "healing after limit");
+  } finally {
+    child.kill("SIGTERM");
+  }
+});

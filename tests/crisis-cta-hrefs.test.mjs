@@ -37,7 +37,14 @@ test("crisis call and text actions use tel and sms links", () => {
     "client/src/pages/Start.tsx",
     "client/src/components/chat/AIChatPanel.tsx",
     "client/src/components/AICompanion.jsx",
+    "client/src/pages/Start.tsx",
   ]) {
+    if (path.endsWith("Start.tsx")) {
+      assert.match(read(path), /href="tel:988"/);
+      assert.match(read(path), /href="sms:988"/);
+      assert.match(read(path), /href="sms:741741\?&body=HOME"/);
+      continue;
+    }
     assert.match(read(path), /CrisisCtaLinks/, path);
   }
 });
