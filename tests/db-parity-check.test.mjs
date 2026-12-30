@@ -91,6 +91,45 @@ test("parity check reports additive SQL and applies it only with --apply", async
     assert.equal(notes.rows[0].name, "notes");
 
     await target.query(`ALTER TABLE users ALTER COLUMN email DROP NOT NULL`);
+    await source.query(`
+      CREATE TABLE parents (id uuid PRIMARY KEY);
+      CREATE TABLE child_rows (
+        id uuid PRIMARY KEY,
+        parent_id uuid NOT NULL REFERENCES parents(id)
+      );
+    `);
+    const ordered = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env,
+      encoding: "utf8",
+    });
+    assert.equal(ordered.status, 0, ordered.stderr || ordered.stdout);
+    const child = await target.query(`SELECT to_regclass('public.child_rows') AS name`);
+    assert.equal(child.rows[0].name, "child_rows");
+    const fk = await target.query(`SELECT conname FROM pg_constraint WHERE conname = 'child_rows_parent_id_fkey'`);
+    assert.equal(fk.rowCount, 1);
+
+    await target.query(`INSERT INTO users (id, email) VALUES ('11111111-1111-1111-1111-111111111111', 'a@example.com')`);
+    await source.query(`ALTER TABLE users ADD COLUMN required_code text NOT NULL`);
+    const required = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env,
+      encoding: "utf8",
+    });
+    assert.equal(required.status, 0, required.stderr || required.stdout);
+    assert.match(required.stdout, /MANUAL REVIEW: users\.required_code is NOT NULL/);
+    const added = await target.query(`SELECT is_nullable FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'required_code'`);
+    assert.equal(added.rows[0].is_nullable, "YES");
+
+    await source.query(`ALTER TABLE users ADD CONSTRAINT users_email_key UNIQUE (email)`);
+    const unique = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env,
+      encoding: "utf8",
+    });
+    assert.equal(unique.status, 0, unique.stderr || unique.stdout);
+    const uniqueConstraint = await target.query(`SELECT conname FROM pg_constraint WHERE conname = 'users_email_key'`);
+    assert.equal(uniqueConstraint.rowCount, 1);
     const review = spawnSync(process.execPath, ["scripts/db-parity-check.mjs"], {
       cwd: new URL("..", import.meta.url).pathname,
       env,
