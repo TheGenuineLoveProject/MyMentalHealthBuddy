@@ -320,7 +320,7 @@ export default function AffirmationsPage() {
   const [dailyAffirmation, setDailyAffirmation] = useState("");
 
   useSEO({
-    title: "Transformational Affirmations | The Genuine Love Project",
+    title: "Transformational Affirmations | MyMentalHealthBuddy",
     description: "Evidence-based affirmations for self-love, healing, resilience, and nervous system regulation. Rewire your inner dialogue with words grounded in psychology research.",
   });
 

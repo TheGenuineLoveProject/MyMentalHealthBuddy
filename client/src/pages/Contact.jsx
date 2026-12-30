@@ -55,7 +55,7 @@ export default function Contact() {
     >
       <SEO 
         title="Contact Us"
-        description="Get in touch with The Genuine Love Project. We're here to support your mental wellness journey with compassion and care."
+        description="Get in touch with MyMentalHealthBuddy. We're here to support your mental wellness journey with compassion and care."
       />
       
       <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(180deg, var(--glp-paper) 0%, var(--glp-sage-10) 50%, var(--glp-teal-50) 100%)' }}>

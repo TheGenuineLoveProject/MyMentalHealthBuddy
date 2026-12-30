@@ -73,6 +73,12 @@ export async function apiFetch<T = unknown>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
+  const method = String(rest.method || "GET").toUpperCase();
+  if (!["GET", "HEAD", "OPTIONS"].includes(method) && !headers["Authorization"]) {
+    const { csrfHeaders } = await import("./csrf");
+    Object.assign(headers, await csrfHeaders());
+  }
+
   if (hasAgeConsent() && !headers["x-age-confirmed"]) {
     headers["x-age-confirmed"] = "true";
   }

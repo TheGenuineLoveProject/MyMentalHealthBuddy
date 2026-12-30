@@ -308,7 +308,7 @@ export default function InnerChildPage() {
   const [selectedPrompt, setSelectedPrompt] = useState(0);
 
   useSEO({
-    title: "Inner Child Healing | The Genuine Love Project",
+    title: "Inner Child Healing | MyMentalHealthBuddy",
     description: "Reconnect with your wounded inner child through trauma-informed practices. Reparenting exercises, developmental healing, and IFS-informed parts work for deep transformation."
   });
 
@@ -331,7 +331,7 @@ export default function InnerChildPage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Inner Child — The Genuine Love Project" description="Gentle tools for connecting with your inner child." />
+      <SEO title="Inner Child — MyMentalHealthBuddy" description="Gentle tools for connecting with your inner child." />
     <div className="min-h-screen" style={{ background: 'linear-gradient(to bottom, var(--glp-paper), var(--glp-rose-15))' }}>
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link href="/" className="inline-flex items-center gap-2 transition-colors mb-8" style={{ color: 'var(--glp-sage)' }} data-testid="link-back-home">

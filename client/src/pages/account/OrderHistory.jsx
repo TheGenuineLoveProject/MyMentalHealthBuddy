@@ -28,7 +28,7 @@ export default function OrderHistory() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Order History — The Genuine Love Project"
+        title="Order History — MyMentalHealthBuddy"
         description="View your past orders and receipts."
       />
       

@@ -81,7 +81,7 @@ export default function PathwaysHome() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Personal Growth Pathways — The Genuine Love Project"
+        title="Personal Growth Pathways — MyMentalHealthBuddy"
         description="Explore curated wellness journeys designed to guide your personal growth."
       />
       

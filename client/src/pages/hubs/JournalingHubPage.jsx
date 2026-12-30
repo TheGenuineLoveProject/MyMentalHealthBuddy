@@ -43,7 +43,7 @@ export default function JournalingHubPage() {
   return (
     <>
     <SEO 
-      title="Journaling Hub | The Genuine Love Project"
+      title="Journaling Hub | MyMentalHealthBuddy"
       description="Explore the healing power of writing. Guided journaling prompts, free writing spaces, and reflection tools for self-discovery."
     />
     <WellnessPageShell

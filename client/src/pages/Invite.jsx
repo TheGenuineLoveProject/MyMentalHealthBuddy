@@ -72,13 +72,13 @@ export default function Invite() {
       name: "WhatsApp",
       icon: MessageCircle,
       color: "#25D366",
-      url: `https://wa.me/?text=${encodeURIComponent(`Join me on The Genuine Love Project - a sacred space for healing and self-discovery. ${inviteLink}`)}`
+      url: `https://wa.me/?text=${encodeURIComponent(`Join me on MyMentalHealthBuddy - a sacred space for healing and self-discovery. ${inviteLink}`)}`
     },
     {
       name: "Email",
       icon: Mail,
       color: "#EA4335",
-      url: `mailto:?subject=${encodeURIComponent("Join me on The Genuine Love Project")}&body=${encodeURIComponent(`I've been using The Genuine Love Project for my wellness journey and thought you might love it too.\n\n${inviteLink}`)}`
+      url: `mailto:?subject=${encodeURIComponent("Join me on MyMentalHealthBuddy")}&body=${encodeURIComponent(`I've been using MyMentalHealthBuddy for my wellness journey and thought you might love it too.\n\n${inviteLink}`)}`
     }
   ];
 

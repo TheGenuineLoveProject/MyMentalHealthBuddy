@@ -9,7 +9,7 @@ export const supportRoutes = [
     route: '/support/guides',
     category: 'support',
     pageLabel: 'User Guides',
-    title: 'Guides — The Genuine Love Project',
+    title: 'Guides — MyMentalHealthBuddy',
     description: 'Helpful guides and tutorials.',
     hero: {
       eyebrow: 'Learn',
@@ -24,7 +24,7 @@ export const supportRoutes = [
     route: '/support/feedback',
     category: 'support',
     pageLabel: 'Feedback',
-    title: 'Feedback — The Genuine Love Project',
+    title: 'Feedback — MyMentalHealthBuddy',
     description: 'Share your feedback with us.',
     hero: {
       eyebrow: 'Your Voice',
@@ -39,7 +39,7 @@ export const supportRoutes = [
     route: '/support/accessibility',
     category: 'support',
     pageLabel: 'Accessibility',
-    title: 'Accessibility — The Genuine Love Project',
+    title: 'Accessibility — MyMentalHealthBuddy',
     description: 'Our commitment to accessibility.',
     hero: {
       eyebrow: 'Inclusive Design',

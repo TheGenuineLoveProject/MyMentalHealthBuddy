@@ -174,7 +174,7 @@ export default function DashboardOverview() {
   }, []);
 
   useSEO({
-    title: "Your Dashboard - The Genuine Love Project",
+    title: "Your Dashboard - MyMentalHealthBuddy",
     description: "Your personal wellness dashboard for reviewing mood patterns, journal entries, and reflection insights.",
     noIndex: true
   });

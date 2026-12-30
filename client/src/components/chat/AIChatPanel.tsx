@@ -165,8 +165,7 @@ export default function AIChatPanel() {
       </div>
 
       <div className="mb-4 rounded-xl border p-4 text-sm text-gray-600">
-        For reflection support, not clinical care. If you may be in immediate danger,
-        call or text 988 now.
+        Not a substitute for professional care. If you are in crisis, call or text 988.
       </div>
 
       <div className="mb-4 min-h-[420px] rounded-xl border p-4">

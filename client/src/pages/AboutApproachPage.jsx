@@ -85,7 +85,7 @@ export default function AboutApproachPage() {
               Important Reminder
             </h3>
             <p className="text-purple-800 dark:text-purple-300 mb-6">
-              The Genuine Love Project is an educational wellness platform, not a substitute for professional 
+              MyMentalHealthBuddy is an educational wellness platform, not a substitute for professional 
               mental health treatment. If you're experiencing a mental health crisis, please seek professional help.
             </p>
             <Link 

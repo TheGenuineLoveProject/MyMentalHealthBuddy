@@ -3,7 +3,7 @@
  * FLOW DIAGRAM COMPONENT
  * ============================================================================
  * 
- * SVG-based user flow diagram for The Genuine Love Project
+ * SVG-based user flow diagram for MyMentalHealthBuddy
  * Shows the complete navigation flow between 7 core screens
  * 
  * UX Flow: Landing → Onboarding → Homepage → CRM → Content → Q&A → Login

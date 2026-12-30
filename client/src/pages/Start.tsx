@@ -553,6 +553,7 @@ export default function Start() {
           "x-guest-id": getOrCreateGuestId(),
           "x-age-confirmed": "true",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(!token ? await (await import("@/lib/csrf")).csrfHeaders() : {}),
         },
         body: JSON.stringify({ message }),
       });
@@ -563,8 +564,7 @@ export default function Start() {
         return;
       }
       if (!res.ok) {
-        setError((res.status === 402 || res.status === 429) && data.reply
-          ? data.reply : "Something went wrong. Please try again.");
+        setError(data.reply || data.response?.reply || "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis.");
         return;
       }
       setResult(data);

@@ -182,7 +182,7 @@ export default function ToolsPage() {
   >
 
       <>
-        <SEO title="Reflection Tools - The Genuine Love Project" description="Privacy-focused self-discovery tools for journaling and personal growth." />
+        <SEO title="Reflection Tools - MyMentalHealthBuddy" description="Privacy-focused self-discovery tools for journaling and personal growth." />
         <div className="min-h-screen bg-[var(--glp-paper)]  ">
           <div className="mx-auto max-w-3xl">
             <button
@@ -243,7 +243,7 @@ export default function ToolsPage() {
     >
     <>
       <SEO 
-        title="Reflection Tools - The Genuine Love Project" 
+        title="Reflection Tools - MyMentalHealthBuddy" 
         description="A gentle toolkit for self-discovery including belief mapping, timed writing, and growth tracking." 
       />
       <div className="min-h-screen relative overflow-hidden" style={{ background: 'var(--glp-paper)' }}>

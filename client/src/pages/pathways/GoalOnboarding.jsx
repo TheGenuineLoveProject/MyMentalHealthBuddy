@@ -63,7 +63,7 @@ export default function GoalOnboarding() {
   return (<> <ToolDraftStatus scope="GoalOnboarding" /> {(
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <SEO 
-        title="Choose Your Goals — The Genuine Love Project"
+        title="Choose Your Goals — MyMentalHealthBuddy"
         description="Set your wellness goals to get personalized recommendations."
       />
 

@@ -116,7 +116,7 @@ export default function DailyReflection() {
   return (
     <div className="min-h-screen bg-[var(--glp-paper)]">
       <SEO
-        title="Daily Reflection - The Genuine Love Project"
+        title="Daily Reflection - MyMentalHealthBuddy"
         description="A gentle daily practice to notice, honor, and nurture your inner world."
       />
 

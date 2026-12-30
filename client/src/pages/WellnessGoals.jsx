@@ -164,7 +164,7 @@ export default function WellnessGoals() {
 
   return (<> <ToolDraftStatus scope="WellnessGoals" /> {(
     <div className="min-h-screen bg-background">
-      <SEO title="Wellness Goals — The Genuine Love Project" />
+      <SEO title="Wellness Goals — MyMentalHealthBuddy" />
 
       <main className="container mx-auto px-4 py-12 max-w-4xl">
         <header className="mb-8">

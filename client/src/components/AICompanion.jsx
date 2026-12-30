@@ -118,8 +118,8 @@ export default function AICompanion({ className = "" }) {
         });
         return response?.response?.reply ? response.response : response;
       } catch {
-        return { 
-          response: SUPPORTIVE_RESPONSES[Math.floor(Math.random() * SUPPORTIVE_RESPONSES.length)]
+        return {
+          reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis.",
         };
       }
     },

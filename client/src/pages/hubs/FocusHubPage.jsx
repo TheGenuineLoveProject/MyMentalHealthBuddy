@@ -43,7 +43,7 @@ export default function FocusHubPage() {
   return (
     <>
     <SEO 
-      title="Focus Hub | The Genuine Love Project"
+      title="Focus Hub | MyMentalHealthBuddy"
       description="Tools for improving focus and concentration. Mindfulness practices, cognitive exercises, and routines for better attention."
     />
     <WellnessPageShell

@@ -28,7 +28,7 @@ export default function CommunityPage() {
 
     <>
       <SEO 
-        title="Shared Presence - The Genuine Love Project"
+        title="Shared Presence - MyMentalHealthBuddy"
         description="Anonymous reflections from others on the same path. No performance, no comparison — just shared humanity."
       />
       <div className="min-h-screen v28-paper-bg">

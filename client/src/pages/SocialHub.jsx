@@ -115,7 +115,7 @@ export default function SocialHub() {
 
     <>
       <SEO 
-        title="Social Hub - The Genuine Love Project"
+        title="Social Hub - MyMentalHealthBuddy"
         description="Templates, captions, hashtags, and scheduling exports for social media."
       />
       <div className="min-h-screen v28-paper-bg p-8">

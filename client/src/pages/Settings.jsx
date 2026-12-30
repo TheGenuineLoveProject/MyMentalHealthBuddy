@@ -219,7 +219,7 @@ export default function Settings() {
 
     <>
       <SEO 
-        title="Settings - The Genuine Love Project"
+        title="Settings - MyMentalHealthBuddy"
         description="Manage your account settings, preferences, and notifications."
       />
       <div data-testid="page-settings" className="min-h-screen v28-paper-bg">

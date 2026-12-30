@@ -120,7 +120,7 @@ export default function ResourcesPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Resources — The Genuine Love Project" description="Helpful resources for your wellness journey." />
+      <SEO title="Resources — MyMentalHealthBuddy" description="Helpful resources for your wellness journey." />
 
 
     <div className="min-h-screen v28-paper-bg">

@@ -89,7 +89,7 @@ export default function DesignSystemV2() {
           content="Living design system for MyMentalHealthBuddy: Lumi mascot, color tokens, typography, buttons, links, motion, and accessibility utilities."
         />
         <meta property="og:title" content="Lumi Design System v2.0" />
-        <meta property="og:description" content="Aurora + Lumi — the additive design system for MyMentalHealthBuddy by The Genuine Love Project." />
+        <meta property="og:description" content="Aurora + Lumi — the additive design system for MyMentalHealthBuddy." />
       </Helmet>
 
       <a href="#main" className="lumi-skip-link">Skip to main content</a>
@@ -315,7 +315,7 @@ export default function DesignSystemV2() {
               </div>
               <div className="lumi-card" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 160, flexDirection: "column", gap: 12 }}>
                 <TGLPMandala size={120} />
-                <div className="font-display-lumi lumi-text-base" style={{ color: "var(--lumi-text)" }}>The Genuine Love Project</div>
+                <div className="font-display-lumi lumi-text-base" style={{ color: "var(--lumi-text)" }}>MyMentalHealthBuddy</div>
               </div>
             </div>
           </Section>
@@ -338,7 +338,7 @@ export default function DesignSystemV2() {
               </div>
               <div className="lumi-card" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 360, gap: 12, background: "var(--lumi-stone-900)" }}>
                 <TGLPMandalaImage size={220} rounded />
-                <div className="font-display-lumi lumi-text-base" style={{ fontWeight: 600, color: "var(--lumi-stone-50)" }}>The Genuine Love Project</div>
+                <div className="font-display-lumi lumi-text-base" style={{ fontWeight: 600, color: "var(--lumi-stone-50)" }}>MyMentalHealthBuddy</div>
                 <code className="font-body-lumi lumi-text-xs" style={{ color: "var(--lumi-stone-300)" }}>&lt;TGLPMandalaImage /&gt;</code>
               </div>
             </div>
@@ -417,11 +417,11 @@ export default function DesignSystemV2() {
               </div>
               <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid var(--lumi-stone-700)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
                 <div className="font-body-lumi lumi-text-xs" style={{ color: "var(--lumi-stone-400)" }}>
-                  © {new Date().getFullYear()} The Genuine Love Project. Made with care.
+                  © {new Date().getFullYear()} MyMentalHealthBuddy. Made with care.
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <TGLPMandala size={32} />
-                  <span className="font-body-lumi lumi-text-xs" style={{ color: "var(--lumi-stone-400)" }}>The Genuine Love Project</span>
+                  <span className="font-body-lumi lumi-text-xs" style={{ color: "var(--lumi-stone-400)" }}>MyMentalHealthBuddy</span>
                 </div>
               </div>
             </div>

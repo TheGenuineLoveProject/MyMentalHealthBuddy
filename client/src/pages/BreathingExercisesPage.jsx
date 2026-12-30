@@ -271,7 +271,7 @@ export default function BreathingExercisesPage() {
   const [completed, setCompleted] = useState(false);
 
   useSEO({
-    title: "Breathing Exercises for Nervous System Regulation | The Genuine Love Project",
+    title: "Breathing Exercises for Nervous System Regulation | MyMentalHealthBuddy",
     description: "Evidence-based breathing techniques grounded in polyvagal theory for stress relief, anxiety reduction, and nervous system regulation. Box breathing, 4-7-8 technique, coherent breathing.",
   });
 

@@ -164,7 +164,7 @@ export default function BreathTool() {
   return (<> <ToolDraftStatus scope="BreathTool" /> {(
     <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white dark:from-gray-900 dark:to-gray-800">
       <SEO
-        title="Breath Reset | The Genuine Love Project"
+        title="Breath Reset | MyMentalHealthBuddy"
         description="A gentle breathing practice to help you reset and find calm. Choose your pace and begin when you're ready."
         canonicalPath="/tools/breath"
       />

@@ -111,7 +111,7 @@ export default function AdvancedToolsPage() {
 
     <>
       <SEO 
-        title="Advanced Exploration Tools - The Genuine Love Project" 
+        title="Advanced Exploration Tools - MyMentalHealthBuddy" 
         description="Thoughtful tools for gentle self-discovery. Explore logic, ethics, identity, and meaning at your own pace with compassionate guidance." 
       />
       <div className="min-h-screen v28-paper-bg px-4 py-10">

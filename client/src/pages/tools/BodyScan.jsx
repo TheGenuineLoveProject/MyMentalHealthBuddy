@@ -81,7 +81,7 @@ export default function BodyScan() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-teal-50 to-background dark:from-teal-900/10 dark:to-background">
       <SEO 
-        title="Body Scan — The Genuine Love Project"
+        title="Body Scan — MyMentalHealthBuddy"
         description="A gentle body scan meditation to connect with your physical sensations."
       />
       

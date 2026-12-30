@@ -42,7 +42,7 @@ export function Footer({ className = '' }) {
           </nav>
 
           <p className="text-sm text-white/70">
-            © {currentYear} The Genuine Love Project
+            © {currentYear} MyMentalHealthBuddy
           </p>
         </div>
 

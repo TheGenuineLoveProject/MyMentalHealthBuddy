@@ -135,7 +135,7 @@ export default function Dashboard() {
     <>
       <SEO 
         title="Dashboard"
-        description="View your wellness overview, mood trends, and journal entries. Track your mental health journey with The Genuine Love Project."
+        description="View your wellness overview, mood trends, and journal entries. Track your mental health journey with MyMentalHealthBuddy."
       />
       <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(135deg, var(--glp-paper), var(--glp-teal-50))' }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">

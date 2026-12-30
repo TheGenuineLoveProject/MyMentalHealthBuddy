@@ -96,7 +96,7 @@ export default function TwelvePracticesPage() {
   return (
     <>
       <SEO 
-        title="12 Practices for Transformation | The Genuine Love Project"
+        title="12 Practices for Transformation | MyMentalHealthBuddy"
         description="A non-religious framework for mind, body, and soul transformation. 12 practices for self-reflection, growth, and genuine change."
       />
       <WellnessPageShell

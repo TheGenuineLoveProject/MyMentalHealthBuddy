@@ -43,7 +43,7 @@ export default function InnerPeaceHubPage() {
   return (
     <>
     <SEO 
-      title="Inner Peace Hub | The Genuine Love Project"
+      title="Inner Peace Hub | MyMentalHealthBuddy"
       description="Gentle tools for cultivating inner peace and serenity. Find calm through breathing practices, visualization, and mindful rest."
     />
     <WellnessPageShell

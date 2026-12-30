@@ -43,7 +43,7 @@ export default function LifePurposeHubPage() {
   return (
     <>
     <SEO 
-      title="Life Purpose Hub | The Genuine Love Project"
+      title="Life Purpose Hub | MyMentalHealthBuddy"
       description="Explore meaning, values, and purpose. Tools for discovering what matters most and aligning your life with your deepest values."
     />
     <WellnessPageShell

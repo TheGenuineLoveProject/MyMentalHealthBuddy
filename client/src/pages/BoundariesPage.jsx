@@ -154,7 +154,7 @@ export default function BoundariesPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Boundaries — The Genuine Love Project" description="Learn to set and maintain healthy personal boundaries." />
+      <SEO title="Boundaries — MyMentalHealthBuddy" description="Learn to set and maintain healthy personal boundaries." />
 
 
     <LayoutWrapper>

@@ -43,7 +43,7 @@ export default function SelfCareHubPage() {
   return (
     <>
     <SEO 
-      title="Self-Care Hub | The Genuine Love Project"
+      title="Self-Care Hub | MyMentalHealthBuddy"
       description="Educational tools for building sustainable self-care practices. Learn to prioritize your wellbeing through daily routines and gentle habits."
     />
     <WellnessPageShell

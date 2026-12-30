@@ -365,7 +365,7 @@ export default function StudyVaultPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Study Vault — The Genuine Love Project" description="Research and evidence supporting our approach." />
+      <SEO title="Study Vault — MyMentalHealthBuddy" description="Research and evidence supporting our approach." />
 
 
     <div className="min-h-screen v28-paper-bg">
@@ -522,7 +522,7 @@ export default function StudyVaultPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-[var(--glp-ink)]/70 mb-6">
-                    Transparency is core to our approach. Here's what guides The Genuine Love Project.
+                    Transparency is core to our approach. Here's what guides MyMentalHealthBuddy.
                   </p>
                   <div className="space-y-4">
                     {WHAT_WE_BELIEVE.map((item, idx) => (

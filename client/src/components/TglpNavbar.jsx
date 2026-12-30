@@ -229,7 +229,7 @@ export default function TglpNavbar() {
               MyMentalHealthBuddy
             </span>
             <span className="text-sm md:text-base font-medium tracking-wide text-[var(--glp-sage-deep)]">
-              by The Genuine Love Project
+              operated by Aaliyah Draws Art LLC
             </span>
           </div>
         </Link>

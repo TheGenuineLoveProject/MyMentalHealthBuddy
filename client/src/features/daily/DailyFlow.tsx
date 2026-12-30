@@ -25,7 +25,7 @@ export function DailyFlow() {
   return (
     <div className="min-h-screen bg-[var(--glp-paper)]">
       <SEO 
-        title="Your Space Today — The Genuine Love Project" 
+        title="Your Space Today — MyMentalHealthBuddy" 
         description="A place to pause, notice, and reflect — only if it feels supportive."
       />
 

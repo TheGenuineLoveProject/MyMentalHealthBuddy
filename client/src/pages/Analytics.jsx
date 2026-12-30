@@ -104,7 +104,7 @@ export default function Analytics() {
     >
     <>
       <SEO 
-        title="Analytics - The Genuine Love Project"
+        title="Analytics - MyMentalHealthBuddy"
         description="View your wellness analytics including mood trends, journal entries, and personal growth insights."
       />
       <div className="min-h-screen p-6 hero-gradient">

@@ -109,7 +109,7 @@ export default function AIPersonality() {
   return (
     <div className="min-h-screen bg-background">
       <ToolDraftStatus scope="AIPersonality" />
-      <SEO title="AI Companion Settings — The Genuine Love Project" />
+      <SEO title="AI Companion Settings — MyMentalHealthBuddy" />
 
       <main className="container mx-auto px-4 py-12 max-w-3xl">
         <header className="mb-8">

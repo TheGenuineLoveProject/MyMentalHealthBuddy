@@ -1,4 +1,4 @@
-// Google Analytics Integration for The Genuine Love Project
+// Google Analytics Integration for MyMentalHealthBuddy
 // Reference: javascript_google_analytics blueprint
 
 declare global {

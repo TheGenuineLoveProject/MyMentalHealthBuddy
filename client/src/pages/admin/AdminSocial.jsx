@@ -29,7 +29,7 @@ const STATUS_CONFIG = {
 };
 
 const PILLAR_TEMPLATES = [
-  { id: "micro-tool", name: "Pillar A: Micro-tool", hook: "Try this in 60 seconds.", cta: "Save this. Practice inside The Genuine Love Project.", ctaUrl: "/tools", icon: Sparkles },
+  { id: "micro-tool", name: "Pillar A: Micro-tool", hook: "Try this in 60 seconds.", cta: "Save this. Practice inside MyMentalHealthBuddy.", ctaUrl: "/tools", icon: Sparkles },
   { id: "feature-demo", name: "Pillar B: Feature Demo", hook: "When you feel scattered, start here.", cta: "Try it today.", ctaUrl: "/mood", icon: Target },
   { id: "blog-authority", name: "Pillar C: Blog Authority", hook: "Read the full guide.", cta: "Read the full guide.", ctaUrl: "/blog", icon: BookOpen },
   { id: "newsletter", name: "Pillar D: Newsletter", hook: "A gentle practice, every week.", cta: "Join the newsletter.", ctaUrl: "/newsletter", icon: Mail },

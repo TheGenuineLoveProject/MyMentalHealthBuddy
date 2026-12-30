@@ -477,7 +477,7 @@ export default function HealingJourneysPage() {
   const [selectedJourney, setSelectedJourney] = useState(null);
 
   useSEO({
-    title: "Healing Journeys | Structured Therapeutic Programs | The Genuine Love Project",
+    title: "Healing Journeys | Structured Therapeutic Programs | MyMentalHealthBuddy",
     description: "Multi-week healing programs grounded in IFS, polyvagal theory, attachment science, and somatic approaches. Self-love, trauma healing, inner child work, and relationship repair."
   });
 

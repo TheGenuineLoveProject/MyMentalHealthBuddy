@@ -83,7 +83,7 @@ export default function CommunityCheckin() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-sky-50 to-background dark:from-sky-900/10 dark:to-background">
       <SEO 
-        title="Community Check-in — The Genuine Love Project"
+        title="Community Check-in — MyMentalHealthBuddy"
         description="Share your journey with a supportive community."
       />
       

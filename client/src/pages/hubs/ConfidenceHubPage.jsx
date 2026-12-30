@@ -43,7 +43,7 @@ export default function ConfidenceHubPage() {
   return (
     <>
     <SEO 
-      title="Confidence Hub | The Genuine Love Project"
+      title="Confidence Hub | MyMentalHealthBuddy"
       description="Build authentic self-confidence. Tools for developing self-belief, self-worth, and standing in your personal power."
     />
     <WellnessPageShell

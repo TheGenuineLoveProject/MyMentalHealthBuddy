@@ -1,4 +1,4 @@
-// Routes Registry - The Genuine Love Project
+// Routes Registry - MyMentalHealthBuddy
 // Last updated: 2026-02-03T05:30:00Z - v145 routes FORCE REBUILD (ai/companion, learn, learning category)
 
 /**
@@ -6,7 +6,7 @@
  * ROUTES.JS - Single Source of Truth for All Platform Routes
  * ============================================================================
  * 
- * Config-driven routing system for The Genuine Love Project
+ * Config-driven routing system for MyMentalHealthBuddy
  * 
  * Features:
  * - 119 routes + aliases (120 total)
@@ -940,7 +940,7 @@ const rawRoutes = [
     route: '/',
     category: 'landing',
     pageLabel: 'Main Landing',
-    title: 'The Genuine Love Project — A Gentle Space for Healing',
+    title: 'MyMentalHealthBuddy — A Gentle Space for Healing',
     description: 'A private, trauma-informed sanctuary for emotional healing. Evidence-based tools for inner child work, nervous system regulation, and self-compassion—available whenever you need them.',
     contentLevels: {
       beginner: {
@@ -1059,7 +1059,7 @@ const rawRoutes = [
     route: '/original-home',
     category: 'landing',
     pageLabel: 'Original Home',
-    title: 'Welcome Home — The Genuine Love Project',
+    title: 'Welcome Home — MyMentalHealthBuddy',
     description: 'The original vision of Genuine Love: a quiet sanctuary for those seeking peace, healing, and self-understanding. Begin wherever you are.',
     motion: { level: 'calm' },
     contentLevels: {
@@ -1153,7 +1153,7 @@ const rawRoutes = [
     route: '/healing',
     category: 'landing',
     pageLabel: 'Healing Landing',
-    title: 'Healing Resources — The Genuine Love Project',
+    title: 'Healing Resources — MyMentalHealthBuddy',
     description: 'Explore gentle, evidence-based approaches to emotional healing. Somatic practices, inner child work, and nervous system regulation—all designed with your safety in mind.',
     contentLevels: {
       beginner: {
@@ -1260,7 +1260,7 @@ const rawRoutes = [
     route: '/pricing',
     category: 'landing',
     pageLabel: 'Pricing',
-    title: 'Pricing — The Genuine Love Project',
+    title: 'Pricing — MyMentalHealthBuddy',
     description: 'Simple, transparent pricing. Start free and stay free as long as you need. Upgrade only when it feels right.',
     contentLevels: {
       beginner: {
@@ -1350,7 +1350,7 @@ const rawRoutes = [
     route: '/landing',
     category: 'landing',
     pageLabel: 'Marketing Landing',
-    title: 'A Space for Healing — The Genuine Love Project',
+    title: 'A Space for Healing — MyMentalHealthBuddy',
     description: 'Discover a trauma-informed mental wellness platform with AI-powered support, journaling, and evidence-based healing tools. Free to start, private by design.',
     motion: { level: 'rich' },
     contentLevels: {
@@ -1443,7 +1443,7 @@ const rawRoutes = [
     route: '/canva-landing',
     category: 'landing',
     pageLabel: 'Canva Landing',
-    title: 'Heal Your Mind, Body & Soul — The Genuine Love Project',
+    title: 'Heal Your Mind, Body & Soul — MyMentalHealthBuddy',
     description: 'A comprehensive mental wellness platform offering AI-powered support, mood tracking, journaling, and evidence-based healing tools. Transform from A to Z.',
     motion: { level: 'rich' },
     component: 'CanvaLanding',
@@ -1471,7 +1471,7 @@ const rawRoutes = [
     route: '/login',
     category: 'auth',
     pageLabel: 'Sign In',
-    title: 'Sign In — The Genuine Love Project',
+    title: 'Sign In — MyMentalHealthBuddy',
     description: 'Welcome back to your healing sanctuary. Sign in to continue your journey.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
@@ -1530,7 +1530,7 @@ const rawRoutes = [
     route: '/login/callback',
     category: 'auth',
     pageLabel: 'Login Callback',
-    title: 'Completing Sign In — The Genuine Love Project',
+    title: 'Completing Sign In — MyMentalHealthBuddy',
     description: 'Completing your sign in process.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
@@ -1589,7 +1589,7 @@ const rawRoutes = [
     route: '/register',
     category: 'auth',
     pageLabel: 'Create Account',
-    title: 'Create Account — The Genuine Love Project',
+    title: 'Create Account — MyMentalHealthBuddy',
     description: 'Start your healing journey. Create your free account today.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
@@ -1664,7 +1664,7 @@ const rawRoutes = [
     route: '/forgot-password',
     category: 'auth',
     pageLabel: 'Forgot Password',
-    title: 'Reset Password — The Genuine Love Project',
+    title: 'Reset Password — MyMentalHealthBuddy',
     description: 'Reset your password to regain access to your healing sanctuary.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
@@ -1723,7 +1723,7 @@ const rawRoutes = [
     route: '/reset-password',
     category: 'auth',
     pageLabel: 'Reset Password',
-    title: 'Create New Password — The Genuine Love Project',
+    title: 'Create New Password — MyMentalHealthBuddy',
     description: 'Create a new password for your account.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
@@ -1782,7 +1782,7 @@ const rawRoutes = [
     route: '/onboarding',
     category: 'auth',
     pageLabel: 'Onboarding',
-    title: 'Welcome — The Genuine Love Project',
+    title: 'Welcome — MyMentalHealthBuddy',
     description: 'Let\'s personalize your healing journey.',
     tone: 'quiet',
     stimulationProfile: 'quiet',
@@ -1845,7 +1845,7 @@ const rawRoutes = [
     route: '/dashboard',
     category: 'core',
     pageLabel: 'Dashboard',
-    title: 'Dashboard — The Genuine Love Project',
+    title: 'Dashboard — MyMentalHealthBuddy',
     description: 'Your personal healing dashboard. Track progress, access tools, and continue your journey.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -1922,7 +1922,7 @@ const rawRoutes = [
     route: '/overview',
     category: 'core',
     pageLabel: 'Overview',
-    title: 'Overview — The Genuine Love Project',
+    title: 'Overview — MyMentalHealthBuddy',
     description: 'A quick overview of your healing journey and progress.',
     hero: {
       eyebrow: 'At a Glance',
@@ -1937,7 +1937,7 @@ const rawRoutes = [
     route: '/crm',
     category: 'core',
     pageLabel: 'Relationship Manager',
-    title: 'Relationship Manager — The Genuine Love Project',
+    title: 'Relationship Manager — MyMentalHealthBuddy',
     description: 'Track and nurture your important relationships.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -1999,7 +1999,7 @@ const rawRoutes = [
     route: '/today',
     category: 'core',
     pageLabel: 'Today',
-    title: 'Today — The Genuine Love Project',
+    title: 'Today — MyMentalHealthBuddy',
     description: 'Your daily healing ritual. Check in, reflect, and nurture yourself.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2061,7 +2061,7 @@ const rawRoutes = [
     route: '/mood',
     category: 'core',
     pageLabel: 'Mood Tracker',
-    title: 'Mood Tracking — The Genuine Love Project',
+    title: 'Mood Tracking — MyMentalHealthBuddy',
     description: 'Track and understand your emotional patterns over time.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2123,7 +2123,7 @@ const rawRoutes = [
     route: '/state',
     category: 'core',
     pageLabel: 'State Tracker',
-    title: 'State Tracker — The Genuine Love Project',
+    title: 'State Tracker — MyMentalHealthBuddy',
     description: 'Monitor your nervous system state and learn regulation techniques.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2185,7 +2185,7 @@ const rawRoutes = [
     route: '/journal',
     category: 'core',
     pageLabel: 'Journal',
-    title: 'Journal — The Genuine Love Project',
+    title: 'Journal — MyMentalHealthBuddy',
     description: 'A safe space for reflection and emotional processing through guided journaling.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2262,7 +2262,7 @@ const rawRoutes = [
     route: '/analytics',
     category: 'core',
     pageLabel: 'Analytics',
-    title: 'Analytics — The Genuine Love Project',
+    title: 'Analytics — MyMentalHealthBuddy',
     description: 'Deep insights into your healing journey with data visualization.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2324,7 +2324,7 @@ const rawRoutes = [
     route: '/progress',
     category: 'core',
     pageLabel: 'Progress',
-    title: 'Your Progress — The Genuine Love Project',
+    title: 'Your Progress — MyMentalHealthBuddy',
     description: 'Track your healing journey milestones and achievements.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2386,7 +2386,7 @@ const rawRoutes = [
     route: '/growth-analytics',
     category: 'core',
     pageLabel: 'Growth Analytics',
-    title: 'Growth Analytics — The Genuine Love Project',
+    title: 'Growth Analytics — MyMentalHealthBuddy',
     description: 'Advanced analytics for tracking personal growth patterns.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2448,7 +2448,7 @@ const rawRoutes = [
     route: '/guided-journaling',
     category: 'core',
     pageLabel: 'Guided Journaling',
-    title: 'Guided Journaling — The Genuine Love Project',
+    title: 'Guided Journaling — MyMentalHealthBuddy',
     description: 'Structured journaling exercises for deeper self-reflection.',
     tone: 'structured',
     stimulationProfile: 'structured',
@@ -2514,7 +2514,7 @@ const rawRoutes = [
     route: '/chat',
     category: 'ai',
     pageLabel: 'AI Chat',
-    title: 'AI Companion — The Genuine Love Project',
+    title: 'AI Companion — MyMentalHealthBuddy',
     description: 'Your 24/7 trauma-informed AI companion for emotional support and guidance.',
     hero: {
       eyebrow: 'Always Here For You',
@@ -2533,7 +2533,7 @@ const rawRoutes = [
     route: '/crisis',
     category: 'ai',
     pageLabel: 'Crisis Support',
-    title: 'Crisis Support — The Genuine Love Project',
+    title: 'Crisis Support — MyMentalHealthBuddy',
     description: 'Immediate support and resources if you\'re in crisis.',
     hero: {
       eyebrow: 'You\'re Not Alone',
@@ -2548,7 +2548,7 @@ const rawRoutes = [
     route: '/companion',
     category: 'ai',
     pageLabel: 'AI Companion',
-    title: 'Your AI Companion — The Genuine Love Project',
+    title: 'Your AI Companion — MyMentalHealthBuddy',
     description: 'A personalized AI companion for your healing journey.',
     hero: {
       eyebrow: 'Your Personal Guide',
@@ -2567,7 +2567,7 @@ const rawRoutes = [
     route: '/wellness',
     category: 'wellness',
     pageLabel: 'Wellness Home',
-    title: 'Wellness — The Genuine Love Project',
+    title: 'Wellness — MyMentalHealthBuddy',
     description: 'Your complete wellness toolkit for mind, body, and spirit.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -2682,7 +2682,7 @@ const rawRoutes = [
     route: '/wellness-hub',
     category: 'wellness',
     pageLabel: 'Wellness Hub',
-    title: 'Wellness Hub — The Genuine Love Project',
+    title: 'Wellness Hub — MyMentalHealthBuddy',
     description: 'Central hub for all wellness tools and practices.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -2801,7 +2801,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['healing resources', 'curated library', 'educational'],
     pageLabel: 'Healing Library',
-    title: 'Healing Library — The Genuine Love Project',
+    title: 'Healing Library — MyMentalHealthBuddy',
     description: 'A comprehensive library of healing resources and modalities.',
     tone: 'practice',
     hero: {
@@ -2916,7 +2916,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['visual calming', 'sensory grounding', 'distraction'],
     pageLabel: 'Calming Scenes',
-    title: 'Calming Scenes — The Genuine Love Project',
+    title: 'Calming Scenes — MyMentalHealthBuddy',
     description: 'Immersive visual and audio experiences for relaxation.',
     tone: 'practice',
     hero: {
@@ -3026,7 +3026,7 @@ const rawRoutes = [
     route: '/breathing',
     category: 'wellness',
     pageLabel: 'Breathing Exercises',
-    title: 'Breathing Exercises — The Genuine Love Project',
+    title: 'Breathing Exercises — MyMentalHealthBuddy',
     description: 'Evidence-based breathing practices to help regulate your nervous system. Grounded in research on vagal tone and respiratory science.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -3288,7 +3288,7 @@ const rawRoutes = [
     route: '/grounding',
     category: 'wellness',
     pageLabel: 'Grounding',
-    title: 'Grounding Techniques — The Genuine Love Project',
+    title: 'Grounding Techniques — MyMentalHealthBuddy',
     description: 'Evidence-based grounding practices to anchor you in the present moment. Drawn from somatic therapy and mindfulness research.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -3465,7 +3465,7 @@ const rawRoutes = [
     route: '/affirmations',
     category: 'wellness',
     pageLabel: 'Affirmations',
-    title: 'Affirmations — The Genuine Love Project',
+    title: 'Affirmations — MyMentalHealthBuddy',
     description: 'Supportive self-statements rooted in self-compassion research. A gentle practice for building a kinder inner voice.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -3675,7 +3675,7 @@ const rawRoutes = [
     route: '/meditation',
     category: 'wellness',
     pageLabel: 'Meditation',
-    title: 'Meditation Guide — The Genuine Love Project',
+    title: 'Meditation Guide — MyMentalHealthBuddy',
     description: 'Accessible meditation practices grounded in mindfulness research. Start with just one minute—no experience needed.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -3860,7 +3860,7 @@ const rawRoutes = [
     route: '/self-care',
     category: 'wellness',
     pageLabel: 'Self-Care',
-    title: 'Self-Care Toolkit — The Genuine Love Project',
+    title: 'Self-Care Toolkit — MyMentalHealthBuddy',
     description: 'Practical, evidence-informed self-care practices. Small actions that support your nervous system and wellbeing.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -4087,7 +4087,7 @@ const rawRoutes = [
     route: '/emotional-intelligence',
     category: 'wellness',
     pageLabel: 'Emotional Intelligence',
-    title: 'Emotional Intelligence — The Genuine Love Project',
+    title: 'Emotional Intelligence — MyMentalHealthBuddy',
     description: 'Develop awareness and regulation skills. Based on research in emotional intelligence, DBT, and affect science.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -4313,7 +4313,7 @@ const rawRoutes = [
     route: '/sleep-guide',
     category: 'wellness',
     pageLabel: 'Sleep Guide',
-    title: 'Sleep Guide — The Genuine Love Project',
+    title: 'Sleep Guide — MyMentalHealthBuddy',
     description: 'Tools and techniques for better, more restful sleep.',
     tone: 'practice',
     stimulationProfile: 'practice',
@@ -4483,7 +4483,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['stress response', 'fight/flight/freeze', 'nervous system education'],
     pageLabel: 'Stress Response',
-    title: 'Stress Response Guide — The Genuine Love Project',
+    title: 'Stress Response Guide — MyMentalHealthBuddy',
     description: 'Understand fight, flight, freeze, and fawn responses. Polyvagal-informed education for nervous system awareness.',
     tone: 'practice',
     hero: {
@@ -4711,7 +4711,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['inner child', 'parts work', 'self-compassion', 'reparenting'],
     pageLabel: 'Inner Child',
-    title: 'Inner Child Work — The Genuine Love Project',
+    title: 'Inner Child Work — MyMentalHealthBuddy',
     description: 'Gentle, trauma-informed exercises for reconnecting with your younger self. Drawn from IFS and attachment research.',
     tone: 'practice',
     hero: {
@@ -4944,7 +4944,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['body awareness', 'somatic', 'interoception', 'movement'],
     pageLabel: 'Body Wellness',
-    title: 'Body Wellness — The Genuine Love Project',
+    title: 'Body Wellness — MyMentalHealthBuddy',
     description: 'Mind-body connection practices for physical and emotional healing.',
     tone: 'practice',
     hero: {
@@ -5085,7 +5085,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['meaning', 'values', 'contemplative', 'spiritual wellness'],
     pageLabel: 'Soul Wellness',
-    title: 'Soul Wellness — The Genuine Love Project',
+    title: 'Soul Wellness — MyMentalHealthBuddy',
     description: 'Spiritual practices for meaning, purpose, and transcendence.',
     tone: 'practice',
     hero: {
@@ -5225,7 +5225,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['healing', 'guided imagery', 'narrative', 'integration'],
     pageLabel: 'Healing Journeys',
-    title: 'Healing Journeys — The Genuine Love Project',
+    title: 'Healing Journeys — MyMentalHealthBuddy',
     description: 'Structured healing pathways for specific challenges.',
     tone: 'practice',
     hero: {
@@ -5365,7 +5365,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['behavioral activation', 'habit formation', 'one small step'],
     pageLabel: 'Behavior Change',
-    title: 'Behavior Change — The Genuine Love Project',
+    title: 'Behavior Change — MyMentalHealthBuddy',
     description: 'Evidence-based tools for creating lasting positive changes.',
     tone: 'practice',
     hero: {
@@ -5505,7 +5505,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['routine', 'structure', 'daily practices'],
     pageLabel: 'Daily Routines',
-    title: 'Daily Routines — The Genuine Love Project',
+    title: 'Daily Routines — MyMentalHealthBuddy',
     description: 'Create nurturing daily routines for consistent well-being.',
     tone: 'practice',
     hero: {
@@ -5645,7 +5645,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['cognitive reframe', 'thought defusion', 'labeling thoughts'],
     pageLabel: 'Cognitive Tools',
-    title: 'Cognitive Tools — The Genuine Love Project',
+    title: 'Cognitive Tools — MyMentalHealthBuddy',
     description: 'Tools for reframing thoughts and managing cognitive patterns.',
     tone: 'practice',
     hero: {
@@ -5786,7 +5786,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['self-compassion', 'mirror work', 'self-acceptance'],
     pageLabel: 'Mirror Work',
-    title: 'Mirror Work — The Genuine Love Project',
+    title: 'Mirror Work — MyMentalHealthBuddy',
     description: 'Self-love practices using mirror work techniques.',
     tone: 'practice',
     hero: {
@@ -5927,7 +5927,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['ritual', 'meaning-making', 'transitions'],
     pageLabel: 'Sacred Rituals',
-    title: 'Sacred Rituals — The Genuine Love Project',
+    title: 'Sacred Rituals — MyMentalHealthBuddy',
     description: 'Create meaningful rituals for healing and transition.',
     tone: 'practice',
     hero: {
@@ -6067,7 +6067,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['wisdom', 'reflection', 'perspective'],
     pageLabel: 'Wisdom',
-    title: 'Wisdom — The Genuine Love Project',
+    title: 'Wisdom — MyMentalHealthBuddy',
     description: 'Curated wisdom for daily inspiration and reflection.',
     tone: 'practice',
     hero: {
@@ -6207,7 +6207,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['wisdom traditions', 'contemplative', 'philosophical inquiry'],
     pageLabel: 'Wisdom Practices',
-    title: 'Wisdom Practices — The Genuine Love Project',
+    title: 'Wisdom Practices — MyMentalHealthBuddy',
     description: 'Practical applications of timeless wisdom traditions.',
     tone: 'practice',
     hero: {
@@ -6348,7 +6348,7 @@ const rawRoutes = [
     readingLevelsEnabled: true,
     techniqueTags: ['integration', 'synthesis', 'holistic perspective'],
     pageLabel: 'Wisdom Synthesis',
-    title: 'Wisdom Synthesis — The Genuine Love Project',
+    title: 'Wisdom Synthesis — MyMentalHealthBuddy',
     description: 'Integrate wisdom from multiple traditions into your practice.',
     tone: 'practice',
     hero: {
@@ -6500,7 +6500,7 @@ const rawRoutes = [
     route: '/social',
     category: 'community',
     pageLabel: 'Social',
-    title: 'Social — The Genuine Love Project',
+    title: 'Social — MyMentalHealthBuddy',
     description: 'Connect with your healing community.',
     hero: {
       eyebrow: 'Connection',
@@ -6515,7 +6515,7 @@ const rawRoutes = [
     route: '/community',
     category: 'community',
     pageLabel: 'Community',
-    title: 'Community — The Genuine Love Project',
+    title: 'Community — MyMentalHealthBuddy',
     description: 'A safe, moderated space for shared healing.',
     hero: {
       eyebrow: 'Together',
@@ -6531,7 +6531,7 @@ const rawRoutes = [
     category: 'community',
     pageLabel: 'Discussion',
     isDynamic: true,
-    title: 'Discussion — The Genuine Love Project',
+    title: 'Discussion — MyMentalHealthBuddy',
     description: 'Join this community discussion.',
     hero: {
       eyebrow: 'Discussion',
@@ -6561,7 +6561,7 @@ const rawRoutes = [
     route: '/settings',
     category: 'account',
     pageLabel: 'Settings',
-    title: 'Settings — The Genuine Love Project',
+    title: 'Settings — MyMentalHealthBuddy',
     description: 'Customize your healing sanctuary.',
     hero: {
       eyebrow: 'Personalization',
@@ -6576,7 +6576,7 @@ const rawRoutes = [
     route: '/premium',
     category: 'account',
     pageLabel: 'Premium',
-    title: 'Premium — The Genuine Love Project',
+    title: 'Premium — MyMentalHealthBuddy',
     description: 'Unlock the full power of your healing journey.',
     hero: {
       eyebrow: 'Upgrade',
@@ -6591,7 +6591,7 @@ const rawRoutes = [
     route: '/billing',
     category: 'account',
     pageLabel: 'Billing',
-    title: 'Billing — The Genuine Love Project',
+    title: 'Billing — MyMentalHealthBuddy',
     description: 'Manage your subscription and payment methods.',
     hero: {
       eyebrow: 'Account',
@@ -6606,7 +6606,7 @@ const rawRoutes = [
     route: '/upgrade',
     category: 'account',
     pageLabel: 'Upgrade',
-    title: 'Upgrade — The Genuine Love Project',
+    title: 'Upgrade — MyMentalHealthBuddy',
     description: 'Upgrade your account for full access.',
     hero: {
       eyebrow: 'Full Access',
@@ -6621,7 +6621,7 @@ const rawRoutes = [
     route: '/account/profile',
     category: 'account',
     pageLabel: 'Profile',
-    title: 'Profile — The Genuine Love Project',
+    title: 'Profile — MyMentalHealthBuddy',
     description: 'Manage your profile information.',
     hero: {
       eyebrow: 'Your Profile',
@@ -6636,7 +6636,7 @@ const rawRoutes = [
     route: '/account/billing',
     category: 'account',
     pageLabel: 'Billing',
-    title: 'Billing — The Genuine Love Project',
+    title: 'Billing — MyMentalHealthBuddy',
     description: 'Manage your subscription and billing.',
     hero: {
       eyebrow: 'Billing',
@@ -6651,7 +6651,7 @@ const rawRoutes = [
     route: '/account',
     category: 'account',
     pageLabel: 'Account Settings',
-    title: 'Account Settings — The Genuine Love Project',
+    title: 'Account Settings — MyMentalHealthBuddy',
     description: 'Manage your account settings and preferences.',
     hero: {
       eyebrow: 'Account',
@@ -6667,7 +6667,7 @@ const rawRoutes = [
     routeKey: 'account_sessions',
     category: 'account',
     pageLabel: 'Active Sessions',
-    title: 'Active Sessions — The Genuine Love Project',
+    title: 'Active Sessions — MyMentalHealthBuddy',
     description: 'Manage your signed-in devices and active sessions.',
     protected: true,
     hero: {
@@ -6684,7 +6684,7 @@ const rawRoutes = [
     routeKey: 'account_delete',
     category: 'account',
     pageLabel: 'Delete Account',
-    title: 'Delete Account — The Genuine Love Project',
+    title: 'Delete Account — MyMentalHealthBuddy',
     description: 'Request permanent account deletion.',
     protected: true,
     hero: {
@@ -6704,7 +6704,7 @@ const rawRoutes = [
     route: '/admin',
     category: 'admin',
     pageLabel: 'Admin Dashboard',
-    title: 'Admin — The Genuine Love Project',
+    title: 'Admin — MyMentalHealthBuddy',
     description: 'Platform administration dashboard.',
     hero: {
       eyebrow: 'Administration',
@@ -6719,7 +6719,7 @@ const rawRoutes = [
     route: '/content-admin',
     category: 'admin',
     pageLabel: 'Content Admin',
-    title: 'Content Admin — The Genuine Love Project',
+    title: 'Content Admin — MyMentalHealthBuddy',
     description: 'Manage platform content.',
     hero: {
       eyebrow: 'Content Management',
@@ -6734,7 +6734,7 @@ const rawRoutes = [
     route: '/control',
     category: 'admin',
     pageLabel: 'Control Panel',
-    title: 'Control Panel — The Genuine Love Project',
+    title: 'Control Panel — MyMentalHealthBuddy',
     description: 'Platform control panel.',
     hero: {
       eyebrow: 'Control',
@@ -6750,7 +6750,7 @@ const rawRoutes = [
     routeKey: 'admin_billing',
     category: 'admin',
     pageLabel: 'Billing Overview',
-    title: 'Billing Overview — Admin — The Genuine Love Project',
+    title: 'Billing Overview — Admin — MyMentalHealthBuddy',
     description: 'View subscription and billing statistics.',
     protected: true,
     hero: {
@@ -6770,7 +6770,7 @@ const rawRoutes = [
     route: '/health',
     category: 'system',
     pageLabel: 'Health Check',
-    title: 'System Health — The Genuine Love Project',
+    title: 'System Health — MyMentalHealthBuddy',
     description: 'Platform health and status.',
     hero: {
       eyebrow: 'Status',
@@ -6785,7 +6785,7 @@ const rawRoutes = [
     route: '/publishing',
     category: 'system',
     pageLabel: 'Publishing',
-    title: 'Publishing — The Genuine Love Project',
+    title: 'Publishing — MyMentalHealthBuddy',
     description: 'Content publishing tools.',
     hero: {
       eyebrow: 'Publish',
@@ -6800,7 +6800,7 @@ const rawRoutes = [
     route: '/wireframes',
     category: 'system',
     pageLabel: 'Wireframes',
-    title: 'Wireframes — The Genuine Love Project',
+    title: 'Wireframes — MyMentalHealthBuddy',
     description: 'Platform wireframes and prototypes.',
     hero: {
       eyebrow: 'Prototypes',
@@ -6815,7 +6815,7 @@ const rawRoutes = [
     route: '/design-dashboard',
     category: 'system',
     pageLabel: 'Design Dashboard',
-    title: 'Design Dashboard — The Genuine Love Project',
+    title: 'Design Dashboard — MyMentalHealthBuddy',
     description: 'Design metrics and overview.',
     hero: {
       eyebrow: 'Design Metrics',
@@ -6830,7 +6830,7 @@ const rawRoutes = [
     route: '/safety',
     category: 'system',
     pageLabel: 'Safety',
-    title: 'Safety — The Genuine Love Project',
+    title: 'Safety — MyMentalHealthBuddy',
     description: 'Platform safety information and resources.',
     hero: {
       eyebrow: 'Your Safety',
@@ -6849,7 +6849,7 @@ const rawRoutes = [
     route: '/wellness/sleep',
     category: 'wellness',
     pageLabel: 'Sleep Wellness',
-    title: 'Sleep Wellness — The Genuine Love Project',
+    title: 'Sleep Wellness — MyMentalHealthBuddy',
     description: 'Tools and resources for better sleep and rest.',
     tone: 'practice',
     hero: {
@@ -6953,7 +6953,7 @@ const rawRoutes = [
     route: '/wellness/nutrition',
     category: 'wellness',
     pageLabel: 'Nutrition & Nourishment',
-    title: 'Nutrition — The Genuine Love Project',
+    title: 'Nutrition — MyMentalHealthBuddy',
     description: 'Mindful eating and nutritional wellness.',
     tone: 'practice',
     hero: {
@@ -7057,7 +7057,7 @@ const rawRoutes = [
     route: '/wellness/movement',
     category: 'wellness',
     pageLabel: 'Gentle Movement',
-    title: 'Movement — The Genuine Love Project',
+    title: 'Movement — MyMentalHealthBuddy',
     description: 'Gentle movement practices for body and mind.',
     tone: 'practice',
     hero: {
@@ -7161,7 +7161,7 @@ const rawRoutes = [
     route: '/wellness/nature',
     category: 'wellness',
     pageLabel: 'Nature Connection',
-    title: 'Nature Connection — The Genuine Love Project',
+    title: 'Nature Connection — MyMentalHealthBuddy',
     description: 'Connect with nature for healing and grounding.',
     tone: 'practice',
     hero: {
@@ -7265,7 +7265,7 @@ const rawRoutes = [
     route: '/wellness/creativity',
     category: 'wellness',
     pageLabel: 'Creative Expression',
-    title: 'Creative Expression — The Genuine Love Project',
+    title: 'Creative Expression — MyMentalHealthBuddy',
     description: 'Use creativity as a path to healing.',
     tone: 'practice',
     hero: {
@@ -7373,7 +7373,7 @@ const rawRoutes = [
     route: '/ai/insights',
     category: 'ai',
     pageLabel: 'AI Insights',
-    title: 'AI Insights — The Genuine Love Project',
+    title: 'AI Insights — MyMentalHealthBuddy',
     description: 'AI-generated insights about your wellness journey.',
     hero: {
       eyebrow: 'Your Insights',
@@ -7388,7 +7388,7 @@ const rawRoutes = [
     route: '/ai/coach',
     category: 'ai',
     pageLabel: 'AI Wellness Coach',
-    title: 'AI Coach — The Genuine Love Project',
+    title: 'AI Coach — MyMentalHealthBuddy',
     description: 'Your personal AI wellness coaching companion.',
     hero: {
       eyebrow: 'Personalized Coaching',
@@ -7403,7 +7403,7 @@ const rawRoutes = [
     route: '/ai/meditation',
     category: 'ai',
     pageLabel: 'AI Meditation',
-    title: 'AI Meditation — The Genuine Love Project',
+    title: 'AI Meditation — MyMentalHealthBuddy',
     description: 'AI-guided meditation sessions.',
     hero: {
       eyebrow: 'Guided Peace',
@@ -7418,7 +7418,7 @@ const rawRoutes = [
     route: '/ai/companion',
     category: 'ai',
     pageLabel: 'AI Companion',
-    title: 'AI Companion — The Genuine Love Project',
+    title: 'AI Companion — MyMentalHealthBuddy',
     description: 'Your supportive AI companion for emotional wellness.',
     hero: {
       eyebrow: 'Always Here For You',
@@ -7443,7 +7443,7 @@ const rawRoutes = [
     route: '/community/events',
     category: 'community',
     pageLabel: 'Community Events',
-    title: 'Events — The Genuine Love Project',
+    title: 'Events — MyMentalHealthBuddy',
     description: 'Community events and gatherings.',
     hero: {
       eyebrow: 'Connect',
@@ -7458,7 +7458,7 @@ const rawRoutes = [
     route: '/community/stories',
     category: 'community',
     pageLabel: 'Healing Stories',
-    title: 'Stories — The Genuine Love Project',
+    title: 'Stories — MyMentalHealthBuddy',
     description: 'Read and share healing journeys.',
     hero: {
       eyebrow: 'Shared Journeys',
@@ -7473,7 +7473,7 @@ const rawRoutes = [
     route: '/community/mentors',
     category: 'community',
     pageLabel: 'Mentorship',
-    title: 'Mentorship — The Genuine Love Project',
+    title: 'Mentorship — MyMentalHealthBuddy',
     description: 'Connect with experienced mentors.',
     hero: {
       eyebrow: 'Guidance',
@@ -7488,7 +7488,7 @@ const rawRoutes = [
     route: '/community/challenges',
     category: 'community',
     pageLabel: 'Wellness Challenges',
-    title: 'Challenges — The Genuine Love Project',
+    title: 'Challenges — MyMentalHealthBuddy',
     description: 'Join community wellness challenges.',
     hero: {
       eyebrow: 'Grow Together',
@@ -7512,8 +7512,8 @@ const rawRoutes = [
     route: '/design-system',
     category: 'system',
     pageLabel: 'Design System',
-    title: 'Sacred UI — Design System | The Genuine Love Project',
-    description: 'Component catalog and design tokens for The Genuine Love Project. Accessible, trauma-informed, and built with care.',
+    title: 'Sacred UI — Design System | MyMentalHealthBuddy',
+    description: 'Component catalog and design tokens for MyMentalHealthBuddy. Accessible, trauma-informed, and built with care.',
     hero: {
       eyebrow: 'Design System',
       title: 'Sacred UI',
@@ -7597,7 +7597,7 @@ const rawRoutes = [
     route: '/not-found',
     category: 'system',
     pageLabel: 'Taking a Different Path',
-    title: 'Taking a Different Path — The Genuine Love Project',
+    title: 'Taking a Different Path — MyMentalHealthBuddy',
     description: 'This page isn\'t here, but you are. Let\'s find what you\'re looking for together.',
     hero: {
       eyebrow: 'A Gentle Pause',

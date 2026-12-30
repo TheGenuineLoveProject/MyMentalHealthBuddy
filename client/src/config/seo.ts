@@ -1,9 +1,9 @@
 /**
- * SEO Configuration for MyMentalHealthBuddy by The Genuine Love Project
+ * SEO Configuration for MyMentalHealthBuddy
  * Topic pillars, meta templates, and content architecture
  */
 
-export const SITE_NAME = 'MyMentalHealthBuddy by The Genuine Love Project';
+export const SITE_NAME = 'MyMentalHealthBuddy';
 export const SITE_TAGLINE = 'Self-Love, Healing & Emotional Growth';
 export const DEFAULT_DESCRIPTION = 'MyMentalHealthBuddy is an AI wellness companion for self-reflection and wellness education. Explore journaling, mood tracking, and guided check-ins.';
 

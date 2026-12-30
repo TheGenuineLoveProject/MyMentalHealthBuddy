@@ -49,7 +49,7 @@ export default function Reframe() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50 to-background dark:from-purple-900/10 dark:to-background">
       <SEO 
-        title="Reframe — The Genuine Love Project"
+        title="Reframe — MyMentalHealthBuddy"
         description="A gentle cognitive reframing tool to explore alternative perspectives."
       />
       

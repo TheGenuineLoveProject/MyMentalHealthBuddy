@@ -73,7 +73,7 @@ export default function Favorites() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="My Favorites — The Genuine Love Project"
+        title="My Favorites — MyMentalHealthBuddy"
         description="Quick access to your saved tools and pages."
       />
       

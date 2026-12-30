@@ -245,7 +245,7 @@ export default function SelfCareToolkitPage() {
     >
     <>
       <SEO 
-        title="Self-Care Toolkit - The Genuine Love Project" 
+        title="Self-Care Toolkit - MyMentalHealthBuddy" 
         description="Holistic self-care activities for your whole being—body, mind, heart, and soul. Evidence-informed practices for daily wellbeing."
       />
       <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, var(--glp-paper) 0%, var(--glp-gold-10) 100%)' }}>

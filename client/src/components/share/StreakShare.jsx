@@ -34,7 +34,7 @@ export function StreakShare({
   const streakInfo = getStreakMessage(streakDays);
 
   const handleCopy = async () => {
-    const text = `${streakInfo.emoji} ${streakDays} day streak!\n\n${streakInfo.message}\n\n\u2014 The Genuine Love Project`;
+    const text = `${streakInfo.emoji} ${streakDays} day streak!\n\n${streakInfo.message}\n\n\u2014 MyMentalHealthBuddy`;
     
     try {
       await navigator.clipboard.writeText(text);

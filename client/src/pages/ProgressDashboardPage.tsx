@@ -181,7 +181,7 @@ export default function ProgressDashboardPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Progress Dashboard — The Genuine Love Project" description="View your mood and reflection patterns over time." />
+      <SEO title="Progress Dashboard — MyMentalHealthBuddy" description="View your mood and reflection patterns over time." />
 
 
     <div className="min-h-screen v28-paper-bg">

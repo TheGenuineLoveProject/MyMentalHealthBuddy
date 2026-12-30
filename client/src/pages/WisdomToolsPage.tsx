@@ -92,7 +92,7 @@ export default function WisdomToolsPage() {
 
     <>
       <SEO 
-        title="Wisdom Tools - The Genuine Love Project" 
+        title="Wisdom Tools - MyMentalHealthBuddy" 
         description="Timeless wisdom from across traditions. Explore cognitive frameworks, philosophical inquiry, and contemplative practices at your own pace." 
       />
       <div className="min-h-screen v28-paper-bg px-4 py-10">

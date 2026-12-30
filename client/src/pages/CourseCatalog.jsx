@@ -96,7 +96,7 @@ export default function CourseCatalog() {
   return (<> <ToolDraftStatus scope="CourseCatalog" /> {(
     <div className="min-h-screen bg-background">
       <SEO
-        title="Course Catalog — The Genuine Love Project"
+        title="Course Catalog — MyMentalHealthBuddy"
         description="Explore our micro-courses on self-love, emotional regulation, boundaries, and mindfulness."
       />
 

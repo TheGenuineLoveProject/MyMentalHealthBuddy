@@ -43,7 +43,7 @@ export default function CopingSkillsHubPage() {
   return (
     <>
     <SEO 
-      title="Coping Skills Hub | The Genuine Love Project"
+      title="Coping Skills Hub | MyMentalHealthBuddy"
       description="Healthy coping strategies and skills for difficult moments. Learn grounding techniques, breathing exercises, and cognitive tools."
     />
     <WellnessPageShell

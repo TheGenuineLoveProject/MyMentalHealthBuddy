@@ -43,7 +43,7 @@ export default function MindfulnessHubPage() {
   return (
     <>
     <SEO 
-      title="Mindfulness Hub | The Genuine Love Project"
+      title="Mindfulness Hub | MyMentalHealthBuddy"
       description="Educational tools for developing present-moment awareness and mindful living. Gentle practices for finding calm in daily life."
     />
     <WellnessPageShell

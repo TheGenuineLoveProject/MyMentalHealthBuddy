@@ -188,7 +188,7 @@ export default function SleepGuidePage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Sleep Guide — The Genuine Love Project" description="Guidance for better sleep and rest." />
+      <SEO title="Sleep Guide — MyMentalHealthBuddy" description="Guidance for better sleep and rest." />
 
     <div className="min-h-screen" style={{ background: 'linear-gradient(to bottom, var(--glp-sage-deep), var(--glp-ink))' }}>
       <div className="max-w-6xl mx-auto px-4 py-8">

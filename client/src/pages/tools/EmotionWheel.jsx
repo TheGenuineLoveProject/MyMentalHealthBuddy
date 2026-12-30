@@ -112,7 +112,7 @@ export default function EmotionWheel() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title="Emotion Wheel — The Genuine Love Project" />
+      <SEO title="Emotion Wheel — MyMentalHealthBuddy" />
 
       <main className="container mx-auto px-4 py-12 max-w-4xl">
         <header className="text-center mb-12">

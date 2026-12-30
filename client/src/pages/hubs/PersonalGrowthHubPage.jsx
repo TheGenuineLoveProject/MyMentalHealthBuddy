@@ -43,7 +43,7 @@ export default function PersonalGrowthHubPage() {
   return (
     <>
     <SEO 
-      title="Personal Growth Hub | The Genuine Love Project"
+      title="Personal Growth Hub | MyMentalHealthBuddy"
       description="Educational tools for personal development and self-improvement. Discover your values, set meaningful goals, and track your growth journey."
     />
     <WellnessPageShell

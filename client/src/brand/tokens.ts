@@ -1,5 +1,5 @@
 /**
- * The Genuine Love Project — Design Tokens (JS Export)
+ * MyMentalHealthBuddy — Design Tokens (JS Export)
  * SINGLE SOURCE OF TRUTH for programmatic access to design values
  * CSS source: client/src/styles/brand-tokens.css
  */
@@ -164,8 +164,8 @@ export const breakpoints = {
 
 export const brand = {
   name: 'MyMentalHealthBuddy',
-  byline: 'by The Genuine Love Project',
-  fullName: 'MyMentalHealthBuddy by The Genuine Love Project',
+  byline: 'operated by Aaliyah Draws Art LLC',
+  fullName: 'MyMentalHealthBuddy',
   tagline: 'Live in Genuine Love',
   crisisLine: '988 Suicide & Crisis Lifeline',
   crisisNumber: '988',

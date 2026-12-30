@@ -139,7 +139,7 @@ export default function ReflectionHistory() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Reflection History — The Genuine Love Project"
+        title="Reflection History — MyMentalHealthBuddy"
         description="Review your past reflections and insights."
       />
       

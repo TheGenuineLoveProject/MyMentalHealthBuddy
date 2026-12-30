@@ -9,7 +9,7 @@ const mandalaUrl = "/brand/logo-mark.webp";
 
 export default function TGLPMandala({
   size = 120,
-  ariaLabel = "The Genuine Love Project",
+  ariaLabel = "MyMentalHealthBuddy",
   decorative = false,
   className = "",
 }) {

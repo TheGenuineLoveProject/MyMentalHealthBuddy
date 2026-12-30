@@ -43,7 +43,7 @@ export default function MotivationHubPage() {
   return (
     <>
     <SEO 
-      title="Motivation Hub | The Genuine Love Project"
+      title="Motivation Hub | MyMentalHealthBuddy"
       description="Find and sustain your motivation. Affirmations, goal-setting, and inspiration for maintaining your drive."
     />
     <WellnessPageShell

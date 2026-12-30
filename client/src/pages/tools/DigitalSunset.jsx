@@ -40,7 +40,7 @@ export default function DigitalSunset() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-violet-950 to-background dark:from-violet-950 dark:to-background">
       <SEO 
-        title="Digital Sunset — The Genuine Love Project"
+        title="Digital Sunset — MyMentalHealthBuddy"
         description="A wind-down ritual to prepare for restful sleep."
       />
       

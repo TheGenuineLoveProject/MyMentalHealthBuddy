@@ -43,7 +43,7 @@ export default function ThoughtworkHubPage() {
   return (
     <>
     <SEO 
-      title="Thoughtwork Hub | The Genuine Love Project"
+      title="Thoughtwork Hub | MyMentalHealthBuddy"
       description="Tools for working with your thoughts. Cognitive reframing, perception shifts, and insight practices for clearer thinking."
     />
     <WellnessPageShell

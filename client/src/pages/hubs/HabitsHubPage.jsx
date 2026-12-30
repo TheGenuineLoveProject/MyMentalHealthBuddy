@@ -44,7 +44,7 @@ export default function HabitsHubPage() {
   return (
     <div className="hxos-vnext">
     <SEO 
-      title="Healthy Habits Hub | The Genuine Love Project"
+      title="Healthy Habits Hub | MyMentalHealthBuddy"
       description="Build sustainable healthy habits. Learn the science of behavior change, create daily routines, and track your progress."
     />
     <WellnessPageShell

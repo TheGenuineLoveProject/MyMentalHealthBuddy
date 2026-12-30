@@ -79,7 +79,7 @@ export default function Publishing() {
 
     <>
       <SEO 
-        title="Publishing Studio - The Genuine Love Project"
+        title="Publishing Studio - MyMentalHealthBuddy"
         description="Draft, review, and publish your wellness content."
       />
       <div className="min-h-screen v28-paper-bg p-8">

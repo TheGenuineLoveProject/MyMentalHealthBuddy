@@ -31,7 +31,7 @@ export const TERMS: LegalDoc = {
       "id": "agreement",
       "heading": "1. Who we are and this agreement",
       "paragraphs": [
-        "MyMentalHealthBuddy (the \"Service\"), available at mymentalhealthbuddy.com, is operated by **Aaliyah Draws Art LLC**, a California limited liability company (\"we,\" \"us,\" or \"our\"). The Service is part of The Genuine Love Project family of brands.",
+        "MyMentalHealthBuddy (the \"Service\"), available at mymentalhealthbuddy.com, is operated by **Aaliyah Draws Art LLC**, a California limited liability company (\"we,\" \"us,\" or \"our\"). The Service is part of MyMentalHealthBuddy family of brands.",
         "These Terms of Use (\"Terms\") are a legal agreement between you and Aaliyah Draws Art LLC. By creating an account, buying a plan, or using the Service, you agree to these Terms, our [Privacy Policy](/privacy), and our [Refund Policy](/refund). If you do not agree, please do not use the Service."
       ]
     },
@@ -153,7 +153,7 @@ export const TERMS: LegalDoc = {
       "id": "ip",
       "heading": "12. Our content and intellectual property",
       "paragraphs": [
-        "The Service, including its design, text, graphics, audio, software, and the names and logos of MyMentalHealthBuddy, Lumi, and The Genuine Love Project, belongs to us or our licensors and is protected by law. We give you a personal, non-transferable, revocable permission to use the Service for your own non-commercial wellness use, following these Terms."
+        "The Service, including its design, text, graphics, audio, software, and the names and logos of MyMentalHealthBuddy, Lumi, and MyMentalHealthBuddy, belongs to us or our licensors and is protected by law. We give you a personal, non-transferable, revocable permission to use the Service for your own non-commercial wellness use, following these Terms."
       ]
     },
     {

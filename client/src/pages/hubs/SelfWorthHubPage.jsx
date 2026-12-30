@@ -42,7 +42,7 @@ export default function SelfWorthHubPage() {
   return (
     <>
     <SEO 
-      title="Self-Worth Hub | The Genuine Love Project"
+      title="Self-Worth Hub | MyMentalHealthBuddy"
       description="Gentle wellness tools for building self-compassion and inherent value. Educational resources for developing a healthy self-image through supportive practices."
     />
     <WellnessPageShell

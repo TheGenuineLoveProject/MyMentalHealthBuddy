@@ -43,7 +43,7 @@ export default function BreathworkHubPage() {
   return (
     <>
     <SEO 
-      title="Breathwork Hub | The Genuine Love Project"
+      title="Breathwork Hub | MyMentalHealthBuddy"
       description="Discover the power of conscious breathing. Learn techniques for calm, focus, sleep, and nervous system regulation through guided breathwork."
     />
     <WellnessPageShell

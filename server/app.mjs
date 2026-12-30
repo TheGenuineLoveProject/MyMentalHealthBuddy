@@ -489,6 +489,15 @@ await setupAuth(app); // ✅ MUST COME BEFORE CSRF
 
 // ===== SESSION BOUNDARY FIRST (NO CSRF) =====
 app.use('/api/session-boundary', sessionBoundaryRoutes);
+app.use("/api/health/metrics", (req, res, next) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get("x-metrics-token") === token) return next();
+  if (!req.headers.authorization && !req.cookies?.refresh_token) return res.status(404).json({ error: "Not found" });
+  return requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") return res.status(404).json({ error: "Not found" });
+    return next();
+  });
+});
 app.use("/api/health", healthRoutes);
 
 // ===== THEN APPLY CSRF GLOBALLY =====
@@ -727,7 +736,15 @@ app.get("/readyz", (_req, res) => {
   res.status(200).json({ status: "ready", timestamp: new Date().toISOString() });
 });
 
-app.get("/metrics", (_req, res) => {
+app.get("/metrics", (req, res, next) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get("x-metrics-token") === token) return next();
+  if (!req.headers.authorization && !req.cookies?.refresh_token) return res.status(404).json({ error: "Not found" });
+  return requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") return res.status(404).json({ error: "Not found" });
+    return next();
+  });
+}, (_req, res) => {
   const mem = process.memoryUsage();
   res.set("Cache-Control", "no-store");
   res.status(200).json({
@@ -780,7 +797,16 @@ app.use("/api/perplexity", perplexityRoutes);
 app.use("/api/insights", insightsRoutes);
 app.use("/api/email", emailRoutes);
 app.use("/api/peacescape", peacescapeRoutes);
-app.use("/api/metrics", metricsRoutes);
+app.use("/api/metrics", (req, res, next) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get("x-metrics-token") === token) return next();
+  if (!req.headers.authorization && !req.cookies?.refresh_token) return res.status(404).json({ error: "Not found" });
+  return requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") return res.status(404).json({ error: "Not found" });
+    return next();
+  });
+}, metricsRoutes);
+
 app.use("/api/feedback", feedbackRoutes);
 app.use("/api/feed", feedRoutes);
 app.use("/api/wisdom", wisdomRoutes);

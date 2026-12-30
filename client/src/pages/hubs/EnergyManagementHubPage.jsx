@@ -43,7 +43,7 @@ export default function EnergyManagementHubPage() {
   return (
     <>
     <SEO 
-      title="Energy Management Hub | The Genuine Love Project"
+      title="Energy Management Hub | MyMentalHealthBuddy"
       description="Tools for managing your personal energy. Prevent burnout, set boundaries, and maintain sustainable energy through healthy practices."
     />
     <WellnessPageShell

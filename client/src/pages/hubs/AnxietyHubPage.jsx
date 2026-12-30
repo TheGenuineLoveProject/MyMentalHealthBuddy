@@ -43,7 +43,7 @@ export default function AnxietyHubPage() {
   return (
     <>
     <SEO 
-      title="Anxiety Relief Hub | The Genuine Love Project"
+      title="Anxiety Relief Hub | MyMentalHealthBuddy"
       description="Gentle educational tools for calming anxiety and regulating your nervous system. Learn techniques for returning to a sense of safety and peace."
     />
     <WellnessPageShell

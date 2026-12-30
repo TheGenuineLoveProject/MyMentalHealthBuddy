@@ -291,7 +291,7 @@ export default function BehaviorChangePage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Behavior Change — The Genuine Love Project" description="Explore gentle approaches to building healthier habits." />
+      <SEO title="Behavior Change — MyMentalHealthBuddy" description="Explore gentle approaches to building healthier habits." />
 
 
     <div className="min-h-screen v28-paper-bg">

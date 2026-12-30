@@ -32,7 +32,7 @@ export default function IdentityMirror({ className = "" }) {
   };
 
   const handleCopy = async () => {
-    const shareText = `${currentStatement}\n\n— The Genuine Love Project\ngenuineloveproject.com`;
+    const shareText = `${currentStatement}\n\n— MyMentalHealthBuddy\ngenuineloveproject.com`;
     try {
       await navigator.clipboard.writeText(shareText);
       setCopied(true);
@@ -99,7 +99,7 @@ export default function IdentityMirror({ className = "" }) {
       
       <div className="flex items-center justify-center gap-1 mt-4 opacity-60">
         <Heart className="w-3 h-3 text-[var(--glp-rose)]" />
-        <span className="text-xs text-slate-500">The Genuine Love Project</span>
+        <span className="text-xs text-slate-500">MyMentalHealthBuddy</span>
       </div>
     </div>
   );

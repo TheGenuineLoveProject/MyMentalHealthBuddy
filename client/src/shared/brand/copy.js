@@ -1,7 +1,7 @@
 export const BRAND = {
   name: "MyMentalHealthBuddy",
   shortName: "MMHB",
-  byline: "by The Genuine Love Project",
-  fullName: "MyMentalHealthBuddy by The Genuine Love Project",
+  byline: "operated by Aaliyah Draws Art LLC",
+  fullName: "MyMentalHealthBuddy",
   tagline: "A calmer, kinder way back to yourself.",
 };

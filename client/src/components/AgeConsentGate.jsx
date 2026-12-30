@@ -118,7 +118,7 @@ export default function AgeConsentGate({ children, onConsent }) {
             <Shield style={{ width: '32px', height: '32px' }} color="var(--glp-sage-deep, #2f6b4f)" aria-hidden="true" />
           </div>
           <h1 style={{ fontFamily: 'var(--font-serif, Georgia, serif)', fontWeight: 700, fontSize: '1.6rem', color: 'var(--glp-sage-deep, #2f6b4f)', margin: '0 0 0.5rem' }}>
-            Welcome to The Genuine Love Project
+            Welcome to MyMentalHealthBuddy
           </h1>
           <p style={{ color: 'var(--glp-ink, #5a6b5f)', margin: 0 }}>
             A safe space for emotional wellness and self-discovery

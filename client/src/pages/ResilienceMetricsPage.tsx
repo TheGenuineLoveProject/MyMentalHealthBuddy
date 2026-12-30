@@ -171,7 +171,7 @@ export default function ResilienceMetricsPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Resilience Metrics — The Genuine Love Project" description="Track and build your resilience over time." />
+      <SEO title="Resilience Metrics — MyMentalHealthBuddy" description="Track and build your resilience over time." />
 
 
     <div className="min-h-screen v28-paper-bg">

@@ -179,7 +179,7 @@ export default function PracticeLibrary() {
   return (<> <ToolDraftStatus scope="PracticeLibrary" /> {(
     <div className="min-h-screen bg-background">
       <SEO
-        title="Practice Library — The Genuine Love Project"
+        title="Practice Library — MyMentalHealthBuddy"
         description="Explore our collection of wellness exercises including breathwork, mindfulness, and grounding techniques."
       />
 

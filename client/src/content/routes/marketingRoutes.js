@@ -9,8 +9,8 @@ export const marketingRoutes = [
     route: '/about',
     category: 'landing',
     pageLabel: 'About Us',
-    title: 'About The Genuine Love Project — Our Mission & Approach',
-    description: 'Learn about The Genuine Love Project, a trauma-informed mental wellness platform designed to foster self-love, healing, and emotional growth through evidence-based tools.',
+    title: 'About MyMentalHealthBuddy — Our Mission & Approach',
+    description: 'Learn about MyMentalHealthBuddy, a trauma-informed mental wellness platform designed to foster self-love, healing, and emotional growth through evidence-based tools.',
     contentLevels: {
       beginner: {
         title: 'Who We Are',
@@ -44,7 +44,7 @@ export const marketingRoutes = [
       }
     },
     hero: {
-      eyebrow: 'About The Genuine Love Project',
+      eyebrow: 'About MyMentalHealthBuddy',
       title: 'Healing Starts with',
       titleHighlight: 'Genuine Love.',
       subtitle: 'We created this platform to provide a private, compassionate, and accessible environment for emotional healing. Every tool here is designed with your safety and growth in mind.',
@@ -89,8 +89,8 @@ export const marketingRoutes = [
     route: '/about/approach',
     category: 'landing',
     pageLabel: 'Our Approach',
-    title: 'Our Approach — The Genuine Love Project',
-    description: 'Discover the evidence-based, trauma-informed principles that guide The Genuine Love Project. Learn how we combine wisdom traditions with modern psychology.',
+    title: 'Our Approach — MyMentalHealthBuddy',
+    description: 'Discover the evidence-based, trauma-informed principles that guide MyMentalHealthBuddy. Learn how we combine wisdom traditions with modern psychology.',
     contentLevels: {
       beginner: {
         title: 'How We Help',
@@ -156,8 +156,8 @@ export const marketingRoutes = [
     route: '/features',
     category: 'landing',
     pageLabel: 'Platform Features',
-    title: 'Features — The Genuine Love Project',
-    description: 'Discover wellness tools, a supportive AI wellness companion (not therapy), journaling, mood tracking, and healing resources on The Genuine Love Project platform.',
+    title: 'Features — MyMentalHealthBuddy',
+    description: 'Discover wellness tools, a supportive AI wellness companion (not therapy), journaling, mood tracking, and healing resources on MyMentalHealthBuddy platform.',
     contentLevels: {
       beginner: {
         title: 'What You Can Do Here',
@@ -239,8 +239,8 @@ export const marketingRoutes = [
     route: '/testimonials',
     category: 'landing',
     pageLabel: 'Testimonials',
-    title: 'Testimonials — The Genuine Love Project',
-    description: 'Example experiences (illustrative) showing how people might use The Genuine Love Project tools. These are not reviews from real members.',
+    title: 'Testimonials — MyMentalHealthBuddy',
+    description: 'Example experiences (illustrative) showing how people might use MyMentalHealthBuddy tools. These are not reviews from real members.',
     contentLevels: {
       beginner: {
         title: 'Stories of Hope',

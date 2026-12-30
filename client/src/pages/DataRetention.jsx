@@ -42,7 +42,7 @@ export default function DataRetention() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Data Retention Policy — The Genuine Love Project"
+        title="Data Retention Policy — MyMentalHealthBuddy"
         description="Understand how we store, protect, and delete your data. Your privacy matters to us."
       />
 

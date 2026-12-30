@@ -36,7 +36,7 @@ export default function SafetyCenter() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Safety Center — The Genuine Love Project"
+        title="Safety Center — MyMentalHealthBuddy"
         description="Your safety matters. Find crisis resources, understand our platform scope, and access professional support."
       />
 
@@ -123,7 +123,7 @@ export default function SafetyCenter() {
                   <div>
                     <h3 className="font-semibold text-lg mb-2">Educational Purpose Only</h3>
                     <p className="text-muted-foreground">
-                      The Genuine Love Project provides educational wellness tools for self-reflection 
+                      MyMentalHealthBuddy provides educational wellness tools for self-reflection 
                       and personal growth. Our platform is designed to support your journey, not replace 
                       professional mental health care.
                     </p>

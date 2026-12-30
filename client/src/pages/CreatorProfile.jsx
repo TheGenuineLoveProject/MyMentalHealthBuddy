@@ -32,8 +32,8 @@ export default function CreatorProfile() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Our Story — The Genuine Love Project"
-        description="Meet the heart behind The Genuine Love Project. Our mission is to make wellness accessible to everyone."
+        title="Our Story — MyMentalHealthBuddy"
+        description="Meet the heart behind MyMentalHealthBuddy. Our mission is to make wellness accessible to everyone."
       />
 
       <main className="container mx-auto px-4 py-16 max-w-4xl">
@@ -47,7 +47,7 @@ export default function CreatorProfile() {
             Our Story
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            The Genuine Love Project was born from a simple belief: everyone deserves access 
+            MyMentalHealthBuddy was born from a simple belief: everyone deserves access 
             to tools that support their emotional wellbeing.
           </p>
         </header>
@@ -62,7 +62,7 @@ export default function CreatorProfile() {
                   remains inaccessible—whether due to cost, location, or simply not knowing where to start.
                 </p>
                 <p className="text-muted-foreground leading-relaxed mb-6">
-                  We created The Genuine Love Project to bridge that gap. Our platform offers 
+                  We created MyMentalHealthBuddy to bridge that gap. Our platform offers 
                   educational tools, guided reflections, and AI-powered support that meet you 
                   where you are—24/7, at your own pace, in the privacy of your own space.
                 </p>

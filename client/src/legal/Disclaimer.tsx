@@ -4,7 +4,7 @@ export function Disclaimer() {
       <h1>Disclaimer</h1>
 
       <p>
-        The Genuine Love Project is a reflection and learning space. It is not medical care and it does not
+        MyMentalHealthBuddy is a reflection and learning space. It is not medical care and it does not
         provide diagnosis, treatment, or crisis services.
       </p>
 

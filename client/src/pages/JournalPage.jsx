@@ -309,7 +309,7 @@ export default function JournalPage() {
       ]}
     >
       <SEO 
-        title="Reflective Journal — The Genuine Love Project"
+        title="Reflective Journal — MyMentalHealthBuddy"
         description="A safe, private space to process thoughts, honor feelings, and witness your growth."
       />
 

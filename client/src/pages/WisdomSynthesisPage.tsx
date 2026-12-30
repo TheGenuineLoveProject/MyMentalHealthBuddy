@@ -197,7 +197,7 @@ export default function WisdomSynthesisPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Wisdom Synthesis — The Genuine Love Project" description="Integrate wisdom from multiple traditions." />
+      <SEO title="Wisdom Synthesis — MyMentalHealthBuddy" description="Integrate wisdom from multiple traditions." />
 
 
     <div className="min-h-screen v28-paper-bg">

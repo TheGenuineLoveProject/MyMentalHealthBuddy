@@ -30,7 +30,7 @@ export default function DesignDashboard() {
 
     <>
       <SEO 
-        title="Design Dashboard - The Genuine Love Project"
+        title="Design Dashboard - MyMentalHealthBuddy"
         description="Your wellness design hub - mood tracking, journaling, healing tools, and progress visualization."
       />
       
@@ -39,7 +39,7 @@ export default function DesignDashboard() {
           <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
             <div>
               <Link href="/dashboard" className="text-caption hover:text-[var(--teal-600)] transition">
-                The Genuine Love Project
+                MyMentalHealthBuddy
               </Link>
               <h1 className="text-heading-lg text-teal">Design Dashboard</h1>
             </div>

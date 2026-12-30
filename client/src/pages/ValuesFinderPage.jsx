@@ -137,7 +137,7 @@ export default function ValuesFinderPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Values Finder — The Genuine Love Project" description="Discover and clarify your personal values." />
+      <SEO title="Values Finder — MyMentalHealthBuddy" description="Discover and clarify your personal values." />
 
 
     <LayoutWrapper>

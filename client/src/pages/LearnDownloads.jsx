@@ -4,7 +4,10 @@ import { SEO } from "@/components/SEO";
 import EducationNotice from "@/components/learn/EducationNotice.jsx";
 import { DOWNLOADS } from "@/content/library";
 
+import { availableGuideFiles } from "@/lib/availableGuides";
+
 export default function LearnDownloads() {
+  const guides = DOWNLOADS.filter((guide) => availableGuideFiles.has(guide.file));
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
       <SEO
@@ -18,7 +21,7 @@ export default function LearnDownloads() {
           Back to the Wellness Library
         </Link>
         <header className="text-center mb-12">
-          <p className="text-sm uppercase tracking-widest text-primary/70 mb-4 flex items-center justify-center gap-2">
+            <p className="text-sm uppercase tracking-widest text-primary mb-4 flex items-center justify-center gap-2">
             <Download className="w-4 h-4" aria-hidden="true" />
             Free downloads
           </p>
@@ -29,7 +32,7 @@ export default function LearnDownloads() {
         </header>
 
         <ul className="space-y-6">
-          {DOWNLOADS.map((guide) => (
+          {guides.map((guide) => (
             <li key={guide.slug} className="bg-card rounded-2xl p-6 border border-border/50" data-testid={"card-download-" + guide.slug}>
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -38,7 +41,7 @@ export default function LearnDownloads() {
                 <div className="flex-1">
                   <h2 className="text-xl font-semibold mb-2 text-foreground">{guide.title}</h2>
                   <p className="text-sm text-muted-foreground mb-3">{guide.description}</p>
-                  <p className="text-xs text-muted-foreground mb-4">PDF · {guide.pages} pages · {guide.sizeKb} KB · Educational only, not therapy or medical advice</p>
+                  <p className="text-xs text-muted-foreground mb-4">{guide.pages && guide.sizeKb ? `PDF · ${guide.pages} pages · ${guide.sizeKb} KB · ` : "PDF · "}Educational only, not therapy or medical advice</p>
                   <a
                     href={guide.file}
                     download

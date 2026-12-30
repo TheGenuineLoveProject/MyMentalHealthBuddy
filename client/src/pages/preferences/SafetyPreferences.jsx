@@ -115,7 +115,7 @@ export default function SafetyPreferences() {
     <div className="min-h-screen bg-background">
       <ToolDraftStatus scope="SafetyPreferences" />
       <SEO 
-        title="Safety Preferences — The Genuine Love Project"
+        title="Safety Preferences — MyMentalHealthBuddy"
         description="Customize your experience for emotional safety and comfort."
       />
       

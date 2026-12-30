@@ -26,7 +26,7 @@ export default function LegalPage() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Legal & Tax Information — The Genuine Love Project"
+        title="Legal & Tax Information — MyMentalHealthBuddy"
         description="Legal policies, terms, and tax information."
       />
       
@@ -97,7 +97,7 @@ export default function LegalPage() {
             <div className="text-sm text-muted-foreground space-y-1">
               <p><strong>Aaliyah Draws Art LLC</strong></p>
               <p>Owner: Maria Landa</p>
-              <p>The Genuine Love Project</p>
+              <p>MyMentalHealthBuddy</p>
               <p>{SUPPORT_EMAIL}</p>
             </div>
           </CardContent>

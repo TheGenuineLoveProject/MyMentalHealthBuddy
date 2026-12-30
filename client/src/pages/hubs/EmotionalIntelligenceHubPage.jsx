@@ -43,7 +43,7 @@ export default function EmotionalIntelligenceHubPage() {
   return (
     <>
     <SEO 
-      title="Emotional Intelligence Hub | The Genuine Love Project"
+      title="Emotional Intelligence Hub | MyMentalHealthBuddy"
       description="Educational tools for developing emotional intelligence. Learn to understand, navigate, and express your emotions with greater skill and awareness."
     />
     <WellnessPageShell

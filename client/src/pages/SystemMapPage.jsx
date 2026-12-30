@@ -211,7 +211,7 @@ export default function SystemMapPage() {
       }}
       examples={[]}
     >
-    <SEO title="System Map — The Genuine Love Project" description="Understand how body, mind, emotions, behavior, environment, and meaning work together—and choose one lever to shift." />
+    <SEO title="System Map — MyMentalHealthBuddy" description="Understand how body, mind, emotions, behavior, environment, and meaning work together—and choose one lever to shift." />
     <PageTemplate
       title="The Genuine Love System Map"
       description="Understand how body, mind, emotions, behavior, environment, and meaning work together—and choose one lever to shift."

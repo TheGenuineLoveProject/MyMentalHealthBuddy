@@ -150,7 +150,7 @@ export default function ProfessionalResourcesPage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Professional Resources — The Genuine Love Project" description="Resources for wellness professionals." />
+      <SEO title="Professional Resources — MyMentalHealthBuddy" description="Resources for wellness professionals." />
     <div className="min-h-screen v28-paper-bg">
       <div className="content-wrapper py-8">
         <div className="max-w-4xl mx-auto">
@@ -177,7 +177,7 @@ export default function ProfessionalResourcesPage() {
               <div>
                 <h2 className="text-heading-sm text-[var(--blush-700)] mb-1">Important Reminder</h2>
                 <p className="text-body-sm text-[var(--sage-600)]">
-                  The Genuine Love Project is a supportive wellness tool, not a replacement for professional mental health care. 
+                  MyMentalHealthBuddy is a supportive wellness tool, not a replacement for professional mental health care. 
                   If you're experiencing a mental health crisis, please contact one of the crisis hotlines below or call 911.
                 </p>
               </div>

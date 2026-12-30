@@ -43,7 +43,7 @@ export default function InnerWorkHubPage() {
   return (
     <>
     <SEO 
-      title="Inner Work Hub | The Genuine Love Project"
+      title="Inner Work Hub | MyMentalHealthBuddy"
       description="Resources for deep inner work and self-discovery. Explore inner child healing, self-reflection, journaling, and values discovery."
     />
     <WellnessPageShell

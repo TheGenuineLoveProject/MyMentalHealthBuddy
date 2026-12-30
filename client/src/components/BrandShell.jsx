@@ -45,7 +45,7 @@ export default function BrandShell({ children, logoSrc = "/logo.png" }) {
                 className="text-meta text-[var(--sage-500)] dark:text-[var(--sage-400)]"
                 data-testid="text-brand-tagline"
               >
-                by The Genuine Love Project
+                operated by Aaliyah Draws Art LLC
               </p>
             </div>
           </a>

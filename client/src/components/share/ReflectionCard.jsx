@@ -82,7 +82,7 @@ export default function ReflectionCard({
               className="text-xs font-medium"
               style={{ color: currentTheme.text }}
             >
-              The Genuine Love Project
+              MyMentalHealthBuddy
             </span>
           </div>
         </div>

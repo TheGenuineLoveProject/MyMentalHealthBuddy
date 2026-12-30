@@ -99,7 +99,7 @@ export function AgeConfirmationModal({ onConfirm }: AgeConfirmationModalProps) {
           </div>
           
           <h2 id="age-modal-title" className="text-xl font-semibold mb-3 text-foreground">
-            Welcome to The Genuine Love Project
+            Welcome to MyMentalHealthBuddy
           </h2>
           
           <p id="age-modal-description" className="text-muted-foreground mb-4 leading-relaxed">

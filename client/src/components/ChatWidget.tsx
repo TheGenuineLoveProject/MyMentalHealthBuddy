@@ -49,7 +49,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
       }
     },
     onError: () => {
-      setError("Sorry, I had trouble responding. Please try again.");
+      setError("I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis.");
     },
   });
 

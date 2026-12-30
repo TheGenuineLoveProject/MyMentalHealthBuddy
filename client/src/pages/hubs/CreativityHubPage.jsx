@@ -43,7 +43,7 @@ export default function CreativityHubPage() {
   return (
     <>
     <SEO 
-      title="Creativity Hub | The Genuine Love Project"
+      title="Creativity Hub | MyMentalHealthBuddy"
       description="Tools for creative expression, journaling, and exploring your unique voice."
     />
     <WellnessPageShell

@@ -41,7 +41,7 @@ export default function CanvaLanding() {
     </section>
     <section className="mp-wrap mp-section" aria-labelledby="home-boundaries">
       <h2 id="home-boundaries">Clear expectations. Your choice.</h2>
-      <p>This is a wellness and education platform. It does not diagnose, prescribe, or replace professional care. AI responses can be mistaken.</p>
+      <p>This is a wellness and education platform. It is not a substitute for professional care. In crisis, call or text 988. AI responses can be mistaken.</p>
       <div className="mp-actions">
         <Link href="/privacy" className="mp-text-link">Privacy</Link>
         <Link href="/ai-transparency" className="mp-text-link">About the AI</Link>

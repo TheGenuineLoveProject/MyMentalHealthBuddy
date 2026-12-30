@@ -31,7 +31,7 @@ export default function PublicRoadmap() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Public Roadmap — The Genuine Love Project"
+        title="Public Roadmap — MyMentalHealthBuddy"
         description="See what we're building next. Our transparent roadmap shows completed features and what's coming."
       />
 
@@ -46,7 +46,7 @@ export default function PublicRoadmap() {
             What's Next
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            We're constantly improving The Genuine Love Project. Here's a transparent look 
+            We're constantly improving MyMentalHealthBuddy. Here's a transparent look 
             at what we've built and what's coming next.
           </p>
         </header>

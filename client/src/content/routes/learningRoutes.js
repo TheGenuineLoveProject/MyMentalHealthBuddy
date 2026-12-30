@@ -9,7 +9,7 @@ export const learningRoutes = [
     route: '/learn',
     category: 'learning',
     pageLabel: 'Learning Hub',
-    title: 'Learning Hub — The Genuine Love Project',
+    title: 'Learning Hub — MyMentalHealthBuddy',
     description: 'Educational resources for your healing journey.',
     hero: {
       eyebrow: 'Grow Your Understanding',
@@ -24,7 +24,7 @@ export const learningRoutes = [
     route: '/learn/guides',
     category: 'learning',
     pageLabel: 'Guides',
-    title: 'Healing Guides — The Genuine Love Project',
+    title: 'Healing Guides — MyMentalHealthBuddy',
     description: 'Step-by-step guides for your wellness journey.',
     hero: {
       eyebrow: 'Step by Step',
@@ -39,7 +39,7 @@ export const learningRoutes = [
     route: '/learn/articles',
     category: 'learning',
     pageLabel: 'Articles',
-    title: 'Articles — The Genuine Love Project',
+    title: 'Articles — MyMentalHealthBuddy',
     description: 'Insightful articles on emotional wellness.',
     hero: {
       eyebrow: 'Insights & Wisdom',

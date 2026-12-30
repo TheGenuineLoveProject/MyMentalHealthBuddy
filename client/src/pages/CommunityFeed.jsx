@@ -38,7 +38,7 @@ export default function CommunityFeed() {
   return (
     <>
       <SEO
-        title="Community Feed | The Genuine Love Project"
+        title="Community Feed | MyMentalHealthBuddy"
         description="Connect with others on their healing journey. Share and receive compassion in our supportive community."
       />
 

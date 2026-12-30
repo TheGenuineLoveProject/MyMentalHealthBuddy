@@ -4,7 +4,7 @@
  * ============================================================================
  * 
  * A beautiful about section with sacred geometry, breathing animations,
- * and emotionally resonant design for The Genuine Love Project.
+ * and emotionally resonant design for MyMentalHealthBuddy.
  * 
  * 🌿 Visual Energy: Healing, divine symmetry, emotional depth
  * ============================================================================
@@ -131,7 +131,7 @@ export default function AboutSection() {
               fontFamily: "'Poppins', sans-serif",
             }}
           >
-            The Genuine Love Project offers a private space for self-reflection, mood tracking, 
+            MyMentalHealthBuddy offers a private space for self-reflection, mood tracking, 
             and guided journaling. We believe everyone deserves access to compassionate 
             support and evidence-based wellness tools — on their own terms, at their own pace.
           </p>

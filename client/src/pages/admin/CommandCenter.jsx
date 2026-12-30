@@ -264,7 +264,7 @@ function ToolsStatusWidget() {
 
 export default function AdminCommandCenter() {
   useSEO({
-    title: "Admin Command Center - The Genuine Love Project",
+    title: "Admin Command Center - MyMentalHealthBuddy",
     description: "Platform administration dashboard with system monitoring, user management, and analytics.",
     noIndex: true
   });

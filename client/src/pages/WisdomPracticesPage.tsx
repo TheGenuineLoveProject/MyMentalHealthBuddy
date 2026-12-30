@@ -208,7 +208,7 @@ export default function WisdomPracticesPage() {
       }}
       examples={[]}
     >
-      <SEO title="Wisdom Practices — The Genuine Love Project" description="Ancient and modern wisdom for daily life." />
+      <SEO title="Wisdom Practices — MyMentalHealthBuddy" description="Ancient and modern wisdom for daily life." />
 
     <div className="min-h-screen v28-paper-bg">
       <div className="content-wrapper py-8">
