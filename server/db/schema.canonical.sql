@@ -16,6 +16,29 @@ CREATE TABLE IF NOT EXISTS "refresh_tokens" (
 	"created_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "account_conversation_state" (
+	"user_id" uuid PRIMARY KEY NOT NULL,
+	"generation" integer DEFAULT 0 NOT NULL,
+	"revision" integer DEFAULT 0 NOT NULL,
+	"context" jsonb,
+	"cleanup_pending" boolean DEFAULT false NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	CONSTRAINT "account_conversation_state_generation_check" CHECK ("account_conversation_state"."generation" >= 0),
+	CONSTRAINT "account_conversation_state_revision_check" CHECK ("account_conversation_state"."revision" >= 0),
+	CONSTRAINT "account_conversation_state_context_check" CHECK ("account_conversation_state"."context" IS NULL OR jsonb_typeof("account_conversation_state"."context") = 'object')
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "account_deletion_requests" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"user_id" uuid NOT NULL,
+	"request_key" uuid NOT NULL,
+	"status" text DEFAULT 'received' NOT NULL,
+	"created_at" timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	CONSTRAINT "account_deletion_requests_user_id_request_key_key" UNIQUE("user_id","request_key"),
+	CONSTRAINT "account_deletion_requests_status_check" CHECK ("account_deletion_requests"."status" in ('received', 'cancelled'))
+);
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "achievements" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL
 );
@@ -82,6 +105,13 @@ CREATE TABLE IF NOT EXISTS "analytics_events" (
 	"privacy_level" varchar(20) DEFAULT 'minimal' NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "annual_renewal_reminders" (
+	"user_id" uuid NOT NULL,
+	"period_end" timestamp with time zone NOT NULL,
+	"sent_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+	CONSTRAINT "annual_renewal_reminders_pkey" PRIMARY KEY("user_id","period_end")
+);
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "anonymous_reflections" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"content" text NOT NULL,
@@ -101,6 +131,29 @@ CREATE TABLE IF NOT EXISTS "audit_log" (
 	"ip_address" varchar(45),
 	"user_agent" varchar(500),
 	"created_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "auth_session_families" (
+	"id" uuid PRIMARY KEY NOT NULL,
+	"kind" text NOT NULL,
+	"user_id" uuid,
+	"oidc_session_hash" text,
+	"created_at" timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"revoked_at" timestamp with time zone,
+	CONSTRAINT "auth_session_families_oidc_session_hash_key" UNIQUE("oidc_session_hash"),
+	CONSTRAINT "auth_session_families_kind_check" CHECK ("auth_session_families"."kind" in ('account', 'exchanged_admin', 'oidc')),
+	CONSTRAINT "auth_session_families_check" CHECK ("auth_session_families"."expires_at" > "auth_session_families"."created_at"),
+	CONSTRAINT "auth_session_families_check1" CHECK (("auth_session_families"."kind" = 'account' AND "auth_session_families"."user_id" IS NOT NULL AND "auth_session_families"."oidc_session_hash" IS NULL) OR ("auth_session_families"."kind" = 'exchanged_admin' AND "auth_session_families"."user_id" IS NULL AND "auth_session_families"."oidc_session_hash" IS NULL) OR ("auth_session_families"."kind" = 'oidc' AND "auth_session_families"."user_id" IS NOT NULL AND "auth_session_families"."oidc_session_hash" IS NOT NULL))
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "auth_session_refresh_credentials" (
+	"token_hash" text PRIMARY KEY NOT NULL,
+	"session_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"consumed_at" timestamp with time zone,
+	CONSTRAINT "auth_session_refresh_credentials_check" CHECK ("auth_session_refresh_credentials"."expires_at" > "auth_session_refresh_credentials"."created_at")
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "awareness_detections" (
@@ -277,6 +330,14 @@ CREATE TABLE IF NOT EXISTS "concepts" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "contact_messages" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" varchar(100) NOT NULL,
+	"email" varchar(254) NOT NULL,
+	"message" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "content_drafts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid,
@@ -312,6 +373,13 @@ CREATE TABLE IF NOT EXISTS "content_templates" (
 	"level" varchar(20),
 	"is_active" boolean DEFAULT true,
 	"created_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "crisis_referral_counts" (
+	"day" date NOT NULL,
+	"kind" varchar(40) NOT NULL,
+	"total" integer DEFAULT 0 NOT NULL,
+	CONSTRAINT "crisis_referral_counts_pkey" PRIMARY KEY("day","kind")
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "daily_quests" (
@@ -465,6 +533,12 @@ CREATE TABLE IF NOT EXISTS "leads" (
 	"utm_term" varchar(255),
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"consent_at" timestamp,
+	"confirm_token" varchar(64),
+	"confirmed_at" timestamp,
+	"unsubscribe_token" varchar(64),
+	"status" varchar(20) DEFAULT 'pending',
+	"confirm_sent_at" timestamp,
 	CONSTRAINT "leads_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
@@ -473,6 +547,13 @@ CREATE TABLE IF NOT EXISTS "mfa_login_challenges" (
 	"user_id" uuid NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "mfa_totp_replay" (
+	"user_id" uuid PRIMARY KEY NOT NULL,
+	"enrollment_digest" text NOT NULL,
+	"last_step" bigint NOT NULL,
+	CONSTRAINT "mfa_totp_replay_last_step_check" CHECK ("mfa_totp_replay"."last_step" >= 0)
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "moods" (
@@ -572,6 +653,40 @@ CREATE TABLE IF NOT EXISTS "post_drafts" (
 	"theme" varchar(100),
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "price_change_notices" (
+	"user_id" uuid NOT NULL,
+	"price_id" text NOT NULL,
+	"effective_date" text NOT NULL,
+	"sent_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+	CONSTRAINT "price_change_notices_pkey" PRIMARY KEY("user_id","price_id","effective_date")
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "private_history_items" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"tool_kind" varchar(200) NOT NULL,
+	"schema_version" integer DEFAULT 1 NOT NULL,
+	"payload" jsonb NOT NULL,
+	"revision" integer DEFAULT 1 NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"deleted_at" timestamp with time zone,
+	CONSTRAINT "private_history_items_user_id_tool_kind_key" UNIQUE("user_id","tool_kind"),
+	CONSTRAINT "private_history_items_schema_version_check" CHECK ("private_history_items"."schema_version" = 1),
+	CONSTRAINT "private_history_items_revision_check" CHECK ("private_history_items"."revision" > 0)
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "private_history_operations" (
+	"user_id" uuid NOT NULL,
+	"operation_id" uuid NOT NULL,
+	"request_fingerprint" text NOT NULL,
+	"target_id" uuid NOT NULL,
+	"operation_kind" varchar(16) NOT NULL,
+	"result" jsonb NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "private_history_operations_pkey" PRIMARY KEY("user_id","operation_id")
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "product_purchases" (
@@ -867,6 +982,9 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"health_data_consent_at" timestamp,
 	"educational_ack_at" timestamp,
 	"educational_ack_version" text,
+	"last_ai_notice_at" timestamp,
+	"auto_renewal_consent_at" timestamp,
+	"auto_renewal_terms_version" text,
 	CONSTRAINT "users_email_unique" UNIQUE("email"),
 	CONSTRAINT "users_replit_id_unique" UNIQUE("replit_id")
 );
@@ -900,9 +1018,13 @@ CREATE TABLE IF NOT EXISTS "wellness_streaks" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL
 );
 --> statement-breakpoint
+DO $$ BEGIN ALTER TABLE "auth_session_refresh_credentials" ADD CONSTRAINT "auth_session_refresh_credentials_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "public"."auth_session_families"("id") ON DELETE restrict ON UPDATE no action; EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
 ALTER TABLE "mfa_login_challenges" ADD CONSTRAINT "mfa_login_challenges_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+DO $$ BEGIN ALTER TABLE "mfa_totp_replay" ADD CONSTRAINT "mfa_totp_replay_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action; EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "refresh_tokens_user_id_idx" ON "refresh_tokens" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "refresh_tokens_token_hash_idx" ON "refresh_tokens" USING btree ("token_hash");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "account_conversation_cleanup_pending" ON "account_conversation_state" USING btree ("user_id") WHERE "account_conversation_state"."cleanup_pending" = true;--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "account_deletion_one_active" ON "account_deletion_requests" USING btree ("user_id") WHERE "account_deletion_requests"."status" = 'received';--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_agent_decisions_agent" ON "agent_decisions" USING btree ("agent_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_agent_decisions_created" ON "agent_decisions" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_agent_decisions_review" ON "agent_decisions" USING btree ("review_status");--> statement-breakpoint
@@ -913,6 +1035,9 @@ CREATE INDEX IF NOT EXISTS "idx_ai_messages_user_created" ON "ai_messages" USING
 CREATE INDEX IF NOT EXISTS "idx_analytics_events_created" ON "analytics_events" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_analytics_events_name" ON "analytics_events" USING btree ("event_name");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_analytics_events_category" ON "analytics_events" USING btree ("event_category");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "auth_session_families_user_id_idx" ON "auth_session_families" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "auth_session_families_expires_at_idx" ON "auth_session_families" USING btree ("expires_at");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "auth_session_refresh_credentials_session_id_idx" ON "auth_session_refresh_credentials" USING btree ("session_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_awareness_detections_user_created" ON "awareness_detections" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_awareness_detections_severity" ON "awareness_detections" USING btree ("severity");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_awareness_detections_rule" ON "awareness_detections" USING btree ("rule_key");--> statement-breakpoint
@@ -930,6 +1055,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS "uniq_biometric_readings_user_source_metric_ti
 CREATE INDEX IF NOT EXISTS "idx_blog_comments_post_id" ON "blog_comments" USING btree ("post_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_blog_comments_parent_id" ON "blog_comments" USING btree ("parent_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "community_affirmations_created_at_idx" ON "community_affirmations" USING btree ("created_at");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "contact_messages_created_id_idx" ON "contact_messages" USING btree ("created_at","id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_content_scores_user" ON "content_scores" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_content_scores_source" ON "content_scores" USING btree ("content_source");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_content_scores_severity" ON "content_scores" USING btree ("severity");--> statement-breakpoint
@@ -955,6 +1081,7 @@ CREATE INDEX IF NOT EXISTS "idx_nervous_system_states_user_created" ON "nervous_
 CREATE INDEX IF NOT EXISTS "idx_outcome_measures_user" ON "outcome_measures" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_outcome_measures_session" ON "outcome_measures" USING btree ("session_id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_outcome_measures_code" ON "outcome_measures" USING btree ("measure_code");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "private_history_owner_updated" ON "private_history_items" USING btree ("user_id","updated_at" DESC NULLS FIRST,"id");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_protocol_registry_modality" ON "protocol_registry" USING btree ("modality");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_protocol_registry_status" ON "protocol_registry" USING btree ("status");--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_protocol_sessions_user" ON "protocol_sessions" USING btree ("user_id");--> statement-breakpoint
@@ -986,24 +1113,37 @@ ALTER TABLE "user_preferences" ADD COLUMN IF NOT EXISTS "preferences" jsonb;
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "timezone" varchar(100) DEFAULT 'UTC' NOT NULL;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "terms_accepted_at" timestamp;
+--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "over_18" boolean;
+--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "over_18_confirmed_at" timestamp;
+--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "health_data_consent_at" timestamp;
+--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "educational_ack_at" timestamp;
+--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "educational_ack_version" text;
---> statement-breakpoint
-CREATE TABLE IF NOT EXISTS "contact_messages" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name" varchar(100) NOT NULL,
-	"email" varchar(254) NOT NULL,
-	"message" text NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL
-);
---> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "contact_messages_created_id_idx" ON "contact_messages" USING btree ("created_at","id");
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "starter_owned" boolean DEFAULT false NOT NULL;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "stripe_subscription_id" text;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "billing_flag" text;
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "last_ai_notice_at" timestamp;
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "auto_renewal_consent_at" timestamp;
+--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "auto_renewal_terms_version" text;
+--> statement-breakpoint
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "consent_at" timestamp;
+--> statement-breakpoint
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "confirm_token" varchar(64);
+--> statement-breakpoint
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "confirmed_at" timestamp;
+--> statement-breakpoint
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "unsubscribe_token" varchar(64);
+--> statement-breakpoint
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "status" varchar(20) DEFAULT 'pending';
+--> statement-breakpoint
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "confirm_sent_at" timestamp;

@@ -39,9 +39,9 @@ function policyEdit(root,change) {
 function fail(root,code) { assert.throws(()=>verifyAccountDataInventory({root}),error=>error.message.includes(code)); }
 function check(name,fn) { fixture(fn); results.push({name,status:'PASS'}); console.log(`PASS ${name}`); }
 
-check('reviewed 83 canonical, 6 additive tables and 14 projections pass',root=>{
+check('reviewed 93 canonical, 6 additive tables and 14 projections pass',root=>{
   const result=verifyAccountDataInventory(root);
-  assert.equal(result.canonicalTables,83);assert.equal(result.additiveTables,6);assert.equal(result.projections,14);
+  assert.equal(result.canonicalTables,93);assert.equal(result.additiveTables,6);assert.equal(result.projections,14);
   assert.equal(result.behaviorTested,false);assert.equal(result.liveDatabaseQueried,false);assert.equal(result.sourceFiles,12);
 });
 check('any shared source drift requires hash review',root=>{edit(root,'shared/schema.mjs',s=>s+'\n// changed\n');fail(root,'SOURCE_REVIEW_REQUIRED:shared/schema.mjs');});

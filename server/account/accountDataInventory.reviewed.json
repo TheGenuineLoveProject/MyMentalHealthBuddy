@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "shared/schema.mjs",
-      "sha256": "c9ce2a736c18f9abc28d002b4ff7c9c0b87ec1b122398d53f78e3fc60ded0662"
+      "sha256": "7d564f7f10bf491c67370ed571820b76da50b0a7ed135c88b08076081c83e4fd"
     },
     {
       "path": "server/db/schema/refreshTokens.js",
@@ -18,7 +18,7 @@
     },
     {
       "path": "server/db/schema.canonical.sql",
-      "sha256": "f415216618cb1f1b921bfe4ddbc687260ea1d0f23c9ee1a0109773ab3d383335"
+      "sha256": "daeb548ae10332df5e030312ec3a4e6ac3fe5567cb821f87f7003446e1f56d93"
     },
     {
       "path": "migrations/manual/20261008_revocable_sessions.sql",
@@ -108,7 +108,15 @@
         "terms_accepted_at": "timestamp",
         "stripe_subscription_id": "text",
         "starter_owned": "boolean",
-        "billing_flag": "text"
+        "billing_flag": "text",
+        "over_18": "boolean",
+        "over_18_confirmed_at": "timestamp",
+        "health_data_consent_at": "timestamp",
+        "educational_ack_at": "timestamp",
+        "educational_ack_version": "text",
+        "last_ai_notice_at": "timestamp",
+        "auto_renewal_consent_at": "timestamp",
+        "auto_renewal_terms_version": "text"
       },
       "owners": [
         {
@@ -890,7 +898,13 @@
         "utm_content": "varchar",
         "utm_term": "varchar",
         "created_at": "timestamp",
-        "updated_at": "timestamp"
+        "updated_at": "timestamp",
+        "consent_at": "timestamp",
+        "confirm_token": "varchar",
+        "confirmed_at": "timestamp",
+        "unsubscribe_token": "varchar",
+        "status": "varchar",
+        "confirm_sent_at": "timestamp"
       },
       "owners": [
         {
@@ -1568,6 +1582,173 @@
         }
       ],
       "disposition": "hold-unverified-email-ownership"
+    },
+    "crisis_referral_counts": {
+      "fields": {
+        "day": "date",
+        "kind": "varchar",
+        "total": "integer"
+      },
+      "owners": [],
+      "disposition": "hold-operational-counts; no account owner column"
+    },
+    "annual_renewal_reminders": {
+      "fields": {
+        "user_id": "uuid",
+        "period_end": "timestamp",
+        "sent_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-billing-receipts"
+    },
+    "price_change_notices": {
+      "fields": {
+        "user_id": "uuid",
+        "price_id": "text",
+        "effective_date": "text",
+        "sent_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-billing-receipts"
+    },
+    "private_history_items": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "tool_kind": "varchar",
+        "schema_version": "integer",
+        "payload": "jsonb",
+        "revision": "integer",
+        "created_at": "timestamp",
+        "updated_at": "timestamp",
+        "deleted_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-until-additive-schema-presence-verified"
+    },
+    "private_history_operations": {
+      "fields": {
+        "user_id": "uuid",
+        "operation_id": "uuid",
+        "request_fingerprint": "text",
+        "target_id": "uuid",
+        "operation_kind": "varchar",
+        "result": "jsonb",
+        "created_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-until-additive-schema-presence-verified"
+    },
+    "auth_session_families": {
+      "fields": {
+        "id": "uuid",
+        "kind": "text",
+        "user_id": "uuid",
+        "oidc_session_hash": "text",
+        "created_at": "timestamp",
+        "expires_at": "timestamp",
+        "revoked_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records; separately allowlist metadata"
+    },
+    "auth_session_refresh_credentials": {
+      "fields": {
+        "token_hash": "text",
+        "session_id": "uuid",
+        "created_at": "timestamp",
+        "expires_at": "timestamp",
+        "consumed_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "session_id",
+          "type": "uuid",
+          "kind": "join"
+        }
+      ],
+      "disposition": "hold-security-records; separately allowlist metadata"
+    },
+    "account_deletion_requests": {
+      "fields": {
+        "id": "uuid",
+        "user_id": "uuid",
+        "request_key": "uuid",
+        "status": "text",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "owner-filtered request receipts; private retry key excluded"
+    },
+    "account_conversation_state": {
+      "fields": {
+        "user_id": "uuid",
+        "generation": "integer",
+        "revision": "integer",
+        "context": "jsonb",
+        "cleanup_pending": "boolean",
+        "updated_at": "timestamp"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "explicit conversationContext reader only; internal counters and cleanup receipts excluded"
+    },
+    "mfa_totp_replay": {
+      "fields": {
+        "user_id": "uuid",
+        "enrollment_digest": "text",
+        "last_step": "bigint"
+      },
+      "owners": [
+        {
+          "column": "user_id",
+          "type": "uuid",
+          "kind": "direct"
+        }
+      ],
+      "disposition": "hold-security-records"
     }
   },
   "additiveTables": {

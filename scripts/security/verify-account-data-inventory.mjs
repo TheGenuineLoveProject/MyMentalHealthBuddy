@@ -60,7 +60,7 @@ function drizzleTables(source) {
   const starts = [...source.matchAll(/export const (\w+) = pgTable\(\s*"([^"]+)"/g)];
   return starts.map((match, i) => {
     const chunk = source.slice(match.index, starts[i + 1]?.index ?? source.length);
-    const fields = [...chunk.matchAll(/^[ \t]+(\w+):\s*(uuid|text|varchar|integer|boolean|timestamp|jsonb)\("([^"]+)"/gm)];
+    const fields = [...chunk.matchAll(/^[ \t]+(\w+):\s*(uuid|text|varchar|integer|boolean|timestamp|jsonb|date|bigint)\("([^"]+)"/gm)];
     return { name: match[2], fields: Object.fromEntries(fields.map(field => [field[3], field[2]])) };
   });
 }
@@ -68,7 +68,7 @@ function sqlTables(source) {
   const starts = [...source.matchAll(/CREATE TABLE(?: IF NOT EXISTS)?\s+(?:public\.)?"?([a-z_][a-z0-9_]*)"?\s*\(/g)];
   return starts.map((match, i) => {
     const chunk = source.slice(match.index, starts[i + 1]?.index ?? source.length).split(/\n\);/)[0];
-    const fields = [...chunk.matchAll(/^[ \t]*"?([a-z_][a-z0-9_]*)"?\s+(uuid|varchar(?:\(\d+\))?|text|jsonb|integer|boolean|timestamp(?:tz)?|timestamptz|numeric(?:\([^)]*\))?)(?:\[\])?/gm)];
+    const fields = [...chunk.matchAll(/^[ \t]*"?([a-z_][a-z0-9_]*)"?\s+(uuid|varchar(?:\(\d+\))?|text|jsonb|integer|boolean|timestamp(?:tz)?|timestamptz|numeric(?:\([^)]*\))?|date|bigint)(?:\[\])?/gm)];
     return { name: match[1], fields: Object.fromEntries(fields.map(field => [field[1], field[2]])) };
   });
 }
