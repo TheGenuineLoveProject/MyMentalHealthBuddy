@@ -51,6 +51,7 @@
     "verify:safety-guardrails": "node scripts/safety/verify-safety-guardrails.mjs && node scripts/safety/verify-crisis-phrases.mjs",
     "test:starter": "node --test server/tests/starterCheckout.test.mjs",
     "verify:release-full": "npm run typecheck && npm test && npm run verify:backup-env-example && npm run verify:backup-env-docs && npm run verify:backup-readiness && npm run verify:production-backup-launch-proof && npm run verify:real-backup-env && npm run verify:deployment-target-health && npm run verify:clinical-safety-taxonomy && npm run build",
+    "db:parity": "node scripts/db-parity-check.mjs",
     "db:backup": "bash scripts/db/backup-database.sh",
     "db:restore:verify": "bash scripts/db/verify-restore.sh",
     "verify:backup-readiness": "node scripts/operations/verify-backup-readiness.mjs",

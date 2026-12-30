@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import pg from "pg";
+
+function urlFor(database) {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is required");
+  if (url.includes("?")) {
+    const [base, query] = url.split("?");
+    return `${base.replace(/\/[^/]+$/, `/${database}`)}?${query}`;
+  }
+  return url.replace(/\/[^/]+$/, `/${database}`);
+}
+
+async function admin(sql) {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query(sql);
+  } finally {
+    await client.end();
+  }
+}
+
+test("parity check reports additive SQL and applies it only with --apply", async () => {
+  const sourceName = "mmhb_parity_source";
+  const targetName = "mmhb_parity_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE TABLE users (
+        id uuid PRIMARY KEY,
+        email text NOT NULL,
+        over_18 boolean
+      );
+      CREATE INDEX users_email_idx ON users (email);
+      CREATE TABLE notes (
+        id uuid PRIMARY KEY,
+        body text NOT NULL DEFAULT ''
+      );
+    `);
+    await target.query(`
+      CREATE TABLE users (
+        id uuid PRIMARY KEY,
+        email text NOT NULL
+      );
+    `);
+
+    const env = {
+      ...process.env,
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const dry = spawnSync(process.execPath, ["scripts/db-parity-check.mjs"], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env,
+      encoding: "utf8",
+    });
+    assert.equal(dry.status, 0, dry.stderr);
+    assert.match(dry.stdout, /MISSING COLUMN users\.over_18/);
+    assert.match(dry.stdout, /MISSING TABLE notes/);
+    assert.match(dry.stdout, /ADD COLUMN IF NOT EXISTS "over_18" boolean/);
+    assert.match(dry.stdout, /CREATE TABLE IF NOT EXISTS "notes"/);
+    assert.doesNotMatch(dry.stdout, /\bDROP\b/);
+    assert.doesNotMatch(dry.stdout, /DISABLE ROW LEVEL SECURITY/);
+    assert.match(dry.stdout, /No changes written/);
+
+    const before = await target.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'over_18'`);
+    assert.equal(before.rowCount, 0);
+
+    const applied = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env,
+      encoding: "utf8",
+    });
+    assert.equal(applied.status, 0, applied.stderr);
+    assert.match(applied.stdout, /APPLIED/);
+    const after = await target.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'over_18'`);
+    assert.equal(after.rowCount, 1);
+    const notes = await target.query(`SELECT to_regclass('public.notes') AS name`);
+    assert.equal(notes.rows[0].name, "notes");
+
+    await target.query(`ALTER TABLE users ALTER COLUMN email DROP NOT NULL`);
+    const review = spawnSync(process.execPath, ["scripts/db-parity-check.mjs"], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env,
+      encoding: "utf8",
+    });
+    assert.equal(review.status, 0, review.stderr);
+    assert.match(review.stdout, /MANUAL REVIEW: column users\.email differs/);
+    assert.doesNotMatch(review.stdout, /ALTER COLUMN "email"/);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
