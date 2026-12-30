@@ -205,4 +205,24 @@ test("public Facebook links use the live Genuine Love Project page", () => {
   assert.match(sacred, /target="_blank"/);
   assert.match(sacred, /rel="noopener noreferrer"/);
   assert.match(sacred, />\s*Facebook\s*</);
+  const safetyFooter = read("client/src/components/ui/ReflectionFooter.jsx");
+  assert.match(safetyFooter, new RegExp(escaped));
+  assert.match(safetyFooter, /aria-label="Facebook \(opens in a new tab\)"/);
+  assert.match(safetyFooter, /target="_blank"/);
+  assert.match(safetyFooter, /rel="noopener noreferrer"/);
+  assert.match(safetyFooter, />\s*Facebook\s*</);
+  for (const path of [
+    "client/src/pages/CanvaLanding.jsx",
+    "client/src/pages/Contact.jsx",
+    "client/src/pages/BlogIndex.jsx",
+  ]) {
+    assert.match(read(path), /SacredFooter/, path);
+  }
+  for (const path of [
+    "client/src/pages/Pricing.jsx",
+    "client/src/pages/SafetyPage.jsx",
+    "client/src/pages/CommunityHub.jsx",
+  ]) {
+    assert.match(read(path), /ReflectionFooter/, path);
+  }
 });

@@ -6,6 +6,7 @@ import SEO from "../components/SEO";
 import NewsletterSignup from "../components/NewsletterSignup";
 import LotusLoader from "../components/ui/LotusLoader";
 import { trackEvent, trackPageView } from "../hooks/useAnalytics.mjs";
+import SacredFooter from "../components/sacred/SacredFooter.jsx";
 
 function BlogCard({ post }) {
   if (!post || !post.slug) return null;
@@ -202,6 +203,7 @@ export default function BlogIndex() {
           </div>
         </section>
       </main>
+      <SacredFooter />
     </div>
   );
 }
