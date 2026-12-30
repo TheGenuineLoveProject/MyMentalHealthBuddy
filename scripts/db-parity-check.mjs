@@ -194,12 +194,14 @@ async function readSchema(client) {
            s.seqstart,
            s.seqcache,
            s.seqcycle,
+           ps.last_value,
            tbl.relname AS owned_table,
            attr.attname AS owned_column,
            dep.deptype AS ownership
     FROM pg_class seq
     JOIN pg_namespace seq_ns ON seq_ns.oid = seq.relnamespace
     JOIN pg_sequence s ON s.seqrelid = seq.oid
+    JOIN pg_sequences ps ON ps.schemaname = 'public' AND ps.sequencename = seq.relname
     LEFT JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype IN ('a', 'i') AND dep.classid = 'pg_class'::regclass
     LEFT JOIN pg_class tbl ON tbl.oid = dep.refobjid
     LEFT JOIN pg_attribute attr ON attr.attrelid = tbl.oid AND attr.attnum = dep.refobjsubid
@@ -286,38 +288,10 @@ function sequenceOptionsDiffer(source, target) {
   return ["seqincrement", "seqmin", "seqmax", "seqstart", "seqcache", "seqcycle"].some((key) => String(source?.[key]) !== String(target?.[key]));
 }
 
-function sequenceStartSql(sequenceName, columns, sequence, lockIncrement) {
-  const seq = quoteQualified(sequenceName);
-  const locks = [...new Set(columns.map(({ table }) => `LOCK TABLE ${quoteIdent(table)} IN ACCESS EXCLUSIVE MODE;`))];
-  const descending = Number(sequence?.seqincrement ?? 1) < 0;
-  const aggregate = descending ? "MIN" : "MAX";
-  const pick = descending ? "LEAST" : "GREATEST";
-  const peaks = columns.map(({ table, column }) => `(SELECT ${aggregate}(${quoteIdent(column)}) FROM ${quoteIdent(table)})`);
-  const peak = peaks.length === 1 ? peaks[0] : `(SELECT ${aggregate}(value) FROM (VALUES ${peaks.map((item) => `(${item})`).join(", ")}) AS peak(value))`;
-  const current = `(SELECT last_value FROM ${seq})`;
-  const called = `(SELECT is_called FROM ${seq})`;
-  const step = Number.isFinite(Number(lockIncrement)) ? Number(lockIncrement) : 1;
-  return [
-    ...locks,
-    `ALTER SEQUENCE ${seq} INCREMENT BY ${step};`,
-    `SELECT setval('${seq.replace(/'/g, "''")}', ${pick}(COALESCE(${peak}, ${current}), ${current}), CASE WHEN ${peak} IS NULL THEN ${called} ELSE true END);`,
-  ];
-}
-
-function sequenceCompatible(column) {
-  return ["smallint", "integer", "bigint"].includes(column?.data_type);
-}
-
 function asNameList(value) {
   if (Array.isArray(value)) return value.filter(Boolean);
   if (!value) return [];
   return String(value).replace(/^{|}$/g, "").split(",").map((item) => item.replace(/^"|"$/g, "")).filter(Boolean);
-}
-
-function columnsUsingSequence(columns, sequenceName) {
-  return columns
-    .filter((column) => sequenceNameFromDefault(column.column_default).split(".").pop() === sequenceName)
-    .map((column) => ({ table: column.table_name, column: column.column_name }));
 }
 
 function indexSql(indexdef) {
@@ -333,11 +307,8 @@ function constraintSql(table, constraint) {
 function compare(source, target) {
   const report = [];
   const sequences = [];
-  const sequenceStarts = [];
-  const sequenceOwners = [];
   const skippedTables = new Set();
   const skippedColumns = new Set();
-  const createdSequences = new Set();
   const seenSequences = new Set();
   const creates = [];
   const columnsToAdd = [];
@@ -355,26 +326,39 @@ function compare(source, target) {
     const targetSequence = targetSequences.get(name);
     if (!targetSequence) {
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(rawName)} AS ${sequenceType} ${sequenceOptionsSql(sourceSequence)};`);
-      createdSequences.add(name);
-    } else if (targetSequence.data_type !== sequenceType || sequenceOptionsDiffer(sourceSequence, targetSequence)) {
-      manual.push(`MANUAL REVIEW: sequence ${name} differs. source=${sequenceType} target=${targetSequence.data_type}`);
+      if (sourceSequence?.owned_table) {
+        manual.push(`MANUAL REVIEW: sequence ${name} is created unowned. Suggested: -- ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(sourceSequence.owned_table)}.${quoteIdent(sourceSequence.owned_column)};`);
+      }
+      if (sourceSequence?.last_value != null) {
+        manual.push(`MANUAL REVIEW: sequence ${name} value differs. source=${sourceSequence.last_value} target=unused. Suggested: -- SELECT setval('${quoteQualified(rawName)}', ${sourceSequence.last_value}, true);`);
+      }
+    } else {
+      reviewExistingSequence(sourceSequence || { name, data_type: sequenceType }, targetSequence);
     }
-    if (sourceSequence?.ownership === "i" || targetSequence?.ownership === "i") {
-      manual.push(`MANUAL REVIEW: sequence ${name} is an identity sequence. This tool does not change identity ownership.`);
+  };
+  const reviewExistingSequence = (sourceSequence, targetSequence) => {
+    const name = sourceSequence.name;
+    if (sourceSequence.ownership === "i" || targetSequence.ownership === "i") {
+      if (sourceSequence.ownership !== targetSequence.ownership || sourceSequence.owned_table !== targetSequence.owned_table || sourceSequence.owned_column !== targetSequence.owned_column) {
+        manual.push(`MANUAL REVIEW: identity sequence ${name} differs.`);
+      }
       return;
     }
-    const ownedTable = sourceSequence?.owned_table || "";
-    const ownedColumn = sourceSequence?.owned_column || "";
-    const targetOwnedTable = targetSequence?.owned_table || "";
-    const targetOwnedColumn = targetSequence?.owned_column || "";
-    if (ownedTable !== targetOwnedTable || ownedColumn !== targetOwnedColumn) {
-      if (ownedTable && !targetOwnedTable) {
-        sequenceOwners.push(`ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(ownedTable)}.${quoteIdent(ownedColumn)};`);
-      } else if (targetSequence) {
-        manual.push(`MANUAL REVIEW: sequence ${name} ownership differs. source=${ownedTable || "unowned"}.${ownedColumn || ""} target=${targetOwnedTable || "unowned"}.${targetOwnedColumn || ""}`);
-      } else if (!ownedTable) {
-        // Source sequence is intentionally unowned. Create it without OWNED BY.
-      }
+    if (sourceSequence.data_type && (targetSequence.data_type !== sourceSequence.data_type || sequenceOptionsDiffer(sourceSequence, targetSequence))) {
+      manual.push(`MANUAL REVIEW: sequence ${name} options differ. Suggested: -- ALTER SEQUENCE ${quoteIdent(name)} INCREMENT BY ${sourceSequence.seqincrement} MINVALUE ${sourceSequence.seqmin} MAXVALUE ${sourceSequence.seqmax} START WITH ${sourceSequence.seqstart} CACHE ${sourceSequence.seqcache} ${sourceSequence.seqcycle ? "CYCLE" : "NO CYCLE"};`);
+    }
+    const sourceOwner = `${sourceSequence.owned_table || ""}.${sourceSequence.owned_column || ""}`;
+    const targetOwner = `${targetSequence.owned_table || ""}.${targetSequence.owned_column || ""}`;
+    if (sourceOwner !== targetOwner) {
+      const suggestion = sourceSequence.owned_table
+        ? `-- ALTER SEQUENCE ${quoteIdent(name)} OWNED BY ${quoteIdent(sourceSequence.owned_table)}.${quoteIdent(sourceSequence.owned_column)};`
+        : `-- ALTER SEQUENCE ${quoteIdent(name)} OWNED BY NONE;`;
+      manual.push(`MANUAL REVIEW: sequence ${name} ownership differs. source=${sourceSequence.owned_table || "unowned"} target=${targetSequence.owned_table || "unowned"}. Suggested: ${suggestion}`);
+    }
+    if (String(sourceSequence.last_value ?? "") !== String(targetSequence.last_value ?? "")) {
+      const value = sourceSequence.last_value == null ? sourceSequence.seqstart : sourceSequence.last_value;
+      const called = sourceSequence.last_value == null ? "false" : "true";
+      manual.push(`MANUAL REVIEW: sequence ${name} value differs. source=${sourceSequence.last_value ?? "unused"} target=${targetSequence.last_value ?? "unused"}. Suggested: -- SELECT setval('${quoteIdent(name)}', ${value}, ${called});`);
     }
   };
   const constraintsToAdd = [];
@@ -488,41 +472,24 @@ function compare(source, target) {
 
   for (const sequence of source.sequences || []) {
     if (seenSequences.has(sequence.name)) continue;
-    const ownerReady = !sequence.owned_table || targetTables.has(sequence.owned_table) || missingTables.has(sequence.owned_table);
-    const usedByPresentColumn = columnsUsingSequence(source.columns, sequence.name).some((column) => targetTables.has(column.table) && !skippedTables.has(column.table));
-    if (!ownerReady && !usedByPresentColumn) continue;
     const other = targetSequences.get(sequence.name);
     if (!other) {
+      if (sequence.owned_table && skippedTables.has(sequence.owned_table)) continue;
       report.push(`MISSING SEQUENCE ${sequence.name}`);
       if (sequence.ownership === "i") {
         manual.push(`MANUAL REVIEW: identity sequence ${sequence.name} is missing on ${sequence.owned_table}. This tool does not rewrite identity columns.`);
         continue;
       }
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type} ${sequenceOptionsSql(sequence)};`);
-      createdSequences.add(sequence.name);
-      if (sequence.owned_table && ownerReady) {
-        sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      if (sequence.owned_table) {
+        manual.push(`MANUAL REVIEW: sequence ${sequence.name} is created unowned. Suggested: -- ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      }
+      if (sequence.last_value != null) {
+        manual.push(`MANUAL REVIEW: sequence ${sequence.name} value differs. source=${sequence.last_value} target=unused. Suggested: -- SELECT setval('${quoteIdent(sequence.name)}', ${sequence.last_value}, true);`);
       }
       continue;
     }
-    if (sequence.ownership === "i" || other.ownership === "i") {
-      if (sequence.ownership !== other.ownership || other.owned_table !== sequence.owned_table || other.owned_column !== sequence.owned_column) {
-        manual.push(`MANUAL REVIEW: identity sequence ${sequence.name} differs.`);
-      }
-      continue;
-    }
-    if (other.data_type !== sequence.data_type || sequenceOptionsDiffer(sequence, other)) {
-      manual.push(`MANUAL REVIEW: sequence ${sequence.name} differs. source=${sequence.data_type} increment=${sequence.seqincrement} target=${other.data_type} increment=${other.seqincrement}`);
-    }
-    const sourceOwner = `${sequence.owned_table || ""}.${sequence.owned_column || ""}`;
-    const targetOwner = `${other.owned_table || ""}.${other.owned_column || ""}`;
-    if (sourceOwner !== targetOwner) {
-      if (sequence.owned_table && !other.owned_table && ownerReady && !skippedTables.has(sequence.owned_table) && !skippedColumns.has(`${sequence.owned_table}.${sequence.owned_column}`)) {
-        sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
-      } else {
-        manual.push(`MANUAL REVIEW: sequence ${sequence.name} ownership differs. source=${sequence.owned_table || "unowned"} target=${other.owned_table || "unowned"}`);
-      }
-    }
+    reviewExistingSequence(sequence, other);
   }
 
   for (const sequence of target.sequences || []) {
@@ -530,45 +497,13 @@ function compare(source, target) {
     manual.push(`MANUAL REVIEW: target has extra sequence ${sequence.name}. This tool does not drop sequences.`);
   }
 
-  for (const sequence of source.sequences || []) {
-    if (sequence.ownership === "i") continue;
-    if (!targetSequences.has(sequence.name) && !createdSequences.has(sequence.name)) continue;
-    const users = columnsUsingSequence(source.columns, sequence.name);
-    if (sequence.owned_table && !users.some((column) => column.table === sequence.owned_table && column.column === sequence.owned_column)) {
-      users.push({ table: sequence.owned_table, column: sequence.owned_column });
-    }
-    const present = users.filter((column) => {
-      if (skippedTables.has(column.table) || skippedColumns.has(`${column.table}.${column.column}`)) return false;
-      if (targetColumns.has(`${column.table}.${column.column}`)) return true;
-      return columnsToAdd.some((statement) => statement.startsWith(`ALTER TABLE ${quoteIdent(column.table)} ADD COLUMN IF NOT EXISTS ${quoteIdent(column.column)} `));
-    });
-    const compatible = present.filter((column) => {
-      const targetColumn = targetColumns.get(`${column.table}.${column.column}`);
-      const sourceColumn = sourceColumns.get(`${column.table}.${column.column}`);
-      return sequenceCompatible(targetColumn || sourceColumn);
-    });
-    if (compatible.length !== present.length) {
-      manual.push(`MANUAL REVIEW: sequence ${sequence.name} is used by a column that is not an integer type. The sequence was not advanced.`);
-      continue;
-    }
-    const targetSequence = targetSequences.get(sequence.name);
-    if (targetSequence && sequenceOptionsDiffer(sequence, targetSequence)) {
-      manual.push(`MANUAL REVIEW: sequence ${sequence.name} options differ. The sequence was not advanced.`);
-      continue;
-    }
-    if (compatible.length) {
-      const lockIncrement = targetSequence?.seqincrement ?? sequence.seqincrement;
-      sequenceStarts.push(...sequenceStartSql(sequence.name, compatible, sequence, lockIncrement));
-    }
-  }
-
-  const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceStarts, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
+  const sql = [...sequences, ...creates, ...columnsToAdd, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
   return { report, sql, manual };
 }
 
 function assertSafe(sql) {
   for (const statement of sql) {
-    if (/\bDROP\b/i.test(statement) || /\bALTER\s+TYPE\b/i.test(statement) || /\bDISABLE\s+ROW\s+LEVEL\s+SECURITY\b/i.test(statement)) {
+    if (/\bDROP\b/i.test(statement) || /\bALTER\s+TYPE\b/i.test(statement) || /\bDISABLE\s+ROW\s+LEVEL\s+SECURITY\b/i.test(statement) || /\bsetval\s*\(/i.test(statement) || /\bALTER\s+SEQUENCE\b/i.test(statement) || /\bLOCK\s+TABLE\b/i.test(statement)) {
       throw new Error(`Refusing unsafe statement: ${statement}`);
     }
   }

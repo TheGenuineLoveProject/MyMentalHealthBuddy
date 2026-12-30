@@ -320,7 +320,9 @@ test("parity check creates sequences and numeric precision for missing objects",
     const applied = runParity(["--apply"], env);
     assert.equal(applied.status, 0, applied.stderr || applied.stdout);
     assert.match(applied.stdout, /CREATE SEQUENCE IF NOT EXISTS "ledger_id_seq" AS integer/);
-    assert.match(applied.stdout, /ALTER SEQUENCE "ledger_id_seq" OWNED BY "ledger"\."id"/);
+    const additive = applied.stdout.split("MANUAL REVIEW")[0];
+    assert.doesNotMatch(additive, /ALTER SEQUENCE|setval\(|LOCK TABLE/);
+    assert.match(applied.stdout, /MANUAL REVIEW: sequence ledger_id_seq is created unowned/);
     assert.match(applied.stdout, /"amount" numeric\(10,2\)/);
     const sequence = await target.query(`
       SELECT format_type(s.seqtypid, NULL) AS data_type,
@@ -334,8 +336,8 @@ test("parity check creates sequences and numeric precision for missing objects",
       WHERE seq.relname = 'ledger_id_seq'
     `);
     assert.equal(sequence.rows[0].data_type, "integer");
-    assert.equal(sequence.rows[0].owned_table, "ledger");
-    assert.equal(sequence.rows[0].owned_column, "id");
+    assert.equal(sequence.rows[0].owned_table, null);
+    assert.equal(sequence.rows[0].owned_column, null);
     const amount = await target.query(`
       SELECT numeric_precision, numeric_scale
       FROM information_schema.columns
@@ -351,7 +353,7 @@ test("parity check creates sequences and numeric precision for missing objects",
   }
 });
 
-test("parity check advances a recreated sequence past existing rows and leaves unowned sequences unowned", async () => {
+test("parity check reports sequence value and ownership differences without changing them", async () => {
   const sourceName = "mmhb_parity_seq_rows_source";
   const targetName = "mmhb_parity_seq_rows_target";
   await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
@@ -383,9 +385,12 @@ test("parity check advances a recreated sequence past existing rows and leaves u
     };
     const applied = runParity(["--apply"], env);
     assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    assert.match(applied.stdout, /setval\('"ledger_id_seq"'/);
-    const nextId = await target.query(`SELECT nextval('ledger_id_seq') AS id`);
-    assert.equal(Number(nextId.rows[0].id), 6);
+    const additive = applied.stdout.split("MANUAL REVIEW")[0];
+    assert.doesNotMatch(additive, /ALTER SEQUENCE|setval\(|LOCK TABLE/);
+    assert.match(applied.stdout, /MANUAL REVIEW: sequence ledger_id_seq value differs/);
+    assert.match(applied.stdout, /Suggested: -- SELECT setval/);
+    const current = await target.query(`SELECT last_value FROM ledger_id_seq`);
+    assert.equal(Number(current.rows[0].last_value), 1);
     const loose = await target.query(`
       SELECT tbl.relname AS owned_table
       FROM pg_class seq
@@ -394,11 +399,11 @@ test("parity check advances a recreated sequence past existing rows and leaves u
       WHERE seq.relname = 'loose_seq'
     `);
     assert.equal(loose.rows[0].owned_table, null);
-    assert.doesNotMatch(applied.stdout, /ALTER SEQUENCE "loose_seq" OWNED BY/);
     await target.query(`ALTER SEQUENCE loose_seq OWNED BY loose_rows.id`);
     const mismatch = runParity([], env);
     assert.equal(mismatch.status, 0, mismatch.stderr || mismatch.stdout);
     assert.match(mismatch.stdout, /MANUAL REVIEW: sequence loose_seq ownership differs/);
+    assert.match(mismatch.stdout, /Suggested: -- ALTER SEQUENCE "loose_seq" OWNED BY NONE/);
   } finally {
     await source.end();
     await target.end();
@@ -407,139 +412,7 @@ test("parity check advances a recreated sequence past existing rows and leaves u
   }
 });
 
-test("parity check advances a shared sequence past every column and adds a missing owner column first", async () => {
-  const sourceName = "mmhb_parity_shared_source";
-  const targetName = "mmhb_parity_shared_target";
-  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
-  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  await admin(`CREATE DATABASE ${sourceName}`);
-  await admin(`CREATE DATABASE ${targetName}`);
-  const source = new pg.Client({ connectionString: urlFor(sourceName) });
-  const target = new pg.Client({ connectionString: urlFor(targetName) });
-  await source.connect();
-  await target.connect();
-  try {
-    await source.query(`
-      CREATE SEQUENCE shared_seq AS integer;
-      CREATE TABLE items (
-        id integer PRIMARY KEY DEFAULT nextval('shared_seq'),
-        legacy_id integer DEFAULT nextval('shared_seq')
-      );
-      ALTER SEQUENCE shared_seq OWNED BY items.id;
-    `);
-    await target.query(`
-      CREATE TABLE items (legacy_id integer);
-      INSERT INTO items (legacy_id) VALUES (9);
-    `);
-    const env = {
-      ...process.env,
-      NODE_ENV: "test",
-      TARGET_IS_PRODUCTION: "",
-      SOURCE_DATABASE_URL: urlFor(sourceName),
-      TARGET_DATABASE_URL: urlFor(targetName),
-    };
-    const applied = runParity(["--apply"], env);
-    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    const nextId = await target.query(`SELECT nextval('shared_seq') AS id`);
-    assert.equal(Number(nextId.rows[0].id), 10);
-  } finally {
-    await source.end();
-    await target.end();
-    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  }
-});
-
-test("parity check advances a lagging sequence and does not move an existing sequence backward", async () => {
-  const sourceName = "mmhb_parity_seq_keep_source";
-  const targetName = "mmhb_parity_seq_keep_target";
-  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
-  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  await admin(`CREATE DATABASE ${sourceName}`);
-  await admin(`CREATE DATABASE ${targetName}`);
-  const source = new pg.Client({ connectionString: urlFor(sourceName) });
-  const target = new pg.Client({ connectionString: urlFor(targetName) });
-  await source.connect();
-  await target.connect();
-  try {
-    await source.query(`CREATE TABLE ledger (id serial PRIMARY KEY)`);
-    await target.query(`
-      CREATE TABLE ledger (id serial PRIMARY KEY);
-      INSERT INTO ledger DEFAULT VALUES;
-      SELECT setval('ledger_id_seq', 20, true);
-    `);
-    const env = {
-      ...process.env,
-      NODE_ENV: "test",
-      TARGET_IS_PRODUCTION: "",
-      SOURCE_DATABASE_URL: urlFor(sourceName),
-      TARGET_DATABASE_URL: urlFor(targetName),
-    };
-    const applied = runParity(["--apply"], env);
-    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    const current = await target.query(`SELECT last_value FROM ledger_id_seq`);
-    assert.equal(Number(current.rows[0].last_value), 20);
-    await target.query(`SELECT setval('ledger_id_seq', 1, true)`);
-    await target.query(`INSERT INTO ledger (id) VALUES (9)`);
-    const advanced = runParity(["--apply"], env);
-    assert.equal(advanced.status, 0, advanced.stderr || advanced.stdout);
-    const nextId = await target.query(`SELECT nextval('ledger_id_seq') AS id`);
-    assert.equal(Number(nextId.rows[0].id), 10);
-  } finally {
-    await source.end();
-    await target.end();
-    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  }
-});
-
-test("parity check leaves a non-integer sequence column for manual review", async () => {
-  const sourceName = "mmhb_parity_seq_type_source";
-  const targetName = "mmhb_parity_seq_type_target";
-  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
-  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  await admin(`CREATE DATABASE ${sourceName}`);
-  await admin(`CREATE DATABASE ${targetName}`);
-  const source = new pg.Client({ connectionString: urlFor(sourceName) });
-  const target = new pg.Client({ connectionString: urlFor(targetName) });
-  await source.connect();
-  await target.connect();
-  try {
-    await source.query(`
-      CREATE SEQUENCE code_seq AS integer;
-      CREATE TABLE codes (code integer DEFAULT nextval('code_seq'), note text);
-    `);
-    await target.query(`
-      CREATE SEQUENCE code_seq AS integer;
-      CREATE TABLE codes (code text, note text);
-      INSERT INTO codes (code, note) VALUES ('keep', 'row');
-      CREATE TABLE notes (id uuid PRIMARY KEY);
-    `);
-    await source.query(`CREATE TABLE notes (id uuid PRIMARY KEY, body text)`);
-    const env = {
-      ...process.env,
-      NODE_ENV: "test",
-      TARGET_IS_PRODUCTION: "",
-      SOURCE_DATABASE_URL: urlFor(sourceName),
-      TARGET_DATABASE_URL: urlFor(targetName),
-    };
-    const applied = runParity(["--apply"], env);
-    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    assert.match(applied.stdout, /MANUAL REVIEW: sequence code_seq is used by a column that is not an integer type/);
-    const body = await target.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'notes' AND column_name = 'body'`);
-    assert.equal(body.rowCount, 1);
-  } finally {
-    await source.end();
-    await target.end();
-    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  }
-});
-
-test("parity check advances a descending sequence and leaves mixed or mismatched sequences unchanged", async () => {
+test("parity check reports a sequence option mismatch without rewriting the sequence", async () => {
   const sourceName = "mmhb_parity_seq_opts_source";
   const targetName = "mmhb_parity_seq_opts_target";
   await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
@@ -584,14 +457,14 @@ test("parity check advances a descending sequence and leaves mixed or mismatched
     };
     const applied = runParity(["--apply"], env);
     assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    const nextDown = await target.query(`SELECT nextval('down_seq') AS id`);
-    assert.equal(Number(nextDown.rows[0].id), -3);
-    assert.match(applied.stdout, /MANUAL REVIEW: sequence mix_seq is used by a column that is not an integer type/);
-    const mix = await target.query(`SELECT last_value FROM mix_seq`);
-    assert.equal(Number(mix.rows[0].last_value), 1);
-    assert.match(applied.stdout, /MANUAL REVIEW: sequence step_seq/);
+    const additive = applied.stdout.split("MANUAL REVIEW")[0];
+    assert.doesNotMatch(additive, /ALTER SEQUENCE|setval\(|LOCK TABLE/);
+    assert.match(applied.stdout, /MANUAL REVIEW: sequence step_seq options differ/);
+    assert.match(applied.stdout, /Suggested: -- ALTER SEQUENCE "step_seq"/);
     const step = await target.query(`SELECT seqincrement FROM pg_sequence WHERE seqrelid = 'step_seq'::regclass`);
     assert.equal(Number(step.rows[0].seqincrement), 5);
+    const down = await target.query(`SELECT last_value FROM down_seq`);
+    assert.equal(Number(down.rows[0].last_value), -1);
   } finally {
     await source.end();
     await target.end();
