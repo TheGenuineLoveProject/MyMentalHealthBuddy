@@ -10,6 +10,7 @@ import billingRoutes from "./routes/billing.mjs";
 import { injectCrawlerMeta } from "./seo/crawlerMeta.mjs";
 import { injectBlogCrisisHtml } from "../shared/blogNextStep.mjs";
 import { injectContactSafetyHtml } from "../shared/safetyNote.mjs";
+import { resolveSupportEmail } from "../shared/supportEmail.mjs";
 import { canonicalRedirect, rewritePublicHost } from "./canonicalHost.mjs";
 import { crisisFirst } from "./middleware/crisisFirst.mjs";
 import { crisisRefusedSave } from "./middleware/crisisRefusedSave.mjs";
@@ -1300,7 +1301,8 @@ app.get("*", async (req, res, next) => {
 
   const fallbackHtml = injectCrawlerMeta(baseHtml, req.path);
   const withBlogCrisis = BLOG_SLUG_RE.test(req.path) ? injectBlogCrisisHtml(fallbackHtml) : fallbackHtml;
-  const html = req.path === "/contact" ? injectContactSafetyHtml(withBlogCrisis) : withBlogCrisis;
+  const publicSupportEmail = resolveSupportEmail(process.env.VITE_SUPPORT_EMAIL || process.env.SUPPORT_EMAIL);
+  const html = req.path === "/contact" ? injectContactSafetyHtml(withBlogCrisis, publicSupportEmail) : withBlogCrisis;
   return res.status(unknownPath ? 404 : 200).type("html").send(withCspNonce(rewritePublicHost(html), res.locals.cspNonce));
 });
 

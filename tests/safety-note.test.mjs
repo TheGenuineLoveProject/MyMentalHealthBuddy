@@ -44,5 +44,9 @@ test("contact page server HTML includes the safety note for readers without Java
   assert.match(html, /mailto:positivetalkspace@gmail\.com/);
   assert.match(html, /We will never ask for your password, a login code, or payment/);
   const app = readFileSync(new URL("../server/app.mjs", import.meta.url), "utf8");
-  assert.match(app, /injectContactSafetyHtml/);
+  assert.match(app, /injectContactSafetyHtml\(withBlogCrisis, publicSupportEmail\)/);
+  assert.match(app, /VITE_SUPPORT_EMAIL \|\| process\.env\.SUPPORT_EMAIL/);
+  const custom = injectContactSafetyHtml("<html><body></body></html>", "help@example.com");
+  assert.match(custom, /mailto:help@example\.com/);
+  assert.doesNotMatch(custom, /positivetalkspace@gmail\.com/);
 });

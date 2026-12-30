@@ -10,13 +10,14 @@ export function blogProTrialEnabled(value = "") {
 
 export function freeLessonForSlug(slug = "") {
   const key = String(slug || "").toLowerCase();
-  if (key.includes("dbt") || key.includes("tipp")) {
+  const parts = key.split("-").filter(Boolean);
+  if (parts.includes("dbt") || parts.includes("tipp")) {
     return {
       href: "/learn/library/dbt-emotion-regulation/tipp-and-accepts",
       label: "Distress Tolerance: TIPP and ACCEPTS",
     };
   }
-  if (key.includes("cbt") || key.includes("thought-record") || key.includes("thought")) {
+  if (parts.includes("cbt") || key.includes("thought-record")) {
     return {
       href: "/learn/library/cbt/cognitive-triangle",
       label: "The Cognitive Triangle",

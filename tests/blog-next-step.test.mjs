@@ -36,6 +36,8 @@ test("blog posts render the next-step block and hide the Pro trial when the flag
   assert.match(post, /<NextStep slug=\{slug\} \/>/);
   assert.equal(freeLessonForSlug("cbt-thought-record-step-by-step").href, "/learn/library/cbt/cognitive-triangle");
   assert.equal(freeLessonForSlug("dbt-tipp-skills-distress-tolerance").href, "/learn/library/dbt-emotion-regulation/tipp-and-accepts");
+  assert.equal(freeLessonForSlug("tipping-the-scales").href, "/learn/library");
+  assert.equal(freeLessonForSlug("a-thoughtful-morning").href, "/learn/library");
 
   const hidden = renderNextStep({ slug: "cbt-thought-record-step-by-step" });
   assert.match(hidden, /data-testid="blog-next-step"/);
