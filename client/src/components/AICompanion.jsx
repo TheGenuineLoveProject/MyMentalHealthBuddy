@@ -8,6 +8,7 @@ import { LotusGuide } from "./sacred";
 import { useEmotion } from "@/context/EmotionContext";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
+import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 
 function useQueryClientSafe() {
   try {
@@ -229,6 +230,10 @@ export default function AICompanion({ className = "" }) {
           <div 
             data-utility-companion-content=""
             className="w-full max-w-lg h-[80vh] max-h-[600px] bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-300"
+          >
+            <ChatAiNotice />
+          <div
+            className="contents"
             style={{
               background: "linear-gradient(to bottom, rgba(143, 191, 159, 0.05) 0%, transparent 30%)"
             }}
@@ -386,6 +391,7 @@ export default function AICompanion({ className = "" }) {
                 This is emotional support, not therapy. If in crisis, please seek professional help.
               </p>
             </div>
+          </div>
           </div>
         </dialog>
       )}

@@ -3651,7 +3651,7 @@ const rawRoutes = [
         subtitle: 'Affirmations rooted in self-compassion research—not toxic positivity.',
         variant: 'glow',
         bullets: [
-          'Dr. Kristin Neff\'s research shows self-compassion reduces anxiety and depression symptoms.',
+          'Dr. Kristin Neff\'s research shows self-compassion can ease anxious feelings and low mood.',
           'Neutral affirmations work better than overly positive ones for people with low self-esteem.',
           'Regular practice (not intensity) creates gradual shifts in self-talk patterns.',
           'Self-compassion is a skill—it can be learned and strengthened over time.'

@@ -139,6 +139,13 @@ export default function SafetyPage() {
         </section>
 
         <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">Crisis protocol</h2>
+          <p className="mb-3 leading-relaxed">
+            A crisis referral starts when a chat message matches known crisis language, or when a mood check-in answer indicates thoughts of self-harm. Lumi then stops the usual conversation, shows a supportive message, and points to referral resources. Lumi does not contact emergency services.
+          </p>
+          <p className="mb-3 leading-relaxed">
+            Referral resources are call or text 988, text HOME to 741741, call 911 for immediate danger, and the <Link href="/crisis" className="underline">crisis resources page</Link>.
+          </p>
           <h2 className="text-xl font-semibold mb-3">How the AI handles crisis messages</h2>
           <p className="mb-3">We want to be honest about how this works.</p>
           <ul className="list-disc pl-6 space-y-2">

@@ -41,7 +41,7 @@ test("guest chat sends the CSRF token and provider failures use the crisis fallb
   assert.match(read("client/src/lib/aiChat.ts"), /csrfHeaders/);
   assert.match(read("client/src/lib/queryClient.js"), /500, 503/);
   assert.match(read("client/src/pages/Start.tsx"), /741741/);
-  assert.match(read("client/src/components/ChatWidget.tsx"), /741741/);
+  assert.match(read("client/src/components/AICompanion.jsx"), /741741/);
   assert.match(read("server/routes/ai.mjs"), /reserveChat\.release/);
 });
 

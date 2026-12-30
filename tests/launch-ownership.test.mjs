@@ -53,6 +53,8 @@ test('one user cannot read or edit another user journal, mood, or chat history',
       `INSERT INTO users (id, email, name, role) VALUES ($1,$2,'A','user'), ($3,$4,'B','user')`,
       [userA, 'a@example.invalid', userB, 'b@example.invalid'],
     );
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS health_data_consent_at timestamp`);
+    await pool.query(`UPDATE users SET health_data_consent_at = NOW() WHERE id = ANY($1::uuid[])`, [[userA, userB]]);
     const tokenA = `Bearer ${(await createSession({ userId: userA })).token}`;
     const tokenB = `Bearer ${(await createSession({ userId: userB })).token}`;
 

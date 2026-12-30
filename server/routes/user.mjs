@@ -7,6 +7,7 @@ import express from "express";
 // audit-logs.mjs, leads.mjs, etc.) and it sets exactly the req.dbUserId field
 // every handler in this file reads.
 import { requireAuth as isAuthenticated } from "../middleware/auth.mjs";
+import { requireEducationalAck } from "../educationalAck.mjs";
 import { db } from "../db/connection.mjs";
 import { journals, moods, aiMessages, therapySessions, dailyQuests, dailyReflections, communityAffirmations } from "../../shared/schema.mjs";
 import { eq, and, gte, desc, count, sql } from "drizzle-orm";
@@ -418,7 +419,7 @@ router.get("/reflections", isAuthenticated, async (req, res) => {
   }
 });
 
-router.post("/reflection", isAuthenticated, async (req, res) => {
+router.post("/reflection", isAuthenticated, requireEducationalAck, async (req, res) => {
   try {
     const userId = req.dbUserId;
     if (!userId) return res.status(401).json({ message: "Not authenticated" });

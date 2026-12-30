@@ -15,7 +15,7 @@ export default function AboutApproachPage() {
 
         <header className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4" data-testid="heading-approach">
-            Our Healing Approach
+            Our Wellness Approach
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             Trauma-informed, evidence-based, and deeply compassionate wellness support

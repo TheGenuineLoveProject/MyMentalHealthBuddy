@@ -10,6 +10,7 @@ import { requireAuth } from "../middleware/auth.mjs";
 import { createMoodSchema, updateMoodSchema, validateBody } from "../validation/schemas.mjs";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
+import { requireHealthDataConsent } from "../healthConsent.mjs";
 
 const router = express.Router();
 
@@ -49,7 +50,7 @@ router.use(requireAuth);
  * Body: { rating, emotion?, content?, score?, energyLevel?, sleepQuality?, activities?, triggers?, weather?, location? }
  * User ID comes from JWT token
  */
-router.post("/", validateBody(createMoodSchema), async (req, res) => {
+router.post("/", requireHealthDataConsent, validateBody(createMoodSchema), async (req, res) => {
   try {
     const userId = req.dbUserId;
     const {
@@ -156,7 +157,7 @@ router.get("/stats", async (req, res) => {
  * PUT /api/mood/:id
  * Update a mood entry
  */
-router.put("/:id", validateBody(updateMoodSchema), async (req, res) => {
+router.put("/:id", requireHealthDataConsent, validateBody(updateMoodSchema), async (req, res) => {
   try {
     const userId = req.dbUserId;
     const { id } = req.params;

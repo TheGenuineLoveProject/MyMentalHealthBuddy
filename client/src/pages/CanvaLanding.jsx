@@ -44,6 +44,7 @@ export default function CanvaLanding() {
       <p>This is a wellness and education platform. It is not a substitute for professional care. In crisis, call or text 988. AI responses can be mistaken.</p>
       <div className="mp-actions">
         <Link href="/privacy" className="mp-text-link">Privacy</Link>
+        <Link href="/washington-health-privacy" className="mp-text-link">Washington health data</Link>
         <Link href="/ai-transparency" className="mp-text-link">About the AI</Link>
         <Link href="/pricing" className="mp-text-link" data-testid="link-view-pricing">View pricing</Link>
       </div>

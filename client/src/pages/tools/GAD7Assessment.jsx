@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, AlertTriangle, Brain, RotateCcw, ShieldAlert } from "lucide-react";
 import SEO from "@/components/SEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
+const TITLE = "Worry Self-Check (GAD-7, educational)";
 
 const QUESTIONS = [
   "Feeling nervous, anxious, or on edge",
@@ -22,10 +23,14 @@ const SCALE = [
 ];
 
 function severity(score) {
-  if (score >= 15) return { band: "severe", message: "These responses suggest severe anxiety symptoms over the past two weeks.", urgent: true };
-  if (score >= 10) return { band: "moderate", message: "These responses suggest moderate anxiety symptoms.", urgent: false };
-  if (score >= 5) return { band: "mild", message: "These responses suggest mild anxiety symptoms.", urgent: false };
-  return { band: "minimal", message: "These responses suggest minimal anxiety symptoms.", urgent: false };
+  if (score >= 15) return { band: "severe", urgent: true };
+  if (score >= 10) return { band: "moderate", urgent: false };
+  if (score >= 5) return { band: "mild", urgent: false };
+  return { band: "minimal", urgent: false };
+}
+
+function resultMessage(band) {
+  return `Scores in this range are often linked to ${band} levels of worry. Consider talking with a licensed professional.`;
 }
 
 export default function GAD7Assessment() {
@@ -49,7 +54,7 @@ export default function GAD7Assessment() {
 
   return (
     <div className="min-h-screen v28-paper-bg">
-      <SEO title="GAD-7 Anxiety Check-in | MyMentalHealthBuddy" description="Free 7-question screening to notice anxiety symptoms over the past two weeks. Educational only." />
+      <SEO title={`${TITLE} | MyMentalHealthBuddy`} description="Educational self-check, not a diagnosis or medical advice. Results can't tell you if you have a condition." />
       <div className="mx-auto max-w-2xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/wellness-tools-hub" className="inline-flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100" data-testid="link-back-tools">
@@ -63,13 +68,13 @@ export default function GAD7Assessment() {
         <header className="mb-6">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 mb-2">
             <Brain className="h-5 w-5" aria-hidden />
-            <span className="text-sm font-semibold uppercase tracking-wider">GAD-7 · Anxiety check-in</span>
+            <span className="text-sm font-semibold uppercase tracking-wider">Educational self-check</span>
           </div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100" data-testid="text-page-title">
-            Over the last two weeks, how often have you been bothered by…
+            {TITLE}
           </h1>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
-            Educational only. This is a screening tool, not a diagnosis.
+            Over the last two weeks, how often have you been bothered by the items below?
           </p>
         </header>
 
@@ -141,10 +146,9 @@ export default function GAD7Assessment() {
             <p className="text-5xl font-bold text-slate-900 dark:text-slate-100 mt-1" data-testid="text-gad7-score">
               {total}<span className="text-lg text-slate-500 dark:text-slate-400"> / 21</span>
             </p>
-            <p className="mt-2 text-base font-semibold text-slate-800 dark:text-slate-100" data-testid="text-gad7-band">
-              Severity band: <span className="capitalize">{result.band}</span>
+            <p className="mt-2 text-slate-700 dark:text-slate-200" data-testid="text-gad7-band">
+              {resultMessage(result.band)}
             </p>
-            <p className="mt-2 text-slate-700 dark:text-slate-200">{result.message}</p>
             {result.urgent && (
               <div className="mt-4 rounded-2xl bg-rose-100 dark:bg-rose-900/40 border border-rose-300 p-3" data-testid="status-gad7-urgent">
                 <p className="font-semibold text-rose-900 dark:text-rose-100 flex items-center gap-2">
@@ -159,9 +163,6 @@ export default function GAD7Assessment() {
                 </Link>
               </div>
             )}
-            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-              Educational only. Not a diagnosis. If you have concerns, please consult a licensed professional.
-            </p>
             <button
               type="button"
               onClick={reset}
@@ -173,6 +174,9 @@ export default function GAD7Assessment() {
           </div>
         )}
 
+        <p className="mt-6 text-xs text-slate-500 dark:text-slate-400" data-testid="text-gad7-attribution">
+          Developed by Kroenke, Spitzer & Williams. Pfizer, no permission required to reproduce, translate, display, or distribute.
+        </p>
         <SafetyFooter />
       </div>
     </div>

@@ -118,7 +118,7 @@ const BLOG_ARTICLES = [
       <h3>The Science Behind Expressive Writing</h3>
       <p>Dr. James Pennebaker's pioneering research found that writing about emotional experiences for just 15-20 minutes over 3-4 days can:</p>
       <ul>
-        <li>Reduce anxiety and depression symptoms</li>
+        <li>Ease anxious feelings and low mood</li>
         <li>Improve immune function</li>
         <li>Lower blood pressure</li>
         <li>Enhance working memory</li>

@@ -392,6 +392,9 @@ import privateHistoryRoutes from "./routes/private-history.mjs";
 import ownedHistoryRoutes from "./routes/owned-history.mjs";
 import journalRoutes from "./routes/journal.mjs";
 import accountRoutes from "./routes/account.mjs";
+import healthConsentRoutes from "./routes/healthConsent.mjs";
+import educationalAckRoutes from "./routes/educationalAck.mjs";
+import { gateToolWrites } from "./educationalAck.mjs";
 import gratitudeRoutes from "./routes/gratitude.mjs";
 import discernmentRoutes from "./routes/discernment.mjs";
 import favoritesRoutes from "./routes/favorites.mjs";
@@ -667,7 +670,7 @@ const streaksLimiter = rateLimit({
   max: 60,
 });
 
-app.use("/api/streaks", streaksLimiter, optionalAuth, streaksRoutes);
+app.use("/api/streaks", streaksLimiter, optionalAuth, gateToolWrites, streaksRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/user", userRoutes);
 // Serve built React app in prod; in dev, attach Vite middleware for HMR/transform.
@@ -773,12 +776,12 @@ app.use("/api/funnel", funnelRoutes);
 app.use("/api/blog", blogRoutes);
 // Mount route modules the frontend already calls but that were never wired
 // (verified live 404s: route file exists + exports a router, but no app.use).
-app.use("/api/reflection", reflectionRoutes);
-app.use("/api/community", communityRoutes);
+app.use("/api/reflection", gateToolWrites, reflectionRoutes);
+app.use("/api/community", gateToolWrites, communityRoutes);
 app.use("/api/progress", progressRoutes);
 app.use("/api/biometrics", biometricsRoutes);
-app.use("/api/protocols", protocolsRoutes);
-app.use("/api/states", statesRoutes);
+app.use("/api/protocols", gateToolWrites, protocolsRoutes);
+app.use("/api/states", gateToolWrites, statesRoutes);
 app.use("/api/badges", badgesRoutes);
 app.use("/api/invites", invitesRoutes);
 app.use("/api/leads", leadsRoutes);
@@ -787,15 +790,17 @@ app.use("/api/mirror", mirrorRoutes);
 app.use("/api/onboarding", onboardingRoutes);
 app.use("/api/content", contentRoutes);
 // Batch 2: additional frontend-called routers (verified import-safe + auth-audited).
-app.use("/api/mood", moodRoutes);
-app.use("/api/moods", moodRoutes);
-app.use("/api/wellness-tools", wellnessToolsRoutes);
-app.use("/api/private-history", privateHistoryRoutes);
-app.use("/api/owned-history", ownedHistoryRoutes);
-app.use("/api/journal", journalRoutes);
+app.use("/api/mood", gateToolWrites, moodRoutes);
+app.use("/api/moods", gateToolWrites, moodRoutes);
+app.use("/api/wellness-tools", gateToolWrites, wellnessToolsRoutes);
+app.use("/api/private-history", gateToolWrites, privateHistoryRoutes);
+app.use("/api/owned-history", gateToolWrites, ownedHistoryRoutes);
+app.use("/api/journal", gateToolWrites, journalRoutes);
 app.use("/api/account", accountRoutes);
-app.use("/api/gratitude", gratitudeRoutes);
-app.use("/api/discernment", discernmentRoutes);
+app.use("/api/health-consent", healthConsentRoutes);
+app.use("/api/educational-ack", educationalAckRoutes);
+app.use("/api/gratitude", gateToolWrites, gratitudeRoutes);
+app.use("/api/discernment", gateToolWrites, discernmentRoutes);
 app.use("/api/favorites", favoritesRoutes);
 app.use("/api/narrative-drafts", narrativeDraftsRoutes);
 app.use("/api/canva-oauth", canvaOauthRoutes);
@@ -835,7 +840,7 @@ app.use("/api/social", socialRoutes);
 app.use("/api/system", systemRoutes);
 app.use("/api/kernel", kernelRoutes);
 app.use("/api/growth", optionalAuth, growthJourneyRoutes);
-app.use("/api/journals", journalsRoutes);
+app.use("/api/journals", gateToolWrites, journalsRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ ok: false, error: "Not found" }));
 
 

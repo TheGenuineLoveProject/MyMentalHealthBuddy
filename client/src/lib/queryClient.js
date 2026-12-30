@@ -40,6 +40,9 @@ async function throwIfResNotOk(res) {
       const body = JSON.parse(text);
       if (typeof body.code === "string") error.code = body.code;
       if (typeof body.requestId === "string") error.requestId = body.requestId;
+      if ((body.code === "HEALTH_CONSENT_REQUIRED" || body.code === "EDUCATIONAL_ACK_REQUIRED") && typeof body.error === "string" && body.error) {
+        error.message = body.error;
+      }
     } catch {
       // Non-JSON upstream errors retain the existing message contract.
     }

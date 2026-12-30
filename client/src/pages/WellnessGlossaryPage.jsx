@@ -94,7 +94,7 @@ const glossaryTerms = [
     term: "Fight-or-Flight Response",
     category: "Nervous System",
     definition: "The body's automatic physiological reaction to perceived threats, preparing you to either confront or flee from danger.",
-    explanation: "This is your survival system in action. When your brain detects danger (real or perceived), it floods your body with stress hormones to prepare for action. In modern life, this system can activate for non-life-threatening stressors, causing anxiety symptoms.",
+    explanation: "This is your survival system in action. When your brain detects danger (real or perceived), it floods your body with stress hormones to prepare for action. In modern life, this system can activate for non-life-threatening stressors, causing anxious feelings.",
     examples: [
       "Racing heart and rapid breathing",
       "Tunnel vision and heightened alertness",

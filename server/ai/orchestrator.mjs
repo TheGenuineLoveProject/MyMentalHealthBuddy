@@ -24,6 +24,8 @@
 
 import { safetyGuardInput } from "./safety/guard.mjs";
 import { detectCrisis, CRISIS_RESPONSE } from "./safety/crisis.mjs";
+import { asksIfHuman, AI_IDENTITY_REPLY } from "./humanQuestion.mjs";
+import { recordCrisisReferral } from "../crisisReferralCounts.mjs";
 import { AI_POLICY } from "./safety/policy.mjs";
 import { classifyCrisis } from "./crisisClassifier.mjs";
 import { assessRisk } from "../lib/promptEngine.mjs";
@@ -156,7 +158,20 @@ export async function orchestrateAIRequest({
                 fallbackRisk ? "classifier_unknown_risk" : null;
         const isCrisis = signal !== null;
 
+        if (!isCrisis && asksIfHuman(cleanText)) {
+                return {
+                        ok: true,
+                        stage: "identity",
+                        outcome: "ai_notice",
+                        response: {
+                                isCrisis: false,
+                                reply: AI_IDENTITY_REPLY,
+                        },
+                };
+        }
+
         if (isCrisis) {
+                recordCrisisReferral("chat");
                 logSafetyEvent({
                         route,
                         type: "risk_escalation",
@@ -360,7 +375,10 @@ export async function orchestrateAIRequest({
         // response contract — saveMemory has its own internal try/catch as well.
         if (!isCrisis) {
                 try {
-                        await saveMemory(conversationUserId, cleanText, aiResult.reply, openai, conversationSnapshot);
+                        const { chatHistoryMayPersist } = await import("../healthConsent.mjs");
+                        if (await chatHistoryMayPersist(conversationUserId)) {
+                                await saveMemory(conversationUserId, cleanText, aiResult.reply, openai, conversationSnapshot);
+                        }
                 } catch (err) {
                         return { ok: false, status: err?.code === "CONVERSATION_CHANGED" ? 409 : 503, stage: "memory", outcome: "failure", response: { error: "Conversation save could not be confirmed. Please retry.", code: err?.code === "CONVERSATION_CHANGED" ? "CONVERSATION_CHANGED" : "CONVERSATION_SAVE_UNAVAILABLE" } };
                 }

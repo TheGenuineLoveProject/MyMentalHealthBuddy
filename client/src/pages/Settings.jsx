@@ -1,4 +1,5 @@
 import ConversationControls from "@/components/account/ConversationControls";
+import HealthConsentControls from "@/components/account/HealthConsentControls";
 import { getPreference } from "../lib/preferences/safePreferences";
 import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import ToolDraftStatus from "@/components/history/ToolDraftStatus";
@@ -547,6 +548,7 @@ export default function Settings() {
               </p>
 
               <ConversationControls />
+              <HealthConsentControls />
               <MemorySettingsPanel />
 
               <div className="mt-6">

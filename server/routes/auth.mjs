@@ -69,6 +69,19 @@ async function ensureUsersTable() {
     `);
 
     await db.execute(sql`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS over_18 boolean
+    `);
+    await db.execute(sql`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS over_18_confirmed_at timestamp
+    `);
+    await db.execute(sql`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS health_data_consent_at timestamp
+    `);
+
+    await db.execute(sql`
       CREATE TABLE IF NOT EXISTS refresh_tokens (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id uuid NOT NULL,
@@ -167,6 +180,14 @@ router.post("/register", authRateLimit, async (req, res) => {
       return res.status(400).json({ error: "Confirm that you are 18 or older and agree to the Terms and Privacy Policy." });
     }
 
+    const { isAtLeast18, UNDER_18_MESSAGE } = await import("../ageGate.mjs");
+    if (!isAtLeast18(req.body?.birthDate)) {
+      return res.status(400).json({ error: UNDER_18_MESSAGE });
+    }
+    if (req.body?.healthDataConsent !== true) {
+      return res.status(400).json({ error: "Please agree to the storage of journal, mood, and chat information before creating an account." });
+    }
+
     const existing = await db.execute(sql`
       SELECT id, email, role
       FROM users
@@ -183,8 +204,8 @@ router.post("/register", authRateLimit, async (req, res) => {
 
     const { user, token, refreshToken } = await db.transaction(async tx => {
     const created = await tx.execute(sql`
-      INSERT INTO users (email, password_hash, name, role, terms_accepted_at)
-      VALUES (${email}, ${passwordHash}, ${name}, 'user', NOW())
+      INSERT INTO users (email, password_hash, name, role, terms_accepted_at, over_18, over_18_confirmed_at, health_data_consent_at)
+      VALUES (${email}, ${passwordHash}, ${name}, 'user', NOW(), true, NOW(), NOW())
       RETURNING
         id,
         email,

@@ -38,6 +38,7 @@ export const Contact = lazy(() => import("../pages/Contact.jsx"));
 export const FAQPage = lazy(() => import("../pages/FAQPage.jsx"));
 export const Disclaimer = lazy(() => import("../pages/Disclaimer.tsx"));
 export const Privacy = lazy(() => import("../pages/Privacy.jsx"));
+export const WashingtonHealthPrivacy = lazy(() => import("../pages/WashingtonHealthPrivacy.jsx"));
 export const Invite = lazy(() => import("../pages/Invite.jsx"));
 export const Upgrade = lazy(() => import("../pages/Upgrade.jsx"));
 export const Onboarding = lazy(() => import("../pages/Onboarding.tsx"));

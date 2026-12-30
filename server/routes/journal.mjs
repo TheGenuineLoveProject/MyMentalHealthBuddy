@@ -13,6 +13,7 @@ import {
   mapJournalEntry,
 } from "../db/helpers.mjs";
 import { increment } from "../utils/metrics.mjs";
+import { requireHealthDataConsent } from "../healthConsent.mjs";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
 import { communityShareValues, isExactCommunityShare } from "../utils/communityShare.mjs";
@@ -46,7 +47,7 @@ async function requireAuth(req, res, next) {
  * body: { title, content, shareWithCommunity?, isAnonymous?, mood? }
  * Persists to the DB `journals` table. Returns: { ok:true, data:{...entry} }
  */
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, requireHealthDataConsent, async (req, res) => {
   try {
     const { id, title, content, shareWithCommunity, isAnonymous = true, mood = "neutral" } = req.body || {};
     if ((id !== undefined && !UUID_RE.test(id)) || typeof title !== "string" ||
@@ -157,7 +158,7 @@ router.get("/:id", requireAuth, async (req, res) => {
  * - Invalid or non-existent id -> 400 (tests expect 400, NOT 404)
  * - If exists -> 200 with updated entry in data
  */
-router.put("/:id", requireAuth, async (req, res) => {
+router.put("/:id", requireAuth, requireHealthDataConsent, async (req, res) => {
   try {
     const { id } = req.params;
     const { title, content, mood } = req.body || {};

@@ -57,7 +57,7 @@ const HEALING_MODALITIES = [
     description: "Train attention and awareness to reduce reactivity, increase presence, and cultivate inner peace.",
     benefits: ["Reduces rumination", "Increases focus", "Lowers cortisol", "Enhances emotional intelligence"],
     practices: ["Breath meditation", "Body scan", "Loving-kindness", "Mindful walking", "Open awareness"],
-    research: "Mindfulness programs may help reduce stress, anxiety, and depression symptoms for some people. Brain-imaging findings are interesting but still early and mixed.",
+    research: "Mindfulness programs may help reduce stress and low mood for some people. Brain-imaging findings are interesting but still early and mixed.",
     sources: [{ label: "NCCIH: Meditation and mindfulness", url: "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety" }],
     toolLink: "/tools"
   },

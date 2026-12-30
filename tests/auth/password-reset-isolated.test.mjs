@@ -122,6 +122,11 @@ const fixtureCredentials = new Map();
 async function fixtureToken(id = userId) {
   if (fixtureCredentials.has(id)) return fixtureCredentials.get(id);
   if (id !== userId) await pool.query("INSERT INTO users(id,email,name) VALUES($1,$2,'Other')", [id, `${id}@example.invalid`]);
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS health_data_consent_at timestamp");
+  await pool.query("UPDATE users SET health_data_consent_at = NOW() WHERE id = $1", [id]);
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS educational_ack_at timestamp");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS educational_ack_version text");
+  await pool.query("UPDATE users SET educational_ack_at = NOW(), educational_ack_version = '2026-12-30.1' WHERE id = $1", [id]);
   const credential = (await createSession({ userId: id })).token;
   fixtureCredentials.set(id, credential);
   return credential;
@@ -136,6 +141,11 @@ beforeEach(async () => {
   userId = crypto.randomUUID();
   await pool.query("INSERT INTO users(id,email,name,password_hash) VALUES($1,$2,'Fixture',$3)",
     [userId, email, await bcrypt.hash(oldPassword, 10)]);
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS health_data_consent_at timestamp");
+  await pool.query("UPDATE users SET health_data_consent_at = NOW() WHERE id = $1", [userId]);
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS educational_ack_at timestamp");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS educational_ack_version text");
+  await pool.query("UPDATE users SET educational_ack_at = NOW(), educational_ack_version = '2026-12-30.1' WHERE id = $1", [userId]);
   fixture.emails.length = 0;
 });
 afterAll(async () => { await pool.end(); });

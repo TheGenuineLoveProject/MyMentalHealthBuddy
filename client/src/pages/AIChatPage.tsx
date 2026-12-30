@@ -1,5 +1,6 @@
 import React from "react";
 import AIChatPanel from "../components/chat/AIChatPanel";
+import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 import SEO from "@/components/SEO";
 import { OfficialLumi } from "@/lumi-registry";
 
@@ -19,6 +20,7 @@ export default function AIChatPage() {
         </span>
         <p className="text-sm text-foreground/80">Lumi is here. Take your time.</p>
       </div>
+      <ChatAiNotice />
       <AIChatPanel />
     </div>
   );
