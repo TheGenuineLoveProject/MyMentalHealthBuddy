@@ -28,7 +28,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck && npm run verify:auth-session-contracts && npm run verify:safety-guardrails && npm run verify:stripe-contract && npm run verify:rate-limit && npm run verify:healthkit && npm run verify:account-data-export && npm run verify:account-lifecycle && npm run verify:foundation",
-    "test:launch": "node --test tests/launch-crisis.test.mjs tests/crisis-cta-hrefs.test.mjs tests/launch-source-guards.test.mjs tests/launch-register-terms.test.mjs tests/launch-ownership.test.mjs tests/contact-isolated.test.mjs",
+    "test:launch": "node --test tests/launch-crisis.test.mjs tests/crisis-cta-hrefs.test.mjs tests/legal-compliance.test.mjs tests/launch-source-guards.test.mjs tests/launch-register-terms.test.mjs tests/launch-ownership.test.mjs tests/contact-isolated.test.mjs",
     "audit:phase83": "node scripts/phase83-platform-content-component-analysis.mjs",
     "gate:constitution": "node scripts/constitution-implementation-gate.mjs",
     "platform:evolution:audit": "node scripts/platform-evolution-audit.mjs",

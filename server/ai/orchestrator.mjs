@@ -24,6 +24,8 @@
 
 import { safetyGuardInput } from "./safety/guard.mjs";
 import { detectCrisis, CRISIS_RESPONSE } from "./safety/crisis.mjs";
+import { asksIfHuman, AI_IDENTITY_REPLY } from "./humanQuestion.mjs";
+import { recordCrisisReferral } from "../crisisReferralCounts.mjs";
 import { AI_POLICY } from "./safety/policy.mjs";
 import { classifyCrisis } from "./crisisClassifier.mjs";
 import { assessRisk } from "../lib/promptEngine.mjs";
@@ -117,6 +119,18 @@ export async function orchestrateAIRequest({
 
         const cleanText = guarded?.cleanText || trimmed;
 
+        if (asksIfHuman(cleanText)) {
+                return {
+                        ok: true,
+                        stage: "identity",
+                        outcome: "ai_notice",
+                        response: {
+                                isCrisis: false,
+                                reply: AI_IDENTITY_REPLY,
+                        },
+                };
+        }
+
         let verdict = null;
         if (ENABLE_CLASSIFIER && openai) {
                 try {
@@ -157,6 +171,7 @@ export async function orchestrateAIRequest({
         const isCrisis = signal !== null;
 
         if (isCrisis) {
+                recordCrisisReferral("chat");
                 logSafetyEvent({
                         route,
                         type: "risk_escalation",

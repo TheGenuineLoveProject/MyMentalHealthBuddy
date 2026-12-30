@@ -55,7 +55,7 @@ createSession wrapper. No MFA, refresh, logout or schema behavior was changed.
 
 Only the auth.mjs literal expectation changes, from
 ab0fc7e3c4f87ffb42a41756bc2421689ab5abdbafd491b9eccce6c26bbe9dd6 to
-d8b25ff84aef2f581104bd364ea5aebc967b2c4eef4e69b5ca0f96587d5c4481.
+dc9ef8b5ff6c60db21b505fca6878686bab0edc6a9fd72a4761433c8e278ed44. Signup now checks a birth date for the 18+ rule and stores only an over-18 flag, confirmation time, and health-data consent time.
 The account and refresh-service pins, exact npm test pipeline, hook prohibitions
 and all negative drift tests remain unchanged. This is not a blanket rebaseline.
 

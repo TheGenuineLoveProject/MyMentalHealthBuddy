@@ -8,6 +8,7 @@ import FeedbackPrompt from "@/components/FeedbackPrompt";
 import { getAuthToken } from "@/lib/api";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
+import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 
 type ToolPayload = {
   tool: { id: string; title: string; type: string; durationMin: number };
@@ -805,6 +806,7 @@ export default function Start() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900">
+      <ChatAiNotice />
       <main className="mx-auto" style={{ maxWidth: "42rem", margin: "0 auto", padding: "3rem 1.5rem" }} data-testid="page-start">
         {/* MMHB Buddy v2.0 — cross-platform visual companion via BuddyPanel.
             Wraps the visual avatar + companion sr-only + dynamic helper-copy

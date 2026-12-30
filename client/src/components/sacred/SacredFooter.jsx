@@ -41,6 +41,7 @@ export default function SacredFooter() {
     ],
     legal: [
       { label: "Privacy Policy", href: "/privacy" },
+      { label: "Washington health data", href: "/washington-health-privacy" },
       { label: "Terms of Service", href: "/terms" },
       { label: "Ethics", href: "/ethics" },
       { label: "Disclaimer", href: "/disclaimer" },

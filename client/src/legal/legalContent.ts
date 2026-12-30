@@ -70,7 +70,8 @@ export const TERMS: LegalDoc = {
       "id": "account",
       "heading": "5. Your account",
       "paragraphs": [
-        "You agree to give accurate information, keep your password private, and tell us right away at {{CONTACT_EMAIL}} if you think someone else has accessed your account. You are responsible for activity on your account. One person per account, please."
+        "You agree to give accurate information, keep your password private, and tell us right away at {{CONTACT_EMAIL}} if you think someone else has accessed your account. You are responsible for activity on your account. One person per account, please.",
+        "The Service is only for adults 18 and older. By creating an account, you confirm that you are at least 18."
       ]
     },
     {
@@ -324,7 +325,8 @@ export const PRIVACY: LegalDoc = {
       "heading": "1. Who we are",
       "paragraphs": [
         "MyMentalHealthBuddy (the \"Service\") is operated by **Aaliyah Draws Art LLC**, a California limited liability company (\"we,\" \"us,\" or \"our\"). We are responsible for the personal information described in this policy. Contact: {{CONTACT_EMAIL}}.",
-        "We are not a healthcare provider, and the Service is not therapy or medical care. Because of this, HIPAA, the federal health-privacy law for healthcare providers and insurers, generally does not apply to the Service. We still treat your wellness information as sensitive and protect it as described here."
+        "We are not a healthcare provider, and the Service is not therapy or medical care. Because of this, HIPAA, the federal health-privacy law for healthcare providers and insurers, generally does not apply to the Service. We still treat your wellness information as sensitive and protect it as described here.",
+        "There are no advertising trackers on the Service. We do not use advertising cookies or cross-site advertising pixels."
       ]
     },
     {
@@ -432,6 +434,20 @@ export const PRIVACY: LegalDoc = {
       ],
       "after": [
         "**How to make a request:** use the export and delete options in your account settings, or email {{CONTACT_EMAIL}} from the email address on your account. We will verify your request, usually by confirming you control that email address, and respond within 45 days. You can use an authorized agent; we may ask for proof that the agent has your permission. California residents may also ask about disclosures to third parties for direct marketing (California's \"Shine the Light\" law); we do not make such disclosures."
+      ]
+    },
+    {
+      "id": "cmia",
+      "heading": "California medical information",
+      "paragraphs": [
+        "For California residents, we treat journal entries, mood check-ins, and chat messages as medical information under the California Confidentiality of Medical Information Act. We do not sell this information. We do not disclose it to anyone without your authorization, except to service providers that help us run the feature you asked for, or when the law requires it."
+      ]
+    },
+    {
+      "id": "washington-health",
+      "heading": "Washington consumer health data",
+      "paragraphs": [
+        "Washington residents can read the separate [Washington Consumer Health Data Privacy Policy](/washington-health-privacy)."
       ]
     },
     {

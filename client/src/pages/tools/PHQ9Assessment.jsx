@@ -24,11 +24,11 @@ const SCALE = [
 ];
 
 function severity(score) {
-  if (score >= 20) return { band: "severe", message: "These responses suggest severe depression symptoms over the past two weeks." };
-  if (score >= 15) return { band: "moderately severe", message: "These responses suggest moderately severe depression symptoms." };
-  if (score >= 10) return { band: "moderate", message: "These responses suggest moderate depression symptoms." };
-  if (score >= 5) return { band: "mild", message: "These responses suggest mild depression symptoms." };
-  return { band: "minimal", message: "These responses suggest minimal depression symptoms." };
+  if (score >= 20) return { band: "higher range", message: "This educational score is in a higher range. This is not a diagnosis; consider talking with a licensed professional." };
+  if (score >= 15) return { band: "elevated range", message: "This educational score is in an elevated range. This is not a diagnosis; consider talking with a licensed professional." };
+  if (score >= 10) return { band: "middle range", message: "This educational score is in a middle range. This is not a diagnosis; consider talking with a licensed professional." };
+  if (score >= 5) return { band: "lower range", message: "This educational score is in a lower range. This is not a diagnosis; consider talking with a licensed professional." };
+  return { band: "minimal range", message: "This educational score is in a minimal range. This is not a diagnosis; consider talking with a licensed professional." };
 }
 
 export default function PHQ9Assessment() {
@@ -97,13 +97,19 @@ export default function PHQ9Assessment() {
               You answered that you have had thoughts of being better off dead or of hurting yourself. We hear you.
               Please reach out to crisis support right now — you do not have to face this alone.
             </p>
-            <Link
-              href="/crisis"
-              className="mt-4 inline-block rounded-xl bg-rose-600 text-white px-5 py-3 text-base font-semibold hover:bg-rose-700"
-              data-testid="link-phq9-crisis"
-            >
-              Open crisis support →
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href="tel:988" className="rounded-xl px-4 py-2 font-semibold" style={{ background: '#9f1239', color: '#ffffff' }} aria-label="Call 988, Suicide and Crisis Lifeline">Call 988</a>
+              <a href="sms:988" className="rounded-xl px-4 py-2 font-semibold" style={{ background: '#9f1239', color: '#ffffff' }} aria-label="Text 988, Suicide and Crisis Lifeline">Text 988</a>
+              <a href="sms:741741?&body=HOME" className="rounded-xl px-4 py-2 font-semibold" style={{ background: '#9f1239', color: '#ffffff' }} aria-label="Text HOME to 741741, Crisis Text Line">Text HOME to 741741</a>
+              <Link
+                href="/crisis"
+                className="rounded-xl px-4 py-2 font-semibold"
+                style={{ background: '#9f1239', color: '#ffffff' }}
+                data-testid="link-phq9-crisis"
+              >
+                Open crisis support
+              </Link>
+            </div>
             <button
               type="button"
               onClick={reset}

@@ -22,10 +22,10 @@ const SCALE = [
 ];
 
 function severity(score) {
-  if (score >= 15) return { band: "severe", message: "These responses suggest severe anxiety symptoms over the past two weeks.", urgent: true };
-  if (score >= 10) return { band: "moderate", message: "These responses suggest moderate anxiety symptoms.", urgent: false };
-  if (score >= 5) return { band: "mild", message: "These responses suggest mild anxiety symptoms.", urgent: false };
-  return { band: "minimal", message: "These responses suggest minimal anxiety symptoms.", urgent: false };
+  if (score >= 15) return { band: "higher range", message: "This educational score is in a higher range. This is not a diagnosis; consider talking with a licensed professional.", urgent: true };
+  if (score >= 10) return { band: "middle range", message: "This educational score is in a middle range. This is not a diagnosis; consider talking with a licensed professional.", urgent: false };
+  if (score >= 5) return { band: "lower range", message: "This educational score is in a lower range. This is not a diagnosis; consider talking with a licensed professional.", urgent: false };
+  return { band: "minimal range", message: "This educational score is in a minimal range. This is not a diagnosis; consider talking with a licensed professional.", urgent: false };
 }
 
 export default function GAD7Assessment() {

@@ -13,7 +13,7 @@ export default function Register() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { login } = useAuth();
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", acceptedAgeAndTerms: false });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", birthDate: "", healthDataConsent: false, acceptedAgeAndTerms: false });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,6 +30,16 @@ export default function Register() {
     if (!form.email || !/^\S+@\S+\.\S+$/.test(form.email)) e.email = "Please enter a valid email address.";
     if (!form.password || form.password.length < 8) e.password = "Password must be at least 8 characters.";
     if (form.password !== form.confirmPassword) e.confirmPassword = "Passwords do not match.";
+    if (!form.birthDate) e.birthDate = "Enter your birth date.";
+    else {
+      const born = new Date(`${form.birthDate}T00:00:00Z`);
+      const now = new Date();
+      let age = now.getUTCFullYear() - born.getUTCFullYear();
+      const monthDelta = now.getUTCMonth() - born.getUTCMonth();
+      if (monthDelta < 0 || (monthDelta === 0 && now.getUTCDate() < born.getUTCDate())) age -= 1;
+      if (!(age >= 18)) e.birthDate = "MyMentalHealthBuddy is for adults 18 and older. We cannot create an account from this birth date. If you need support, a trusted adult or local crisis resources can help.";
+    }
+    if (!form.healthDataConsent) e.healthDataConsent = "Please agree to the storage of journal, mood, and chat information.";
     if (!form.acceptedAgeAndTerms) e.acceptedAgeAndTerms = "Confirm that you are 18 or older and agree to the Terms and Privacy Policy.";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -46,6 +56,8 @@ export default function Register() {
         password: form.password,
         confirmPassword: form.confirmPassword,
         acceptedAgeAndTerms: form.acceptedAgeAndTerms === true,
+        birthDate: form.birthDate,
+        healthDataConsent: form.healthDataConsent === true,
       });
       if (!data || data?.ok === false) {
         const msg = data?.error || data?.message || "Could not create account. Please try again.";
@@ -225,6 +237,31 @@ export default function Register() {
                 {errors.confirmPassword && <p id="err-confirm" className="text-xs" style={{ color: '#b13c3c', marginTop: '0.25rem' }} data-testid="error-confirm-password">{errors.confirmPassword}</p>}
               </label>
             </div>
+
+            <label className="block text-sm" style={{ color: 'var(--glp-sage-deep)', marginTop: '1rem' }}>
+              Birth date
+              <input
+                type="date"
+                value={form.birthDate}
+                onChange={(e) => set("birthDate", e.target.value)}
+                data-testid="input-birth-date"
+                aria-invalid={!!errors.birthDate}
+                style={{ display: 'block', width: '100%', marginTop: '0.35rem', padding: '0.7rem 0.75rem', borderRadius: '0.75rem', border: '1px solid var(--glp-sage-20)' }}
+              />
+            </label>
+            {errors.birthDate && <p className="text-xs" style={{ color: '#b13c3c', marginTop: '0.25rem' }} data-testid="error-birth-date">{errors.birthDate}</p>}
+
+            <label className="flex items-start gap-2 text-sm" style={{ color: 'var(--glp-sage-deep)', marginTop: '1rem' }}>
+              <input
+                type="checkbox"
+                checked={form.healthDataConsent}
+                onChange={(e) => set("healthDataConsent", e.target.checked)}
+                data-testid="checkbox-health-data"
+                style={{ marginTop: '0.2rem', width: '1.15rem', height: '1.15rem', minHeight: '1.15rem', flexShrink: 0 }}
+              />
+              <span>I agree that MyMentalHealthBuddy may store my journal, mood, and chat information to provide the service. This is optional health-related information, and I can delete it later.</span>
+            </label>
+            {errors.healthDataConsent && <p className="text-xs" style={{ color: '#b13c3c', marginTop: '0.25rem' }} data-testid="error-health-data">{errors.healthDataConsent}</p>}
 
             <label className="flex items-start gap-2 text-sm" style={{ color: 'var(--glp-sage-deep)', marginTop: '1rem' }}>
               <input

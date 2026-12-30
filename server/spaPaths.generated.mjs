@@ -972,6 +972,7 @@ export default [
   "/voice-settings",
   "/vulnerability",
   "/warm",
+  "/washington-health-privacy",
   "/weary",
   "/webinar",
   "/webinars",

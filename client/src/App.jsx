@@ -37,7 +37,6 @@ import { routeKeyFromRoute } from "./utils/routeKey.js";
 // v5.8.35 perf: defer heavy global widgets — none are needed for first paint.
 const ConsentBanner = lazy(() => import("./components/ConsentBanner.jsx"));
 const FeedbackWidget = lazy(() => import("./components/FeedbackWidget.jsx"));
-const WelcomeBackBanner = lazy(() => import("./components/WelcomeBackBanner.jsx"));
 const ReturnLoop = lazy(() => import("./components/ReturnLoop.jsx"));
 const MicroWinPrompt = lazy(() => import("./components/MicroWinPrompt.jsx"));
 import { FeatureFlagProvider } from "./contexts/FeatureFlagContext.jsx";
@@ -94,6 +93,7 @@ import {
   Contact,
   FAQPage,
   Privacy,
+  WashingtonHealthPrivacy,
   Disclaimer,
   Invite,
   Upgrade,
@@ -443,11 +443,6 @@ export default function App() {
             </SafeBoundary>
             <FunnelBeacon />
             <main id="main-content" tabIndex={-1}>
-            <SafeBoundary label="WelcomeBackBanner">
-              <Suspense fallback={null}>
-                <WelcomeBackBanner />
-              </Suspense>
-            </SafeBoundary>
             <SafeBoundary label="Route">
             <Suspense fallback={<LoadingFallback />}>
             <Switch>
@@ -1366,6 +1361,7 @@ export default function App() {
               <Route path="/resources">{() => <ConfigRoute route="/resources" />}</Route>
               <Route path="/contact"><Contact /></Route>
               <Route path="/privacy"><Privacy /></Route>
+              <Route path="/washington-health-privacy"><WashingtonHealthPrivacy /></Route>
               <Route path="/invite"><ProtectedRoute><Invite /></ProtectedRoute></Route>
               <Route path="/help">{() => <ConfigRoute route="/help" />}</Route>
               <Route path="/support/guides">{() => <ConfigRoute route="/support/guides" />}</Route>
