@@ -2020,13 +2020,13 @@ export const HEALING_CONCEPTS = [
   {
     "id": "vagal-toning",
     "letter": "V",
-    "title": "Vagal Toning",
-    "description": "Exercises to strengthen the vagus nerve",
-    "approach": "Polyvagal-informed",
+    "title": "Calming practices",
+    "description": "Humming, slow exhales, or cool water that some people use to feel calmer",
+    "approach": "Relaxation practice",
     "tool": "vagal-exercises",
     "prompt": "Can I try humming, cold water, or slow exhales?",
     "expanded": {
-      "explanation": "Vagal toning refers to practices like humming, slow exhales, or cool water that some people use to feel calmer. The science behind some of these claims, including polyvagal theory, is debated, but slow breathing and relaxation may help some people feel calmer.",
+      "explanation": "Some people use humming, slow exhales, or cool water to feel calmer. Claims that these practices tone the vagus nerve rest in part on polyvagal theory, which scientists debate. Slow breathing and relaxation may help some people feel calmer.",
       "metaphor": "Slow exhales can be like easing off the gas pedal, helping your body slow down.",
       "example": "You hum softly while washing dishes and notice your breathing slow.",
       "practiceSteps": [
@@ -2444,8 +2444,15 @@ export const THERAPEUTIC_MODALITIES = [
         "Thank it for trying to help, even if its approach isn't working now."
       ],
       "reflectionQuestion": "What part of you is speaking right now, and what does it care about?",
-      "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
-      "sources": [],
+      "evidenceNote": "Internal Family Systems (IFS) is a therapy approach with early research, but the studies so far are small. Parts work is best explored with a trained therapist.",
+      "sources": [
+        {
+          "citation": "Haddock SA, Weiler LM, Trump LJ, Henry KL. The efficacy of Internal Family Systems therapy in the treatment of depression among female college students: a pilot study. Journal of Marital and Family Therapy, 2017. PubMed 27500908. https://pubmed.ncbi.nlm.nih.gov/27500908/"
+        },
+        {
+          "citation": "Shadick NA, et al. A randomized controlled trial of an Internal Family Systems-based psychotherapeutic intervention on outcomes in rheumatoid arthritis: a proof-of-concept study. Journal of Rheumatology, 2013. PubMed 23950186. https://pubmed.ncbi.nlm.nih.gov/23950186/"
+        }
+      ],
       "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
@@ -2496,8 +2503,8 @@ export const THERAPEUTIC_MODALITIES = [
   },
   {
     "id": "polyvagal",
-    "name": "Polyvagal-Informed",
-    "description": "Nervous system states and co-regulation",
+    "name": "Nervous system states",
+    "description": "A popular map of stress and safety responses; parts of polyvagal theory are debated",
     "expanded": {
       "explanation": "Your nervous system shifts between states, such as alert and ready for action, shut down and numb, or calm and connected. Noticing which state you're in can help you choose a practice that fits. This idea is often described using polyvagal theory, which some scientists debate, so treat it as a helpful map, not a diagnosis.",
       "metaphor": "Think of your nervous system like a weather report inside you. Some days are stormy, some are foggy, and some are clear. Naming the weather helps you decide what to bring.",

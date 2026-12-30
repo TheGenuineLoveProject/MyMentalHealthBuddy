@@ -31,7 +31,7 @@ const HEALING_MODALITIES = [
     category: "body",
     icon: Activity,
     description: "Stress and trauma can show up in the body. Somatic practices focus on body awareness, grounding, and calming the stress response.",
-    benefits: ["Releases stored tension", "Regulates nervous system", "Improves body awareness", "Reduces chronic pain"],
+    benefits: ["May ease some body tension", "Supports body awareness", "May help some people feel calmer", "Grounding and relaxation skills"],
     practices: ["Body scanning", "Grounding exercises", "Breathwork", "Shaking/tremoring", "Progressive relaxation"],
     research: "Body-based practices like grounding, slow breathing, and relaxation can help some people feel calmer. For PTSD, the strongest evidence is for trauma-focused talk therapies with a trained clinician; research on somatic approaches is still growing.",
     sources: [{ label: "NIMH: PTSD", url: "https://www.nimh.nih.gov/health/topics/post-traumatic-stress-disorder-ptsd" }, { label: "APA PTSD treatment guideline", url: "https://www.apa.org/ptsd-guideline" }],
@@ -42,11 +42,11 @@ const HEALING_MODALITIES = [
     name: "Nervous System Regulation",
     category: "body",
     icon: Waves,
-    description: "Learn to shift from fight-flight-freeze states to calm, connected presence through polyvagal-informed practices.",
-    benefits: ["Reduces anxiety", "Improves stress resilience", "Enhances emotional regulation", "Supports sleep"],
-    practices: ["Vagal toning", "Cold exposure", "Humming/singing", "Safe social engagement", "Co-regulation"],
+    description: "Learn about fight-flight-freeze responses and calming practices. Polyvagal theory is a popular map of these states, and parts of it are debated.",
+    benefits: ["May help some people feel calmer", "May support stress coping", "May support noticing emotions", "May support rest for some people"],
+    practices: ["Slow breathing", "Humming or singing", "Safe social engagement", "Co-regulation", "Gentle movement"],
     research: "Polyvagal theory is a popular way to describe stress and safety responses, but parts of it are debated by scientists and it is not itself a proven treatment. Slow breathing and other relaxation practices may help some people feel calmer.",
-    sources: [{ label: "NCCIH: Relaxation techniques", url: "https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know" }],
+    sources: [{ label: "NCCIH: Relaxation techniques", url: "https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know" }, { label: "Grossman et al. (2026) polyvagal evaluation (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/41768017/" }],
     toolLink: "/wellness"
   },
   {
@@ -55,7 +55,7 @@ const HEALING_MODALITIES = [
     category: "mind",
     icon: Eye,
     description: "Train attention and awareness to reduce reactivity, increase presence, and cultivate inner peace.",
-    benefits: ["Reduces rumination", "Increases focus", "Lowers cortisol", "Enhances emotional intelligence"],
+    benefits: ["May reduce rumination for some people", "May support focus", "May reduce stress for some people", "May support emotional awareness"],
     practices: ["Breath meditation", "Body scan", "Loving-kindness", "Mindful walking", "Open awareness"],
     research: "Mindfulness programs may help reduce stress and low mood for some people. Brain-imaging findings are interesting but still early and mixed.",
     sources: [{ label: "NCCIH: Meditation and mindfulness", url: "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety" }],
@@ -66,7 +66,7 @@ const HEALING_MODALITIES = [
     name: "Cognitive Reframing",
     category: "mind",
     icon: Brain,
-    description: "Challenge and transform unhelpful thought patterns through evidence-based cognitive behavioral techniques.",
+    description: "Practice noticing unhelpful thought patterns with cognitive behavioral skills. Self-guided exercises are not the same as therapy.",
     benefits: ["Reduces negative thinking", "Builds cognitive flexibility", "Improves problem-solving", "Increases optimism"],
     practices: ["Thought records", "Cognitive defusion", "Reattribution", "Decatastrophizing", "Evidence examination"],
     research: "Cognitive behavioral therapy (CBT), delivered by a trained therapist, is one of the most studied talk therapies for depression and anxiety. Self-guided reframing exercises borrow from CBT but are not the same as therapy.",
@@ -115,9 +115,10 @@ const HEALING_MODALITIES = [
     category: "soul",
     icon: Sun,
     description: "Connect with something larger than yourself, whether nature, community, art, or transcendent experience.",
-    benefits: ["Reduces isolation", "Provides comfort", "Enhances awe", "Supports surrender"],
+    benefits: ["May ease isolation for some people", "May provide comfort", "May invite awe", "Reflective practice"],
     practices: ["Nature immersion", "Gratitude practice", "Awe walks", "Sacred rituals", "Contemplative prayer"],
     research: "Some studies find spiritual or religious practices are associated with better coping and wellbeing for some people. Results vary, and these studies show associations, not proof.",
+    sources: [{ label: "Koenig (2012) religion, spirituality, and health review (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/23762764/" }],
     toolLink: "/wisdom"
   },
   {
@@ -125,10 +126,11 @@ const HEALING_MODALITIES = [
     name: "Inner Parts Work",
     category: "integration",
     icon: Shield,
-    description: "Understand and integrate different parts of yourself. Honor protective strategies while healing wounded aspects.",
-    benefits: ["Reduces internal conflict", "Heals old wounds", "Increases self-understanding", "Builds wholeness"],
-    practices: ["Parts mapping", "Self-dialogue", "Inner child work", "Protector appreciation", "Exile healing"],
-    research: "Internal Family Systems (IFS) is a therapy approach with early, promising research, but the studies so far are small. Parts work is best explored with a trained therapist.",
+    description: "Notice different parts of yourself, such as a critic, a worrier, or a protector. This reflective practice draws on Internal Family Systems ideas.",
+    benefits: ["May help notice inner conflict", "May support self-understanding", "Reflective parts mapping", "Best explored with a trained therapist"],
+    practices: ["Parts mapping", "Self-dialogue", "Inner child reflection", "Protector appreciation", "Noticing a younger part"],
+    research: "Internal Family Systems (IFS) is a therapy approach with early research, but the studies so far are small. Parts work is best explored with a trained therapist.",
+    sources: [{ label: "Haddock et al. (2017) IFS pilot study (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/27500908/" }, { label: "Shadick et al. (2013) IFS proof-of-concept trial (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/23950186/" }],
     toolLink: "/advanced"
   },
   {
@@ -137,7 +139,7 @@ const HEALING_MODALITIES = [
     category: "integration",
     icon: Mountain,
     description: "True healing integrates body, mind, and spirit. Create coherence across all dimensions of your being.",
-    benefits: ["Creates wholeness", "Sustains growth", "Prevents relapse", "Builds authentic self"],
+    benefits: ["May support a sense of wholeness", "May support ongoing self-care", "Combines small daily practices", "May support authentic choices"],
     practices: ["Daily rituals", "Mind-body practices", "Reflective journaling", "Community connection", "Nature bonding"],
     research: "Many people combine approaches, such as therapy, movement, sleep, and social support. Research comparing combinations is limited, so a licensed professional can help you choose what fits.",
     sources: [{ label: "NIMH: Caring for your mental health", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }],
@@ -152,7 +154,7 @@ export default function HealingLibraryPage() {
 
   useSEO({
     title: "Healing Library",
-    description: "Explore evidence-based healing modalities for mind, body, and soul. Discover somatic healing, mindfulness, cognitive therapy, and integrative wellness practices.",
+    description: "Explore educational healing approaches for mind, body, and soul. Discover somatic practices, mindfulness, cognitive skills, and integrative wellness practices.",
     jsonLd: createWebSiteSchema(),
   });
 
@@ -195,7 +197,7 @@ export default function HealingLibraryPage() {
         <div className="flex items-center gap-3 mb-2">
           <Library className="h-8 w-8" style={{ color: BRAND.colors.primary }} />
           <h1 className="text-3xl font-serif font-bold text-gray-900 dark:text-white">
-            Evidence-Based Healing Library
+            Healing Library
           </h1>
         </div>
         <p className="text-gray-600 dark:text-gray-300 mb-8 max-w-2xl">

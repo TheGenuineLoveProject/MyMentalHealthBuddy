@@ -15,7 +15,7 @@ export const learningRoutes = [
       eyebrow: 'Grow Your Understanding',
       title: 'Learn &',
       titleHighlight: 'Grow.',
-      subtitle: 'Evidence-based articles, guides, and courses to support your healing journey.',
+      subtitle: 'Educational articles, guides, and courses to support your healing journey.',
       primaryCta: { label: 'Explore Topics', href: '#topics' },
       secondaryCta: { label: 'Featured Guides', href: '#guides' }
     }
@@ -45,7 +45,7 @@ export const learningRoutes = [
       eyebrow: 'Insights & Wisdom',
       title: 'Wellness',
       titleHighlight: 'Articles.',
-      subtitle: 'Evidence-based articles to deepen your understanding of healing.',
+      subtitle: 'Plain-language articles to deepen your understanding of healing.',
       primaryCta: { label: 'Read Articles', href: '#articles' },
       secondaryCta: { label: 'Popular Topics', href: '#topics' }
     }

@@ -140,7 +140,7 @@
       "name": "database/table therapy_sessions",
       "status": "warn",
       "message": "missing",
-      "hint": "run server (ensureSchema bootstraps on boot) or `npm run db:push --force`"
+      "hint": "run server (ensureSchema bootstraps on boot). Do not run db:push; use a reviewed migration after a backup and owner approval"
     },
     {
       "name": "runtime/GET /api/health",
@@ -321,7 +321,7 @@
           "name": "table therapy_sessions",
           "status": "WARN",
           "message": "missing",
-          "hint": "run server (ensureSchema bootstraps on boot) or `npm run db:push --force`"
+          "hint": "run server (ensureSchema bootstraps on boot). Do not run db:push; use a reviewed migration after a backup and owner approval"
         }
       ],
       "pass": 4,

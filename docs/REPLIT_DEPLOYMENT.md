@@ -88,7 +88,7 @@ GitHub Actions handle scheduled tasks (hourly/daily/weekly/monthly) externally.
 2. Server starts on port 5000 only
 3. No development-only dependencies in production path
 4. All secrets configured in Replit Secrets
-5. Database schema is up to date: `npm run db:push`
+5. Database schema is up to date via reviewed migrations after a backup and owner approval. Do not run `npm run db:push`.
 6. Health endpoint responds: `GET /api/health`
 7. Crisis page accessible without auth: `GET /crisis`
 

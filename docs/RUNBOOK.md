@@ -111,10 +111,8 @@ Ensure `SESSION_SECRET` is set in Replit Secrets.
 
 ## Database
 
-### Push Schema Changes
-```bash
-npm run db:push
-```
+### Schema Changes
+Do not run `npm run db:push` or `drizzle-kit push`. Take a backup and apply a reviewed migration only after owner approval.
 
 ### View Database (Drizzle Studio)
 ```bash

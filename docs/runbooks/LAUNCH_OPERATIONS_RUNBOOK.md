@@ -15,7 +15,7 @@ This runbook is the operational playbook for taking MMHB from steady-state to li
 - **BHCE override:** any explicit self-harm signal during an incident → confirm `/crisis`, 988, 741741, and 911 routing is reachable **before** continuing any other work. Asymmetric risk: err toward resource provision.
 - **Smallest valid engine wins:** CSS fix > React patch > new component > new page > new service. Never reach for a bigger engine to fix a smaller problem under launch pressure.
 - **DRY-RUN FIRST.** No destructive action without an explicit dry-run output reviewed by a second engineer.
-- **Replit-safe execution only.** No Docker, no virtualenvs, no manual SQL migrations. Use `npm run db:push` for schema, the workflows panel for restarts, and the secrets panel for credentials.
+- **Replit-safe execution only.** No Docker, no virtualenvs. Do not run `npm run db:push` or `drizzle-kit push`. Schema changes use reviewed migrations after a backup and owner approval. Use the workflows panel for restarts and the secrets panel for credentials.
 
 ---
 
@@ -157,7 +157,7 @@ Use the **smallest valid engine** that fixes the symptom. Never reach for a larg
 ### 4.4 Database degradation
 
 1. Production DB queries via the database skill, `environment: "production"`, **read-only** until a write is explicitly approved.
-2. If a schema mismatch is reported (`column does not exist`, `relation does not exist`), apply via `npm run db:push` against production per the database skill — never write raw SQL migrations.
+2. If a schema mismatch is reported (`column does not exist`, `relation does not exist`), do not run `db:push`. Take a backup and apply a reviewed migration only after owner approval.
 3. Capture before/after row counts on any write.
 
 ### 4.5 Crisis routing failure (BHCE override)

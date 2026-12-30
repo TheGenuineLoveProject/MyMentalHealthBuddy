@@ -125,8 +125,8 @@ This document catalogs the 50 essential platform processes across Product, Secur
 
 ### 22. Migrations/Push Documented ✅
 **Status:** Implemented  
-**Location:** `npm run db:push`, `/docs/ops/DATABASE.md`  
-**Description:** Schema changes via Drizzle push.
+**Location:** `docs/migrations.md`, `migrations/manual/`  
+**Description:** Schema changes via reviewed migrations after a backup and owner approval. Do not run `db:push`.
 
 ### 23. Backups Strategy ✅
 **Status:** Documented  

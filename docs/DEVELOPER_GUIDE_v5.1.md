@@ -259,8 +259,8 @@ Required tables (confirmed):
 
 Migration workflow:
 
-npx drizzle-kit generate
-npx drizzle-kit push
+# Do not run drizzle-kit push.
+# Write a reviewed migration, take a backup, and apply it only after owner approval.
 
 
 ⸻

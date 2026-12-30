@@ -23,7 +23,7 @@ const CARDS = [
     testId: "card-articles",
     icon: FileText,
     title: "Wellness Articles",
-    desc: "Evidence-based articles to deepen your understanding of healing.",
+    desc: "Plain-language articles to deepen your understanding of healing.",
     cta: "Read Articles",
   },
   {
@@ -66,7 +66,7 @@ export default function LearnHub() {
             <span className="text-primary italic">Grow.</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Evidence-based articles, guides, and courses to support your healing journey.
+            Educational articles, guides, and courses to support your healing journey.
           </p>
         </div>
 

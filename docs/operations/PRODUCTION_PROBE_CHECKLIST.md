@@ -284,7 +284,7 @@ Every recovery action below is invocable from the Replit UI or `fetch_deployment
 | Workflow not serving | workflow restart | Workflows panel → `Start application` → Restart |
 | Stale deploy | rollback | Deployment history → "Restore" on last good |
 | Missing secret | secrets panel | Secrets panel → add → restart workflow |
-| Schema mismatch | `npm run db:push` | per database skill, production env, dry-run first |
+| Schema mismatch | reviewed migration | backup first, owner approval required; do not run `db:push` |
 | Asset 404 storm | redeploy | Publishing flow → deploy current main |
 | TLS / cert | edge config | Replit deployment domains panel (no code change) |
 | DNS | edge config | Replit deployment domains panel |

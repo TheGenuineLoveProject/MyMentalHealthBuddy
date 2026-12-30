@@ -22,7 +22,7 @@
 | `npm run gate` | Release gate check |
 | `npm run lint` | ESLint check |
 | `npm run typecheck` | TypeScript check |
-| `npm run db:push` | Push schema to DB |
+| Reviewed migrations | Apply after a backup and owner approval; do not run `db:push` |
 
 ### Auth Implementation Locations
 - `server/routes/auth.mjs` - Main auth routes

@@ -295,7 +295,7 @@ router.post("/repair", requireAdminForRepair, async (req, res) => {
           await db.execute(sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`);
           results.actions.push("Database schema accessible");
           results.success = true;
-          results.message = "Schema sync check passed — run 'npm run db:push' for full sync";
+          results.message = "Schema sync check passed — do not run db:push; use a reviewed migration after a backup and owner approval";
         } catch (schemaErr) {
           results.success = false;
           results.message = `Schema check failed: ${schemaErr?.message}`;

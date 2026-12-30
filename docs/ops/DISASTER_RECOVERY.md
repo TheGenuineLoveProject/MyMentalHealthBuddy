@@ -31,7 +31,7 @@ Procedures for recovering from various failure scenarios.
 **Recovery:**
 1. Check Neon dashboard status
 2. Verify DATABASE_URL in secrets
-3. Test connection: `npm run db:push` (dry run)
+3. Test connection with a read-only query. Do not run `db:push`.
 4. If Neon issue, wait for their status update
 
 ### 3. Authentication Issues

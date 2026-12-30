@@ -28,12 +28,12 @@ const router = express.Router();
 
 let _usersTableEnsured = false;
 async function ensureUsersTable() {
-  // Idempotent boot bootstrap. The canonical Drizzle schema lives in
-  // shared/schema.mjs but the drizzle-kit config currently points at the
-  // empty database/schema/ files, so `drizzle-kit push` is a no-op. Until
-  // that gets reconciled we make this route resilient by creating the
-  // tables it depends on with IF NOT EXISTS — column shape MUST match
-  // shared/schema.mjs exactly so a future migration converges cleanly.
+  // Idempotent boot bootstrap. Canonical schema lives in shared/schema.mjs
+  // and is re-exported by database/schema/index.ts. Do not run
+  // `drizzle-kit push` or `npm run db:push` against a configured database.
+  // Schema changes use reviewed migrations after a backup and owner
+  // approval. This route still creates the tables it depends on with
+  // IF NOT EXISTS — column shape MUST match shared/schema.mjs exactly.
   if (_usersTableEnsured) return;
   try {
     await db.execute(sql`

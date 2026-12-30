@@ -42,7 +42,7 @@ Status legend: ✅ Done | 🟡 In Progress | ❌ Not Started
 | # | Process | Status | File/Link |
 |---|---------|--------|-----------|
 | 21 | Postgres source of truth | ✅ | `shared/schema.mjs`, Drizzle ORM |
-| 22 | Migrations/push doc | ✅ | `npm run db:push` |
+| 22 | Migrations doc | ✅ | reviewed migrations after backup and owner approval |
 | 23 | Backups doc | ✅ | Replit checkpoints, Neon backups |
 | 24 | Idempotent APIs + error format | ✅ | `server/middleware/errorHandler.mjs` |
 | 25 | Avoid background jobs | ✅ | Human-triggered scripts only |

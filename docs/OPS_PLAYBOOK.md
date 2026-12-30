@@ -130,8 +130,8 @@ npm run build              # Production build
 npm run dev                # Development server
 
 # Database
-npm run db:push            # Sync schema to database
-npm run db:studio          # Open Drizzle Studio
+# Do not run db:push. Apply reviewed migrations after a backup and owner approval.
+npx drizzle-kit studio     # Open Drizzle Studio in development
 ```
 
 ---
