@@ -6,9 +6,9 @@ import { users, webhookEvents } from "../../shared/schema.mjs";
 import { and, eq, isNull, notInArray, or } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
-import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendAnnualRenewalReminder, sendEliteOnboardingNotice, sendPriceChangeNotice } from "../services/email.mjs";
+import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendEliteOnboardingNotice, sendPriceChangeNotice } from "../services/email.mjs";
 import { notifySubscribersBeforePriceChange, priceChangeFromStripePrice } from "../billing/priceChangeNotice.mjs";
-import { notifyTrialWillEnd, annualRenewalIsDue } from "../billing/trialReminder.mjs";
+import { notifyTrialWillEnd } from "../billing/trialReminder.mjs";
 import { alertWebhookSignatureFailure } from "../observability/safetyAlerts.mjs";
 import {
   mapSubscriptionToPlan,
@@ -550,22 +550,8 @@ router.post(
         }
 
         case "invoice.upcoming": {
-          const invoice = event.data.object;
-          const outcome = await withProcessedEvent(event, async () => {
-            const interval = invoice?.lines?.data?.[0]?.price?.recurring?.interval || invoice?.lines?.data?.[0]?.plan?.interval;
-            if (interval !== "year") return;
-            if (!annualRenewalIsDue(invoice.period_end || invoice.next_payment_attempt)) return;
-            if (!invoice.customer) return;
-            const renewalUsers = await db.select({ email: users.email, name: users.name })
-              .from(users)
-              .where(eq(users.stripeCustomerId, invoice.customer));
-            const renewalUser = renewalUsers?.[0];
-            if (!renewalUser?.email) return;
-            await sendAnnualRenewalReminder(renewalUser.email, renewalUser.name || "", {
-              renewsAt: invoice.period_end || invoice.next_payment_attempt || null,
-            });
-          });
-          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          // Yearly reminders are sent only by the daily job, which records each
+          // user and period in annual_renewal_reminders. This event does not send.
           return res.json({ received: true });
         }
 

@@ -12,22 +12,59 @@ export async function ensurePriceChangeNoticeTable(pool) {
   `);
 }
 
+export function subscriptionUsesPrice(subscription, priceId) {
+  if (!subscription || !priceId) return false;
+  if (!["active", "trialing"].includes(subscription.status)) return false;
+  const items = subscription.items?.data || [];
+  return items.some((item) => item?.price?.id === priceId || item?.plan?.id === priceId);
+}
+
+export async function listStripeSubscriptionsForPrice(priceId) {
+  if (!priceId || !process.env.STRIPE_SECRET_KEY) return [];
+  const { default: Stripe } = await import("stripe");
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+  const found = [];
+  for (const status of ["active", "trialing"]) {
+    let startingAfter;
+    for (let page = 0; page < 20; page += 1) {
+      const batch = await stripe.subscriptions.list({
+        price: priceId,
+        status,
+        limit: 100,
+        ...(startingAfter ? { starting_after: startingAfter } : {}),
+      });
+      found.push(...batch.data);
+      if (!batch.has_more || batch.data.length === 0) break;
+      startingAfter = batch.data[batch.data.length - 1].id;
+    }
+  }
+  return found;
+}
+
 export async function notifySubscribersBeforePriceChange({
   pool,
   sendNotice,
+  listSubscriptions = listStripeSubscriptionsForPrice,
   currentPrice,
   newPrice,
   effectiveDate,
-  priceId = "pro",
+  priceId,
 } = {}) {
   if (!currentPrice || !newPrice || !effectiveDate) {
     throw new Error("currentPrice, newPrice, and effectiveDate are required");
   }
+  if (!priceId) return { notice: noticeBeforePriceChange({ currentPrice, newPrice, effectiveDate }), sent: [] };
   await ensurePriceChangeNoticeTable(pool);
+  const subscriptions = (await listSubscriptions(priceId)).filter((subscription) => subscriptionUsesPrice(subscription, priceId));
+  const customerIds = [...new Set(subscriptions.map((subscription) => subscription.customer).filter(Boolean))];
+  if (customerIds.length === 0) {
+    return { notice: noticeBeforePriceChange({ currentPrice, newPrice, effectiveDate }), sent: [] };
+  }
   const subscribers = await pool.query(
     `SELECT id, email, name FROM users
-     WHERE subscription_status IN ('pro', 'elite')
+     WHERE stripe_customer_id = ANY($1::text[])
        AND email IS NOT NULL`,
+    [customerIds],
   );
   const notice = noticeBeforePriceChange({ currentPrice, newPrice, effectiveDate });
   const sent = [];

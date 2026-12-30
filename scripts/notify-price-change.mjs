@@ -15,10 +15,10 @@ function arg(name) {
 const currentPrice = arg("--current");
 const newPrice = arg("--new");
 const effectiveDate = arg("--effective");
-const priceId = arg("--price-id") || "pro";
+const priceId = arg("--price-id");
 
-if (!currentPrice || !newPrice || !effectiveDate) {
-  console.error("Usage: node scripts/notify-price-change.mjs --current '$12.99' --new '$14.99' --effective 'March 1, 2027'");
+if (!currentPrice || !newPrice || !effectiveDate || !priceId) {
+  console.error("Usage: node scripts/notify-price-change.mjs --price-id price_123 --current '$12.99' --new '$14.99' --effective 'March 1, 2027'");
   process.exit(1);
 }
 

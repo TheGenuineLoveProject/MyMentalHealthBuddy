@@ -5,7 +5,7 @@ import { notifyTrialWillEnd, annualRenewalIsDue } from "../server/billing/trialR
 import { allowedAnalyticsPath } from "../server/funnelEvents.mjs";
 import { AUTO_RENEWAL_TERMS, noticeBeforePriceChange } from "../shared/autoRenewal.mjs";
 import { sendDueAnnualRenewalReminders } from "../server/billing/annualRenewalJob.mjs";
-import { notifySubscribersBeforePriceChange, priceChangeFromStripePrice } from "../server/billing/priceChangeNotice.mjs";
+import { notifySubscribersBeforePriceChange, priceChangeFromStripePrice, subscriptionUsesPrice } from "../server/billing/priceChangeNotice.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -103,15 +103,23 @@ test("daily yearly reminder sends once when renewal is about 30 days away", asyn
   assert.equal(sent[0].email, "pat@example.invalid");
   assert.match(read("server/app.mjs"), /startAnnualRenewalReminderJob/);
   assert.match(read("docs/platform/SUBSCRIPTION_FLOW.md"), /15 to 45 days/);
+  const webhook = read("server/routes/webhook.mjs");
+  const upcoming = webhook.slice(webhook.indexOf('case "invoice.upcoming"'), webhook.indexOf('case "invoice.paid"'));
+  assert.doesNotMatch(upcoming, /sendAnnualRenewalReminder/);
+  assert.doesNotMatch(webhook, /sendAnnualRenewalReminder/);
 });
 
-test("price-change notice emails current subscribers before the change", async () => {
+test("price-change notice emails only active subscribers of that price", async () => {
   const notices = new Set();
   const pool = {
     async query(sql, params = []) {
       if (sql.includes("CREATE TABLE")) return { rows: [], rowCount: 0 };
       if (sql.includes("FROM users")) {
-        return { rows: [{ id: "22222222-2222-4222-8222-222222222222", email: "pro@example.invalid", name: "Pro" }], rowCount: 1 };
+        const ids = params[0] || [];
+        const rows = ids.includes("cus_year")
+          ? [{ id: "22222222-2222-4222-8222-222222222222", email: "pro@example.invalid", name: "Pro" }]
+          : [];
+        return { rows, rowCount: rows.length };
       }
       if (sql.includes("INSERT INTO price_change_notices")) {
         const key = params.join(":");
@@ -123,17 +131,40 @@ test("price-change notice emails current subscribers before the change", async (
     },
   };
   const sent = [];
+  const activeYearly = {
+    status: "active",
+    customer: "cus_year",
+    items: { data: [{ price: { id: "price_year" } }] },
+  };
   const result = await notifySubscribersBeforePriceChange({
     pool,
+    priceId: "price_year",
     currentPrice: "$12.99",
     newPrice: "$14.99",
     effectiveDate: "March 1, 2027",
+    listSubscriptions: async (priceId) => (priceId === "price_year" ? [activeYearly] : []),
     sendNotice: async (email, name, details) => {
       sent.push({ email, name, details });
       return { success: true };
     },
   });
+  const unused = await notifySubscribersBeforePriceChange({
+    pool,
+    priceId: "price_unused",
+    currentPrice: "$12.99",
+    newPrice: "$14.99",
+    effectiveDate: "March 1, 2027",
+    listSubscriptions: async () => [],
+    sendNotice: async () => {
+      sent.push("unused");
+      return { success: true };
+    },
+  });
+  assert.equal(subscriptionUsesPrice({ status: "canceled", customer: "cus_year", items: { data: [{ price: { id: "price_year" } }] } }, "price_year"), false);
+  assert.equal(subscriptionUsesPrice({ status: "trialing", customer: "cus_year", items: { data: [{ price: { id: "price_year" } }] } }, "price_year"), true);
   assert.equal(result.sent.length, 1);
+  assert.equal(unused.sent.length, 0);
+  assert.equal(sent.length, 1);
   assert.equal(sent[0].email, "pro@example.invalid");
   assert.match(sent[0].details.notice, /Account > Billing/);
   assert.deepEqual(priceChangeFromStripePrice({ id: "price_year", unit_amount: 1499 }, 1299), {

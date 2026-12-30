@@ -159,7 +159,7 @@ router.post("/price-change-notice", async (req, res) => {
       currentPrice,
       newPrice,
       effectiveDate,
-      priceId: priceId || "pro",
+      priceId,
     });
     return success(res, { sent: result.sent.length, notice: result.notice });
   } catch (err) {

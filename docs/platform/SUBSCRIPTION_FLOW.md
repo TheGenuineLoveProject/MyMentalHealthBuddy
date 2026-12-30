@@ -45,17 +45,17 @@ User clicks "Manage Subscription" on /account/billing
 
 A daily job (`server/billing/annualRenewalJob.mjs`) looks up yearly Stripe subscriptions whose `current_period_end` is 15 to 45 days away, aiming near 30 days. It does not wait for Stripe `invoice.upcoming`, whose default lead time is only a few days. Each reminder is stored in `annual_renewal_reminders` for that user and period end, so a second sweep does not send it again.
 
-The server starts the sweep shortly after boot and then once a day.
+The server starts the sweep shortly after boot and then once a day. The `invoice.upcoming` webhook does not send this reminder, so a Stripe event inside the same window cannot email the renewal twice.
 
 ## Price-change notice
 
 Before a Pro price change takes effect, email current Pro and Elite subscribers:
 
 ```bash
-node scripts/notify-price-change.mjs --current '$12.99' --new '$14.99' --effective 'March 1, 2027'
+node scripts/notify-price-change.mjs --price-id price_123 --current '$12.99' --new '$14.99' --effective 'March 1, 2027'
 ```
 
-Admins can send the same notice with `POST /api/admin/billing/price-change-notice` and JSON `{ "currentPrice", "newPrice", "effectiveDate" }`. A Stripe `price.updated` event sends the notice when the unit amount changes. Notices are stored in `price_change_notices` so the same price and effective date are not emailed twice.
+Admins can send the same notice with `POST /api/admin/billing/price-change-notice` and JSON `{ "priceId", "currentPrice", "newPrice", "effectiveDate" }`. The notice goes only to customers whose active or trialing subscription has an item with that exact price id. A price id with no such subscribers sends nothing. A Stripe `price.updated` event sends the notice when the unit amount changes. Notices are stored in `price_change_notices` so the same price and effective date are not emailed twice.
 
 ## How to Add a New Pro Feature
 
