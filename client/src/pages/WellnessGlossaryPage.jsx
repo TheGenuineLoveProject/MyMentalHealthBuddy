@@ -419,7 +419,7 @@ export default function WellnessGlossaryPage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Wellness Glossary — The Genuine Love Project" description="Key terms and definitions for wellness." />
+      <SEO title="Wellness Glossary — MyMentalHealthBuddy" description="Key terms and definitions for wellness." />
     <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white dark:from-slate-900 dark:to-slate-950">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <Link href="/" className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors mb-8" data-testid="link-back-home">

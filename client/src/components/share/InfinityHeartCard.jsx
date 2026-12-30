@@ -27,7 +27,7 @@ export function InfinityHeartCard({
   };
 
   const handleCopy = async () => {
-    const text = `"${quote}"\n\nMicro-tool: ${microTool}\n\nAction: ${action}\n\n— The Genuine Love Project`;
+    const text = `"${quote}"\n\nMicro-tool: ${microTool}\n\nAction: ${action}\n\n— MyMentalHealthBuddy`;
     
     try {
       await navigator.clipboard.writeText(text);
@@ -39,7 +39,7 @@ export function InfinityHeartCard({
   };
 
   const handleShare = async () => {
-    const text = `"${quote}" — The Genuine Love Project`;
+    const text = `"${quote}" — MyMentalHealthBuddy`;
     
     if (navigator.share) {
       try {
@@ -133,7 +133,7 @@ export function InfinityHeartCard({
         </div>
 
         <p className="text-xs text-gray-500 dark:text-gray-500 mt-4 text-center">
-          The Genuine Love Project — Live in Genuine Love
+          MyMentalHealthBuddy — Live in Genuine Love
         </p>
       </div>
     </div>

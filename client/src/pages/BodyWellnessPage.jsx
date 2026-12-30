@@ -341,7 +341,7 @@ export default function BodyWellnessPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Body Wellness — The Genuine Love Project" description="Tools for connecting with and caring for your physical wellbeing." />
+      <SEO title="Body Wellness — MyMentalHealthBuddy" description="Tools for connecting with and caring for your physical wellbeing." />
 
 
     <div className="min-h-screen v28-paper-bg">

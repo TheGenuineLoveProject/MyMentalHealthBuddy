@@ -43,7 +43,7 @@ export default function RelationshipsHubPage() {
   return (
     <>
     <SEO 
-      title="Healthy Relationships Hub | The Genuine Love Project"
+      title="Healthy Relationships Hub | MyMentalHealthBuddy"
       description="Educational tools for building healthy relationships, setting boundaries, and developing authentic connection. Learn at your own pace."
     />
     <WellnessPageShell

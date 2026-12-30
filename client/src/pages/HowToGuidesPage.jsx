@@ -314,7 +314,7 @@ export default function HowToGuidesPage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="How To Guides — The Genuine Love Project" description="Step-by-step guides for wellness practices." />
+      <SEO title="How To Guides — MyMentalHealthBuddy" description="Step-by-step guides for wellness practices." />
     <div className="min-h-screen v28-paper-bg">
       <div className="content-wrapper py-8">
         <div className="max-w-4xl mx-auto">

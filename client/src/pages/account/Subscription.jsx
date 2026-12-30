@@ -62,7 +62,7 @@ export default function Subscription() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="My Subscription — The Genuine Love Project"
+        title="My Subscription — MyMentalHealthBuddy"
         description="Manage your subscription and billing."
       />
       

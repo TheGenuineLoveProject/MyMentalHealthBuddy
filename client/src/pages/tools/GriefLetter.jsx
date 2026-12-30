@@ -99,7 +99,7 @@ export default function GriefLetter() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-background dark:from-gray-900/20 dark:to-background">
       <SEO 
-        title="Grief Letter — The Genuine Love Project"
+        title="Grief Letter — MyMentalHealthBuddy"
         description="A gentle space to write unsent letters as part of your grief process."
       />
       

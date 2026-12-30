@@ -389,7 +389,7 @@ export default function MeditationGuidePage() {
   const [selectedMeditation, setSelectedMeditation] = useState(meditations[0]);
 
   useSEO({
-    title: "Guided Meditations | Evidence-Based Mindfulness | The Genuine Love Project",
+    title: "Guided Meditations | Evidence-Based Mindfulness | MyMentalHealthBuddy",
     description: "Research-backed guided meditations for calm, clarity, and self-compassion. Body scans, loving-kindness, mindfulness, and IFS-informed practices.",
   });
 
@@ -416,7 +416,7 @@ export default function MeditationGuidePage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Meditation Guide — The Genuine Love Project" description="Guided meditations for calm and clarity." />
+      <SEO title="Meditation Guide — MyMentalHealthBuddy" description="Guided meditations for calm and clarity." />
     <div className="min-h-screen" style={{ background: 'linear-gradient(to bottom, var(--glp-paper), var(--glp-sage-10))' }}>
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link href="/" className="inline-flex items-center gap-2 transition-colors mb-8" style={{ color: 'var(--glp-sage)' }} data-testid="link-back-home">

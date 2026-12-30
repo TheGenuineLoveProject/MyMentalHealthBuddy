@@ -13,7 +13,7 @@ import NewsletterSignup from '../NewsletterSignup';
 const DISCLAIMER = {
   default: "This tool supports self-reflection and emotional awareness. It is not therapy, medical advice, or crisis intervention. You can pause or stop at any time.",
   compact: "For reflection support, not clinical care. Stop anytime.",
-  prominent: "Important: MyMentalHealthBuddy by The Genuine Love Project provides educational and reflective tools only. We do not diagnose, treat, or provide therapy. You are in control — skip any step that doesn't feel right, and pause or stop at any time. If you are experiencing a mental health crisis, please contact a professional or crisis service immediately."
+  prominent: "Important: MyMentalHealthBuddy provides educational and reflective tools only. We do not diagnose, treat, or provide therapy. You are in control — skip any step that doesn't feel right, and pause or stop at any time. If you are experiencing a mental health crisis, please contact a professional or crisis service immediately."
 };
 
 export default function SafetyFooter({ 
@@ -45,15 +45,25 @@ export default function SafetyFooter({
         <div className={`flex flex-wrap gap-4 mt-3 ${variant === "compact" ? "justify-center" : ""}`}>
           <span className="font-medium">Need support?</span>
           <a 
-            href="tel:988" 
+            href="tel:988"
+            aria-label="Call 988, Suicide and Crisis Lifeline"
             className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
             data-testid="crisis-988"
           >
-            Call or text 988
+            Call 988
+          </a>
+          <a
+            href="sms:988"
+            className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
+            aria-label="Text 988, Suicide and Crisis Lifeline"
+            data-testid="crisis-text-988"
+          >
+            Text 988
           </a>
           <span className="text-[var(--glp-text-muted)]">|</span>
           <a 
-            href="sms:741741&body=HOME" 
+            href="sms:741741?&body=HOME"
+            aria-label="Text HOME to 741741, Crisis Text Line"
             className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
             data-testid="crisis-741741"
           >
@@ -83,7 +93,13 @@ export default function SafetyFooter({
         <Link href="/crisis" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded">
           Crisis Resources
         </Link>
+        <span className="safety-footer__secondary-sep" aria-hidden="true">·</span>
+        <Link href="/contact" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded" data-testid="link-footer-contact">
+          Contact
+        </Link>
+        <a href="mailto:positivetalkspace@gmail.com" className="safety-footer__secondary-link hover:underline">positivetalkspace@gmail.com</a>
       </div>
+      <p className="mt-2 text-xs">MyMentalHealthBuddy is operated by Aaliyah Draws Art LLC. Not a substitute for professional care. In crisis, call or text 988.</p>
     </footer>
   );
 }

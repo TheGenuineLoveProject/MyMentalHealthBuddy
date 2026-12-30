@@ -313,7 +313,7 @@ export default function HubsIndexPage() {
   return (
     <>
     <SEO 
-      title="Wellness Topic Hubs | The Genuine Love Project"
+      title="Wellness Topic Hubs | MyMentalHealthBuddy"
       description="Explore our collection of wellness topic hubs covering sleep, anxiety, relationships, grief, mindfulness, and more. Find tools that resonate with you."
     />
     <WellnessPageShell

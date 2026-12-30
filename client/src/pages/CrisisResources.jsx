@@ -3,6 +3,7 @@ import { ArrowLeft, Phone, MessageSquare, Globe, Heart, AlertTriangle, Shield, E
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
+import { CALL_988_HREF, TEXT_988_HREF, TEXT_HOME_HREF } from "@/lib/crisisLinks";
 import { pickBenefits } from "@/lib/benefits";
 
 const CRISIS_HOTLINES = [
@@ -198,17 +199,28 @@ export default function CrisisResources() {
                     <div className="flex flex-wrap" style={{ gap: '0.5rem' }}>
                       {hotline.phone && (
                         <a
-                          href={`tel:${hotline.phone.split(",")[0].replace(/[^0-9]/g, "")}`}
+                          href={hotline.phone === "988" ? CALL_988_HREF : `tel:${hotline.phone.split(",")[0].replace(/[^0-9]/g, "")}`}
                           className="inline-flex items-center transition-all hover:opacity-90"
                           style={{ ...actionBtnStyle, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
                           data-testid={`link-call-${idx}`}
+                          aria-label={hotline.phone === "988" ? "Call 988, Suicide and Crisis Lifeline" : `Call ${hotline.name}`}
                         >
                           <Phone style={ic('1rem')} aria-hidden="true" />
-                          {hotline.phone}
+                          {hotline.phone === "988" ? "Call 988" : hotline.phone}
                         </a>
                       )}
-                      {hotline.text && (
-                        <span 
+                      {hotline.text && (hotline.text === "Text 988" || hotline.text === "Text HOME to 741741") ? (
+                        <a
+                          href={hotline.text === "Text 988" ? TEXT_988_HREF : TEXT_HOME_HREF}
+                          className="inline-flex items-center"
+                          style={{ ...actionBtnStyle, background: 'linear-gradient(135deg, #f3e6b2, #e7cb6a)', color: '#2f5d5d' }}
+                          aria-label={hotline.text === "Text 988" ? "Text 988, Suicide and Crisis Lifeline" : "Text HOME to 741741, Crisis Text Line"}
+                        >
+                          <MessageSquare style={ic('1rem')} aria-hidden="true" />
+                          {hotline.text}
+                        </a>
+                      ) : hotline.text ? (
+                        <span
                           className="inline-flex items-center"
                           style={{ ...actionBtnStyle, background: 'linear-gradient(135deg, #f3e6b2, #e7cb6a)', color: '#2f5d5d' }}
                           aria-label={`Text support: ${hotline.text}`}
@@ -216,7 +228,7 @@ export default function CrisisResources() {
                           <MessageSquare style={ic('1rem')} aria-hidden="true" />
                           {hotline.text}
                         </span>
-                      )}
+                      ) : null}
                       {hotline.website && (
                         <a
                           href={hotline.website}
@@ -293,28 +305,31 @@ export default function CrisisResources() {
             </p>
             <div className="flex flex-wrap justify-center" style={{ gap: '1rem' }}>
               <a
-                href="tel:988"
+                href={CALL_988_HREF}
                 className="inline-flex items-center transition-all hover:opacity-90"
                 style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 600, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
                 data-testid="link-call-988"
+                aria-label="Call 988, Suicide and Crisis Lifeline"
               >
                 <Phone style={ic('1.25rem')} aria-hidden="true" />
                 Call 988
               </a>
               <a
-                href="sms:988"
+                href={TEXT_988_HREF}
                 className="inline-flex items-center transition-all hover:opacity-90"
                 style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 600, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
                 data-testid="link-text-988"
+                aria-label="Text 988, Suicide and Crisis Lifeline"
               >
                 <MessageSquare style={ic('1.25rem')} aria-hidden="true" />
                 Text 988
               </a>
               <a
-                href="sms:741741"
+                href={TEXT_HOME_HREF}
                 className="inline-flex items-center transition-all hover:opacity-90"
                 style={{ gap: '0.5rem', padding: '0.75rem 1.5rem', fontWeight: 600, borderRadius: '0.75rem', boxShadow: SHADOW_MD, background: 'linear-gradient(135deg, var(--glp-teal-400), var(--glp-sage-deep))', color: 'var(--glp-paper)' }}
                 data-testid="link-text-741741"
+                aria-label="Text HOME to 741741, Crisis Text Line"
               >
                 <MessageSquare style={ic('1.25rem')} aria-hidden="true" />
                 Text HOME to 741741

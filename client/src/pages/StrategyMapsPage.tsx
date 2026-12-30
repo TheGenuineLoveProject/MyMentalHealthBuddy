@@ -364,7 +364,7 @@ export default function StrategyMapsPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Strategy Maps — The Genuine Love Project" description="Visual guides for wellness planning." />
+      <SEO title="Strategy Maps — MyMentalHealthBuddy" description="Visual guides for wellness planning." />
 
 
     <div className="min-h-screen v28-paper-bg">

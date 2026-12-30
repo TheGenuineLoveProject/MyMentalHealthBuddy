@@ -68,7 +68,7 @@ export default function ProgressStreaks() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Progress & Streaks — The Genuine Love Project"
+        title="Progress & Streaks — MyMentalHealthBuddy"
         description="Celebrate your consistency with gentle streak tracking."
       />
       

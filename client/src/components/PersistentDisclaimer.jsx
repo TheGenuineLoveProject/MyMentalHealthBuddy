@@ -115,7 +115,9 @@ export function CrisisNotice({ className = "" }) {
             </p>
             <p>
               <strong>Crisis Text Line:</strong>{' '}
-              <span className="text-[var(--teal-600)] font-medium">Text HOME to 741741</span>
+              <a href="sms:741741?&body=HOME" className="text-[var(--teal-600)] hover:underline font-medium" aria-label="Text HOME to 741741, Crisis Text Line">
+                Text HOME to 741741
+              </a>
             </p>
           </div>
           <Link 

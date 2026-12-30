@@ -36,12 +36,17 @@ function authHeaders(): Record<string, string> {
 }
 
 export async function sendAIMessage(message: string) {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...authHeaders(),
+  };
+  if (!headers.Authorization) {
+    const { csrfHeaders } = await import("./csrf");
+    Object.assign(headers, await csrfHeaders());
+  }
   const res = await fetch("/api/ai/chat", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...authHeaders(),
-    },
+    headers,
     body: JSON.stringify({ message }),
   });
 

@@ -5,6 +5,8 @@ import { detectChatSentiment, aiStateToPose } from "@/lib/buddyEmotion";
 import { CRISIS_LANGUAGE_PATTERN } from "@/governance/interactions/CrisisLanguagePattern";
 import { deriveGovernance } from "@/governance/interactions/deriveGovernance";
 import { buildGovernanceAttrs } from "@/governance/interactions/buildGovernanceAttrs";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -53,7 +55,7 @@ export default function AIChatPanel() {
         data?.reply ||
         data?.message ||
         data?.error ||
-        "I'm here, but I couldn't form a reply just now. Please try again, or visit /crisis if you need immediate support.";
+        "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911.";
       const reply = crisis && !String(replyBase).includes("/crisis")
         ? `${replyBase}\n\nMore resources: /crisis`
         : replyBase;
@@ -64,7 +66,7 @@ export default function AIChatPanel() {
       ]);
     } catch (err: any) {
       setError(
-        "I'm having trouble connecting right now. Please try again in a moment. For immediate support, call 988 or visit /crisis."
+        "I'm having trouble connecting right now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis."
       );
     } finally {
       setLoading(false);
@@ -165,8 +167,7 @@ export default function AIChatPanel() {
       </div>
 
       <div className="mb-4 rounded-xl border p-4 text-sm text-gray-600">
-        For reflection support, not clinical care. If you may be in immediate danger,
-        call or text 988 now.
+        Not a substitute for professional care. If you are in crisis, call or text 988.
       </div>
 
       <div className="mb-4 min-h-[420px] rounded-xl border p-4">
@@ -214,6 +215,12 @@ export default function AIChatPanel() {
                   {m.role === "user" ? "You" : "Companion"}
                 </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === "assistant" && showsCrisisCtas(m.content) ? <CrisisCtaLinks className="mt-2" /> : null}
+                {m.role === "assistant" && String(m.content).includes("/crisis") ? (
+                  <a href="/crisis" className="mt-2 inline-block font-semibold text-rose-700 underline" data-testid="link-chat-failure-crisis">
+                    Open crisis resources
+                  </a>
+                ) : null}
               </div>
             </div>
           ))}
@@ -245,6 +252,7 @@ export default function AIChatPanel() {
       {error ? (
         <div className="mb-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error}
+          {showsCrisisCtas(error) ? <CrisisCtaLinks className="mt-2" /> : null}
         </div>
       ) : null}
 

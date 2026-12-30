@@ -65,7 +65,7 @@ export default function CalmPlan() {
   return (<> <ToolDraftStatus scope="CalmPlan" /> {(
     <div className="min-h-screen bg-background">
       <SEO 
-        title="My Calm Plan — The Genuine Love Project"
+        title="My Calm Plan — MyMentalHealthBuddy"
         description="Create your personalized daily calm plan."
       />
       

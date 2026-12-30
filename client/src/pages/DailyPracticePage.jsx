@@ -156,7 +156,7 @@ function PracticeSection({ title, icon: Icon, practices, completed, onToggle, ti
 export default function DailyPracticePage() {
   const useState = usePrivateFormState("DailyPracticePage", ["completedPractices"]);
   useSEO({
-    title: "Daily Wellness Practice | The Genuine Love Project",
+    title: "Daily Wellness Practice | MyMentalHealthBuddy",
     description: "Build consistent wellness habits with morning, midday, and evening practices designed to support your emotional health throughout the day."
   });
   

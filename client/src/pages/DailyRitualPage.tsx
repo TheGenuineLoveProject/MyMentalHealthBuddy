@@ -256,7 +256,7 @@ export default function DailyRitualPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Daily Ritual — The Genuine Love Project" description="Build meaningful daily routines for self-care." />
+      <SEO title="Daily Ritual — MyMentalHealthBuddy" description="Build meaningful daily routines for self-care." />
 
 
     <div

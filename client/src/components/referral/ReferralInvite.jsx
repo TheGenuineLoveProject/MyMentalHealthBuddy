@@ -110,7 +110,7 @@ export default function ReferralInvite({ className = "" }) {
 
       <div className="flex items-center justify-center gap-1 mt-3 opacity-60">
         <Heart className="w-3 h-3 text-[var(--glp-rose)]" />
-        <span className="text-xs text-slate-500">The Genuine Love Project</span>
+        <span className="text-xs text-slate-500">MyMentalHealthBuddy</span>
       </div>
     </div>
   );

@@ -38,7 +38,7 @@ const SHARE_PLATFORMS = [
 export default function ShareModal({
   isOpen,
   onClose,
-  shareText = "I'm building self-trust with The Genuine Love Project.",
+  shareText = "I'm building self-trust with MyMentalHealthBuddy.",
   shareUrl = "https://genuineloveproject.com",
   title = "Share if it resonates",
 }) {

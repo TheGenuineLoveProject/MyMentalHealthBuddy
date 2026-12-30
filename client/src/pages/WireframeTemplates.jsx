@@ -512,7 +512,7 @@ function LandingWireframe() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <Heart className="w-5 h-5" style={{ color: '#8fbf9f' }} aria-hidden="true" />
-            <span style={{ color: '#2f5d5d' }}>© 2026 The Genuine Love Project</span>
+            <span style={{ color: '#2f5d5d' }}>© 2026 MyMentalHealthBuddy</span>
           </div>
           <nav className="flex gap-6 text-sm" aria-label="Footer navigation">
             <a href="#privacy" style={{ color: '#3a3a3a' }} data-testid="link-privacy">Privacy</a>

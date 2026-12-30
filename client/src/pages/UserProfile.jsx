@@ -30,7 +30,7 @@ export default function UserProfile() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title="My Profile — The Genuine Love Project" />
+      <SEO title="My Profile — MyMentalHealthBuddy" />
 
       <main className="container mx-auto px-4 py-12 max-w-4xl">
         <Card className="mb-8">

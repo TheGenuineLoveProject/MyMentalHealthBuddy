@@ -23,7 +23,7 @@ export default function CommunityHub() {
   return (
     <>
       <SEO
-        title="Community | The Genuine Love Project"
+        title="Community | MyMentalHealthBuddy"
         description="Connect, share, and heal together. A gentle community space for affirmations, reflections, and shared growth."
       />
 

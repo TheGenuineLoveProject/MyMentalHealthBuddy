@@ -63,7 +63,7 @@ export default function RevenueAdmin() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Revenue Dashboard — The Genuine Love Project"
+        title="Revenue Dashboard — MyMentalHealthBuddy"
         description="Admin revenue and subscription analytics."
         noindex
       />

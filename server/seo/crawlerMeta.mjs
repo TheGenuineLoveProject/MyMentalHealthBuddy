@@ -1,5 +1,5 @@
 const SITE_ORIGIN = "https://mymentalhealthbuddy.com";
-const BRAND_FULL = "MyMentalHealthBuddy by The Genuine Love Project";
+const BRAND_FULL = "MyMentalHealthBuddy";
 const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
 
 const PRIVATE_PREFIXES = [
@@ -14,8 +14,8 @@ const PRIVATE_PREFIXES = [
 
 export const FAQ_ITEMS = [
   {
-    question: "What is The Genuine Love Project?",
-    answer: "MyMentalHealthBuddy by The Genuine Love Project is an educational mental wellness platform for self-reflection, emotional skills, and personal growth.",
+    question: "What is MyMentalHealthBuddy?",
+    answer: "MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC, is an educational mental wellness platform for self-reflection, emotional skills, and personal growth.",
   },
   {
     question: "Is this a substitute for professional care?",
@@ -157,7 +157,8 @@ export function structuredDataForPath(pathname) {
   const graph = [
     {
       "@type": "Organization",
-      name: "The Genuine Love Project",
+      name: "MyMentalHealthBuddy",
+      legalName: "Aaliyah Draws Art LLC",
       url: SITE_ORIGIN,
       logo: `${SITE_ORIGIN}/brand/logo.png`,
     },

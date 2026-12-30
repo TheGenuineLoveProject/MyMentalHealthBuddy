@@ -127,7 +127,7 @@ export default function WellnessHubPage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Wellness Hub — The Genuine Love Project" description="Central access point for all wellness tools." />
+      <SEO title="Wellness Hub — MyMentalHealthBuddy" description="Central access point for all wellness tools." />
     <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, var(--glp-paper) 0%, var(--glp-teal-50) 100%)' }}>
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link 

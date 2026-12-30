@@ -33,7 +33,7 @@ export default function HealthPage() {
 
     <>
       <SEO 
-        title="Health Check - The Genuine Love Project"
+        title="Health Check - MyMentalHealthBuddy"
         description="System health status and diagnostics."
       />
       <div className="min-h-screen v28-paper-bg p-6">

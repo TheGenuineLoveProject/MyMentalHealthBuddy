@@ -39,7 +39,7 @@ const SHARE_TEMPLATES = {
   instagram: (title, url) => `${title}\n\nRead more on our blog \u2192 ${url}\n\n#genuinelove #mentalwellness #selfcare #healing`,
   x: (title, url) => `${title}\n\n${url}\n\n#mentalwellness #selfcare`,
   tiktok: (title) => `${title} \u2014 link in bio \u2764\uFE0F #genuineloveproject #mentalhealth #healing #selfcare`,
-  youtube: (title, url) => `${title}\n\nRead the full article: ${url}\n\nThe Genuine Love Project \u2014 Live in Genuine Love.`,
+  youtube: (title, url) => `${title}\n\nRead the full article: ${url}\n\nMyMentalHealthBuddy \u2014 Live in Genuine Love.`,
 };
 
 function ShareCaptions({ title, slug }) {

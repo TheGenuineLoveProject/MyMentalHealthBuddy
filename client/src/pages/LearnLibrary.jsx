@@ -4,9 +4,10 @@ import { SEO } from "@/components/SEO";
 import PageNotFound from "@/pages/PageNotFound.jsx";
 import EducationNotice from "@/components/learn/EducationNotice.jsx";
 import { TOPICS, EVIDENCE_LEVELS, DOWNLOADS, findTopic, findConcept } from "@/content/library";
+import { availableGuideFiles } from "@/lib/availableGuides";
 
 const BADGE_CLASS = {
-  research: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
+  research: "bg-emerald-100 text-emerald-950 dark:bg-emerald-900/40 dark:text-emerald-50",
   model: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100",
   debated: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100",
   reflective: "bg-violet-100 text-violet-900 dark:bg-violet-900/40 dark:text-violet-100",
@@ -87,7 +88,7 @@ export default function LearnLibraryIndex() {
       />
       <BackLink href="/learn" testId="link-back-learn">Back to Learn &amp; Grow</BackLink>
       <header className="text-center mb-12">
-        <p className="text-sm uppercase tracking-widest text-primary/70 mb-4 flex items-center justify-center gap-2">
+        <p className="text-sm uppercase tracking-widest text-primary mb-4 flex items-center justify-center gap-2">
           <Library className="w-4 h-4" aria-hidden="true" />
           Free Wellness Library
         </p>
@@ -157,7 +158,7 @@ export function LearnTopicPage() {
       <SEO title={topic.title + " | Wellness Library"} description={clip(topic.blurb)} canonicalUrl={"/learn/library/" + topic.slug} />
       <BackLink href="/learn/library" testId="link-back-library">Back to the Wellness Library</BackLink>
       <header className="mb-10">
-        <p className="text-sm uppercase tracking-widest text-primary/70 mb-4 flex items-center gap-2">
+        <p className="text-sm uppercase tracking-widest text-primary mb-4 flex items-center gap-2">
           <BookOpen className="w-4 h-4" aria-hidden="true" />
           Wellness Library topic
         </p>
@@ -210,7 +211,7 @@ export function LearnConceptPage() {
   const path = "/learn/library/" + topic.slug + "/" + concept.slug;
   const prev = topic.concepts[index - 1];
   const next = topic.concepts[index + 1];
-  const guides = DOWNLOADS.filter((d) => d.related.some((r) => r.href === path));
+  const guides = DOWNLOADS.filter((d) => availableGuideFiles.has(d.file) && d.related.some((r) => r.href === path));
   const para = "text-base md:text-lg leading-relaxed text-foreground/90";
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
@@ -218,7 +219,7 @@ export function LearnConceptPage() {
       <article className="container mx-auto px-4 py-16 max-w-3xl">
         <BackLink href={"/learn/library/" + topic.slug} testId="link-back-topic">Back to {topic.title}</BackLink>
         <header className="mb-8">
-          <p className="text-sm uppercase tracking-widest text-primary/70 mb-4 flex items-center gap-2">
+          <p className="text-sm uppercase tracking-widest text-primary mb-4 flex items-center gap-2">
             <Library className="w-4 h-4" aria-hidden="true" />
             Wellness Library · Lesson {index + 1} of {topic.concepts.length}
           </p>

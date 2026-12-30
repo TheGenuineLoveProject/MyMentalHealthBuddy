@@ -129,7 +129,7 @@ export default function ContentStudioPage() {
     
     return (
       <div className="space-y-4">
-      <SEO title="Content Studio — The Genuine Love Project" description="Create and transform wellness content." />
+      <SEO title="Content Studio — MyMentalHealthBuddy" description="Create and transform wellness content." />
 
         {data.title && (
           <div>

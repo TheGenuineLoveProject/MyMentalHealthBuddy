@@ -39,7 +39,7 @@ export default function StatePage() {
 
     <div className="min-h-screen safe-padding hero-gradient">
       <SEO 
-        title="State Check-in — The Genuine Love Project" 
+        title="State Check-in — MyMentalHealthBuddy" 
         description="Notice your current state without judgment. Track energy, clarity, openness, regulation, presence, and pace."
       />
 

@@ -536,7 +536,7 @@ export default function ContentAdminDashboard() {
     >
     <>
       <SEO 
-        title="Content Admin - The Genuine Love Project"
+        title="Content Admin - MyMentalHealthBuddy"
         description="Manage blog posts, social media, and digital products from one dashboard."
       />
       

@@ -43,7 +43,7 @@ export default function AcceptanceHubPage() {
   return (
     <>
     <SEO 
-      title="Acceptance Hub | The Genuine Love Project"
+      title="Acceptance Hub | MyMentalHealthBuddy"
       description="Explore radical acceptance and self-acceptance. Tools for accepting what is and finding peace with yourself."
     />
     <WellnessPageShell

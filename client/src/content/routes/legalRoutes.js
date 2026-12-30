@@ -9,7 +9,7 @@ export const legalRoutes = [
     route: '/terms',
     category: 'legal',
     pageLabel: 'Terms of Service',
-    title: 'Terms of Service — The Genuine Love Project',
+    title: 'Terms of Service — MyMentalHealthBuddy',
     description: 'Our terms of service and usage agreement.',
     hero: {
       eyebrow: 'Legal',
@@ -24,7 +24,7 @@ export const legalRoutes = [
     route: '/privacy',
     category: 'legal',
     pageLabel: 'Privacy Policy',
-    title: 'Privacy Policy — The Genuine Love Project',
+    title: 'Privacy Policy — MyMentalHealthBuddy',
     description: 'How we protect and handle your data.',
     hero: {
       eyebrow: 'Your Privacy',
@@ -39,7 +39,7 @@ export const legalRoutes = [
     route: '/cookies',
     category: 'legal',
     pageLabel: 'Cookie Policy',
-    title: 'Cookie Policy — The Genuine Love Project',
+    title: 'Cookie Policy — MyMentalHealthBuddy',
     description: 'How we use cookies and similar technologies.',
     hero: {
       eyebrow: 'Transparency',
@@ -54,7 +54,7 @@ export const legalRoutes = [
     route: '/tos',
     category: 'legal',
     pageLabel: 'Terms of Service',
-    title: 'Terms of Service — The Genuine Love Project',
+    title: 'Terms of Service — MyMentalHealthBuddy',
     description: 'Terms and conditions for using our platform.',
     hero: {
       eyebrow: 'Agreement',
@@ -69,7 +69,7 @@ export const legalRoutes = [
     route: '/legal',
     category: 'legal',
     pageLabel: 'Legal',
-    title: 'Legal Information — The Genuine Love Project',
+    title: 'Legal Information — MyMentalHealthBuddy',
     description: 'Legal notices and information.',
     hero: {
       eyebrow: 'Legal',
@@ -84,7 +84,7 @@ export const legalRoutes = [
     route: '/ethics',
     category: 'legal',
     pageLabel: 'Ethics',
-    title: 'Ethics & Guidelines — The Genuine Love Project',
+    title: 'Ethics & Guidelines — MyMentalHealthBuddy',
     description: 'Our ethical guidelines and community standards.',
     hero: {
       eyebrow: 'Our Values',
@@ -99,7 +99,7 @@ export const legalRoutes = [
     route: '/disclaimer',
     category: 'legal',
     pageLabel: 'Disclaimer',
-    title: 'Disclaimer — The Genuine Love Project',
+    title: 'Disclaimer — MyMentalHealthBuddy',
     description: 'Important disclaimers about our services.',
     hero: {
       eyebrow: 'Important',
@@ -114,7 +114,7 @@ export const legalRoutes = [
     route: '/accessibility',
     category: 'legal',
     pageLabel: 'Accessibility',
-    title: 'Accessibility — The Genuine Love Project',
+    title: 'Accessibility — MyMentalHealthBuddy',
     description: 'Our commitment to making mental wellness accessible to everyone.',
     hero: {
       eyebrow: 'Inclusive Design',

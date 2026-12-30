@@ -136,7 +136,7 @@ export default function AdaptiveCompanionPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Adaptive Companion — The Genuine Love Project" description="Your personalized wellness guide that adapts to your needs." />
+      <SEO title="Adaptive Companion — MyMentalHealthBuddy" description="Your personalized wellness guide that adapts to your needs." />
 
 
     <div className="min-h-screen v28-paper-bg">

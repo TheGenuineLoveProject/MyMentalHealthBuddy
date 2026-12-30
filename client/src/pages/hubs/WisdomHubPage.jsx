@@ -43,7 +43,7 @@ export default function WisdomHubPage() {
   return (
     <>
     <SEO 
-      title="Wisdom Hub | The Genuine Love Project"
+      title="Wisdom Hub | MyMentalHealthBuddy"
       description="Access timeless wisdom and insights. Practices, daily reflections, and research for deeper understanding."
     />
     <WellnessPageShell

@@ -43,7 +43,7 @@ export default function HealingJourneyHubPage() {
   return (
     <>
     <SEO 
-      title="Healing Journey Hub | The Genuine Love Project"
+      title="Healing Journey Hub | MyMentalHealthBuddy"
       description="Guided programs and reflection tools. Discover the 12 Steps of Genuine Love and curated paths for self-awareness."
     />
     <WellnessPageShell

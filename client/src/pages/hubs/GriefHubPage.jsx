@@ -43,7 +43,7 @@ export default function GriefHubPage() {
   return (
     <>
     <SEO 
-      title="Grief Support Hub | The Genuine Love Project"
+      title="Grief Support Hub | MyMentalHealthBuddy"
       description="Gentle educational resources for navigating grief and loss. Find comfort, understanding, and tools for healing at your own pace."
     />
     <WellnessPageShell

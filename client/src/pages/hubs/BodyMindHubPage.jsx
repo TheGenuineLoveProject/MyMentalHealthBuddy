@@ -43,7 +43,7 @@ export default function BodyMindHubPage() {
   return (
     <>
     <SEO 
-      title="Body-Mind Connection Hub | The Genuine Love Project"
+      title="Body-Mind Connection Hub | MyMentalHealthBuddy"
       description="Explore the connection between body and mind. Somatic practices, grounding techniques, and body-based wellness tools."
     />
     <WellnessPageShell

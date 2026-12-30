@@ -18,8 +18,8 @@ export default function SupportPage() {
   return (
     <>
       <SEO
-        title="Support | The Genuine Love Project"
-        description="Get help with The Genuine Love Project. Educational wellness tools for adults 18+."
+        title="Support | MyMentalHealthBuddy"
+        description="Get help with MyMentalHealthBuddy. Educational wellness tools for adults 18+."
       />
 
     <div className="min-h-screen v28-paper-bg">

@@ -9,7 +9,7 @@ export const toolRoutes = [
     route: '/tools',
     category: 'advanced',
     pageLabel: 'Tools',
-    title: 'Advanced Tools — The Genuine Love Project',
+    title: 'Advanced Tools — MyMentalHealthBuddy',
     description: 'Sophisticated tools for deeper healing work.',
     hero: {
       eyebrow: 'Advanced Toolkit',
@@ -24,7 +24,7 @@ export const toolRoutes = [
     route: '/advanced',
     category: 'advanced',
     pageLabel: 'Advanced',
-    title: 'Advanced Practices — The Genuine Love Project',
+    title: 'Advanced Practices — MyMentalHealthBuddy',
     description: 'Advanced healing practices for experienced practitioners.',
     hero: {
       eyebrow: 'Deep Dive',
@@ -39,7 +39,7 @@ export const toolRoutes = [
     route: '/mastery',
     category: 'advanced',
     pageLabel: 'Mastery',
-    title: 'Mastery Path — The Genuine Love Project',
+    title: 'Mastery Path — MyMentalHealthBuddy',
     description: 'The path to emotional and psychological mastery.',
     hero: {
       eyebrow: 'Excellence',
@@ -54,7 +54,7 @@ export const toolRoutes = [
     route: '/elite-tools',
     category: 'advanced',
     pageLabel: 'Elite Tools',
-    title: 'Elite Tools — The Genuine Love Project',
+    title: 'Elite Tools — MyMentalHealthBuddy',
     description: 'Premium tools for advanced practitioners.',
     hero: {
       eyebrow: 'Premium Access',
@@ -69,7 +69,7 @@ export const toolRoutes = [
     route: '/atlas',
     category: 'advanced',
     pageLabel: 'Intellectual Atlas',
-    title: 'Intellectual Atlas — The Genuine Love Project',
+    title: 'Intellectual Atlas — MyMentalHealthBuddy',
     description: 'Navigate the landscape of healing knowledge.',
     hero: {
       eyebrow: 'Knowledge Map',
@@ -84,7 +84,7 @@ export const toolRoutes = [
     route: '/strategy-maps',
     category: 'advanced',
     pageLabel: 'Strategy Maps',
-    title: 'Strategy Maps — The Genuine Love Project',
+    title: 'Strategy Maps — MyMentalHealthBuddy',
     description: 'Visual maps for navigating complex healing journeys.',
     hero: {
       eyebrow: 'Strategic Navigation',
@@ -99,7 +99,7 @@ export const toolRoutes = [
     route: '/collaborative-lab',
     category: 'advanced',
     pageLabel: 'Collaborative Lab',
-    title: 'Collaborative Lab — The Genuine Love Project',
+    title: 'Collaborative Lab — MyMentalHealthBuddy',
     description: 'Explore and experiment with healing practices together.',
     hero: {
       eyebrow: 'Experimentation',
@@ -114,7 +114,7 @@ export const toolRoutes = [
     route: '/resilience',
     category: 'advanced',
     pageLabel: 'Resilience',
-    title: 'Resilience Building — The Genuine Love Project',
+    title: 'Resilience Building — MyMentalHealthBuddy',
     description: 'Build lasting resilience and emotional strength.',
     hero: {
       eyebrow: 'Inner Strength',
@@ -129,7 +129,7 @@ export const toolRoutes = [
     route: '/knowledge-synthesis',
     category: 'advanced',
     pageLabel: 'Knowledge Synthesis',
-    title: 'Knowledge Synthesis — The Genuine Love Project',
+    title: 'Knowledge Synthesis — MyMentalHealthBuddy',
     description: 'Integrate and synthesize your learning.',
     hero: {
       eyebrow: 'Integration',
@@ -144,7 +144,7 @@ export const toolRoutes = [
     route: '/cognitive-architecture',
     category: 'advanced',
     pageLabel: 'Cognitive Architecture',
-    title: 'Cognitive Architecture — The Genuine Love Project',
+    title: 'Cognitive Architecture — MyMentalHealthBuddy',
     description: 'Understand and reshape your cognitive patterns.',
     hero: {
       eyebrow: 'Mind Design',
@@ -159,7 +159,7 @@ export const toolRoutes = [
     route: '/philosophical-inquiry',
     category: 'advanced',
     pageLabel: 'Philosophical Inquiry',
-    title: 'Philosophical Inquiry — The Genuine Love Project',
+    title: 'Philosophical Inquiry — MyMentalHealthBuddy',
     description: 'Deep philosophical exploration for meaning and purpose.',
     hero: {
       eyebrow: 'Deep Questions',
@@ -174,7 +174,7 @@ export const toolRoutes = [
     route: '/systems-thinking',
     category: 'advanced',
     pageLabel: 'Systems Thinking',
-    title: 'Systems Thinking — The Genuine Love Project',
+    title: 'Systems Thinking — MyMentalHealthBuddy',
     description: 'See patterns and connections in your life systems.',
     hero: {
       eyebrow: 'Holistic View',
@@ -189,7 +189,7 @@ export const toolRoutes = [
     route: '/meta-learning',
     category: 'advanced',
     pageLabel: 'Meta-Learning',
-    title: 'Meta-Learning — The Genuine Love Project',
+    title: 'Meta-Learning — MyMentalHealthBuddy',
     description: 'Learn how to learn more effectively.',
     hero: {
       eyebrow: 'Learning to Learn',
@@ -204,7 +204,7 @@ export const toolRoutes = [
     route: '/daily-wisdom',
     category: 'advanced',
     pageLabel: 'Daily Wisdom',
-    title: 'Daily Wisdom — The Genuine Love Project',
+    title: 'Daily Wisdom — MyMentalHealthBuddy',
     description: 'Advanced daily wisdom practices.',
     hero: {
       eyebrow: 'Daily Practice',

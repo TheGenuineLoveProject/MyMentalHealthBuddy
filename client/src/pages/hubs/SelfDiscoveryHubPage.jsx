@@ -43,7 +43,7 @@ export default function SelfDiscoveryHubPage() {
   return (
     <>
     <SEO 
-      title="Self-Discovery Hub | The Genuine Love Project"
+      title="Self-Discovery Hub | MyMentalHealthBuddy"
       description="Explore who you are. Tools for discovering your values, identity, and authentic self."
     />
     <WellnessPageShell

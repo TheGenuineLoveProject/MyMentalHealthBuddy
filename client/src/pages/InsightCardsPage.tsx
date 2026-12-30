@@ -143,7 +143,7 @@ export default function InsightCardsPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Insight Cards — The Genuine Love Project" description="Draw reflective insight cards for daily guidance." />
+      <SEO title="Insight Cards — MyMentalHealthBuddy" description="Draw reflective insight cards for daily guidance." />
 
 
     <div className="min-h-screen v28-paper-bg">

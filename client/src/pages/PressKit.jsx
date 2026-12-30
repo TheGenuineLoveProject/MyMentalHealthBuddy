@@ -16,8 +16,8 @@ export default function PressKit() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Press & Media Kit — The Genuine Love Project"
-        description="Download brand assets, logos, and learn about The Genuine Love Project for press coverage."
+        title="Press & Media Kit — MyMentalHealthBuddy"
+        description="Download brand assets, logos, and learn about MyMentalHealthBuddy for press coverage."
       />
 
       <main className="container mx-auto px-4 py-16 max-w-4xl">
@@ -31,7 +31,7 @@ export default function PressKit() {
             Press & Media Kit
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Everything you need to write about The Genuine Love Project. 
+            Everything you need to write about MyMentalHealthBuddy. 
             Brand assets, company information, and contact details.
           </p>
         </header>
@@ -42,7 +42,7 @@ export default function PressKit() {
             <CardContent className="pt-6">
               <div className="prose prose-lg dark:prose-invert max-w-none">
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  <strong>The Genuine Love Project</strong> is an AI-powered mental wellness platform 
+                  <strong>MyMentalHealthBuddy</strong> is an AI-powered mental wellness platform 
                   designed to make emotional wellbeing support accessible to everyone. Founded by 
                   Maria Landa under Aaliyah Draws Art LLC, the platform offers trauma-informed 
                   educational tools, guided reflections, and AI companionship.
@@ -131,7 +131,7 @@ export default function PressKit() {
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
                   <span className="text-primary font-bold">✓</span>
-                  <span>Use our full name: "MyMentalHealthBuddy by The Genuine Love Project"</span>
+                  <span>Use our full name: "MyMentalHealthBuddy"</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="text-primary font-bold">✓</span>

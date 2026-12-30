@@ -146,7 +146,7 @@ export default function SystemsThinkingPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Systems Thinking — The Genuine Love Project" description="See the bigger picture of your wellbeing." />
+      <SEO title="Systems Thinking — MyMentalHealthBuddy" description="See the bigger picture of your wellbeing." />
 
 
     <div className="min-h-screen v28-paper-bg">

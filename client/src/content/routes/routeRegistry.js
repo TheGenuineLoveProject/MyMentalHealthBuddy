@@ -64,9 +64,9 @@ export const routeRegistry = {
     path: "/about",
     title: "About | MyMentalHealthBuddy",
     description:
-      "The mission of The Genuine Love Project — fostering self-love, healing, and emotional growth.",
+      "The mission of MyMentalHealthBuddy — fostering self-love, healing, and emotional growth.",
     seoDescription:
-      "MyMentalHealthBuddy by The Genuine Love Project — mission, values, and approach to accessible mental wellness.",
+      "MyMentalHealthBuddy — mission, values, and approach to accessible mental wellness.",
     canonical: canonical("/about"),
     category: "informational",
     navGroup: NAV_GROUPS.TRUST,

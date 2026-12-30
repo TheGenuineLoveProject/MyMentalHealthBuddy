@@ -9,8 +9,8 @@ const faqs = [
     category: "Getting Started",
     questions: [
       {
-        q: "What is The Genuine Love Project?",
-        a: "MyMentalHealthBuddy by The Genuine Love Project is an educational mental wellness platform designed to support self-reflection, emotional skills, and personal growth. We provide tools for mood tracking, journaling, guided reflections, and compassionate AI chat support."
+        q: "What is MyMentalHealthBuddy?",
+        a: "MyMentalHealthBuddy is an educational mental wellness platform designed to support self-reflection, emotional skills, and personal growth. We provide tools for mood tracking, journaling, guided reflections, and compassionate AI chat support."
       },
       {
         q: "Is this a educational wellness support, not a professional mental health care?",

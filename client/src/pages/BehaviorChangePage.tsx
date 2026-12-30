@@ -91,7 +91,7 @@ export default function BehaviorChangePage() {
       ]}
     >
       <SEO 
-        title="Behavior Change — The Genuine Love Project" 
+        title="Behavior Change — MyMentalHealthBuddy" 
         description="Supportive coaching-style reflections using motivational interviewing techniques for personal growth and change."
       />
 

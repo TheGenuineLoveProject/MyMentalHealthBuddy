@@ -95,7 +95,7 @@ export const contentRoutes = [
     route: '/blog',
     category: 'content',
     pageLabel: 'Blog',
-    title: 'Blog — The Genuine Love Project',
+    title: 'Blog — MyMentalHealthBuddy',
     description: 'Articles and insights on healing, growth, and emotional wellness.',
     hero: {
       eyebrow: 'Latest Insights',
@@ -111,7 +111,7 @@ export const contentRoutes = [
     category: 'content',
     pageLabel: 'Blog Post',
     isDynamic: true,
-    title: 'Article — The Genuine Love Project',
+    title: 'Article — MyMentalHealthBuddy',
     description: 'Read this article on healing and growth.',
     hero: {
       eyebrow: 'Article',
@@ -126,7 +126,7 @@ export const contentRoutes = [
     route: '/write',
     category: 'content',
     pageLabel: 'Write',
-    title: 'Write — The Genuine Love Project',
+    title: 'Write — MyMentalHealthBuddy',
     description: 'Share your healing story with the community.',
     hero: {
       eyebrow: 'Share Your Story',
@@ -141,7 +141,7 @@ export const contentRoutes = [
     route: '/content-index',
     category: 'content',
     pageLabel: 'Content Index',
-    title: 'Content Index — The Genuine Love Project',
+    title: 'Content Index — MyMentalHealthBuddy',
     description: 'Browse all content organized by topic.',
     hero: {
       eyebrow: 'All Content',
@@ -156,7 +156,7 @@ export const contentRoutes = [
     route: '/content-studio',
     category: 'content',
     pageLabel: 'Content Studio',
-    title: 'Content Studio — The Genuine Love Project',
+    title: 'Content Studio — MyMentalHealthBuddy',
     description: 'Create supportive, trauma-informed social media content with brand-aligned templates. Generate posts, carousels, threads, and newsletters that prioritize safety and warmth.',
     customComponent: 'ContentStudio',
     hero: {
@@ -194,7 +194,7 @@ export const contentRoutes = [
     route: '/study-vault',
     category: 'content',
     pageLabel: 'Study Vault',
-    title: 'Study Vault — The Genuine Love Project',
+    title: 'Study Vault — MyMentalHealthBuddy',
     description: 'Research-backed resources and studies on healing.',
     hero: {
       eyebrow: 'Research',
@@ -209,7 +209,7 @@ export const contentRoutes = [
     route: '/research',
     category: 'content',
     pageLabel: 'Research',
-    title: 'Research — The Genuine Love Project',
+    title: 'Research — MyMentalHealthBuddy',
     description: 'The science behind healing and emotional wellness.',
     hero: {
       eyebrow: 'The Science',
@@ -224,7 +224,7 @@ export const contentRoutes = [
     route: '/how-to-guides',
     category: 'content',
     pageLabel: 'How-To Guides',
-    title: 'How-To Guides — The Genuine Love Project',
+    title: 'How-To Guides — MyMentalHealthBuddy',
     description: 'Step-by-step guides for healing practices.',
     hero: {
       eyebrow: 'Practical Guides',
@@ -239,7 +239,7 @@ export const contentRoutes = [
     route: '/glossary',
     category: 'content',
     pageLabel: 'Glossary',
-    title: 'Glossary — The Genuine Love Project',
+    title: 'Glossary — MyMentalHealthBuddy',
     description: 'Definitions of key healing and wellness terms.',
     hero: {
       eyebrow: 'Definitions',
@@ -254,7 +254,7 @@ export const contentRoutes = [
     route: '/glossary-full',
     category: 'content',
     pageLabel: 'Full Glossary',
-    title: 'Complete Glossary — The Genuine Love Project',
+    title: 'Complete Glossary — MyMentalHealthBuddy',
     description: 'Comprehensive glossary of all healing terms.',
     hero: {
       eyebrow: 'Complete Reference',
@@ -269,7 +269,7 @@ export const contentRoutes = [
     route: '/insight-cards',
     category: 'content',
     pageLabel: 'Insight Cards',
-    title: 'Insight Cards — The Genuine Love Project',
+    title: 'Insight Cards — MyMentalHealthBuddy',
     description: 'Quick insights and wisdom in card format.',
     hero: {
       eyebrow: 'Quick Wisdom',
@@ -284,7 +284,7 @@ export const contentRoutes = [
     route: '/news',
     category: 'content',
     pageLabel: 'News',
-    title: 'News — The Genuine Love Project',
+    title: 'News — MyMentalHealthBuddy',
     description: 'Updates and announcements from the platform.',
     hero: {
       eyebrow: 'Latest Updates',
@@ -299,7 +299,7 @@ export const contentRoutes = [
     route: '/examples',
     category: 'content',
     pageLabel: 'Examples',
-    title: 'Examples — The Genuine Love Project',
+    title: 'Examples — MyMentalHealthBuddy',
     description: 'Real examples of healing practices in action.',
     hero: {
       eyebrow: 'See It In Action',

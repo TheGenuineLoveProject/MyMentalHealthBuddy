@@ -173,7 +173,7 @@ export default function ContentIndexPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Content Index — The Genuine Love Project" description="Browse all wellness content and resources." />
+      <SEO title="Content Index — MyMentalHealthBuddy" description="Browse all wellness content and resources." />
 
 
     <div className="min-h-screen" style={{ background: 'linear-gradient(180deg, var(--glp-paper) 0%, var(--glp-sage-10) 100%)' }}>

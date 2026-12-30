@@ -105,7 +105,7 @@ export default function MeditationPlayer() {
       className="min-h-screen bg-background"
       {...governanceAttrs}
     >
-      <SEO title="Guided Meditation — The Genuine Love Project" />
+      <SEO title="Guided Meditation — MyMentalHealthBuddy" />
 
       <main className="container mx-auto px-4 py-12 max-w-4xl">
         <header className="text-center mb-12">

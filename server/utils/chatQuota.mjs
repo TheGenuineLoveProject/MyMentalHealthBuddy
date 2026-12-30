@@ -22,7 +22,12 @@ export function createChatQuota(env = process.env) {
   const guestLimit = configuredLimit(env.GUEST_DAILY_MESSAGE_LIMIT, Math.min(3, freeLimit));
   const counts = new Map();
   let day;
-  return function reserve({ userId, ip, sessionId, plan }, now) {
+  function keysFor({ userId, ip, sessionId }) {
+    const keys = userId ? [`user:${userId}`] : [`ip:${ip}`];
+    if (!userId && sessionId) keys.push(JSON.stringify([ip, String(sessionId).slice(0, 128)]));
+    return keys;
+  }
+  function reserve({ userId, ip, sessionId, plan }, now) {
     const today = chatDay(now);
     if (day !== today) {
       counts.clear();
@@ -30,9 +35,8 @@ export function createChatQuota(env = process.env) {
     }
     const starter = userId && plan === 'starter';
     const limit = !userId ? guestLimit : starter ? STARTER_DAILY_MESSAGES : freeLimit;
-    const keys = userId ? [`user:${userId}`] : [`ip:${ip}`];
+    const keys = keysFor({ userId, ip, sessionId });
     // Retain an IP ceiling too: a client can discard or change x-guest-id.
-    if (!userId && sessionId) keys.push(JSON.stringify([ip, String(sessionId).slice(0, 128)]));
     // Check and reserve synchronously, with no await between them.
     if (keys.some(key => (counts.get(key) || 0) >= limit)) {
       if (starter) return {
@@ -51,5 +55,15 @@ export function createChatQuota(env = process.env) {
     }
     for (const key of keys) counts.set(key, (counts.get(key) || 0) + 1);
     return null;
+  }
+  reserve.release = (identity, now) => {
+    const today = chatDay(now);
+    if (day !== today) return;
+    for (const key of keysFor(identity || {})) {
+      const current = counts.get(key) || 0;
+      if (current <= 1) counts.delete(key);
+      else counts.set(key, current - 1);
+    }
   };
+  return reserve;
 }

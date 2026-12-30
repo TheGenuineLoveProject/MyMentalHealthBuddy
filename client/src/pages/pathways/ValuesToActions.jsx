@@ -65,7 +65,7 @@ export default function ValuesToActions() {
   return (<> <ToolDraftStatus scope="ValuesToActions" /> {(
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Values to Actions — The Genuine Love Project"
+        title="Values to Actions — MyMentalHealthBuddy"
         description="Turn your values into a weekly action plan."
       />
       

@@ -43,7 +43,7 @@ export default function NervousSystemHubPage() {
   return (
     <>
     <SEO 
-      title="Nervous System Hub | The Genuine Love Project"
+      title="Nervous System Hub | MyMentalHealthBuddy"
       description="Tools for nervous system regulation. Learn to calm activation, return to safety, and maintain balance."
     />
     <WellnessPageShell

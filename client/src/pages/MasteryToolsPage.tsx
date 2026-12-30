@@ -57,7 +57,7 @@ export default function MasteryToolsPage() {
 
     <>
       <SEO 
-        title="Mastery Tools - The Genuine Love Project" 
+        title="Mastery Tools - MyMentalHealthBuddy" 
         description="Deep work tracking, deliberate practice, and mental models for becoming excellent at what matters." 
       />
       <div className="min-h-screen v28-paper-bg px-4 py-10">

@@ -6,6 +6,8 @@ import { apiRequest } from "../lib/queryClient";
 import "../styles/mobile-utility-controls.css";
 import { LotusGuide } from "./sacred";
 import { useEmotion } from "@/context/EmotionContext";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 function useQueryClientSafe() {
   try {
@@ -118,8 +120,8 @@ export default function AICompanion({ className = "" }) {
         });
         return response?.response?.reply ? response.response : response;
       } catch {
-        return { 
-          response: SUPPORTIVE_RESPONSES[Math.floor(Math.random() * SUPPORTIVE_RESPONSES.length)]
+        return {
+          reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.",
         };
       }
     },
@@ -317,6 +319,7 @@ export default function AICompanion({ className = "" }) {
                       </div>
                     )}
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                    {msg.role === "assistant" && showsCrisisCtas(msg.content) ? <CrisisCtaLinks className="mt-2" /> : null}
                     <span className="block text-xs mt-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>

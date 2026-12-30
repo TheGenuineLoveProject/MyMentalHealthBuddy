@@ -1,7 +1,7 @@
 export const Brand = {
   name: "MyMentalHealthBuddy",
-  byline: "by The Genuine Love Project",
-  fullName: "MyMentalHealthBuddy by The Genuine Love Project",
+  byline: "operated by Aaliyah Draws Art LLC",
+  fullName: "MyMentalHealthBuddy",
   tagline: "Build genuine love. Practice real healing. Live aligned.",
   palette: {
     serenitySage: "#7BAE9D",

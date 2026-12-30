@@ -43,7 +43,7 @@ export default function DailyPracticeHubPage() {
   return (
     <>
     <SEO 
-      title="Daily Practice Hub | The Genuine Love Project"
+      title="Daily Practice Hub | MyMentalHealthBuddy"
       description="Build sustainable daily wellness practices. Routines, mood tracking, and daily inspiration for consistent self-care."
     />
     <WellnessPageShell

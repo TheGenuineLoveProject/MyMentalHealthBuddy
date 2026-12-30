@@ -4,6 +4,7 @@ import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { ArrowLeft, ExternalLink, Phone, MessageSquare, Globe, Heart, Shield, Users, BookOpen, Headphones, Sparkles, AlertTriangle, Clock, MapPin } from 'lucide-react';
 import { SEO } from "@/components/SEO";
+import { TEXT_988_HREF, TEXT_HOME_HREF } from "@/lib/crisisLinks";
 
 const crisisResources = [
   {
@@ -120,7 +121,7 @@ export default function ResourcesPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Resources — The Genuine Love Project" description="Helpful resources for your wellness journey." />
+      <SEO title="Resources — MyMentalHealthBuddy" description="Helpful resources for your wellness journey." />
 
 
     <div className="min-h-screen v28-paper-bg">
@@ -171,7 +172,18 @@ export default function ResourcesPage() {
                     {resource.text && (
                       <div className="flex items-center gap-2 text-sm">
                         <MessageSquare className="h-4 w-4" style={{ color: 'var(--glp-rose)' }} />
-                        <span style={{ color: 'var(--glp-sage)' }}>{resource.text}</span>
+                        {resource.text === "Text 988" || resource.text === "Text HOME to 741741" ? (
+                          <a
+                            href={resource.text === "Text 988" ? TEXT_988_HREF : TEXT_HOME_HREF}
+                            className="font-medium hover:underline"
+                            style={{ color: 'var(--glp-rose-dark)' }}
+                            aria-label={resource.text === "Text 988" ? "Text 988, Suicide and Crisis Lifeline" : "Text HOME to 741741, Crisis Text Line"}
+                          >
+                            {resource.text}
+                          </a>
+                        ) : (
+                          <span style={{ color: 'var(--glp-sage)' }}>{resource.text}</span>
+                        )}
                       </div>
                     )}
                     <div className="flex items-center gap-2 text-sm">

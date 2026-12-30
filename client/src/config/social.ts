@@ -1,5 +1,5 @@
 /**
- * Verified Social Media Channels - The Genuine Love Project
+ * Verified Social Media Channels - MyMentalHealthBuddy
  * 
  * OFFICIAL CHANNEL MAP (January 2026):
  * YouTube (Primary): @GenuineLoveProject - youtube.com/@GenuineLoveProject
@@ -30,7 +30,7 @@ export const VERIFIED_CHANNELS = {
   },
   facebook: {
     name: 'Facebook',
-    handle: 'The Genuine Love Project',
+    handle: 'MyMentalHealthBuddy',
     url: 'https://facebook.com/profile.php?id=61583664864191',
     status: 'live',
   },

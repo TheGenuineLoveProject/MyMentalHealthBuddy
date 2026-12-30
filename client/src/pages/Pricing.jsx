@@ -13,6 +13,7 @@ import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
 import { recordFunnelEvent } from "@/lib/funnel";
+import { clearPendingPlan, readPendingPlan, rememberPlan } from "@/lib/pendingPlan";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
 import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
@@ -25,7 +26,7 @@ const freeTier = {
   description: "Core wellness tools, free forever",
   features: [
     "Mood tracking & journaling",
-    "3 AI companion messages per day",
+    "3 free messages per day",
     "Daily reflection prompts",
     "Guided journaling paths",
     "Community affirmation wall",
@@ -52,7 +53,7 @@ const proMonthly = {
 // AI companion limit (server: activePro in server/routes/ai.mjs + chatQuota).
 const proFeatures = [
   "Everything in Free",
-  "Unlimited AI companion messages (Free includes 3 a day)",
+  "Unlimited AI companion messages (Free includes 3 free messages per day)",
   "Cancel anytime; Pro stays on until the end of the period you paid for"
 ];
 const starterTier = {
@@ -104,7 +105,7 @@ const eliteComingSoon = {
 };
 
 const VALUE_BRIDGE = [
-  { feature: "AI companion messages", free: "3 per day", paid: "Unlimited" },
+  { feature: "AI companion messages", free: "3 free messages per day", paid: "Unlimited" },
   { feature: "Mood tracking & journaling", free: true, paid: true },
   { feature: "Daily reflection & guided journaling", free: true, paid: true },
   { feature: "Community affirmation wall", free: true, paid: true },
@@ -177,9 +178,11 @@ export default function Pricing() {
     },
     ELITE_PURCHASE_ENABLED ? eliteTier : eliteComingSoon,
   ];
-  const startCheckout = async (planId = "pro") => {
+  const startCheckout = async (planId = "pro", intervalOverride) => {
+    const interval = intervalOverride || (planId === "pro" && billingPeriod === "yearly" ? "yearly" : "monthly");
     if (!user) {
-      setLocation("/login");
+      rememberPlan(planId, interval);
+      setLocation(`/login?plan=${encodeURIComponent(planId)}&interval=${interval}`);
       return;
     }
 
@@ -195,7 +198,7 @@ export default function Pricing() {
         credentials: "include",
         body: JSON.stringify({
           plan: planId,
-          interval: planId === "starter" ? "one_time" : planId === "pro" ? billingPeriod : "monthly",
+          interval: planId === "starter" ? "one_time" : planId === "pro" ? interval : "monthly",
         }),
       });
 
@@ -220,6 +223,16 @@ export default function Pricing() {
       setCheckingOut(false);
     }
   };
+
+  useEffect(() => {
+    const pending = readPendingPlan();
+    if (!pending || !user) return;
+    if (pending.interval === "yearly") setBillingPeriod("yearly");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") !== "1") return;
+    clearPendingPlan();
+    startCheckout(pending.plan, pending.interval);
+  }, [user]);
 
   const submitEmail = (e) => {
     e.preventDefault();

@@ -210,7 +210,7 @@ function HabitTracker() {
 
 export default function RoutinesPage() {
   useSEO({
-    title: "Wellness Routines & Habits | The Genuine Love Project",
+    title: "Wellness Routines & Habits | MyMentalHealthBuddy",
     description: "Build lasting wellness habits with guided routines for morning calm, stress relief, evening wind down, self-love, and more."
   });
   

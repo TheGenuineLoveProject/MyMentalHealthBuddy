@@ -43,7 +43,7 @@ export default function StressHubPage() {
   return (
     <>
     <SEO 
-      title="Stress Relief Hub | The Genuine Love Project"
+      title="Stress Relief Hub | MyMentalHealthBuddy"
       description="Educational tools for managing stress and finding relief. Gentle techniques for calming your nervous system and restoring balance."
     />
     <WellnessPageShell

@@ -26,6 +26,8 @@ test("crawler meta covers glossary, signup, and library pages", () => {
     assert.match(html, /name="twitter:title"/);
     assert.match(html, new RegExp(`rel="canonical" href="https://mymentalhealthbuddy.com${path}"`));
     assert.match(html, /"@type":"Organization"/);
+    assert.match(html, /"name":"MyMentalHealthBuddy"/);
+    assert.doesNotMatch(html, /The Genuine Love Project/);
     assert.match(html, /"@type":"WebSite"/);
     assert.match(html, /data-crawler-summary/);
   }

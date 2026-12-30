@@ -17,7 +17,7 @@ const PLANS = [
     description: "Core wellness tools, always free",
     features: [
       "Mood tracking & journaling",
-      "3 AI companion messages per day",
+      "3 free messages per day",
       "Daily reflection prompts",
       "Community affirmation wall",
       "Crisis support resources",

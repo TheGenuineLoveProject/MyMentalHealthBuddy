@@ -6,6 +6,8 @@ import type { BuddyState } from "@/lib/avatarState";
 import UpsellModal from '../components/UpsellModal';
 import FeedbackPrompt from "@/components/FeedbackPrompt";
 import { getAuthToken } from "@/lib/api";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 type ToolPayload = {
   tool: { id: string; title: string; type: string; durationMin: number };
@@ -553,6 +555,7 @@ export default function Start() {
           "x-guest-id": getOrCreateGuestId(),
           "x-age-confirmed": "true",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(!token ? await (await import("@/lib/csrf")).csrfHeaders() : {}),
         },
         body: JSON.stringify({ message }),
       });
@@ -563,8 +566,7 @@ export default function Start() {
         return;
       }
       if (!res.ok) {
-        setError((res.status === 402 || res.status === 429) && data.reply
-          ? data.reply : "Something went wrong. Please try again.");
+        setError(data.reply || data.response?.reply || "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
         return;
       }
       setResult(data);
@@ -572,7 +574,7 @@ export default function Start() {
       track("first_response_success", { button: buttonId, toolId });
       void recordStreak(toolId);
     } catch {
-      setError("Connection problem. Please check your connection and try again.");
+      setError("I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
     } finally {
       setLoading(null);
     }
@@ -963,6 +965,7 @@ export default function Start() {
             <AlertCircle className="flex-shrink-0" style={{ width: "1rem", height: "1rem", marginTop: "0.125rem", flexShrink: 0 }} />
             <div className="flex flex-col" style={{ flex: 1, gap: "0.5rem" }}>
               <span>{error}</span>
+              {showsCrisisCtas(error) ? <CrisisCtaLinks /> : null}
               {lastAttemptRef.current && (
                 <button
                   type="button"

@@ -1057,7 +1057,7 @@ const MANUAL_REGISTRY: Record<string, any> = {
   // ═══════════════════════════════════════════════════════════════════
   home: {
     canonicalPath: "/",
-    title: "MyMentalHealthBuddy by The Genuine Love Project",
+    title: "MyMentalHealthBuddy",
     description: "AI-powered mental wellness tools for self-love, healing, and emotional growth.",
     benefits: [
       "Access trauma-informed emotional support anytime.",

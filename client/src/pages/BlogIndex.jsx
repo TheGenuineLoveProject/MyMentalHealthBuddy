@@ -32,7 +32,7 @@ function BlogCard({ post }) {
         {post.authorName && (
           <span className="flex items-center gap-1">
             <User className="w-3 h-3" />
-            {post.authorName}
+            {["test user", "test fixture user"].includes(String(post.authorName).trim().toLowerCase()) ? "MyMentalHealthBuddy Team" : post.authorName}
           </span>
         )}
         {formattedDate && (

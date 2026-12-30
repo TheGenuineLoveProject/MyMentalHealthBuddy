@@ -43,7 +43,7 @@ export default function ForgivenessHubPage() {
   return (
     <>
     <SEO 
-      title="Forgiveness Hub | The Genuine Love Project"
+      title="Forgiveness Hub | MyMentalHealthBuddy"
       description="Explore forgiveness and letting go. Tools for self-forgiveness, releasing resentment, and finding peace through acceptance."
     />
     <WellnessPageShell

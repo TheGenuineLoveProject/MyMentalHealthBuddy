@@ -108,7 +108,7 @@ export default function NotificationPreferences() {
     <div className="min-h-screen bg-background">
       <ToolDraftStatus scope="NotificationPreferences" />
       <SEO 
-        title="Notification Preferences — The Genuine Love Project"
+        title="Notification Preferences — MyMentalHealthBuddy"
         description="Customize how and when you receive notifications."
       />
       

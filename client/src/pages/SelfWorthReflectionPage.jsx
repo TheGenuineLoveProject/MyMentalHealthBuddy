@@ -124,7 +124,7 @@ export default function SelfWorthReflectionPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Self Worth Reflection — The Genuine Love Project" description="Tools for exploring and building self-worth." />
+      <SEO title="Self Worth Reflection — MyMentalHealthBuddy" description="Tools for exploring and building self-worth." />
 
 
     <LayoutWrapper>

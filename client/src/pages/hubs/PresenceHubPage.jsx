@@ -43,7 +43,7 @@ export default function PresenceHubPage() {
   return (
     <>
     <SEO 
-      title="Presence Hub | The Genuine Love Project"
+      title="Presence Hub | MyMentalHealthBuddy"
       description="Cultivate present moment awareness. Mindfulness, meditation, and grounding practices for living in the now."
     />
     <WellnessPageShell

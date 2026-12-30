@@ -164,7 +164,7 @@ ${aiInsight}
 ` : ""}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Created with love by The Genuine Love Project
+Created with love by MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC
 Remember: You are worthy of healing and happiness.
     `.trim();
 

@@ -30,7 +30,7 @@ const selfCareIdeas = [
 
 export default function SelfLovePage() {
   useSEO({
-    title: "Self-Love Journey | The Genuine Love Project",
+    title: "Self-Love Journey | MyMentalHealthBuddy",
     description: "Cultivate self-compassion and learn to love yourself. Gentle affirmations, self-care ideas, and practices for nurturing your relationship with yourself."
   });
 

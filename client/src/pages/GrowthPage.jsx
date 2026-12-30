@@ -435,7 +435,7 @@ function PathCard({ path }) {
 
 export default function GrowthPage() {
   useSEO({
-    title: "Your Growth Journey | The Genuine Love Project",
+    title: "Your Growth Journey | MyMentalHealthBuddy",
     description:
       "A gentle mirror of your own evolution — feelings noticed, themes emerging, days walked together. Reflective, never diagnostic.",
   });

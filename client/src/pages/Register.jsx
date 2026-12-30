@@ -7,6 +7,7 @@ import { useToast } from "../hooks/use-toast";
 import { useAuth } from "../context/AuthContext.jsx";
 import { recordFunnelEvent } from "@/lib/funnel";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
+import { checkoutPath, readPendingPlan } from "@/lib/pendingPlan";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -55,7 +56,9 @@ export default function Register() {
       recordFunnelEvent("signup");
       login(data?.token, data?.user);
       toast({ title: "Welcome to MyMentalHealthBuddy", description: "Your account is ready. Let's begin." });
-      setLocation("/onboarding");
+      try { sessionStorage.setItem("mmhb:just_signed_up", "true"); } catch { /* noop */ }
+      const pending = readPendingPlan();
+      setLocation(pending ? checkoutPath(pending) : "/onboarding");
     } catch (err) {
       const raw = err?.message || "";
       let msg = raw;

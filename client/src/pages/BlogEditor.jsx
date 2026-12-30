@@ -125,7 +125,7 @@ export default function BlogEditor() {
       ]}
     >
     <div className="min-h-screen v28-paper-bg relative overflow-hidden">
-      <SEO title="Write a Post | The Genuine Love Project Blog" />
+      <SEO title="Write a Post | MyMentalHealthBuddy Blog" />
       <div className="decorative-orb decorative-orb-sage w-[500px] h-[500px] -top-32 -right-32 absolute" aria-hidden="true" />
       <div className="decorative-orb decorative-orb-gold w-[300px] h-[300px] bottom-20 -left-20 absolute" aria-hidden="true" />
 

@@ -143,7 +143,7 @@ function GentlePracticeCard({ practice }) {
 
 export default function RecoveryPage() {
   useSEO({
-    title: "Healing & Recovery Resources | The Genuine Love Project",
+    title: "Healing & Recovery Resources | MyMentalHealthBuddy",
     description: "Gentle, trauma-informed resources for emotional healing, stress recovery, and rebuilding after difficult experiences."
   });
   

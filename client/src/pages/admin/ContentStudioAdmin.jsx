@@ -124,7 +124,7 @@ export default function ContentStudioAdmin() {
   return (
     <div className="min-h-screen bg-background" data-testid="page-content-studio">
       <SEO 
-        title="Content Studio Admin — The Genuine Love Project"
+        title="Content Studio Admin — MyMentalHealthBuddy"
         description="Manage content tiers and quality across the platform."
       />
       

@@ -27,7 +27,7 @@ export default function CommunityGuidelines() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Community Guidelines — The Genuine Love Project"
+        title="Community Guidelines — MyMentalHealthBuddy"
         description="Our community values kindness, support, and respect. Learn how we create a safe space for growth."
       />
 

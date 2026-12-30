@@ -43,7 +43,7 @@ export default function CommunicationHubPage() {
   return (
     <>
     <SEO 
-      title="Communication Hub | The Genuine Love Project"
+      title="Communication Hub | MyMentalHealthBuddy"
       description="Develop healthy communication skills. Learn to express yourself clearly, set boundaries, and build authentic connections."
     />
     <WellnessPageShell

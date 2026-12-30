@@ -405,7 +405,7 @@ export default function Admin() {
 
         <footer className="mt-12 pt-8" style={{ borderTop: '1px solid var(--glp-sage-15)' }}>
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm" style={{ color: 'var(--glp-sage)' }}>
-            <p>The Genuine Love Project • Admin Dashboard v2.0</p>
+            <p>MyMentalHealthBuddy • Admin Dashboard v2.0</p>
             <p className="flex items-center gap-2">
               <Lock className="w-3.5 h-3.5" />
               Secure admin session • All actions logged

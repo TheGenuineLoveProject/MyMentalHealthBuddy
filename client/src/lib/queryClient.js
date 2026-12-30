@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { isExtendedAdministratorOperation } from "../../../shared/administratorPaths.mjs";
 import { readSessionItem, sessionGeneration, advanceSessionGeneration } from "./browserSession";
+import { csrfHeaders } from "./csrf";
 
 const TOKEN_KEY = "mmhb_token";
 const CONSENT_STORAGE_KEY = "glp_age_confirmed";
@@ -93,10 +94,12 @@ async function requestWithDeadline(url, init, consume, { timeoutMs = 30000 } = {
         const res = await fetch(url, { ...init, credentials: "include", signal: controller.signal });
         // Chat quotas carry a displayable reply. Keep all other HTTP errors
         // and the account-generation check on their usual paths.
-        const chatLimit = url === "/api/ai/chat" && [402, 429].includes(res.status);
+        const chatLimit = url === "/api/ai/chat" && [402, 429, 500, 503].includes(res.status);
         if (!chatLimit) await throwIfResNotOk(res);
         const result = await consume(res);
-        if (chatLimit && typeof result?.reply !== "string") throw new Error("Chat unavailable. Please try again.");
+        if (chatLimit && typeof result?.reply !== "string" && typeof result?.response?.reply !== "string") {
+          throw new Error("Chat unavailable. Please try again.");
+        }
         if (generation !== sessionGeneration()) throw new Error("The account session changed. Reload your saved history before continuing.");
         return result;
       })(),
@@ -120,9 +123,13 @@ async function readJson(res) {
 }
 
 export async function apiRequest(method, url, data, options) {
+  const headers = { ...getRequestHeaders(url, method), "Content-Type": "application/json" };
+  if (!["GET", "HEAD", "OPTIONS"].includes(String(method).toUpperCase()) && !headers.Authorization) {
+    Object.assign(headers, await csrfHeaders());
+  }
   return requestWithDeadline(url, {
     method,
-    headers: { ...getRequestHeaders(url, method), "Content-Type": "application/json" },
+    headers,
     body: data ? JSON.stringify(data) : undefined,
   }, readJson, options);
 }

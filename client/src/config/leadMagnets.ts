@@ -70,7 +70,7 @@ export const emailSequence = {
   emails: [
     {
       day: 0,
-      subject: 'Welcome to The Genuine Love Project',
+      subject: 'Welcome to MyMentalHealthBuddy',
       preview: "You're here, and that matters.",
       type: 'welcome'
     },

@@ -20,7 +20,7 @@ const PRO_PLAN = {
   price: "$12.99", period: "/month",
   icon: Zap,
   features: [
-    "Unlimited AI companion messages (Free includes 3 a day)",
+    "Unlimited AI companion messages (Free includes 3 free messages per day)",
     "Everything in Free",
   ],
 };
@@ -32,7 +32,7 @@ const FREE_PLAN = {
   period: "forever",
   icon: Star,
   features: [
-    "3 AI companion messages per day",
+    "3 free messages per day",
     "Mood tracking",
     "Journal entries",
     "Daily reflection and guided journaling",

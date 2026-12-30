@@ -43,6 +43,16 @@ export default function ConsentBanner() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!visible) {
+      document.body.style.paddingBottom = "";
+      return;
+    }
+    const height = bannerRef.current?.offsetHeight || 96;
+    document.body.style.paddingBottom = `${height + 8}px`;
+    return () => { document.body.style.paddingBottom = ""; };
+  }, [visible, showSettings]);
+
   const saveConsent = (type) => {
     const consentData = {
       timestamp: new Date().toISOString(),
@@ -78,7 +88,8 @@ export default function ConsentBanner() {
           setShowSettings(false);
         }
       }}
-      className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 bg-background border-t shadow-lg"
+      className="fixed bottom-0 left-0 right-0 z-50 max-w-[100vw] overflow-x-hidden p-4 md:p-6 bg-background border-t shadow-lg"
+      style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       role="dialog"
       aria-label="Cookie consent"
     >
@@ -102,7 +113,7 @@ export default function ConsentBanner() {
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 w-full md:w-auto">
+            <div className="flex flex-wrap gap-2 w-full md:w-auto max-w-full">
               <Button
                 variant="outline"
                 size="sm"

@@ -43,7 +43,7 @@ export default function TraumaHealingHubPage() {
   return (
     <>
     <SEO 
-      title="Trauma Healing Hub | The Genuine Love Project"
+      title="Trauma Healing Hub | MyMentalHealthBuddy"
       description="Gentle, trauma-informed educational resources for healing. Safe tools for nervous system regulation and rebuilding a sense of safety."
     />
     <WellnessPageShell

@@ -29,9 +29,9 @@ const BLOG_ARTICLES = [
   {
     id: "welcome-to-genuine-love",
     title: "Welcome to Your Healing Journey",
-    excerpt: "Discover the philosophy behind The Genuine Love Project and how we're creating a safe space for emotional healing and self-discovery. Your path to genuine self-love starts here.",
+    excerpt: "Discover the philosophy behind MyMentalHealthBuddy and how we're creating a safe space for emotional healing and self-discovery. Your path to genuine self-love starts here.",
     content: `
-      <p>Welcome to The Genuine Love Project. If you've found your way here, something in you is ready for change—and that takes courage.</p>
+      <p>Welcome to MyMentalHealthBuddy. If you've found your way here, something in you is ready for change—and that takes courage.</p>
       
       <h3>What We Believe</h3>
       <p>At the heart of our approach is one simple truth: <strong>you are worthy of compassion, exactly as you are</strong>. Not the future version of yourself who has it all figured out. Not the version that meets everyone's expectations. You, right now, in this moment.</p>
@@ -369,7 +369,7 @@ export default function Blog() {
 
       <>
         <SEO 
-          title={`${article.title} - The Genuine Love Project Blog`}
+          title={`${article.title} - MyMentalHealthBuddy Blog`}
           description={article.excerpt}
         />
         
@@ -461,7 +461,7 @@ export default function Blog() {
     >
     <>
       <SEO 
-        title="Blog - The Genuine Love Project"
+        title="Blog - MyMentalHealthBuddy"
         description="Healing articles, wellness resources, and insights for your journey to genuine love and emotional well-being."
       />
       

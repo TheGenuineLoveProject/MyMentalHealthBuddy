@@ -8,6 +8,7 @@ import authRoutes from "./routes/auth.mjs";
 import { setupAuth } from "./replit_integrations/auth/index.mjs";
 import billingRoutes from "./routes/billing.mjs";
 import { injectCrawlerMeta } from "./seo/crawlerMeta.mjs";
+import { canonicalRedirect, rewritePublicHost, siteOrigin } from "./canonicalHost.mjs";
 import webhookRoutes from "./routes/webhook.mjs";
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT ERROR:', err);
@@ -351,6 +352,12 @@ app.use((req, res, next) => {
 // route-level express.raw() can read the raw byte stream for HMAC
 // signature verification. Server-to-server only; no cookies/CSRF needed.
 app.use("/api/webhooks", webhookRoutes);
+app.use((req, res, next) => {
+  const location = canonicalRedirect(req);
+  if (!location) return next();
+  res.set("Cache-Control", "no-store");
+  return res.redirect(301, location);
+});
 app.use(express.json({
   limit: "512kb",
   // v2.0 Prompt 3.4 — capture raw bytes for HMAC-signed webhooks
@@ -489,6 +496,15 @@ await setupAuth(app); // ✅ MUST COME BEFORE CSRF
 
 // ===== SESSION BOUNDARY FIRST (NO CSRF) =====
 app.use('/api/session-boundary', sessionBoundaryRoutes);
+app.use("/api/health/metrics", (req, res, next) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get("x-metrics-token") === token) return next();
+  if (!req.headers.authorization && !req.cookies?.refresh_token) return res.status(404).json({ error: "Not found" });
+  return requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") return res.status(404).json({ error: "Not found" });
+    return next();
+  });
+});
 app.use("/api/health", healthRoutes);
 
 // ===== THEN APPLY CSRF GLOBALLY =====
@@ -727,7 +743,15 @@ app.get("/readyz", (_req, res) => {
   res.status(200).json({ status: "ready", timestamp: new Date().toISOString() });
 });
 
-app.get("/metrics", (_req, res) => {
+app.get("/metrics", (req, res, next) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get("x-metrics-token") === token) return next();
+  if (!req.headers.authorization && !req.cookies?.refresh_token) return res.status(404).json({ error: "Not found" });
+  return requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") return res.status(404).json({ error: "Not found" });
+    return next();
+  });
+}, (_req, res) => {
   const mem = process.memoryUsage();
   res.set("Cache-Control", "no-store");
   res.status(200).json({
@@ -780,7 +804,16 @@ app.use("/api/perplexity", perplexityRoutes);
 app.use("/api/insights", insightsRoutes);
 app.use("/api/email", emailRoutes);
 app.use("/api/peacescape", peacescapeRoutes);
-app.use("/api/metrics", metricsRoutes);
+app.use("/api/metrics", (req, res, next) => {
+  const token = process.env.METRICS_TOKEN;
+  if (token && req.get("x-metrics-token") === token) return next();
+  if (!req.headers.authorization && !req.cookies?.refresh_token) return res.status(404).json({ error: "Not found" });
+  return requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") return res.status(404).json({ error: "Not found" });
+    return next();
+  });
+}, metricsRoutes);
+
 app.use("/api/feedback", feedbackRoutes);
 app.use("/api/feed", feedRoutes);
 app.use("/api/wisdom", wisdomRoutes);
@@ -827,6 +860,11 @@ app.get("/service-worker.js", (req, res) => {
   });
 });
 
+app.get("/sitemap.xml", (_req, res, next) => {
+  const file = path.join(CLIENT_DIST, "sitemap.xml");
+  if (!fs.existsSync(file)) return next();
+  res.type("application/xml").send(rewritePublicHost(fs.readFileSync(file, "utf8")));
+});
 app.use(express.static(CLIENT_DIST, {
   index: "index.html",
   etag: true,
@@ -854,9 +892,9 @@ app.use(express.static(CLIENT_DIST, {
 // tags into the initial HTML response so social crawlers and AI crawlers receive
 // the correct metadata without waiting for JavaScript execution.
 
-const SITE_ORIGIN = "https://mymentalhealthbuddy.com";
-const BRAND_FULL = "MyMentalHealthBuddy by The Genuine Love Project";
-const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
+const SITE_ORIGIN = siteOrigin();
+const BRAND_FULL = "MyMentalHealthBuddy";
+const BRAND_OG_IMAGE = `${SITE_ORIGIN}/brand/og-image.png`;
 
 const ROUTE_META = {
   "/disclaimer": {
@@ -866,7 +904,7 @@ const ROUTE_META = {
   },
   "/about": {
     title: `About | ${BRAND_FULL}`,
-    description: "The mission of The Genuine Love Project — fostering self-love, healing, and emotional growth.",
+    description: "The mission of MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC — fostering self-love, healing, and emotional growth.",
     canonical: `${SITE_ORIGIN}/about`,
     ogImage: BRAND_OG_IMAGE,
   },
@@ -908,7 +946,7 @@ const ROUTE_META = {
   },
   "/blog": {
     title: `Blog | ${BRAND_FULL}`,
-    description: "Educational reflections, wellness articles, and healing insights from The Genuine Love Project community.",
+    description: "Educational reflections, wellness articles, and healing insights from MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC.",
     canonical: `${SITE_ORIGIN}/blog`,
     ogImage: BRAND_OG_IMAGE,
   },
@@ -1098,7 +1136,7 @@ app.get("*", async (req, res, next) => {
   const staticMeta = ROUTE_META[req.path] || null;
 
   if (staticMeta) {
-    return res.type("html").send(injectCrawlerMeta(injectMeta(baseHtml, staticMeta), req.path));
+    return res.type("html").send(rewritePublicHost(injectCrawlerMeta(injectMeta(baseHtml, staticMeta), req.path)));
   }
 
   const blogSlugMatch = req.path.match(BLOG_SLUG_RE);
@@ -1160,23 +1198,23 @@ app.get("*", async (req, res, next) => {
           },
         };
 
-        return res.type("html").send(
+        return res.type("html").send(rewritePublicHost(
           injectMeta(baseHtml, {
             title: `${post.title} | MyMentalHealthBuddy Blog`,
-            description: post.excerpt || `Read "${post.title}" — insights from The Genuine Love Project.`,
+            description: post.excerpt || `Read "${post.title}" — insights from MyMentalHealthBuddy.`,
             canonical: canonicalUrl,
             ogType: "article",
             ogImage: postImage,
             articleJsonLd,
           }),
-        );
+        ));
       }
     } catch (err) {
       console.warn("[SPA META] Blog meta lookup failed:", err.message);
     }
   }
 
-  return res.status(unknownPath ? 404 : 200).type("html").send(injectCrawlerMeta(baseHtml, req.path));
+  return res.status(unknownPath ? 404 : 200).type("html").send(rewritePublicHost(injectCrawlerMeta(baseHtml, req.path)));
 });
 
 /* =========================================================
@@ -1254,6 +1292,7 @@ const server = app.listen(PORT, BIND_HOST);
 server.on("listening", () => {
   const r = countRegisteredRoutes();
   console.log(`[SERVER] Listening on port ${PORT}`);
+  import("./ai/modelConfig.mjs").then(({ logChatModelStartup }) => logChatModelStartup()).catch(() => {});
   console.log(`[SERVER] http://${BIND_HOST}:${PORT}`);
   console.log(`[SERVER] NODE_ENV=${process.env.NODE_ENV || "development"}`);
   console.log(`[SERVER] started_at=${SERVER_START_ISO} uptime=${process.uptime().toFixed(3)}s`);

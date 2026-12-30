@@ -199,7 +199,7 @@ export default function ResearchEvidencePage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Research Evidence — The Genuine Love Project" description="Evidence-based foundations for our approaches." />
+      <SEO title="Research Evidence — MyMentalHealthBuddy" description="Evidence-based foundations for our approaches." />
 
 
     <div className="min-h-screen v28-paper-bg">
@@ -226,7 +226,7 @@ export default function ResearchEvidencePage() {
               <div>
                 <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Evidence-Based Healing</h3>
                 <p className="text-sm text-gray-700 dark:text-gray-300">
-                  Every tool and practice on The Genuine Love Project is grounded in scientific research. We draw from 
+                  Every tool and practice on MyMentalHealthBuddy is grounded in scientific research. We draw from 
                   neuroscience, psychology, somatic therapy, and contemplative traditions—all validated by peer-reviewed studies. 
                   Understanding the evidence empowers you to trust the process and engage more fully with your healing journey.
                 </p>

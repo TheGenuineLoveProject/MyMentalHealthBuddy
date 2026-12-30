@@ -2,7 +2,7 @@
  * LumiBrandLogo — renders the official MyMentalHealthBuddy brand lockup.
  *
  * Now uses the canonical brand artwork (lockup PNG with sleeping-Lumi icon +
- * wordmark + "by The Genuine Love Project" subhead). The icon-only variant
+ * wordmark + "operated by Aaliyah Draws Art LLC" subhead). The icon-only variant
  * uses the buddy character PNG cropped via object-fit.
  *
  * Variants:
@@ -50,7 +50,7 @@ export default function LumiBrandLogo({
   showParent = true, // accepted for API compat; lockup PNG already includes the subhead
   href = "/",
   className = "",
-  ariaLabel = "MyMentalHealthBuddy by The Genuine Love Project — go to home",
+  ariaLabel = "MyMentalHealthBuddy — go to home",
 }) {
   const s = SIZES[size] || SIZES.md;
 

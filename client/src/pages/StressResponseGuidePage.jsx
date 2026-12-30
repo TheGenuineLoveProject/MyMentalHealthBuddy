@@ -288,7 +288,7 @@ export default function StressResponseGuidePage() {
         { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
       ]}
     >
-      <SEO title="Stress Response Guide — The Genuine Love Project" description="Understand and work with stress responses." />
+      <SEO title="Stress Response Guide — MyMentalHealthBuddy" description="Understand and work with stress responses." />
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white dark:from-slate-900 dark:to-slate-950">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link href="/" className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors mb-8" data-testid="link-back-home">

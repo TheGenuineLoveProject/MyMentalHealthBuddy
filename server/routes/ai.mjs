@@ -58,6 +58,7 @@ router.get("/chat", (req, res) => {
 });
 
 router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", attach: "awareness" }), async (req, res) => {
+  let reservedIdentity = null;
   try {
     const accountId = req.dbUserId || req.user?.id;
     const userId = normalizeConversationUserId(accountId);
@@ -74,12 +75,16 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
         const plan = accountId ? await activeChatPlan(accountId) : "free";
         if (plan === "pro" || plan === "elite") return null;
         metered = plan !== "starter";
-        return reserveChat({ userId: accountId, plan, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") });
+        reservedIdentity = { userId: accountId, plan, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") };
+        return reserveChat(reservedIdentity);
       },
       onConversationSnapshot: value => { snapshot = value; }
     });
 
     if (result.stage === "usage") return res.status(result.status).json(result.response);
+    if (result.stage === "ai" && result.outcome === "failure" && reservedIdentity) {
+      reserveChat.release(reservedIdentity);
+    }
 
     // Soft paywall hint: only on successful, non-crisis responses.
     try {
@@ -108,10 +113,18 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
     return res.status(result.status || 200).json(result);
 
   } catch (err) {
-    console.error("AI route error:", err);
+    const redacted = String(err?.message || "chat route failed")
+      .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
+      .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+      .slice(0, 180);
+    console.error("AI route error:", redacted);
 
-    return res.status(500).json({
-      error: "Internal server error"
+    if (reservedIdentity) reserveChat.release(reservedIdentity);
+    return res.status(503).json({
+      ok: false,
+      response: {
+        reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. More resources: /crisis",
+      },
     });
   }
 });

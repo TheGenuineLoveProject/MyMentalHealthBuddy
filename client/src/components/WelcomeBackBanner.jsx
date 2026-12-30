@@ -59,6 +59,11 @@ export default function WelcomeBackBanner() {
       if (count >= 2) return;
     } catch { /* noop */ }
 
+    if (!isAuthed()) return;
+    if (readSession("mmhb:just_signed_up") === "true") {
+      writeSession("mmhb:just_signed_up", "seen");
+      return;
+    }
     const seen = readSession(VISITOR_KEY);
     if (!seen) {
       writeSession(VISITOR_KEY, "true");
@@ -71,7 +76,8 @@ export default function WelcomeBackBanner() {
   const onCrisis = location === "/crisis" || location.startsWith("/crisis/");
   // Homepage suppression: keep the landing page to a single clean nav surface.
   const onHome = location === "/";
-  if (!visible || onCrisis || onHome) return null;
+  const onSignup = location === "/signup" || location === "/register";
+  if (!visible || onCrisis || onHome || onSignup || !isAuthed()) return null;
 
   const ctaHref = isAuthed() ? "/chat" : "/login";
 

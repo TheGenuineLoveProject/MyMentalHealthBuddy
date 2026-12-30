@@ -9,7 +9,7 @@ export default function About() {
   const description =
     meta?.seoDescription ||
     meta?.description ||
-    "The mission of The Genuine Love Project — fostering self-love, healing, and emotional growth.";
+    "The mission of MyMentalHealthBuddy — fostering self-love, healing, and emotional growth.";
   const canonical =
     meta?.canonical || "https://mymentalhealthbuddy.com/about";
   const indexable = meta?.indexable !== false;

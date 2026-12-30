@@ -60,7 +60,7 @@ export default function ValuesPage() {
             Our Core Values
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            The principles that guide everything we do at The Genuine Love Project
+            The principles that guide everything we do at MyMentalHealthBuddy
           </p>
         </header>
 
@@ -115,7 +115,7 @@ export default function ValuesPage() {
 
         <div className="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-6 text-center">
           <p className="text-amber-800 dark:text-amber-200">
-            <strong>Remember:</strong> The Genuine Love Project is an educational wellness platform. 
+            <strong>Remember:</strong> MyMentalHealthBuddy is an educational wellness platform. 
             If you're in crisis, please reach out to professional support.
           </p>
           <Link 

@@ -209,7 +209,7 @@ export default function DailyWisdomOraclePage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Daily Wisdom Oracle — The Genuine Love Project" description="Receive daily insights and reflective guidance." />
+      <SEO title="Daily Wisdom Oracle — MyMentalHealthBuddy" description="Receive daily insights and reflective guidance." />
 
 
     <div className="min-h-screen v28-paper-bg">

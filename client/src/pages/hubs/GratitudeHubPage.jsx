@@ -43,7 +43,7 @@ export default function GratitudeHubPage() {
   return (
     <>
     <SEO 
-      title="Gratitude Hub | The Genuine Love Project"
+      title="Gratitude Hub | MyMentalHealthBuddy"
       description="Cultivate appreciation and thankfulness. Gratitude practices, journaling prompts, and daily reflections for a more appreciative life."
     />
     <WellnessPageShell

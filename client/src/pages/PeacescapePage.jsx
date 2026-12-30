@@ -23,7 +23,7 @@ export default function PeacescapePage() {
   const [loading, setLoading] = useState(true);
 
   useSEO({
-    title: "Peace Scape — Your sanctuary, growing with you | The Genuine Love Project",
+    title: "Peace Scape — Your sanctuary, growing with you | MyMentalHealthBuddy",
     description:
       "A gentle, evolving sanctuary that grows with every reflection. Customize your Buddy. Tend your inner space. Your forever companion's home.",
   });

@@ -4,7 +4,7 @@ export function getProviderPolicy() {
 	const model =
 		process.env.AI_MODEL ||
 		process.env.OPENAI_MODEL ||
-		"gpt-4o-mini";
+		"gpt-6-luna";
 
 	const enabled =
 		Boolean(process.env.OPENAI_API_KEY) ||

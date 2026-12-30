@@ -3,8 +3,11 @@
 import OpenAI from "openai";
 import { logger } from "./logger.mjs";
 
+import { resolveChatModel, resolveOpenAIBaseURL, chatModelRequestOptions, logChatModelStartup } from "../ai/modelConfig.mjs";
+
 const OPENAI_API_KEY = process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY || "";
-const OPENAI_BASE_URL = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || undefined;
+const OPENAI_BASE_URL = resolveOpenAIBaseURL();
+logChatModelStartup();
 
 const CIRCUIT_BREAKER_CONFIG = {
   failureThreshold: 5,
@@ -147,7 +150,7 @@ function isRetryable(error) {
   return false;
 }
 
-export async function chatCompletion({ messages, model = "gpt-4o-mini", temperature = 0.7, maxTokens = 500 }) {
+export async function chatCompletion({ messages, model = resolveChatModel(), temperature = 0.7, maxTokens = 500 }) {
   if (!openaiClient) {
     return {
       success: false,
@@ -181,6 +184,7 @@ export async function chatCompletion({ messages, model = "gpt-4o-mini", temperat
         messages,
         temperature,
         max_tokens: maxTokens,
+        ...chatModelRequestOptions(model),
       });
 
       const completion = await withTimeout(completionPromise, REQUEST_TIMEOUT);

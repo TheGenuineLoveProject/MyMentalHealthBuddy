@@ -83,7 +83,7 @@ export function exportToJSON(): string {
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
-      platform: "MyMentalHealthBuddy by The Genuine Love Project",
+      platform: "MyMentalHealthBuddy",
       reflectionCount: reflections.length,
       reflections,
     },

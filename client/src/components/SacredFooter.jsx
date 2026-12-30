@@ -219,7 +219,7 @@ export default function SacredFooter() {
             className="text-sm text-center md:text-left"
             style={{ color: '#3a3a3a', opacity: 0.6 }}
           >
-            © {currentYear} MyMentalHealthBuddy by The Genuine Love Project. All rights reserved.
+            © {currentYear} MyMentalHealthBuddy. All rights reserved.
           </p>
           
           <div className="flex items-center gap-2">

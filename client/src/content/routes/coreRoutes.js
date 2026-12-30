@@ -9,7 +9,7 @@ export const coreRoutes = [
     route: '/faq',
     category: 'support',
     pageLabel: 'FAQ',
-    title: 'FAQ — The Genuine Love Project',
+    title: 'FAQ — MyMentalHealthBuddy',
     description: 'Frequently asked questions about the platform.',
     hero: {
       eyebrow: 'Questions',
@@ -24,7 +24,7 @@ export const coreRoutes = [
     route: '/resources',
     category: 'support',
     pageLabel: 'Resources',
-    title: 'Resources — The Genuine Love Project',
+    title: 'Resources — MyMentalHealthBuddy',
     description: 'Additional resources for your healing journey.',
     hero: {
       eyebrow: 'External Resources',
@@ -39,7 +39,7 @@ export const coreRoutes = [
     route: '/support',
     category: 'support',
     pageLabel: 'Support',
-    title: 'Support — The Genuine Love Project',
+    title: 'Support — MyMentalHealthBuddy',
     description: 'Get help with the platform or your journey.',
     hero: {
       eyebrow: 'We\'re Here',
@@ -54,7 +54,7 @@ export const coreRoutes = [
     route: '/help',
     category: 'support',
     pageLabel: 'Help Center',
-    title: 'Help Center — The Genuine Love Project',
+    title: 'Help Center — MyMentalHealthBuddy',
     description: 'Find answers to common questions and get support.',
     hero: {
       eyebrow: 'Help Center',
@@ -69,7 +69,7 @@ export const coreRoutes = [
     route: '/professional-resources',
     category: 'support',
     pageLabel: 'Professional Resources',
-    title: 'Professional Resources — The Genuine Love Project',
+    title: 'Professional Resources — MyMentalHealthBuddy',
     description: 'Resources for mental health professionals.',
     hero: {
       eyebrow: 'For Professionals',
@@ -84,7 +84,7 @@ export const coreRoutes = [
     route: '/qa',
     category: 'support',
     pageLabel: 'Q&A',
-    title: 'Q&A — The Genuine Love Project',
+    title: 'Q&A — MyMentalHealthBuddy',
     description: 'Ask questions and get answers from the community.',
     hero: {
       eyebrow: 'Ask & Answer',
@@ -99,8 +99,8 @@ export const coreRoutes = [
     route: '/contact',
     category: 'support',
     pageLabel: 'Contact Us',
-    title: 'Contact Us — The Genuine Love Project',
-    description: 'Get in touch with The Genuine Love Project team for support, questions, or feedback.',
+    title: 'Contact Us — MyMentalHealthBuddy',
+    description: 'Get in touch with MyMentalHealthBuddy team for support, questions, or feedback.',
     contentLevels: {
       beginner: {
         title: 'Reach Out',

@@ -112,7 +112,7 @@ export default function MeaningMap() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-background dark:from-amber-900/10 dark:to-background">
       <SEO 
-        title="Meaning Map — The Genuine Love Project"
+        title="Meaning Map — MyMentalHealthBuddy"
         description="Explore what gives your life meaning and purpose."
       />
       

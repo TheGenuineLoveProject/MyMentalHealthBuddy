@@ -85,7 +85,7 @@ export default function EmailDigest() {
   return (
     <div className="min-h-screen bg-background">
       <ToolDraftStatus scope="EmailDigest" />
-      <SEO title="Email Digest Settings — The Genuine Love Project" />
+      <SEO title="Email Digest Settings — MyMentalHealthBuddy" />
 
       <main className="container mx-auto px-4 py-12 max-w-2xl">
         <header className="mb-8">

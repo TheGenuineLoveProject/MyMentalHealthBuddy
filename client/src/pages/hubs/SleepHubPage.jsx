@@ -42,7 +42,7 @@ export default function SleepHubPage() {
   return (
     <>
     <SEO 
-      title="Sleep & Rest Hub | The Genuine Love Project"
+      title="Sleep & Rest Hub | MyMentalHealthBuddy"
       description="Gentle wellness tools for peaceful nights and restful sleep. Educational resources for building healthy sleep habits through calming practices."
     />
     <WellnessPageShell

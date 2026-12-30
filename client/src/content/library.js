@@ -1445,6 +1445,42 @@ export const DOWNLOADS = [
         "href": "/learn/library/metacognition/detached-mindfulness"
       }
     ]
+  },
+  {
+    "slug": "dbt-emotion-regulation",
+    "title": "DBT Emotion Regulation",
+    "description": "A teaching deck on naming feelings, opposite action, and steadier responses when emotions run high.",
+    "file": "/files/guides/mmhb-dbt-emotion-regulation-v2.pdf",
+    "related": [
+      {
+        "label": "DBT Emotion Regulation",
+        "href": "/learn/library/dbt-emotion-regulation"
+      }
+    ]
+  },
+  {
+    "slug": "self-compassion-neurodivergent",
+    "title": "Self-Compassion for Neurodivergent Minds",
+    "description": "A teaching deck on self-compassion for neurodivergent minds, with plain-language practice and limits.",
+    "file": "/files/guides/mmhb-self-compassion-neurodivergent-v2.pdf",
+    "related": [
+      {
+        "label": "Self-Compassion",
+        "href": "/learn/library/self-compassion"
+      }
+    ]
+  },
+  {
+    "slug": "ancient-wisdom-modern-resilience",
+    "title": "Ancient Wisdom, Modern Resilience",
+    "description": "A teaching deck connecting older wisdom traditions with everyday resilience practices.",
+    "file": "/files/guides/mmhb-ancient-wisdom-modern-resilience-v2.pdf",
+    "related": [
+      {
+        "label": "Philosophy",
+        "href": "/learn/library/philosophy"
+      }
+    ]
   }
 ];
 

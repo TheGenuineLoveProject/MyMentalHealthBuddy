@@ -154,7 +154,7 @@ export default function TwelveStepsPage() {
       ]}
     >
       <SEO 
-        title="12 Practices for Self-Leadership — The Genuine Love Project" 
+        title="12 Practices for Self-Leadership — MyMentalHealthBuddy" 
         description="A gentle 12-step path of integrity, awareness, and personal transformation for self-leadership and emotional growth."
       />
 

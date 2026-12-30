@@ -9,6 +9,8 @@ test("lead signup uses double opt-in, a honeypot, and an unsubscribe link", () =
   assert.match(leads, /company/);
   assert.match(leads, /confirmToken/);
   assert.match(leads, /consent_at/);
+  assert.match(leads, /consent_at = COALESCE\(consent_at, NOW\(\)\)/);
+  assert.match(readFileSync(new URL("../server/routes/newsletter.mjs", import.meta.url), "utf8"), /\/api\/leads\/confirm/);
   assert.match(leads, /unsubscribe/);
   assert.match(leads, /MAILING_ADDRESS/);
   assert.match(leads, /RESEND_FROM_EMAIL|sendTransactionalEmail/);

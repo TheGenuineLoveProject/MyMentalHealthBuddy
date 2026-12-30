@@ -6,6 +6,7 @@ import { getEmotionHint } from "./emotionPhrases.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { resolveChatModel, resolveFallbackModel, chatModelRequestOptions } from "./modelConfig.mjs";
 
 // Base system prompt: the reviewed safety + UX prompt (not therapy; 988 / 741741 / 911
 // escalation). Loaded once at startup. If the file is missing, the short prompt below is used.
@@ -27,8 +28,8 @@ function loadBaseSystemPrompt() {
 }
 const BASE_SYSTEM_PROMPT = loadBaseSystemPrompt();
 
-const DEFAULT_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
-const FALLBACK_MODEL = "gpt-4o-mini"; // safe fallback
+const DEFAULT_MODEL = resolveChatModel();
+const FALLBACK_MODEL = resolveFallbackModel();
 
 const TIMEOUT_MS = 12000;
 const MAX_RETRIES = 2;
@@ -109,6 +110,7 @@ export async function callAIProvider({
 
                                 const response = await callOpenAIWithTimeout(openai, {
                                         model,
+                                        ...chatModelRequestOptions(model),
                                         messages: [
                                                 { role: "system", content: systemPrompt },
                                                 ...(summary
@@ -214,7 +216,14 @@ export async function callAIProvider({
                         } catch (err) {
                                 lastError = err;
 
-                                console.warn(`AI attempt failed (model=${model}, try=${attempt})`, err.message);
+                                const redacted = String(err?.message || "provider failed")
+                                        .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
+                                        .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+                                        .slice(0, 180);
+                                console.warn(`AI attempt failed (model=${model}, try=${attempt})`, redacted);
+                                const status = err?.status || err?.statusCode;
+                                const missingModel = status === 404 || /model_not_found|does not exist|permission|not have access/i.test(String(err?.message || ""));
+                                if (missingModel) break;
 
                                 // retry same model first
                                 if (attempt < MAX_RETRIES) continue;

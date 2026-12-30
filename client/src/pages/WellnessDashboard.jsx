@@ -353,7 +353,7 @@ export default function WellnessDashboard() {
   return (
     <>
       <SEO
-        title="Wellness Dashboard | The Genuine Love Project"
+        title="Wellness Dashboard | MyMentalHealthBuddy"
         description="Your personal wellness dashboard for tracking emotions, journaling, and connecting with AI-powered support."
       />
 

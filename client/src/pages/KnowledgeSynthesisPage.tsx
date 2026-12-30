@@ -192,7 +192,7 @@ export default function KnowledgeSynthesisPage() {
       { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
     ]}
   >
-      <SEO title="Knowledge Synthesis — The Genuine Love Project" description="Connect and integrate wellness concepts." />
+      <SEO title="Knowledge Synthesis — MyMentalHealthBuddy" description="Connect and integrate wellness concepts." />
 
 
     <div className="min-h-screen v28-paper-bg">

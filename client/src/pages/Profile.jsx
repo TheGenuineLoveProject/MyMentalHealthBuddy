@@ -42,7 +42,7 @@ export default function Profile() {
 
     <>
       <SEO 
-        title="Your Profile - The Genuine Love Project"
+        title="Your Profile - MyMentalHealthBuddy"
         description="Manage your profile and preferences"
       />
       

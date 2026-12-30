@@ -42,7 +42,7 @@ export default function ResilienceHubPage() {
   return (
     <>
     <SEO 
-      title="Resilience Hub | The Genuine Love Project"
+      title="Resilience Hub | MyMentalHealthBuddy"
       description="Educational tools for building emotional strength and bouncing back. Gentle practices for developing resilience through regulation and self-care."
     />
     <WellnessPageShell

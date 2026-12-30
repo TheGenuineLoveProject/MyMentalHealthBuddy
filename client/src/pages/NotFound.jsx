@@ -53,7 +53,7 @@ export default function NotFound() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-dark)] flex items-center justify-center shadow-lg">
               <Heart className="w-5 h-5 text-white" aria-hidden="true" />
             </div>
-            <span className="font-semibold text-lg text-[var(--text)]">The Genuine Love Project</span>
+            <span className="font-semibold text-lg text-[var(--text)]">MyMentalHealthBuddy</span>
           </Link>
           
           <div className="v28-card rounded-2xl p-8 md:p-12">

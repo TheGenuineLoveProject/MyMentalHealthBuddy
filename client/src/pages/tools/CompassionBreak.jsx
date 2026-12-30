@@ -57,7 +57,7 @@ export default function CompassionBreak() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-rose-50 to-background dark:from-rose-900/10 dark:to-background">
       <SEO 
-        title="Compassion Break — The Genuine Love Project"
+        title="Compassion Break — MyMentalHealthBuddy"
         description="A 60-second self-compassion practice to nurture kindness toward yourself."
       />
       

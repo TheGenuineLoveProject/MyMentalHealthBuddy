@@ -12,7 +12,7 @@ const lockupPng = "/brand/logo.webp";
 export default function LumiBrandLockupImage({
   height = 64,
   href = "/",
-  ariaLabel = "MyMentalHealthBuddy by The Genuine Love Project",
+  ariaLabel = "MyMentalHealthBuddy",
   decorative = false,
   className = "",
   style = {},

@@ -42,7 +42,7 @@ export default function BoundariesHubPage() {
   return (
     <>
     <SEO 
-      title="Boundaries Hub | The Genuine Love Project"
+      title="Boundaries Hub | MyMentalHealthBuddy"
       description="Educational tools for setting healthy boundaries and protecting your energy. Learn to establish limits with care and communicate needs clearly."
     />
     <WellnessPageShell

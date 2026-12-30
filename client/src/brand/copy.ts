@@ -1,6 +1,6 @@
 export const brandCopy = {
   productName: "MyMentalHealthBuddy",
-  byline: "by The Genuine Love Project",
-  fullName: "MyMentalHealthBuddy by The Genuine Love Project",
+  byline: "operated by Aaliyah Draws Art LLC",
+  fullName: "MyMentalHealthBuddy",
   tagline: "A calm place to think clearly, feel honestly, and act intentionally.",
 };

@@ -7,12 +7,15 @@ import { apiRequest } from "../lib/queryClient";
 import { useToast } from "../hooks/use-toast";
 import { setAuthToken } from "../lib/api";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
+import { checkoutPath, readPendingPlan } from "@/lib/pendingPlan";
 
 function landingPathFor(u) {
   // Mirrors AdminGuard policy (client/src/components/AdminGuard.jsx):
   // only role==="admin" passes the /admin guard. Staff and everyone else
   // land on /dashboard to avoid an immediate guard-bounce loop.
   if (u && u.role === "admin") return "/admin";
+  const pending = typeof window !== "undefined" ? readPendingPlan() : null;
+  if (pending) return checkoutPath(pending);
   return "/dashboard";
 }
 
@@ -215,10 +218,7 @@ export default function Login() {
         description: "You're signed in.",
       });
 
-      window.location.href =
-        data?.user?.role === "admin"
-          ? "/admin"
-          : "/dashboard";
+      window.location.href = landingPathFor(data?.user);
 
       setLocation(
         landingPathFor(data?.user)

@@ -43,7 +43,7 @@ export default function SpiritualityHubPage() {
   return (
     <>
     <SEO 
-      title="Spirituality Hub | The Genuine Love Project"
+      title="Spirituality Hub | MyMentalHealthBuddy"
       description="Explore spirituality in a secular, non-religious way. Wisdom practices, gratitude, and contemplation for inner connection."
     />
     <WellnessPageShell

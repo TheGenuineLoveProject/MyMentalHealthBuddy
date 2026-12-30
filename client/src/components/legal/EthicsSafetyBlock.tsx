@@ -22,7 +22,7 @@ export default function EthicsSafetyBlock({
   return (
     <Wrapper>
       <p className="mb-3">
-        The Genuine Love Project provides reflection tools for self-awareness and
+        MyMentalHealthBuddy provides reflection tools for self-awareness and
         emotional support. It is <span className="font-medium">not</span> a
         substitute for professional medical, psychological, or crisis care.
       </p>

@@ -43,7 +43,7 @@ export default function SelfCompassionHubPage() {
   return (
     <>
     <SEO 
-      title="Self-Compassion Hub | The Genuine Love Project"
+      title="Self-Compassion Hub | MyMentalHealthBuddy"
       description="Educational tools for developing self-compassion and inner kindness. Learn to treat yourself with the same care you'd offer a dear friend."
     />
     <WellnessPageShell

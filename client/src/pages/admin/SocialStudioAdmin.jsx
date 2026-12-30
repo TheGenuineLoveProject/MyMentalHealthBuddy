@@ -329,7 +329,7 @@ export default function SocialStudioAdmin() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title="Social Content Studio — The Genuine Love Project"
+        title="Social Content Studio — MyMentalHealthBuddy"
         description="Create and manage trauma-informed social media content with brand safety guardrails."
       />
       

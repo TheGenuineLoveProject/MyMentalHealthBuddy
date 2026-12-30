@@ -1,5 +1,5 @@
 // client/src/components/CanvaPanel.tsx
-// Simple Canva integration panel for The Genuine Love Project.
+// Simple Canva integration panel for MyMentalHealthBuddy.
 // Shows Canva workspace link with a gentle explanation.
 
 import { ExternalLink, Palette } from "lucide-react";

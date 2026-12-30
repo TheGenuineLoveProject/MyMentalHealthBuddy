@@ -62,7 +62,7 @@ export default function CRMPage() {
 
     <>
       <SEO 
-        title="Wellness Dashboard - The Genuine Love Project"
+        title="Wellness Dashboard - MyMentalHealthBuddy"
         description="Your personal wellness command center. Track progress, manage your healing journey, and access all wellness tools."
       />
       <div className="min-h-screen" style={{ background: 'var(--glp-paper)' }} data-testid="crm-page">

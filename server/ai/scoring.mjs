@@ -38,11 +38,11 @@ export function scoreRequest({ input = "", risk = { level: "low" } }) {
 	if (risk.level === "medium") score += 1;
 
 	// 4. FINAL DECISION
-	let model = "gpt-4o-mini"; // default cheap
+	let model = process.env.AI_MODEL || process.env.OPENAI_MODEL || "gpt-6-luna";
 	let temperature = 0.6;
 
 	if (score >= 3) {
-		model = "gpt-4o"; // higher quality
+		model = process.env.AI_FALLBACK_MODEL || process.env.OPENAI_FALLBACK_MODEL || "gpt-6.1-terra";
 		temperature = 0.4;
 	}
 

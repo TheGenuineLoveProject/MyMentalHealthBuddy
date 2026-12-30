@@ -4,6 +4,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 type ChatWidgetProps = {
   onClose: () => void;
@@ -49,7 +51,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
       }
     },
     onError: () => {
-      setError("Sorry, I had trouble responding. Please try again.");
+      setError("I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
     },
   });
 
@@ -151,6 +153,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
         {error && (
           <div className="text-red-600 text-sm text-center" role="alert">
             {error}
+            {showsCrisisCtas(error) ? <CrisisCtaLinks /> : null}
           </div>
         )}
 
