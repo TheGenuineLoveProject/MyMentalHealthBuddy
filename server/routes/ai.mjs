@@ -159,6 +159,24 @@ router.post("/journal-summary", optionalAuth, async (req, res) => {
     if (entries.length > 500) {
       return res.status(400).json({ error: "Too many entries (max 500)" });
     }
+    const journalText = entries
+      .map((entry) => (typeof entry === "string" ? entry : entry?.content || entry?.text || ""))
+      .join("\n");
+    if (journalText && detectCrisis(journalText)) {
+      const reply = CRISIS_RESPONSE.reply;
+      return res.json({
+        ok: true,
+        source: "crisis",
+        isCrisis: true,
+        summary: {
+          observation: reply,
+          consent: "This is a reflection, not a diagnosis.",
+        },
+        reply,
+        resources: CRISIS_RESPONSE.resources,
+        action: "escalate_immediately",
+      });
+    }
     const summary = buildJournalSummary({ entries });
     return res.json({ ok: true, summary });
   } catch (err) {

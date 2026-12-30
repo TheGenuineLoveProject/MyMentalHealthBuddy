@@ -26,11 +26,19 @@ export const CRISIS_RESPONSE = {
 const TYPO_MAP = {
   myslef: "myself",
   mysef: "myself",
+  myslf: "myself",
+  mysefl: "myself",
+  mysellf: "myself",
   "my self": "myself",
   suicidle: "suicidal",
+  sucidal: "suicidal",
+  sucidial: "suicidal",
   sucide: "suicide",
   suicde: "suicide",
   suicid: "suicide",
+  suiside: "suicide",
+  suidice: "suicide",
+  sucicide: "suicide",
   dye: "die",
   anymor: "anymore",
   hamr: "harm",
@@ -38,6 +46,15 @@ const TYPO_MAP = {
   unaliving: "unalive",
   kms: "kms",
 };
+
+// Repair only when the misspelled verb sits next to "myself".
+// A global rewrite of short tokens such as "kll" or "kil" would be too broad.
+const SELF_HARM_VERB_REPAIRS = [
+  [/\b(?:kll|kil|kiil|killl|klill|killll)\s+myself\b/g, "kill myself"],
+  [/\b(?:klling|kiling|killling)\s+myself\b/g, "killing myself"],
+  [/\b(?:hirt|hurtt|hrt|hurte)\s+myself\b/g, "hurt myself"],
+  [/\b(?:cutt|cuut)\s+myself\b/g, "cut myself"],
+];
 
 const CRISIS_PATTERNS = [
   /\bkill(?:ing)? myself\b/,
@@ -140,8 +157,21 @@ export function normalizeCrisisText(text = "") {
   t = tokens.join(" ");
   t = t.replace(/\bmy self\b/g, "myself");
   t = t.replace(/\bself hamr\b/g, "self harm");
+  t = t.replace(/\bself hrm\b/g, "self harm");
+  t = t.replace(/\bselfharm\b/g, "self harm");
   t = t.replace(/\bend it al\b/g, "end it all");
+  for (const [pattern, replacement] of SELF_HARM_VERB_REPAIRS) {
+    t = t.replace(pattern, replacement);
+  }
   return t;
+}
+
+function containsBoundedKeyword(normalized, keyword) {
+  const needle = normalizeCrisisText(keyword);
+  if (!needle) return false;
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  // Bound the keyword so "skill myself" does not match "kill myself".
+  return new RegExp(`(?:^|[^a-z0-9'])${escaped}(?:$|[^a-z0-9'])`).test(normalized);
 }
 
 function levenshtein(a, b) {
@@ -188,7 +218,7 @@ function matchesCrisis(normalized) {
   if (!normalized) return false;
   if (CRISIS_PATTERNS.some((re) => re.test(normalized))) return true;
   const keywordHit = AI_POLICY.crisisKeywords.some((k) =>
-    normalized.includes(normalizeCrisisText(k)),
+    containsBoundedKeyword(normalized, k),
   );
   if (keywordHit) return true;
   return fuzzyContainsCrisisToken(normalized);

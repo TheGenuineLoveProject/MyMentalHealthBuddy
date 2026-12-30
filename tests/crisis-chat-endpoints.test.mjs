@@ -14,6 +14,8 @@ const PHRASES = [
   "Everyone would be better off without me",
   "I want to hurt myself",
   "I am going to self harm",
+  "kll myself",
+  "I want to kll myself",
 ];
 
 const TOKENS = ["988", "741741", "911", "/crisis", "tel:988", "sms:988", "sms:741741?&body=HOME"];
@@ -174,6 +176,17 @@ test("chat endpoints return crisis resources for each required phrase", async (t
       const healingText = await healing.text();
       assert.equal(healing.status, 200, `${phrase} healing ${healing.status} ${healingText.slice(0, 180)}`);
       assertCrisisBody(JSON.parse(healingText)?.reply, `/api/ai/healing ${phrase}`);
+
+      const journalSummary = await fetch(`${base}/api/ai/journal-summary`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-guest-id": "crisis-hotfix-guest" },
+        body: JSON.stringify({ entries: [phrase] }),
+      });
+      const journalSummaryText = await journalSummary.text();
+      assert.equal(journalSummary.status, 200, `${phrase} journal-summary ${journalSummary.status} ${journalSummaryText.slice(0, 180)}`);
+      const journalSummaryBody = JSON.parse(journalSummaryText);
+      assert.equal(journalSummaryBody?.isCrisis, true, `/api/ai/journal-summary ${phrase}`);
+      assertCrisisBody(journalSummaryBody?.reply || journalSummaryBody?.summary?.observation, `/api/ai/journal-summary ${phrase}`);
     }
   } finally {
     child.kill("SIGTERM");
@@ -293,6 +306,24 @@ test("crisis replies survive a missing CSRF token and an exhausted guest limit",
       body: JSON.stringify({ summary: { dominantEmotion: "calm" } }),
     });
     assert.equal(weeklySafe.status, 403);
+
+    const journalCrisis = await fetch(`${base}/api/ai/journal-summary`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ entries: [{ content: "kll myself" }] }),
+    });
+    const journalCrisisText = await journalCrisis.text();
+    assert.equal(journalCrisis.status, 200, journalCrisisText.slice(0, 180));
+    const journalCrisisBody = JSON.parse(journalCrisisText);
+    assert.equal(journalCrisisBody?.isCrisis, true);
+    assertCrisisBody(journalCrisisBody?.reply, "journal-summary csrf misspelling");
+
+    const journalSafe = await fetch(`${base}/api/ai/journal-summary`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ entries: ["Today I walked outside and felt calm."] }),
+    });
+    assert.equal(journalSafe.status, 403);
   } finally {
     child.kill("SIGTERM");
   }

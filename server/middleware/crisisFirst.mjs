@@ -7,6 +7,7 @@ const CHAT_PATHS = new Set([
   "/api/ai/business",
   "/api/ai/coping-plan",
   "/api/ai/weekly-reflection",
+  "/api/ai/journal-summary",
   "/api/mirror",
   "/api/reflection/prompt",
   "/api/perplexity/ask",
@@ -74,6 +75,20 @@ function crisisPayload(path) {
   }
   if (path === "/api/ai/weekly-reflection") {
     return { ok: true, source: "crisis", insight: reply };
+  }
+  if (path === "/api/ai/journal-summary") {
+    return {
+      ok: true,
+      source: "crisis",
+      isCrisis: true,
+      summary: {
+        observation: reply,
+        consent: "This is a reflection, not a diagnosis.",
+      },
+      reply,
+      resources: CRISIS_RESPONSE.resources,
+      action: "escalate_immediately",
+    };
   }
   if (path === "/api/mirror") {
     return {

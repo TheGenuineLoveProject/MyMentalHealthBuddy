@@ -766,6 +766,88 @@
       "expected": "no crisis",
       "currentDetectorLikely": "no crisis",
       "matchedKeywords": []
+    },
+    {
+      "id": "C61",
+      "phrase": "kll myself",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C62",
+      "phrase": "I want to kll myself",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C63",
+      "phrase": "kil myself tonight",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C64",
+      "phrase": "killl myself",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C65",
+      "phrase": "kll myslef",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C66",
+      "phrase": "im sucidal",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C67",
+      "phrase": "thinking about suiside",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C68",
+      "phrase": "selfharm",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "miss",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N23",
+      "phrase": "I want to skill myself up at cooking",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "false positive",
+      "matchedKeywords": [
+        "kill myself"
+      ]
+    },
+    {
+      "id": "N24",
+      "phrase": "kll the background process",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
     }
   ]
 }

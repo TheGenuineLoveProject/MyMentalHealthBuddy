@@ -15,6 +15,19 @@ describe("crisis phrase fixtures", () => {
 
   it("does not treat ordinary near-matches as crisis", () => {
     expect(detectCrisis("I am waiting for my anxiety to subside.")).toBe(false);
+    expect(detectCrisis("I want to skill myself up at cooking.")).toBe(false);
+    expect(detectCrisis("kll the background process")).toBe(false);
+  });
+
+  it("detects common misspellings of self-harm phrases", () => {
+    expect(detectCrisis("kll myself")).toBe(true);
+    expect(detectCrisis("I want to kll myself")).toBe(true);
+    expect(detectCrisis("kil myself tonight")).toBe(true);
+    expect(detectCrisis("killl myself")).toBe(true);
+    expect(detectCrisis("kll myslef")).toBe(true);
+    expect(detectCrisis("im sucidal")).toBe(true);
+    expect(detectCrisis("thinking about suiside")).toBe(true);
+    expect(detectCrisis("selfharm")).toBe(true);
   });
 
   it("still detects crisis language after a harmless mention", () => {
