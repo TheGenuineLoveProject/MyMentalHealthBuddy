@@ -4,7 +4,7 @@ import db from "../db/client.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { authGuard } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
-import { detectCrisis as detectCanonicalCrisis } from "../ai/safety/crisis.mjs";
+import { detectCrisis as detectCanonicalCrisis, appendCrisisBlock, CRISIS_RESPONSE as CANONICAL_CRISIS } from "../ai/safety/crisis.mjs";
 
 const router = express.Router();
 
@@ -134,6 +134,7 @@ router.post("/message", async (req, res) => {
 
       return res.json({
         ...CRISIS_RESPONSE,
+        reply: appendCrisisBlock(CANONICAL_CRISIS.reply),
         disclaimer: DISCLAIMER
       });
     }

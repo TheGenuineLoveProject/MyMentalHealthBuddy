@@ -17,6 +17,7 @@ import {
   listPromptIds,
 } from "../lib/promptEngine.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
+import { appendCrisisBlock, detectCrisis, CRISIS_RESPONSE } from "../ai/safety/crisis.mjs";
 import { logger } from "../utils/logger.mjs";
 
 const router = Router();
@@ -131,14 +132,13 @@ router.post(
     }
 
     const risk = assessRisk(userText);
-    if (risk.crisis) {
+    if (risk.crisis || detectCrisis(userText)) {
       return res.json({
         engine: "healing",
         promptId: null,
-        risk,
+        risk: { ...risk, crisis: true, level: "high" },
         isCrisis: true,
-        reply:
-          "I hear you, and I’m genuinely concerned. Call or text 988, text HOME to 741741, or call 911 if you are in immediate danger.",
+        reply: appendCrisisBlock(CRISIS_RESPONSE.reply),
         resources: [
           { name: "988 Suicide & Crisis Lifeline (US/Canada)", contact: "988" },
           { name: "Crisis Text Line (US)", contact: "Text HOME to 741741" },

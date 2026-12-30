@@ -376,8 +376,7 @@ router.post("/weekly-reflection", optionalAuth, async (req, res) => {
       return res.json({
         ok: true,
         source: "crisis",
-        insight:
-          "It sounds like things may feel really heavy right now, and you don't have to carry that alone. If you're in crisis, please reach out: call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741. If you're in immediate danger, call 911. You can also visit /crisis for more support. You deserve care, and reaching out is a brave first step.",
+        insight: CRISIS_RESPONSE.reply,
       });
     }
 

@@ -9,6 +9,7 @@ import { useEmotion } from "@/context/EmotionContext";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
 import ChatAiNotice from "@/components/ChatAiNotice.jsx";
+import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 
 function useQueryClientSafe() {
   try {
@@ -156,7 +157,7 @@ export default function AICompanion({ className = "" }) {
       const fallbackResponse = {
         id: `ai-${Date.now()}`,
         role: "assistant",
-        content: SUPPORTIVE_RESPONSES[Math.floor(Math.random() * SUPPORTIVE_RESPONSES.length)],
+        content: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. Call or text 988 (tel:988, sms:988). Text HOME to 741741 (sms:741741?&body=HOME). If you are in immediate danger, call 911 (tel:911). Crisis resources: /crisis",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, fallbackResponse]);
@@ -323,7 +324,7 @@ export default function AICompanion({ className = "" }) {
                         <span className="text-xs font-medium text-[var(--glp-teal)]">Sacred Companion</span>
                       </div>
                     )}
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                    <CrisisReplyText text={msg.content} />
                     {msg.role === "assistant" && showsCrisisCtas(msg.content) ? <CrisisCtaLinks className="mt-2" /> : null}
                     <span className="block text-xs mt-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

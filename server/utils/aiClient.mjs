@@ -5,7 +5,7 @@ import { logger } from "./logger.mjs";
 
 import { resolveChatModel, resolveOpenAIBaseURL, chatModelRequestOptions, logChatModelStartup } from "../ai/modelConfig.mjs";
 
-const OPENAI_API_KEY = process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY || "";
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "";
 const OPENAI_BASE_URL = resolveOpenAIBaseURL();
 logChatModelStartup();
 

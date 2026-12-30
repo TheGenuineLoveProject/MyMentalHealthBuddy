@@ -11,6 +11,7 @@
 
 import { Router } from "express";
 import { detect as detectCrisisFacade } from "../engine/crisisDetection.mjs";
+import { appendCrisisBlock, detectCrisis } from "../ai/safety/crisis.mjs";
 import { logger } from "../utils/logger.mjs";
 
 const router = Router();
@@ -172,12 +173,14 @@ router.post("/buddy", async (req, res) => {
 
   // === Crisis short-circuit (server-canonical, BEFORE any AI/provider call) ===
   try {
-    const verdict = await detectCrisisFacade(message);
-    if (verdict?.crisis) {
+    const verdict = await detectCrisisFacade(message, {
+      useLLM: process.env.ENABLE_CRISIS_CLASSIFIER === "true",
+    });
+    if (verdict?.crisis || detectCrisis(message)) {
       const baseReply = verdict?.response?.reply || pickReply("crisis");
       // Boundary guarantee: every crisis response includes the spec-required
       // "988 Suicide & Crisis Lifeline by calling or texting 988" phrase.
-      const reply = ensureCrisisLineInText(baseReply);
+      const reply = appendCrisisBlock(ensureCrisisLineInText(baseReply));
       return res.json({
         ok: true,
         state: "crisis",
@@ -204,9 +207,9 @@ router.post("/buddy", async (req, res) => {
     return res.json({
       ok: true,
       state: "crisis",
-      text: ensureCrisisLineInText(
+      text: appendCrisisBlock(ensureCrisisLineInText(
         "I hear you, and I’m genuinely concerned. Call or text 988, text HOME to 741741, or call 911 if you are in immediate danger.",
-      ),
+      )),
       buddy: buildBuddyBlock("crisis"),
       crisis: true,
       resources: [

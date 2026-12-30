@@ -7,6 +7,7 @@ import { deriveGovernance } from "@/governance/interactions/deriveGovernance";
 import { buildGovernanceAttrs } from "@/governance/interactions/buildGovernanceAttrs";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
+import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -214,7 +215,7 @@ export default function AIChatPanel() {
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide">
                   {m.role === "user" ? "You" : "Companion"}
                 </div>
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === "assistant" ? <CrisisReplyText text={m.content} /> : <div className="whitespace-pre-wrap">{m.content}</div>}
                 {m.role === "assistant" && showsCrisisCtas(m.content) ? <CrisisCtaLinks className="mt-2" /> : null}
                 {m.role === "assistant" && String(m.content).includes("/crisis") ? (
                   <a href="/crisis" className="mt-2 inline-block font-semibold text-rose-700 underline" data-testid="link-chat-failure-crisis">

@@ -20,6 +20,10 @@ test("crisis call and text actions use tel and sms links", () => {
   assert.match(links, /aria-label="Call 988, Suicide and Crisis Lifeline"/);
   assert.match(links, /aria-label="Text 988, Suicide and Crisis Lifeline"/);
   assert.match(links, /aria-label="Text HOME to 741741, Crisis Text Line"/);
+  assert.match(links, /href="tel:911"/);
+  assert.match(links, /href="\/crisis"/);
+  assert.match(read("client/src/components/CrisisReplyText.jsx"), /tel:988/);
+  assert.match(read("client/src/components/AICompanion.jsx"), /CrisisReplyText/);
 
   const crisis = read("client/src/pages/CrisisResources.jsx");
   assert.match(crisis, /CALL_988_HREF/);
