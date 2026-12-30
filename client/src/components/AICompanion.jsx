@@ -6,6 +6,8 @@ import { apiRequest } from "../lib/queryClient";
 import "../styles/mobile-utility-controls.css";
 import { LotusGuide } from "./sacred";
 import { useEmotion } from "@/context/EmotionContext";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 function useQueryClientSafe() {
   try {
@@ -317,6 +319,7 @@ export default function AICompanion({ className = "" }) {
                       </div>
                     )}
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                    {msg.role === "assistant" && showsCrisisCtas(msg.content) ? <CrisisCtaLinks className="mt-2" /> : null}
                     <span className="block text-xs mt-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>

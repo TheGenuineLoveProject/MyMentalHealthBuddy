@@ -6,6 +6,8 @@ import type { BuddyState } from "@/lib/avatarState";
 import UpsellModal from '../components/UpsellModal';
 import FeedbackPrompt from "@/components/FeedbackPrompt";
 import { getAuthToken } from "@/lib/api";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 type ToolPayload = {
   tool: { id: string; title: string; type: string; durationMin: number };
@@ -963,6 +965,7 @@ export default function Start() {
             <AlertCircle className="flex-shrink-0" style={{ width: "1rem", height: "1rem", marginTop: "0.125rem", flexShrink: 0 }} />
             <div className="flex flex-col" style={{ flex: 1, gap: "0.5rem" }}>
               <span>{error}</span>
+              {showsCrisisCtas(error) ? <CrisisCtaLinks /> : null}
               {lastAttemptRef.current && (
                 <button
                   type="button"

@@ -4,6 +4,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 type ChatWidgetProps = {
   onClose: () => void;
@@ -151,6 +153,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
         {error && (
           <div className="text-red-600 text-sm text-center" role="alert">
             {error}
+            {showsCrisisCtas(error) ? <CrisisCtaLinks /> : null}
           </div>
         )}
 

@@ -45,15 +45,25 @@ export default function SafetyFooter({
         <div className={`flex flex-wrap gap-4 mt-3 ${variant === "compact" ? "justify-center" : ""}`}>
           <span className="font-medium">Need support?</span>
           <a 
-            href="tel:988" 
+            href="tel:988"
+            aria-label="Call 988, Suicide and Crisis Lifeline"
             className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
             data-testid="crisis-988"
           >
-            Call or text 988
+            Call 988
+          </a>
+          <a
+            href="sms:988"
+            className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
+            aria-label="Text 988, Suicide and Crisis Lifeline"
+            data-testid="crisis-text-988"
+          >
+            Text 988
           </a>
           <span className="text-[var(--glp-text-muted)]">|</span>
           <a 
-            href="sms:741741&body=HOME" 
+            href="sms:741741?&body=HOME"
+            aria-label="Text HOME to 741741, Crisis Text Line"
             className="safety-footer__crisis-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
             data-testid="crisis-741741"
           >

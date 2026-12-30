@@ -8,7 +8,7 @@
  */
 
 import * as React from "react";
-import { CRISIS_RESOURCES, getPrimaryUSResource } from "../resources/crisisResources";
+import { CRISIS_RESOURCES } from "../resources/crisisResources";
 
 export interface CrisisPanelProps {
   readonly onClose?: () => void;
@@ -78,7 +78,6 @@ export const CrisisPanel: React.FC<CrisisPanelProps> = ({
   className,
   "data-testid": dataTestId,
 }) => {
-  const primary = getPrimaryUSResource();
   const text = CRISIS_RESOURCES.us[1];
   return (
     <div
@@ -91,19 +90,29 @@ export const CrisisPanel: React.FC<CrisisPanelProps> = ({
     >
       <h2 style={HEADING_STYLE}>You are not alone.</h2>
       <a
-        href={`tel:${primary.phone}`}
+        href="tel:988"
         style={PRIMARY_CTA_STYLE}
         data-testid="link-call-988"
+        aria-label="Call 988, Suicide and Crisis Lifeline"
       >
-        Call {primary.phone} — {primary.name}
+        Call 988
+      </a>
+      <a
+        href="sms:988"
+        style={SECONDARY_CTA_STYLE}
+        data-testid="link-text-988"
+        aria-label="Text 988, Suicide and Crisis Lifeline"
+      >
+        Text 988
       </a>
       {text ? (
         <a
-          href="sms:741741?body=HOME"
+          href="sms:741741?&body=HOME"
+          aria-label="Text HOME to 741741, Crisis Text Line"
           style={SECONDARY_CTA_STYLE}
           data-testid="link-text-crisis"
         >
-          Text {text.text}
+          Text HOME to 741741
         </a>
       ) : null}
       <p style={NOTE_STYLE}>

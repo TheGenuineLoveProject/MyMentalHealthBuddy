@@ -5,6 +5,8 @@ import { detectChatSentiment, aiStateToPose } from "@/lib/buddyEmotion";
 import { CRISIS_LANGUAGE_PATTERN } from "@/governance/interactions/CrisisLanguagePattern";
 import { deriveGovernance } from "@/governance/interactions/deriveGovernance";
 import { buildGovernanceAttrs } from "@/governance/interactions/buildGovernanceAttrs";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import { showsCrisisCtas } from "@/lib/crisisLinks";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -213,6 +215,7 @@ export default function AIChatPanel() {
                   {m.role === "user" ? "You" : "Companion"}
                 </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === "assistant" && showsCrisisCtas(m.content) ? <CrisisCtaLinks className="mt-2" /> : null}
                 {m.role === "assistant" && String(m.content).includes("/crisis") ? (
                   <a href="/crisis" className="mt-2 inline-block font-semibold text-rose-700 underline" data-testid="link-chat-failure-crisis">
                     Open crisis resources
@@ -249,6 +252,7 @@ export default function AIChatPanel() {
       {error ? (
         <div className="mb-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error}
+          {showsCrisisCtas(error) ? <CrisisCtaLinks className="mt-2" /> : null}
         </div>
       ) : null}
 

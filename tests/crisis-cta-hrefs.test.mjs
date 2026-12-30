@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const CALL_988_HREF = "tel:988";
+const TEXT_988_HREF = "sms:988";
+const TEXT_HOME_HREF = "sms:741741?&body=HOME";
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("crisis call and text actions use tel and sms links", () => {
+  const source = read("client/src/lib/crisisLinks.ts");
+  assert.match(source, new RegExp(`CALL_988_HREF = "${CALL_988_HREF}"`));
+  assert.match(source, new RegExp(`TEXT_988_HREF = "${TEXT_988_HREF}"`));
+  assert.match(source, /TEXT_HOME_HREF = "sms:741741\?&body=HOME"/);
+
+  const links = read("client/src/components/CrisisCtaLinks.jsx");
+  assert.match(links, /CALL_988_HREF/);
+  assert.match(links, /TEXT_988_HREF/);
+  assert.match(links, /TEXT_HOME_HREF/);
+  assert.match(links, /aria-label="Call 988, Suicide and Crisis Lifeline"/);
+  assert.match(links, /aria-label="Text 988, Suicide and Crisis Lifeline"/);
+  assert.match(links, /aria-label="Text HOME to 741741, Crisis Text Line"/);
+
+  const crisis = read("client/src/pages/CrisisResources.jsx");
+  assert.match(crisis, /CALL_988_HREF/);
+  assert.match(crisis, /TEXT_988_HREF/);
+  assert.match(crisis, /TEXT_HOME_HREF/);
+  assert.match(crisis, /Call 988/);
+  assert.match(crisis, /Text 988/);
+  assert.match(crisis, /Text HOME to 741741/);
+
+  for (const path of [
+    "client/src/pages/Start.tsx",
+    "client/src/components/ChatWidget.tsx",
+    "client/src/components/chat/AIChatPanel.tsx",
+    "client/src/components/AICompanion.jsx",
+  ]) {
+    assert.match(read(path), /CrisisCtaLinks/, path);
+  }
+});
