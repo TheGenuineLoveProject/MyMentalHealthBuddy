@@ -224,7 +224,7 @@ export default function Pricing() {
 
       const data = await res.json();
       if (data.url) {
-        if (planId === "pro" && proTrialDays > 0) recordFunnelEvent("trial_start");
+        if (planId === "pro" && proTrialDays > 0 && !data.portal) recordFunnelEvent("trial_start");
         window.location.href = data.url;
       } else {
         toast({

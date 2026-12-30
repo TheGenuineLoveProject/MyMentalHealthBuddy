@@ -54,4 +54,6 @@ test("listed crisis surfaces use the required sentences and tappable numbers", (
   assert.equal((email.match(/crisisEmailHtml\(\)/g) || []).length >= 2, true);
   assert.match(email, /positivetalkspace@gmail\.com/);
   assert.match(email, /email-preferences/);
+  assert.match(read("client/src/pages/EmailPreferences.jsx"), /\/settings\/email-digest/);
+  assert.match(read("client/src/pages/Pricing.jsx"), /!data\.portal/);
 });
