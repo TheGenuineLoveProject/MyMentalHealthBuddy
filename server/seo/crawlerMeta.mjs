@@ -1,5 +1,6 @@
 import { learnMetaForPath } from "./learnMeta.mjs";
 import { publicOrigin } from "../../shared/publicOrigin.mjs";
+import { businessInfoForPath } from "./businessInfo.mjs";
 
 const SITE_ORIGIN = publicOrigin();
 const BRAND_FULL = "MyMentalHealthBuddy";
@@ -208,7 +209,13 @@ export function injectCrawlerMeta(html, pathname) {
 
   const jsonLd = `<script type="application/ld+json" data-crawler-seo>${safeJsonLd(structuredDataForPath(pathname))}</script>`;
   out = out.replace("</head>", `${jsonLd}\n</head>`);
-  const summary = `<noscript data-crawler-summary><h1>${title}</h1><p>${description}</p></noscript>`;
-  out = out.replace('<div id="root"></div>', `<div id="root"></div>${summary}`);
+  const businessInfo = businessInfoForPath(pathname);
+  const summary = businessInfo
+    ? `<noscript data-business-info>${businessInfo}</noscript>`
+    : `<noscript data-crawler-summary><h1>${title}</h1><p>${description}</p></noscript>`;
+  const root = businessInfo
+    ? `<div id="root">${businessInfo}</div>`
+    : `<div id="root"></div>`;
+  out = out.replace('<div id="root"></div>', `${root}${summary}`);
   return out;
 }

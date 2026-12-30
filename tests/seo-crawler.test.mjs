@@ -95,6 +95,60 @@ test("account, admin, and checkout stay out of the sitemap and robots allow list
   assert.equal(sitemap.includes("https://mymentalhealthbuddy.com/"), false);
 });
 
+test("home and pricing include business facts in the initial HTML for every user agent", () => {
+  const indexHtml = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
+  assert.match(indexHtml, /<noscript data-business-info>/);
+  assert.match(indexHtml, /href="\/business-info\.css"/);
+  const fallback = indexHtml.match(/<noscript data-business-info>[\s\S]*?<\/noscript>/);
+  assert.ok(fallback);
+  assert.doesNotMatch(fallback[0], /<script/);
+  assert.doesNotMatch(fallback[0], /style=/);
+  assert.match(fallback[0], /Aaliyah Draws Art LLC/);
+
+  for (const path of ["/", "/pricing"]) {
+    const html = injectCrawlerMeta(shell, path);
+    const root = html.match(/<div id="root">([\s\S]*?)<\/div>/);
+    assert.ok(root, path);
+    assert.match(root[1], /data-business-info/);
+    assert.match(root[1], /MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC\./);
+    assert.match(root[1], /Free costs \$0\./);
+    assert.match(root[1], /\$12\.99\/month, or \$79\.99\/year/);
+    assert.match(root[1], /7-day free trial/);
+    assert.match(root[1], /A card is required to start the free trial/);
+    assert.match(root[1], /If you cancel, paid access continues until the end of the current paid period/);
+    assert.match(root[1], /cancel online anytime in Account &gt; Billing/);
+    assert.doesNotMatch(root[1], /<h1[\s>]/);
+    assert.match(root[1], /Elite: \$29\.99\/month, coming soon/);
+    assert.match(root[1], /30-day money-back guarantee/);
+    assert.match(root[1], /href="\/terms"/);
+    assert.match(root[1], /href="\/privacy"/);
+    assert.match(root[1], /href="\/refund"/);
+    assert.match(root[1], /positivetalkspace@gmail\.com/);
+    assert.match(root[1], /not therapy, medical care, or crisis support/);
+    assert.match(root[1], /call or text 988/);
+    assert.match(html, /<noscript data-business-info>/);
+    assert.doesNotMatch(html, /<div id="root"><\/div>/);
+  }
+
+  const other = injectCrawlerMeta(shell, "/glossary");
+  assert.match(other, /<div id="root"><\/div>/);
+  assert.doesNotMatch(other, /data-business-info/);
+
+  const pageHtml = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
+  for (const path of ["/", "/pricing"]) {
+    const html = injectCrawlerMeta(pageHtml, path);
+    const h1s = html.match(/<h1[\s>]/g) || [];
+    assert.equal(h1s.length, 1, `${path} h1 count ${h1s.length}`);
+    assert.match(html, /class="crisis-fallback"/);
+    assert.match(html, /href="tel:988"/);
+    assert.match(html, /If you are in crisis right now/);
+    assert.doesNotMatch(html, /#root:not\(:empty\) ~ \.crisis-fallback/);
+    const rootOpen = html.indexOf('<div id="root">');
+    const fallbackAt = html.indexOf('class="crisis-fallback"');
+    assert.ok(rootOpen >= 0 && fallbackAt > rootOpen, "crisis fallback stays outside #root");
+  }
+});
+
 test("homepage, learn, and books share the www canonical host", () => {
   const origin = publicOrigin();
   assert.equal(origin, "https://www.mymentalhealthbuddy.com");
