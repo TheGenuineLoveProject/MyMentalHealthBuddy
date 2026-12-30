@@ -148,15 +148,35 @@ async function readSchema(client) {
     column.identity_options = identity && identity.attidentity && identity.seqstart != null ? identity : null;
   }
   const indexes = await client.query(`
-    SELECT tablename, indexname, indexdef
-    FROM pg_indexes
-    WHERE schemaname = 'public'
-    ORDER BY tablename, indexname
+    SELECT i.tablename,
+           i.indexname,
+           i.indexdef,
+           ARRAY(
+             SELECT a.attname
+             FROM pg_class idx
+             JOIN pg_namespace n ON n.oid = idx.relnamespace
+             JOIN pg_index x ON x.indexrelid = idx.oid
+             JOIN pg_attribute a ON a.attrelid = x.indrelid AND a.attnum = ANY(x.indkey)
+             WHERE n.nspname = 'public' AND idx.relname = i.indexname
+           ) AS columns
+    FROM pg_indexes i
+    WHERE i.schemaname = 'public'
+    ORDER BY i.tablename, i.indexname
   `);
   const constraints = await client.query(`
-    SELECT conrelid::regclass::text AS table_name, conname, contype, pg_get_constraintdef(oid) AS definition
-    FROM pg_constraint
-    WHERE connamespace = 'public'::regnamespace AND contype <> 'n'
+    SELECT c.conrelid::regclass::text AS table_name,
+           c.conname,
+           c.contype,
+           pg_get_constraintdef(c.oid) AS definition,
+           ref.relname AS referenced_table,
+           ARRAY(
+             SELECT a.attname
+             FROM unnest(c.conkey) AS cols(attnum)
+             JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = cols.attnum
+           ) AS columns
+    FROM pg_constraint c
+    LEFT JOIN pg_class ref ON ref.oid = c.confrelid
+    WHERE c.connamespace = 'public'::regnamespace AND c.contype <> 'n'
     ORDER BY 1, 2
   `);
   const constraintIndexes = await client.query(`
@@ -253,20 +273,10 @@ function sequenceStartSql(sequenceName, columns) {
   return `SELECT setval('${seq.replace(/'/g, "''")}', COALESCE(${peak}, 1), ${peak} IS NOT NULL);`;
 }
 
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function mentionsIdent(sql, name) {
-  const quoted = escapeRegExp(quoteIdent(name));
-  const bare = escapeRegExp(name);
-  return new RegExp(`(^|[^A-Za-z0-9_])(?:${quoted}|${bare})(?![A-Za-z0-9_])`).test(String(sql || ""));
-}
-
-function referencesTable(definition, table) {
-  const quoted = escapeRegExp(quoteIdent(table));
-  const bare = escapeRegExp(table);
-  return new RegExp(`REFERENCES\\s+(?:public\\.)?(?:${quoted}|${bare})(?![A-Za-z0-9_])`, "i").test(String(definition || ""));
+function asNameList(value) {
+  if (Array.isArray(value)) return value.filter(Boolean);
+  if (!value) return [];
+  return String(value).replace(/^{|}$/g, "").split(",").map((item) => item.replace(/^"|"$/g, "")).filter(Boolean);
 }
 
 function columnsUsingSequence(columns, sequenceName) {
@@ -412,8 +422,8 @@ function compare(source, target) {
   const targetConstraints = new Map(target.constraints.map((item) => [`${item.table_name}.${item.conname}`, item]));
   for (const constraint of source.constraints) {
     if (!targetTables.has(constraint.table_name) || skippedTables.has(constraint.table_name)) continue;
-    if ([...skippedTables].some((table) => referencesTable(constraint.definition, table))) continue;
-    if ([...skippedColumns].some((key) => key.startsWith(`${constraint.table_name}.`) && mentionsIdent(constraint.definition, key.split(".")[1]))) continue;
+    if (constraint.referenced_table && skippedTables.has(constraint.referenced_table)) continue;
+    if (asNameList(constraint.columns).some((column) => skippedColumns.has(`${constraint.table_name}.${column}`))) continue;
     const key = `${constraint.table_name}.${constraint.conname}`;
     const other = targetConstraints.get(key);
     if (!other) {
@@ -432,7 +442,7 @@ function compare(source, target) {
     const other = targetIndexes.get(index.indexname);
     if (!other) {
       if (skippedTables.has(index.tablename)) continue;
-      if ([...skippedColumns].some((key) => key.startsWith(`${index.tablename}.`) && mentionsIdent(index.indexdef, key.split(".")[1]))) continue;
+      if (asNameList(index.columns).some((column) => skippedColumns.has(`${index.tablename}.${column}`))) continue;
       if (!targetTables.has(index.tablename) && !missingTables.has(index.tablename)) continue;
       report.push(`MISSING INDEX ${index.indexname}`);
       indexesToAdd.push(`${indexSql(index.indexdef)};`);
@@ -472,7 +482,7 @@ function compare(source, target) {
     const sourceOwner = `${sequence.owned_table || ""}.${sequence.owned_column || ""}`;
     const targetOwner = `${other.owned_table || ""}.${other.owned_column || ""}`;
     if (sourceOwner !== targetOwner) {
-      if (sequence.owned_table && !other.owned_table) {
+      if (sequence.owned_table && !other.owned_table && ownerReady && !skippedTables.has(sequence.owned_table) && !skippedColumns.has(`${sequence.owned_table}.${sequence.owned_column}`)) {
         sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
       } else {
         manual.push(`MANUAL REVIEW: sequence ${sequence.name} ownership differs. source=${sequence.owned_table || "unowned"} target=${other.owned_table || "unowned"}`);
@@ -487,7 +497,7 @@ function compare(source, target) {
 
   for (const sequence of source.sequences || []) {
     if (sequence.ownership === "i") continue;
-    if (!targetSequences.has(sequence.name) && !createdSequences.has(sequence.name)) continue;
+    if (!createdSequences.has(sequence.name)) continue;
     const users = columnsUsingSequence(source.columns, sequence.name);
     if (sequence.owned_table && !users.some((column) => column.table === sequence.owned_table && column.column === sequence.owned_column)) {
       users.push({ table: sequence.owned_table, column: sequence.owned_column });

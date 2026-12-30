@@ -451,6 +451,45 @@ test("parity check advances a shared sequence past every column and adds a missi
   }
 });
 
+test("parity check does not move an existing sequence backward", async () => {
+  const sourceName = "mmhb_parity_seq_keep_source";
+  const targetName = "mmhb_parity_seq_keep_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`CREATE TABLE ledger (id serial PRIMARY KEY)`);
+    await target.query(`
+      CREATE TABLE ledger (id serial PRIMARY KEY);
+      INSERT INTO ledger DEFAULT VALUES;
+      SELECT setval('ledger_id_seq', 20, true);
+    `);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    assert.doesNotMatch(applied.stdout, /setval/);
+    const current = await target.query(`SELECT last_value FROM ledger_id_seq`);
+    assert.equal(Number(current.rows[0].last_value), 20);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
 test("parity check recreates an identity column without rewriting sequence ownership", async () => {
   const sourceName = "mmhb_parity_ident_source";
   const targetName = "mmhb_parity_ident_target";
