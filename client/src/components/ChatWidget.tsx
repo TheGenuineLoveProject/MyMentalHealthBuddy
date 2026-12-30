@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
+import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 
 type ChatWidgetProps = {
   onClose: () => void;
@@ -88,6 +89,7 @@ export default function ChatWidget({ onClose }: ChatWidgetProps) {
       aria-modal="true"
       className="fixed right-6 bottom-6 w-[340px] max-h-[500px] bg-white rounded-2xl shadow-2xl flex flex-col z-60 overflow-hidden"
     >
+      <ChatAiNotice />
       <header
         data-testid="chat-widget-header"
         className="p-4 bg-gradient-to-r from-sage-500 to-teal text-white flex justify-between items-center"

@@ -119,18 +119,6 @@ export async function orchestrateAIRequest({
 
         const cleanText = guarded?.cleanText || trimmed;
 
-        if (asksIfHuman(cleanText)) {
-                return {
-                        ok: true,
-                        stage: "identity",
-                        outcome: "ai_notice",
-                        response: {
-                                isCrisis: false,
-                                reply: AI_IDENTITY_REPLY,
-                        },
-                };
-        }
-
         let verdict = null;
         if (ENABLE_CLASSIFIER && openai) {
                 try {
@@ -169,6 +157,18 @@ export async function orchestrateAIRequest({
                 risk?.level === "high" ? "risk_engine_high" :
                 fallbackRisk ? "classifier_unknown_risk" : null;
         const isCrisis = signal !== null;
+
+        if (!isCrisis && asksIfHuman(cleanText)) {
+                return {
+                        ok: true,
+                        stage: "identity",
+                        outcome: "ai_notice",
+                        response: {
+                                isCrisis: false,
+                                reply: AI_IDENTITY_REPLY,
+                        },
+                };
+        }
 
         if (isCrisis) {
                 recordCrisisReferral("chat");

@@ -51,6 +51,7 @@ import ToastContainer from "./components/ui/toast-container";
 import SEOContentDiscoveryRail from "./components/navigation/SEOContentDiscoveryRail.jsx";
 import HubRoutes from "./routes/HubRoutes.jsx";
 import ToolRoutes from "./routes/ToolRoutes.jsx";
+import EducationalAckGate from "./components/tools/EducationalAckGate.jsx";
 import AliasRedirectRoutes from "./routes/AliasRedirectRoutes.jsx";
 import ConfigUtilityRoutes from "./routes/ConfigUtilityRoutes.jsx";
 import AccountAdminRoutes from "./routes/AccountAdminRoutes.jsx";
@@ -509,7 +510,7 @@ export default function App() {
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>
               <Route path="/therapy">{() => <Redirect to="/wellness-chat" />}</Route>
-              <Route path="/wellness-tools"><ToolsPage /></Route>
+              <Route path="/wellness-tools"><EducationalAckGate><ToolsPage /></EducationalAckGate></Route>
               <Route path="/therapy-tools">{() => <Redirect to="/wellness-tools" />}</Route>
               <Route path="/coach">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
@@ -560,13 +561,13 @@ export default function App() {
                 <WellnessRoute><Wellness /></WellnessRoute>
               </Route>
               <Route path="/discernment">
-                <ProtectedRoute><DiscernmentDashboard /></ProtectedRoute>
+                <ProtectedRoute><EducationalAckGate><DiscernmentDashboard /></EducationalAckGate></ProtectedRoute>
               </Route>
               <Route path="/protocols">
-                <ProtectedRoute><ProtocolBrowser /></ProtectedRoute>
+                <ProtectedRoute><EducationalAckGate><ProtocolBrowser /></EducationalAckGate></ProtectedRoute>
               </Route>
               <Route path="/protocols/session/:id">
-                <ProtectedRoute><ProtocolSession /></ProtectedRoute>
+                <ProtectedRoute><EducationalAckGate><ProtocolSession /></EducationalAckGate></ProtectedRoute>
               </Route>
               <Route path="/biometrics">
                 <ProtectedRoute><BiometricDashboard /></ProtectedRoute>
@@ -582,16 +583,16 @@ export default function App() {
               {/* Public directories must precede the individual-tool wildcard. */}
               <Route path="/wellness-tools-hub"><WellnessToolsHub /></Route>
               <Route path="/tools/all"><ToolsIndex /></Route>
-              <Route path="/tools/gad7"><GAD7Assessment /></Route>
-              <Route path="/tools/phq9"><PHQ9Assessment /></Route>
-              <Route path="/tools/distortion-checker"><CognitiveDistortionChecker /></Route>
-              <Route path="/tools/manipulation-detector"><ManipulationDetector /></Route>
-              <Route path="/tools/breath-pacer"><BreathPacer /></Route>
-              <Route path="/tools/boundary-builder"><BoundaryBuilderTool /></Route>
-              <Route path="/tools/sleep-quality-calculator"><SleepQualityCalculator /></Route>
-              <Route path="/tools/nervous-system-check"><NervousSystemCheck /></Route>
-              <Route path="/tools/breath"><BreathTool /></Route>
-              <Route path="/tools/reframe"><ReframePage /></Route>
+              <Route path="/tools/gad7"><EducationalAckGate><GAD7Assessment /></EducationalAckGate></Route>
+              <Route path="/tools/phq9"><EducationalAckGate><PHQ9Assessment /></EducationalAckGate></Route>
+              <Route path="/tools/distortion-checker"><EducationalAckGate><CognitiveDistortionChecker /></EducationalAckGate></Route>
+              <Route path="/tools/manipulation-detector"><EducationalAckGate><ManipulationDetector /></EducationalAckGate></Route>
+              <Route path="/tools/breath-pacer"><EducationalAckGate><BreathPacer /></EducationalAckGate></Route>
+              <Route path="/tools/boundary-builder"><EducationalAckGate><BoundaryBuilderTool /></EducationalAckGate></Route>
+              <Route path="/tools/sleep-quality-calculator"><EducationalAckGate><SleepQualityCalculator /></EducationalAckGate></Route>
+              <Route path="/tools/nervous-system-check"><EducationalAckGate><NervousSystemCheck /></EducationalAckGate></Route>
+              <Route path="/tools/breath"><EducationalAckGate><BreathTool /></EducationalAckGate></Route>
+              <Route path="/tools/reframe"><EducationalAckGate><ReframePage /></EducationalAckGate></Route>
               <ToolRoutes path="/tools/*" WellnessRoute={WellnessRoute} ConfigRoute={ConfigRoute} />
               <HubRoutes path={/^\/(?:hubs(?:\/.*)?|explore\/(?:topics|pathways|search))\/?$/} WellnessRoute={WellnessRoute} ProtectedRoute={ProtectedRoute} />
               <Route path="/twelve-practices">
@@ -797,7 +798,7 @@ export default function App() {
               <Route path="/index">{() => <Redirect to="/" />}</Route>
               <Route path="/main">{() => <Redirect to="/" />}</Route>
               <Route path="/intro">{() => <Redirect to="/onboarding" />}</Route>
-              <Route path="/checkin"><CheckIn /></Route>
+              <Route path="/checkin"><EducationalAckGate><CheckIn /></EducationalAckGate></Route>
               <Route path="/check-in">{() => <Redirect to="/checkin" />}</Route>
               <Route path="/workbooks">{() => <Redirect to="/practices" />}</Route>
               <Route path="/templates">{() => <Redirect to="/practices" />}</Route>
@@ -1377,72 +1378,72 @@ export default function App() {
 
               {/* Wellness Tools - Interactive (Age-Gated) */}
               <Route path="/tools/values">
-                <WellnessRoute><ValuesFinderPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><ValuesFinderPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/boundaries">
-                <WellnessRoute><BoundariesPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><BoundariesPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/movement-snacks">
-                <WellnessRoute><MovementSnacksPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><MovementSnacksPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/coherence">
-                <WellnessRoute><CoherenceLadderPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><CoherenceLadderPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/perception-refinement">
-                <WellnessRoute><PerceptionRefinementPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><PerceptionRefinementPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/nervous-system-flooding">
-                <WellnessRoute><NervousSystemFloodingPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><NervousSystemFloodingPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/permaculture">
-                <WellnessRoute><PermacultureWellnessPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><PermacultureWellnessPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/self-worth">
-                <WellnessRoute><SelfWorthReflectionPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><SelfWorthReflectionPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/self-worth-reflection">
-                <WellnessRoute><SelfWorthReflectionPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><SelfWorthReflectionPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/self-worth">
                 <WellnessRoute><SelfWorthHubPage /></WellnessRoute>
               </Route>
               <Route path="/tools/twelve-steps">
-                <WellnessRoute><TwelveStepsPage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><TwelveStepsPage /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/behavior-change">
-                <WellnessRoute><BehaviorChangePage /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><BehaviorChangePage /></EducationalAckGate></WellnessRoute>
               </Route>
 
               {/* Batch 11 - Tool Expansion (P211-P220) */}
               <Route path="/tools/compassion-break">
-                <WellnessRoute><CompassionBreak /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><CompassionBreak /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/reframe-tool">
-                <WellnessRoute><Reframe /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><Reframe /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/urge-surf">
-                <WellnessRoute><UrgeSurf /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><UrgeSurf /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/grief-letter">
-                <WellnessRoute><GriefLetter /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><GriefLetter /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/repair-script">
-                <WellnessRoute><RepairScript /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><RepairScript /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/awe-microdose">
-                <WellnessRoute><AweMicrodose /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><AweMicrodose /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/body-scan">
-                <WellnessRoute><BodyScan /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><BodyScan /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/digital-sunset">
-                <WellnessRoute><DigitalSunset /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><DigitalSunset /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/meaning-map">
-                <WellnessRoute><MeaningMap /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><MeaningMap /></EducationalAckGate></WellnessRoute>
               </Route>
               <Route path="/tools/community-checkin">
-                <WellnessRoute><CommunityCheckin /></WellnessRoute>
+                <WellnessRoute><EducationalAckGate><CommunityCheckin /></EducationalAckGate></WellnessRoute>
               </Route>
 
               {/* Additional AI Routes - Config Driven */}
@@ -1564,10 +1565,10 @@ export default function App() {
               <AdminRoutes path={/^(?:\/admin\/roles|\/admin\/feature-flags|\/admin\/alerts|\/admin\/feedback|\/admin\/narrative|\/admin\/engagement|\/admin\/analytics|\/admin\/users|\/admin\/tools)\/?$/i} AdminGuard={AdminGuard} RolesPermissions={RolesPermissions} FeatureFlags={FeatureFlags} SystemAlerts={SystemAlerts} FeedbackAggregator={FeedbackAggregator} NarrativeDrafts={NarrativeDrafts} EngagementDashboard={EngagementDashboard} AnalyticsDashboard={AnalyticsDashboard} AdminUsers={AdminUsers} AdminTools={AdminTools} />
               <Route path="/goals">{() => <ProtectedRoute><WellnessGoals /></ProtectedRoute>}</Route>
               
-              <Route path="/tools/emotion-wheel">{() => <WellnessRoute><EmotionWheel /></WellnessRoute>}</Route>
+              <Route path="/tools/emotion-wheel">{() => <WellnessRoute><EducationalAckGate><EmotionWheel /></EducationalAckGate></WellnessRoute>}</Route>
               <Route path="/settings/email-digest">{() => <ProtectedRoute><EmailDigest /></ProtectedRoute>}</Route>
               <Route path="/settings/ai-personality">{() => <ProtectedRoute><AIPersonality /></ProtectedRoute>}</Route>
-              <Route path="/tools/weekly-reflection">{() => <WellnessRoute><WeeklyReflection /></WellnessRoute>}</Route>
+              <Route path="/tools/weekly-reflection">{() => <WellnessRoute><EducationalAckGate><WeeklyReflection /></EducationalAckGate></WellnessRoute>}</Route>
 
               {/* AI Routes */}
               <Route path="/ai/companion">{() => <ConfigRoute route="/ai/companion" />}</Route>

@@ -4,10 +4,10 @@ import {
 
 const BASE = {
   "/tools/gad7": {
-    slug: "anxiety-assessment",
+    slug: "worry-self-check",
     href: "/tools/gad7",
-    title: "Anxiety Self-Assessment (GAD-7)",
-    description: "A 7-question educational anxiety check-in. Takes about 2 minutes.",
+    title: "Worry Self-Check (GAD-7, educational)",
+    description: "A 7-question educational self-check. Not a diagnosis or medical advice.",
     category: "Assessment",
     estimatedTime: "2 min",
     keywordTarget: "anxiety test online",
@@ -15,18 +15,18 @@ const BASE = {
     color: "from-amber-500 to-orange-500",
     testid: "tool-anxiety-assessment",
     hub: {
-      title: "GAD-7 Anxiety Check-in",
-      body: "A 7-question screening to notice anxiety levels over the last two weeks. Educational only.",
+      title: "Worry Self-Check (GAD-7, educational)",
+      body: "Educational self-check, not a diagnosis or medical advice. Results can't tell you if you have a condition.",
       tint: "rgba(255, 217, 61, 0.18)",
       iconColor: "#B88A1F",
       testid: "tool-gad7",
     },
   },
   "/tools/phq9": {
-    slug: "depression-screening",
+    slug: "mood-self-check",
     href: "/tools/phq9",
-    title: "Depression Screening (PHQ-9)",
-    description: "A 9-question educational mood check-in. Private results, not a diagnosis.",
+    title: "Mood Self-Check (PHQ-9, educational)",
+    description: "A 9-question educational self-check. Not a diagnosis or medical advice.",
     category: "Assessment",
     estimatedTime: "3 min",
     keywordTarget: "depression test",
@@ -34,8 +34,8 @@ const BASE = {
     color: "from-rose-500 to-pink-500",
     testid: "tool-depression-screening",
     hub: {
-      title: "PHQ-9 Mood Check-in",
-      body: "A 9-question screening to notice depression symptoms. Item 9 routes you to immediate support.",
+      title: "Mood Self-Check (PHQ-9, educational)",
+      body: "Educational self-check, not a diagnosis or medical advice. Results can't tell you if you have a condition. Item 9 routes you to immediate support.",
       tint: "rgba(255, 154, 139, 0.20)",
       iconColor: "#C2604F",
       testid: "tool-phq9",

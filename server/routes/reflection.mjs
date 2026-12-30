@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authGuard } from "../middleware/auth.mjs";
+import { requireHealthDataConsent } from "../healthConsent.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { logger } from "../utils/logger.mjs";
 import { db } from "../db/client.mjs";
@@ -50,7 +51,7 @@ router.get("/entries", authGuard, async (req, res) => {
   }
 });
 
-router.post("/entries", authGuard, async (req, res) => {
+router.post("/entries", authGuard, requireHealthDataConsent, async (req, res) => {
   try {
     const userId = req.dbUserId;
     if (!userId) return res.status(401).json({ ok: false, message: "Unauthorized" });

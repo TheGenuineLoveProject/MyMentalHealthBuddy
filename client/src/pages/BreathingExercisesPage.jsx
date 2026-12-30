@@ -122,7 +122,7 @@ const scienceOfBreathing = {
   },
   research: {
     title: "What Research Shows",
-    content: "Studies demonstrate that just 5 minutes of slow, diaphragmatic breathing reduces cortisol, lowers blood pressure, decreases anxiety symptoms, and improves cognitive performance. Regular practice creates lasting changes in nervous system baseline."
+    content: "Studies demonstrate that just 5 minutes of slow, diaphragmatic breathing reduces cortisol, lowers blood pressure, eases anxious feelings, and improves cognitive performance. Regular practice creates lasting changes in nervous system baseline."
   }
 };
 

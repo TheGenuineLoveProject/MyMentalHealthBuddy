@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.mjs";
+import { requireHealthDataConsent } from "../healthConsent.mjs";
 import { db } from "../db/client.mjs";
 import { states } from "../../shared/schema.mjs";
 import { eq, desc } from "drizzle-orm";
@@ -35,7 +36,7 @@ router.get("/dimensions", (_req, res) => {
   res.json({ ok: true, dimensions: VALID_LEVELS });
 });
 
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, requireHealthDataConsent, async (req, res) => {
   try {
     const { energy, clarity, openness, regulation, presence, pace, note } = req.body;
     

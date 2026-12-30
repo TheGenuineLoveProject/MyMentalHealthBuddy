@@ -49,7 +49,7 @@ const researchCategories = [
       {
         title: "Meditation and Anxiety",
         summary: "Meta-analyses show meditation reduces anxiety with effect sizes comparable to antidepressant medications for some populations.",
-        implications: "Some studies find meditation helpful for anxiety symptoms. Responses vary, and meditation can be uncomfortable or distressing for some people. Stop if it worsens how you feel and seek qualified support.",
+        implications: "Some studies find meditation helpful for anxious feelings. Responses vary, and meditation can be uncomfortable or distressing for some people. Stop if it worsens how you feel and seek qualified support.",
         sources: ["Goyal et al., 2014 - JAMA Internal Medicine", "Hofmann et al., 2010"]
       },
       {

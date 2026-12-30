@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, AlertTriangle, Heart, RotateCcw, ShieldAlert } from "lucide-react";
 import SEO from "@/components/SEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
+const TITLE = "Mood Self-Check (PHQ-9, educational)";
 
 const QUESTIONS = [
   "Little interest or pleasure in doing things",
@@ -24,11 +25,15 @@ const SCALE = [
 ];
 
 function severity(score) {
-  if (score >= 20) return { band: "higher range", message: "This educational score is in a higher range. This is not a diagnosis; consider talking with a licensed professional." };
-  if (score >= 15) return { band: "elevated range", message: "This educational score is in an elevated range. This is not a diagnosis; consider talking with a licensed professional." };
-  if (score >= 10) return { band: "middle range", message: "This educational score is in a middle range. This is not a diagnosis; consider talking with a licensed professional." };
-  if (score >= 5) return { band: "lower range", message: "This educational score is in a lower range. This is not a diagnosis; consider talking with a licensed professional." };
-  return { band: "minimal range", message: "This educational score is in a minimal range. This is not a diagnosis; consider talking with a licensed professional." };
+  if (score >= 20) return { band: "severe" };
+  if (score >= 15) return { band: "moderately severe" };
+  if (score >= 10) return { band: "moderate" };
+  if (score >= 5) return { band: "mild" };
+  return { band: "minimal" };
+}
+
+function resultMessage(band) {
+  return `Scores in this range are often linked to ${band} levels of low mood. Consider talking with a licensed professional.`;
 }
 
 export default function PHQ9Assessment() {
@@ -58,7 +63,7 @@ export default function PHQ9Assessment() {
 
   return (
     <div className="min-h-screen v28-paper-bg">
-      <SEO title="PHQ-9 Mood Check-in | MyMentalHealthBuddy" description="Free 9-question screening to notice depression symptoms over the past two weeks. Educational only." />
+      <SEO title={`${TITLE} | MyMentalHealthBuddy`} description="Educational self-check, not a diagnosis or medical advice. Results can't tell you if you have a condition." />
       <div className="mx-auto max-w-2xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/wellness-tools-hub" className="inline-flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100" data-testid="link-back-tools">
@@ -72,13 +77,13 @@ export default function PHQ9Assessment() {
         <header className="mb-6">
           <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 mb-2">
             <Heart className="h-5 w-5" aria-hidden />
-            <span className="text-sm font-semibold uppercase tracking-wider">PHQ-9 · Mood check-in</span>
+            <span className="text-sm font-semibold uppercase tracking-wider">Educational self-check</span>
           </div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100" data-testid="text-page-title">
-            Over the last two weeks, how often have you been bothered by…
+            {TITLE}
           </h1>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
-            Educational only. This is a screening tool, not a diagnosis.
+            Over the last two weeks, how often have you been bothered by the items below?
           </p>
         </header>
 
@@ -184,12 +189,8 @@ export default function PHQ9Assessment() {
             <p className="text-5xl font-bold text-slate-900 dark:text-slate-100 mt-1" data-testid="text-phq9-score">
               {total}<span className="text-lg text-slate-500 dark:text-slate-400"> / 27</span>
             </p>
-            <p className="mt-2 text-base font-semibold text-slate-800 dark:text-slate-100" data-testid="text-phq9-band">
-              Severity band: <span className="capitalize">{result.band}</span>
-            </p>
-            <p className="mt-2 text-slate-700 dark:text-slate-200">{result.message}</p>
-            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-              Educational only. Not a diagnosis. If you have concerns, please consult a licensed professional.
+            <p className="mt-2 text-slate-700 dark:text-slate-200" data-testid="text-phq9-band">
+              {resultMessage(result.band)}
             </p>
             <button
               type="button"
@@ -202,6 +203,9 @@ export default function PHQ9Assessment() {
           </div>
         )}
 
+        <p className="mt-6 text-xs text-slate-500 dark:text-slate-400" data-testid="text-phq9-attribution">
+          Developed by Kroenke, Spitzer & Williams. Pfizer, no permission required to reproduce, translate, display, or distribute.
+        </p>
         <SafetyFooter />
       </div>
     </div>
