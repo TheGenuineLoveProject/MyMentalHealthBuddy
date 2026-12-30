@@ -92,6 +92,37 @@ test("parity check uses a port query parameter when refusing the same database",
   assert.doesNotMatch(result.stdout, /APPLIED/);
 });
 
+function urlForHost(database, hostname) {
+  const url = new URL(urlFor(database));
+  url.hostname = hostname;
+  return url.toString();
+}
+
+test("parity check treats an IPv6 loopback host as local", async () => {
+  const sourceName = "mmhb_parity_ipv6_source";
+  const targetName = "mmhb_parity_ipv6_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  try {
+    const result = runParity([], {
+      ...process.env,
+      NODE_ENV: "test",
+      DATABASE_SSL: "false",
+      SOURCE_DATABASE_URL: urlForHost(sourceName, "::1"),
+      TARGET_DATABASE_URL: urlForHost(targetName, "::1"),
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.doesNotMatch(result.stderr, /DATABASE_SSL=false cannot be used for a remote database/);
+    assert.match(result.stdout, /No changes written/);
+  } finally {
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
 test("parity check refuses DATABASE_SSL=false for a remote database", () => {
   const result = runParity([], {
     ...process.env,
@@ -272,10 +303,23 @@ test("parity check creates sequences and numeric precision for missing objects",
     };
     const applied = runParity(["--apply"], env);
     assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    assert.match(applied.stdout, /CREATE SEQUENCE IF NOT EXISTS "ledger_id_seq"/);
+    assert.match(applied.stdout, /CREATE SEQUENCE IF NOT EXISTS "ledger_id_seq" AS integer/);
+    assert.match(applied.stdout, /ALTER SEQUENCE "ledger_id_seq" OWNED BY "ledger"\."id"/);
     assert.match(applied.stdout, /"amount" numeric\(10,2\)/);
-    const sequence = await target.query(`SELECT to_regclass('public.ledger_id_seq') AS name`);
-    assert.equal(sequence.rows[0].name, "ledger_id_seq");
+    const sequence = await target.query(`
+      SELECT format_type(s.seqtypid, NULL) AS data_type,
+             tbl.relname AS owned_table,
+             attr.attname AS owned_column
+      FROM pg_class seq
+      JOIN pg_sequence s ON s.seqrelid = seq.oid
+      LEFT JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype = 'a'
+      LEFT JOIN pg_class tbl ON tbl.oid = dep.refobjid
+      LEFT JOIN pg_attribute attr ON attr.attrelid = tbl.oid AND attr.attnum = dep.refobjsubid
+      WHERE seq.relname = 'ledger_id_seq'
+    `);
+    assert.equal(sequence.rows[0].data_type, "integer");
+    assert.equal(sequence.rows[0].owned_table, "ledger");
+    assert.equal(sequence.rows[0].owned_column, "id");
     const amount = await target.query(`
       SELECT numeric_precision, numeric_scale
       FROM information_schema.columns

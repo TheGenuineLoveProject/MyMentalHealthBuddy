@@ -25,6 +25,7 @@ const DEFAULT_PROD_DB_HOSTS = [
 
 function normalizeHost(host) {
   let value = String(host || "").trim().toLowerCase().replace(/\.$/, "");
+  if (value.startsWith("[") && value.endsWith("]")) value = value.slice(1, -1);
   if (value.endsWith(".neon.tech")) {
     const labels = value.split(".");
     if (labels[0].endsWith("-pooler")) {
@@ -106,7 +107,8 @@ if (APPLY) {
 }
 
 function isLoopbackHost(host) {
-  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.startsWith("/");
+  const value = normalizeHost(host);
+  return value === "localhost" || value === "127.0.0.1" || value === "::1" || value.startsWith("/");
 }
 
 if (String(process.env.DATABASE_SSL || "").trim().toLowerCase() === "false") {
@@ -152,12 +154,27 @@ async function readSchema(client) {
     JOIN pg_class i ON i.oid = c.conindid
     WHERE c.connamespace = 'public'::regnamespace AND c.conindid <> 0
   `);
+  const sequences = await client.query(`
+    SELECT seq.relname AS name,
+           format_type(s.seqtypid, NULL) AS data_type,
+           tbl.relname AS owned_table,
+           attr.attname AS owned_column
+    FROM pg_class seq
+    JOIN pg_namespace seq_ns ON seq_ns.oid = seq.relnamespace
+    JOIN pg_sequence s ON s.seqrelid = seq.oid
+    LEFT JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype = 'a' AND dep.classid = 'pg_class'::regclass
+    LEFT JOIN pg_class tbl ON tbl.oid = dep.refobjid
+    LEFT JOIN pg_attribute attr ON attr.attrelid = tbl.oid AND attr.attnum = dep.refobjsubid
+    WHERE seq.relkind = 'S' AND seq_ns.nspname = 'public'
+    ORDER BY seq.relname
+  `);
   return {
     tables: tables.rows,
     columns: columns.rows,
     indexes: indexes.rows,
     constraints: constraints.rows,
     constraintIndexes: new Set(constraintIndexes.rows.map((row) => row.indexname)),
+    sequences: sequences.rows,
   };
 }
 
@@ -212,14 +229,33 @@ function constraintSql(table, constraint) {
 function compare(source, target) {
   const report = [];
   const sequences = [];
+  const sequenceOwners = [];
   const seenSequences = new Set();
   const creates = [];
   const columnsToAdd = [];
+  const sourceSequences = new Map((source.sequences || []).map((sequence) => [sequence.name, sequence]));
+  const targetSequences = new Map((target.sequences || []).map((sequence) => [sequence.name, sequence]));
   const rememberSequence = (column) => {
-    const name = sequenceNameFromDefault(column.column_default);
-    if (!name || seenSequences.has(name)) return;
+    const rawName = sequenceNameFromDefault(column.column_default);
+    if (!rawName) return;
+    const name = rawName.split(".").pop();
+    if (seenSequences.has(name)) return;
     seenSequences.add(name);
-    sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(name)};`);
+    const sourceSequence = sourceSequences.get(name);
+    const sequenceType = sourceSequence?.data_type || (column.data_type === "bigint" || column.data_type === "smallint" ? column.data_type : "integer");
+    const targetSequence = targetSequences.get(name);
+    if (!targetSequence) {
+      sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(rawName)} AS ${sequenceType};`);
+    } else if (targetSequence.data_type !== sequenceType) {
+      manual.push(`MANUAL REVIEW: sequence ${name} differs. source=${sequenceType} target=${targetSequence.data_type}`);
+    }
+    const ownedTable = sourceSequence?.owned_table || column.table_name;
+    const ownedColumn = sourceSequence?.owned_column || column.column_name;
+    if (!targetSequence || !targetSequence.owned_table) {
+      sequenceOwners.push(`ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(ownedTable)}.${quoteIdent(ownedColumn)};`);
+    } else if (targetSequence.owned_table !== ownedTable || targetSequence.owned_column !== ownedColumn) {
+      manual.push(`MANUAL REVIEW: sequence ${name} ownership differs.`);
+    }
   };
   const constraintsToAdd = [];
   const foreignKeys = [];
@@ -311,7 +347,28 @@ function compare(source, target) {
     }
   }
 
-  const sql = [...sequences, ...creates, ...columnsToAdd, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
+  for (const sequence of source.sequences || []) {
+    if (!sequence.owned_table || !targetTables.has(sequence.owned_table) || missingTables.has(sequence.owned_table) || seenSequences.has(sequence.name)) continue;
+    const other = targetSequences.get(sequence.name);
+    if (!other) {
+      report.push(`MISSING SEQUENCE ${sequence.name}`);
+      sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type};`);
+      sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      continue;
+    }
+    if (other.data_type !== sequence.data_type) {
+      manual.push(`MANUAL REVIEW: sequence ${sequence.name} differs. source=${sequence.data_type} target=${other.data_type}`);
+    }
+    if (other.owned_table !== sequence.owned_table || other.owned_column !== sequence.owned_column) {
+      if (!other.owned_table) {
+        sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      } else {
+        manual.push(`MANUAL REVIEW: sequence ${sequence.name} ownership differs.`);
+      }
+    }
+  }
+
+  const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
   return { report, sql, manual };
 }
 
