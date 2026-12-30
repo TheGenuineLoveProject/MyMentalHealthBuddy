@@ -27,19 +27,6 @@ const PLANS = [
     popular: false
   },
   {
-    id: "starter",
-    name: "Starter",
-    price: 9.99,
-    period: "one-time",
-    description: "A gentle step up — unlock deeper tools with a single payment",
-    features: [
-      "Everything in Free",
-      "25 AI companion messages per day",
-    ],
-    cta: "Get Starter",
-    popular: false
-  },
-  {
     id: "pro",
     name: "Pro",
     price: 12.99,
@@ -58,14 +45,13 @@ const PLANS = [
     name: "Elite",
     price: 29.99,
     period: "/month",
-    description: "The complete experience with premium tools and early access",
+    description: "Coming soon. Elite will include a monthly group coaching session with Maria.",
     features: [
       "Everything in Pro",
-      "Unlimited AI companion messages",
       "Voice affirmations",
-      "1-on-1 onboarding and human coaching"
+      "A monthly group coaching session with Maria"
     ],
-    cta: "Go Elite",
+    cta: "Coming soon",
     popular: false
   }
 ];
@@ -77,7 +63,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial?",
-    a: "The free plan is yours forever — no trial needed. If you choose Pro, you can cancel anytime and keep access through the end of your paid period."
+    a: "New Pro members get a 7-day free trial. The free plan itself stays free. After the trial, Pro is $12.99/month or $79.99/year until you cancel."
   },
   {
     q: "What payment methods do you accept?",
@@ -94,7 +80,6 @@ export default function PricingPage() {
   const [expandedFaq, setExpandedFaq] = useState(null);
   const visiblePlans = PLANS.filter((plan) => {
     if (plan.id === "starter" && !STARTER_PURCHASE_ENABLED) return false;
-    if (plan.id === "elite" && !ELITE_PURCHASE_ENABLED) return false;
     return true;
   });
   const period = SHOW_YEARLY_BILLING ? billingPeriod : "monthly";
@@ -157,9 +142,10 @@ export default function PricingPage() {
                   <Button 
                     className="w-full min-h-[48px] px-6 py-3 text-base font-semibold rounded-lg" 
                     variant={plan.popular ? "default" : "outline"}
+                    disabled={plan.id === "elite" && !ELITE_PURCHASE_ENABLED}
                     data-testid={`cta-${plan.id}`}
                   >
-                    {plan.cta}
+                    {plan.id === "elite" && !ELITE_PURCHASE_ENABLED ? "Coming soon" : plan.cta}
                   </Button>
                 </a>
               </CardContent>

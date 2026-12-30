@@ -84,8 +84,9 @@ test('Starter and subscription checkout', async t => {
     const db = drizzle(pool);
     Object.assign(process.env, { STRIPE_SECRET_KEY:'synthetic', STRIPE_WEBHOOK_SECRET:secret,
       STRIPE_PRICE_STARTER:'price_once', STRIPE_PRICE_PRO_MONTHLY:'price_month',
+      STRIPE_PRICE_PRO_YEARLY:'price_year',
       STRIPE_PRICE_ELITE_MONTHLY:'price_elite',
-      ELITE_CHECKOUT_ENABLED:'false', STARTER_CHECKOUT_ENABLED:'true', PRO_TRIAL_DAYS:'90', PRO_TRIAL_END_DATE:'2099-01-01', APP_BASE_URL:'https://example.invalid' });
+      ELITE_CHECKOUT_ENABLED:'false', STARTER_CHECKOUT_ENABLED:'false', PRO_TRIAL_DAYS:'7', PRO_TRIAL_END_DATE:'2099-01-01', APP_BASE_URL:'https://example.invalid' });
     globalThis.starterFixture = { db, fixture, id, subscriptions: [], chargeInvoice: 'in_1' };
     const mocks = {
       'stripe': 'export default class { constructor(){return globalThis.starterFixture.fixture} }',
@@ -158,16 +159,20 @@ test('Starter and subscription checkout', async t => {
       await reset();await post(event({mode:'subscription',subscription:'sub_test',metadata:{plan:'pro'},customer_details:{email}},'price_month'));
       assert.equal((await account()).subscription_status,'pro');
     });
-    await t.test('Starter checkout uses server price, one-time mode, account identity and no trial',async()=>{
-      await reset();await request(app).post('/checkout').send({plan:'starter',userId:'ignored'}).expect(200);
-      const s=created.at(-1);assert.equal(s.mode,'payment');assert.equal(s.line_items[0].price,'price_once');
-      assert.equal(s.metadata.plan,'starter');assert.equal(s.metadata.userId,id);assert.equal(s.client_reference_id,id);assert.equal(s.subscription_data,undefined);
-      for(const body of [{plan:'elite'},{plan:'starter',priceId:'price_month'},{plan:'starter',interval:'yearly'},{plan:'pro',interval:'yearly'}]) await request(app).post('/checkout').send(body).expect(400);
-      assert.equal(created.length,1);
+    await t.test('Starter and Elite checkout stay off by default',async()=>{
+      await reset();
+      await request(app).post('/checkout').send({plan:'starter'}).expect(400);
+      await request(app).post('/checkout').send({plan:'elite'}).expect(400);
+      assert.equal(created.length,0);
     });
-    await t.test('monthly Pro checkout retains its opt-in trial',async()=>{
+    await t.test('yearly Pro checkout uses the yearly price and the 7-day trial',async()=>{
+      await reset();
+      await request(app).post('/checkout').send({plan:'pro',interval:'yearly'}).expect(200);
+      const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_year');assert.equal(s.subscription_data.trial_period_days,7);
+    });
+    await t.test('monthly Pro checkout retains its 7-day trial',async()=>{
       await request(app).post('/checkout').send({plan:'pro',interval:'monthly'}).expect(200);
-      const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_month');assert.equal(s.subscription_data.trial_period_days,90);
+      const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_month');assert.equal(s.subscription_data.trial_period_days,7);
     });
     const signed = (type, object) => ({ id: randomUUID(), type, data: { object } });
     await t.test('failed invoice keeps Pro during past_due grace', async () => {

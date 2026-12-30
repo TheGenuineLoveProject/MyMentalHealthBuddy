@@ -357,7 +357,7 @@ router.post(
           increment("subscription_transition", { plan: `free_to_${checkoutPlan}` });
           const trialDays = Number.parseInt(authoritativeSession?.metadata?.trialDays || "0", 10) || 0;
           if (outcome.linked.email) {
-            sendUpgradeConfirmation(outcome.linked.email, outcome.linked.name || "", { trialDays }).catch(err => {
+            sendUpgradeConfirmation(outcome.linked.email, outcome.linked.name || "", { trialDays, interval: authoritativeSession?.metadata?.interval || "monthly" }).catch(err => {
               logger.warn("Failed to send upgrade email", { error: err.message });
             });
           }

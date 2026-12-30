@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "What does Pro add to Free?",
-    a: "Starter is a one-time $9.99 unlock for 25 AI companion messages a day. Pro is $12.99/month and removes the daily limit: unlimited messages instead of 3 per day. Elite is $29.99/month and adds voice affirmations plus 1-on-1 onboarding and human coaching. Mood tracking, journaling, guided journaling, daily reflections and crisis resources stay free.",
+    a: "Pro is $12.99/month or $79.99/year and removes the daily limit: unlimited messages instead of 3 per day. Yearly Pro saves $75.89 compared with paying monthly for a year. Elite at $29.99/month is coming soon and is not available to buy yet. Mood tracking, journaling, guided journaling, daily reflections and crisis resources stay free.",
   },
   {
     q: "Do you offer refunds?",
@@ -45,7 +45,7 @@ export default function PricingFAQ({ className = "" }) {
         ...FAQ_ITEMS,
         {
           q: "Is there a free period for Pro?",
-          a: `Yes, for new Pro members: ${formatTrialLength(proTrialDays)} (${proTrialDays} days) free, then $12.99/month (plus any tax) until you cancel. A card is required, but you won't be charged until the free period ends. Cancel anytime before the free period ends in Account → Billing → Manage Subscription and you won't be charged. One free period per person.`,
+          a: `Yes, for new Pro members: ${formatTrialLength(proTrialDays)} free, then $12.99/month or $79.99/year (plus any tax) until you cancel. A card is required, but you won't be charged until the free trial ends. Cancel anytime before the trial ends in Account → Billing → Manage Subscription and you won't be charged. One free trial per person.`,
         },
       ]
     : FAQ_ITEMS;

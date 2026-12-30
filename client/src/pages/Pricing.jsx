@@ -13,7 +13,7 @@ import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
-import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED } from "@/config/launchFlags";
+import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
 import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
 import "@/styles/glp-pane.css";
 
@@ -90,11 +90,11 @@ const eliteComingSoon = {
   name: "Elite",
   price: "Coming soon",
   period: "",
-  description: "Everything in Pro, plus voice affirmations and 1-on-1 onboarding. Not available yet.",
+  description: "Coming soon. Elite will be $29.99/month and is not available to buy yet.",
   features: [
     "Everything in Pro",
     "Voice affirmations",
-    "1-on-1 onboarding and human coaching",
+    "A monthly group coaching session with Maria",
   ],
   planId: null,
   comingSoon: true,
@@ -116,9 +116,10 @@ export default function Pricing() {
   const [, setLocation] = useLocation();
 
   const [checkingOut, setCheckingOut] = useState(false);
+  const [billingPeriod, setBillingPeriod] = useState("monthly");
   const [email, setEmail] = useState("");
   const [emailSubmitted, setEmailSubmitted] = useState(false);
-  // 0 unless the server offers the opt-in Pro free period (PRO_TRIAL_DAYS 90-180).
+  // 0 unless the server offers the Pro free trial (PRO_TRIAL_DAYS, default 7).
   const proTrialDays = useProTrialDays();
 
   useEffect(() => {
@@ -167,7 +168,12 @@ export default function Pricing() {
   const tiers = [
     freeTier,
     ...(STARTER_PURCHASE_ENABLED ? [starterTier] : []),
-    { ...proMonthly, features: proFeatures },
+    {
+      ...proMonthly,
+      price: billingPeriod === "yearly" ? "$79.99" : "$12.99",
+      period: billingPeriod === "yearly" ? "/year" : "/month",
+      features: proFeatures,
+    },
     ELITE_PURCHASE_ENABLED ? eliteTier : eliteComingSoon,
   ];
   const startCheckout = async (planId = "pro") => {
@@ -188,7 +194,7 @@ export default function Pricing() {
         credentials: "include",
         body: JSON.stringify({
           plan: planId,
-          interval: planId === "starter" ? "one_time" : "monthly",
+          interval: planId === "starter" ? "one_time" : planId === "pro" ? billingPeriod : "monthly",
         }),
       });
 
@@ -244,7 +250,7 @@ export default function Pricing() {
       <div className="hxos-vnext relative" style={{ background: 'var(--glp-paper, #F7F1E8)' }}>
       <SEO
         title="Pricing - MyMentalHealthBuddy"
-        description="Compare Free, Starter, Pro, and Elite. Pro is $12.99/month and Elite is $29.99/month. Cancel anytime."
+        description="Free, plus a 7-day Pro trial. Pro is $12.99/month or $79.99/year. Elite is coming soon. Cancel anytime."
       />
 
         <div className="relative z-10 py-12 md:py-16 px-4 md:px-6">
@@ -269,7 +275,11 @@ export default function Pricing() {
               and cancellation terms at checkout before subscribing. These tools are not clinical care.
             </p>
             {SHOW_YEARLY_BILLING ? (
-              <p className="mt-4 text-sm" data-testid="pricing-yearly-toggle">Yearly billing is not offered at checkout yet.</p>
+              <div className="mt-4 flex items-center justify-center gap-2" data-testid="pricing-yearly-toggle">
+                <button type="button" onClick={() => setBillingPeriod("monthly")} aria-pressed={billingPeriod === "monthly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "monthly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "monthly" ? "white" : "var(--glp-sage-deep)" }}>Monthly</button>
+                <button type="button" onClick={() => setBillingPeriod("yearly")} aria-pressed={billingPeriod === "yearly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "yearly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "yearly" ? "white" : "var(--glp-sage-deep)" }}>Yearly</button>
+                <span className="text-sm" data-testid="pricing-yearly-savings">Save ${PRO_YEARLY_SAVINGS.toFixed(2)} a year with Pro yearly</span>
+              </div>
             ) : null}
             {STARTER_PURCHASE_ENABLED ? (
               <p className="mt-2 text-sm" data-testid="pricing-starter-offer">Starter is a one-time {STARTER_PRICE_LABEL} unlock for {STARTER_DAILY_MESSAGES} AI companion messages a day.</p>
@@ -344,6 +354,8 @@ export default function Pricing() {
 
                   {tier.comingSoon ? (
                     <div className="flex items-baseline gap-2 mb-2">
+                      <span className="text-[2rem] font-bold" style={{ color: 'var(--glp-sage-deep)' }}>$29.99</span>
+                      <span className="text-sm font-medium" style={{ color: 'var(--glp-sage-deep)' }}>/month</span>
                       <span className="text-xl font-bold" style={{ color: 'var(--glp-sage-deep)' }} data-testid={`text-coming-soon-${tier.name.toLowerCase()}`}>Coming soon</span>
                     </div>
                   ) : (
@@ -372,7 +384,7 @@ export default function Pricing() {
                     <AutoRenewDisclosure
                       planName={tier.name}
                       price={tier.price}
-                      period="month"
+                      period={tier.planId === "pro" && billingPeriod === "yearly" ? "year" : "month"}
                       trialDays={tier.planId === "pro" ? proTrialDays : 0}
                       className="mb-4"
                     />

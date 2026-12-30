@@ -35,24 +35,21 @@ const ELITE_PRICE_IDS = new Set(
   [process.env.STRIPE_PRICE_ELITE, process.env.STRIPE_PRICE_ELITE_MONTHLY, process.env.STRIPE_PRICE_ELITE_YEARLY].filter(Boolean)
 );
 
-// PROMO (opt-in, OFF by default): new Pro monthly subscribers get a free period
-// before the first charge. Maria's promotional range is 3 to 6 months.
-// PRO_TRIAL_DAYS: unset defaults to 90. 0 turns the free period off.
-//   90-180 = that many free days.
-//   1-89   = off (shorter than the 3-month promo).
-//   > 180  = clamped to 180 (6 months).
+// New Pro subscribers get a free trial before the first charge.
+// PRO_TRIAL_DAYS: unset defaults to 7. 0 turns the trial off.
+//   1-30 = that many free days.
+//   > 30 = clamped to 30.
 // PRO_TRIAL_END_DATE: last day a new free period can start, YYYY-MM-DD (default 2027-06-30,
 // end of that day, Pacific time). After it, checkout charges right away as before.
 // One free period per Stripe customer; card required (Checkout collects it).
 // Before turning it on, the Stripe webhook must also send
 // customer.subscription.trial_will_end so the reminder email can go out.
 function getProTrialDays(now = new Date()) {
-  const raw = process.env.PRO_TRIAL_DAYS?.trim() || "90";
+  const raw = process.env.PRO_TRIAL_DAYS?.trim() || "7";
   if (!/^\d+$/.test(raw)) return 0;
   let days = Number(raw);
   if (!Number.isSafeInteger(days) || days <= 0) return 0;
-  if (days < 90) return 0;
-  if (days > 180) days = 180;
+  if (days > 30) days = 30;
   const endRaw = (process.env.PRO_TRIAL_END_DATE || "2027-06-30").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(endRaw)) return 0;
   const end = new Date(`${endRaw}T23:59:59-08:00`);
@@ -131,7 +128,8 @@ router.post("/checkout", async (req, res) => {
     if (isStarter && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
       return badRequest(res, "Starter checkout is not enabled");
     }
-    if (isStarter ? interval !== "one_time" : interval !== "monthly" || (plan !== "pro" && !isElite)) {
+    const yearlyPro = plan === "pro" && interval === "yearly";
+    if (isStarter ? interval !== "one_time" : yearlyPro ? false : interval !== "monthly" || (plan !== "pro" && !isElite)) {
       return badRequest(res, "Invalid plan or billing interval.");
     }
     // Never let a client-supplied price override the server price.
@@ -139,7 +137,9 @@ router.post("/checkout", async (req, res) => {
       ? PLANS.starter.priceId
       : isElite
         ? ELITE_MONTHLY_PRICE_ID
-        : PUBLIC_PLANS.pro.priceId;
+        : yearlyPro
+          ? (process.env.STRIPE_PRICE_PRO_YEARLY || null)
+          : PUBLIC_PLANS.pro.priceId;
     if (hasClientPrice && priceId !== resolvedPriceId) {
       return badRequest(res, "Invalid priceId");
     }
@@ -206,7 +206,7 @@ router.post("/checkout", async (req, res) => {
       }
     }
     let trialDays = 0;
-    if (plan === "pro" && interval === "monthly" && checkoutMode === "subscription") {
+    if (plan === "pro" && (interval === "monthly" || interval === "yearly") && checkoutMode === "subscription") {
       const offeredDays = getProTrialDays();
       if (offeredDays > 0) {
         try {

@@ -69,7 +69,7 @@ export default function Billing() {
   const { subscriptionStatus, isPro, isLoading: authLoading } = useAuth();
   const [location] = useLocation();
   const [upgrading, setUpgrading] = useState(false);
-  // 0 unless the server offers the opt-in Pro free period (PRO_TRIAL_DAYS 90-180).
+  // 0 unless the server offers the Pro free trial (PRO_TRIAL_DAYS, default 7).
   const proTrialDays = useProTrialDays();
 
   const { data: subscriptionData, isLoading: subLoading } = useQuery({
@@ -96,9 +96,9 @@ export default function Billing() {
   }, []);
 
   const checkoutMutation = useMutation({
-    mutationFn: (plan = "pro") => apiRequest("POST", "/api/billing/checkout", {
+    mutationFn: ({ plan = "pro", interval = "monthly" } = {}) => apiRequest("POST", "/api/billing/checkout", {
       plan,
-      interval: plan === "starter" ? "one_time" : "monthly",
+      interval,
     }),
     onSuccess: (data) => {
       if (data.url) {
@@ -131,10 +131,10 @@ export default function Billing() {
     },
   });
 
-  const handleUpgrade = (plan = "pro") => {
+  const handleUpgrade = (plan = "pro", interval = "monthly") => {
     if (checkoutMutation.isPending) return;
     setUpgrading(true);
-    checkoutMutation.mutate(plan);
+    checkoutMutation.mutate({ plan, interval });
   };
 
   const handleOpenPortal = () => {
@@ -304,7 +304,7 @@ export default function Billing() {
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
-                      onClick={handleUpgrade}
+                      onClick={() => handleUpgrade("pro")}
                       data-testid="button-upgrade-pro"
                     >
                       {upgrading ? (
@@ -313,7 +313,18 @@ export default function Billing() {
                         <><Sparkles className="w-4 h-4 mr-2" />{proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free, then ${PRO_PLAN.price}/month` : `Subscribe to Pro — ${PRO_PLAN.price}${PRO_PLAN.period}`}</>
                       )}
                     </Button>
-                  ) : isActive ? (
+                  ) : null}
+                  {currentPlan === "free" && (
+                    <Button
+                      className="w-full mt-2"
+                      variant="outline"
+                      onClick={() => handleUpgrade("pro", "yearly")}
+                      data-testid="button-upgrade-pro-yearly"
+                    >
+                      {proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free, then $79.99/year` : "Subscribe to Pro — $79.99/year"}
+                    </Button>
+                  )}
+                  {currentPlan === "free" ? null : isActive ? (
                     <Button 
                       className="w-full"
                       variant="outline"
@@ -331,7 +342,7 @@ export default function Billing() {
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
-                      onClick={handleUpgrade}
+                      onClick={() => handleUpgrade("pro")}
                       data-testid="button-resubscribe"
                     >
                       {upgrading ? (
@@ -349,9 +360,9 @@ export default function Billing() {
                   <Crown className="h-6 w-6" />
                 </div>
                 <h3 className="text-heading-sm text-teal">Elite</h3>
-                <p className="text-body-sm mb-4">$29.99/month. Unlimited AI companion messages, voice affirmations, and 1-on-1 onboarding with Maria.</p>
-                <Button className="w-full" variant="outline" onClick={() => handleUpgrade("elite")} data-testid="button-elite-checkout">
-                  Get Elite
+                <p className="text-body-sm mb-4">Coming soon. Elite will be $29.99/month and will include a monthly group coaching session with Maria. It is not available to buy yet.</p>
+                <Button className="w-full" variant="outline" disabled data-testid="button-elite-checkout">
+                  Coming soon
                 </Button>
                 {currentPlan === "elite" && (
                   <p className="text-body-sm mt-3">

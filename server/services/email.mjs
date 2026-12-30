@@ -87,6 +87,10 @@ export async function sendWelcomeEmail(toEmail, userName) {
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
             Small steps count. You're allowed to go slowly.
           </p>
+
+          <p style="color: #555; font-size: 16px; line-height: 1.7;">
+            Your account starts on Free. If you want unlimited AI companion messages, new Pro members can try Pro free for 7 days. Pro is $12.99/month or $79.99/year after the trial. Elite is coming soon.
+          </p>
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With warmth,<br>
@@ -313,9 +317,10 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
   }
 }
 
-export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0 } = {}) {
+export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0, interval = "monthly" } = {}) {
+  const renewal = interval === "yearly" ? "$79.99/year" : "$12.99/month";
   const trialNote = trialDays > 0
-    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free period lasts ${trialDays} days. You will not be charged until it ends. After that, Pro is $12.99/month (plus any tax) until you cancel. To avoid any charge, cancel before day ${trialDays} in Account → Billing → Manage Subscription.</p>`
+    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free trial lasts ${trialDays} days. You will not be charged until it ends. After that, Pro is ${renewal} (plus any tax) until you cancel. To avoid any charge, cancel before day ${trialDays} in Account → Billing → Manage Subscription.</p>`
     : "";
   try {
     const { client, fromEmail } = await getResendClient();
@@ -475,7 +480,7 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
       : 'the end of your free period';
     const chargeNote = cancelAtPeriodEnd
       ? `<p style="color: #2C3E50; line-height: 1.6;">Your subscription is already set to cancel, so you will not be charged. Pro access ends on ${escapeHtml(endDate)}, and your account returns to the Free plan.</p>`
-      : `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free period ends on ${escapeHtml(endDate)}. After that, Pro renews automatically at $12.99/month (plus any tax) until you cancel.</p>
+      : `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free trial ends on ${escapeHtml(endDate)}. After that, Pro renews automatically at the price you chose, $12.99/month or $79.99/year (plus any tax), until you cancel.</p>
           <p style="color: #2C3E50; line-height: 1.6;">If you don't want to be charged, cancel before ${escapeHtml(endDate)} in Account → Billing → Manage Subscription. It only takes a moment, and you won't be charged.</p>`;
     const result = await client.emails.send({
       from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',

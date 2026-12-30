@@ -80,7 +80,8 @@ export const TERMS: LegalDoc = {
         "Free costs $0. You can also subscribe to Pro. See the [Pricing page](/pricing) and checkout for current pricing."
       ],
       "bullets": [
-        "**Pro:** $12.99/month, billed monthly."
+        "**Pro:** $12.99/month, or $79.99/year. New Pro members get a 7-day free trial.",
+        "**Elite:** $29.99/month, coming soon and not available to buy yet."
       ],
       "after": [
         "Prices are in U.S. dollars and do not include any applicable taxes, which will be shown at checkout. Payments are processed by our payment provider, Stripe. We do not see or store your full card number. By buying a plan, you confirm that you are allowed to use the payment method you provide.",
@@ -91,7 +92,7 @@ export const TERMS: LegalDoc = {
       "id": "auto-renewal",
       "heading": "7. Automatic renewal of subscriptions",
       "paragraphs": [
-        "**Pro renews automatically until you cancel.** You authorize Stripe to charge the subscription price plus applicable tax on the first billing date shown at checkout and monthly after that.",
+        "**Pro renews automatically until you cancel.** You authorize Stripe to charge the subscription price plus applicable tax on the first billing date shown at checkout and then monthly or yearly, depending on the plan you chose. A 7-day free trial, when offered, is not charged until the trial ends.",
         "Before you subscribe, we show you the price, how often you will be charged, that the subscription continues until you cancel, and how to cancel. After you subscribe, we will send you a confirmation by email that includes these terms and how to cancel.",
         "**Price changes.** If we change the price of your subscription, we will email you at least 7 days, and no more than 30 days, before the new price takes effect, and we will explain how to cancel. If you do not cancel before the change takes effect, the new price will apply starting with your next billing period."
       ]
