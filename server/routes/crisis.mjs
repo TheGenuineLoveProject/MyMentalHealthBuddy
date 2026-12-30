@@ -8,8 +8,9 @@ router.get("/", (_req, res) => {
     ok: true,
     type: "crisis_support",
     message:
-      `If you are in immediate danger or may hurt yourself or someone else, call 911 or local emergency services now. ${CRISIS_COPY}`,
+      `If you are in immediate danger or may hurt yourself or someone else, call 911 or local emergency services now. ${CRISIS_COPY} More resources: /crisis`,
     lifeline: "988",
+    resourcesUrl: "/crisis",
     disclaimer:
       "This platform is not a replacement for emergency care, therapy, medical care, legal advice, or a licensed professional."
   });

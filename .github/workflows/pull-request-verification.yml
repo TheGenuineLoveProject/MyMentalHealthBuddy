@@ -60,7 +60,7 @@ jobs:
 
       - run: npm run verify:safety-guardrails
       - run: npx vitest run tests/unit/crisisPhrases.test.mjs tests/unit/featureAccessExpiry.test.mjs tests/unit/billingSuccessState.test.mjs tests/unit/pendingPlanReturn.test.mjs
-      - run: node --test tests/crisis-copy-surfaces.test.mjs tests/crisis-cta-hrefs.test.mjs tests/email-unsubscribe.test.mjs tests/blog-next-step.test.mjs
+      - run: node --test tests/crisis-copy-surfaces.test.mjs tests/crisis-cta-hrefs.test.mjs tests/email-unsubscribe.test.mjs tests/blog-next-step.test.mjs tests/launch-crisis.test.mjs
 
       - run: npm run verify:rate-limit
 

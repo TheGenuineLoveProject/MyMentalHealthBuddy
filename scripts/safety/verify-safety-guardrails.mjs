@@ -27,6 +27,7 @@ const checks = [
   ["crisis route mounted", /crisis/i.test(app)],
   ["disclaimer route mounted", /disclaimer/i.test(app)],
   ["crisis route references 988", /988/.test(crisis)],
+  ["crisis route links to /crisis", /resourcesUrl:\s*"\/crisis"/.test(crisis) && /\/crisis/.test(crisis)],
   ["crisis route avoids therapy replacement", /emergency|immediate|crisis|988/i.test(crisis)],
   ["disclaimer says not medical/therapy/legal advice", /not.*(medical|therapy|legal)|professional/i.test(disclaimer)],
   ["disclaimer encourages professional support", /licensed|professional|emergency|provider|clinician/i.test(disclaimer)]
