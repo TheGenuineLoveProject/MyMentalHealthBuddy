@@ -13,6 +13,7 @@ import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthToken } from "@/lib/api";
 import { recordFunnelEvent } from "@/lib/funnel";
+import { trackUmamiCheckoutStart } from "@/lib/umami";
 import { clearPendingPlan, readPendingPlan, rememberPlan } from "@/lib/pendingPlan";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
@@ -179,8 +180,11 @@ export default function Pricing() {
     },
     ELITE_PURCHASE_ENABLED ? eliteTier : eliteComingSoon,
   ];
-  const startCheckout = async (planId = "pro", intervalOverride) => {
+  const startCheckout = async (planId = "pro", intervalOverride, resumed = false) => {
     const interval = intervalOverride || (planId === "pro" && billingPeriod === "yearly" ? "yearly" : "monthly");
+    if (planId === "pro" && !resumed) {
+      trackUmamiCheckoutStart(interval === "yearly" ? "yearly" : "monthly");
+    }
     if (!user) {
       rememberPlan(planId, interval);
       setLocation(`/login?plan=${encodeURIComponent(planId)}&interval=${interval}`);
@@ -233,7 +237,7 @@ export default function Pricing() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("checkout") !== "1") return;
     clearPendingPlan();
-    startCheckout(pending.plan, pending.interval);
+    startCheckout(pending.plan, pending.interval, true);
   }, [user]);
 
   const submitEmail = (e) => {

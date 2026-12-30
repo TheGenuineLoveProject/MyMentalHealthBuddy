@@ -24,6 +24,47 @@ const MARKETING_PATHS = new Set([
 
 let loaded = false;
 let pendingPageView = false;
+let pendingCheckoutPlan = "";
+
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"];
+
+// Keep the marketing path and the three UTM parameters Umami uses for its
+// campaign report. Other query values stay out of the page-view URL.
+export function umamiPageViewUrl(pathname = "", search = "") {
+  const path = normalizePath(pathname);
+  const incoming = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const kept = new URLSearchParams();
+  for (const key of UTM_KEYS) {
+    const value = incoming.get(key);
+    if (value) kept.set(key, value.slice(0, 200));
+  }
+  const query = kept.toString();
+  return query ? `${path}?${query}` : path;
+}
+
+export function umamiSafeReferrer(referrer = "", origin = "") {
+  const raw = String(referrer || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, origin || "https://www.mymentalhealthbuddy.com");
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return "";
+  }
+}
+
+export function sanitizeUmamiPayload(payload = {}, location = {}, referrer = "") {
+  const next = payload && typeof payload === "object" ? { ...payload } : {};
+  next.url = umamiPageViewUrl(location.pathname || "/", location.search || "");
+  next.referrer = umamiSafeReferrer(referrer || next.referrer || "", location.origin || "");
+  return next;
+}
+
+function currentSanitizedPayload(payload = {}) {
+  const location = typeof window !== "undefined" ? window.location : {};
+  const referrer = typeof document !== "undefined" ? document.referrer : "";
+  return sanitizeUmamiPayload(payload, location, referrer);
+}
 
 function normalizePath(pathname = "") {
   const path = String(pathname || "").split("?")[0].split("#")[0];
@@ -60,13 +101,13 @@ function canLoad() {
 function sendPageView() {
   try {
     if (!isUmamiMarketingPath(window.location.pathname)) return;
-    if (window.location.search || window.location.hash) return;
+    if (window.location.hash) return;
     if (!window.umami?.track) {
       pendingPageView = true;
       return;
     }
     pendingPageView = false;
-    const result = window.umami.track();
+    const result = window.umami.track((props) => currentSanitizedPayload(props));
     result?.catch?.(() => {});
   } catch {
     // Optional analytics must never break the app.
@@ -83,14 +124,38 @@ function loadUmami() {
     script.setAttribute("data-website-id", WEBSITE_ID);
     script.setAttribute("data-auto-track", "false");
     script.setAttribute("data-do-not-track", "true");
+    window.mmhbUmamiBeforeSend = (_type, payload) => currentSanitizedPayload(payload);
+    script.setAttribute("data-before-send", "mmhbUmamiBeforeSend");
     const nonce = currentNonce();
     if (nonce) script.setAttribute("nonce", nonce);
     script.addEventListener("load", () => {
       if (pendingPageView) sendPageView();
+      if (pendingCheckoutPlan) trackUmamiCheckoutStart(pendingCheckoutPlan);
     });
     document.head.appendChild(script);
   } catch {
     loaded = false;
+  }
+}
+
+export function trackUmamiCheckoutStart(plan) {
+  try {
+    const interval = plan === "yearly" ? "yearly" : plan === "monthly" ? "monthly" : "";
+    if (!interval || !canLoad() || window.location.pathname !== "/pricing") return;
+    if (!window.umami?.track) {
+      pendingCheckoutPlan = interval;
+      loadUmami();
+      return;
+    }
+    pendingCheckoutPlan = "";
+    const result = window.umami.track((props) => ({
+      ...currentSanitizedPayload(props),
+      name: "checkout_start",
+      data: { plan: interval },
+    }));
+    result?.catch?.(() => {});
+  } catch {
+    // Optional analytics must never break checkout.
   }
 }
 

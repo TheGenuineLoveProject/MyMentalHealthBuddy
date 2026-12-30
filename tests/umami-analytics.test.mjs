@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import spaPaths from "../server/spaPaths.generated.mjs";
-import { isUmamiBlockedPath, isUmamiMarketingPath } from "../client/src/lib/umami.js";
+import { isUmamiBlockedPath, isUmamiMarketingPath, sanitizeUmamiPayload, umamiPageViewUrl } from "../client/src/lib/umami.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -66,6 +66,44 @@ test("Umami loads only on the marketing allowlist across every app route", () =>
   for (const path of ["/mood", "/safety", "/start", "/mirror", "/register", "/signup", "/journal", "/crisis"]) {
     assert.equal(isUmamiMarketingPath(path), false, path);
   }
+});
+
+test("marketing page views keep UTM parameters and checkout start sends only the plan", () => {
+  assert.equal(
+    umamiPageViewUrl("/pricing", "?utm_source=newsletter&utm_medium=email&utm_campaign=spring&checkout=1"),
+    "/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=spring",
+  );
+  assert.equal(umamiPageViewUrl("/pricing", ""), "/pricing");
+  const source = read("client/src/lib/umami.js");
+  assert.match(source, /data-before-send/);
+  assert.match(source, /sanitizeUmamiPayload/);
+  assert.doesNotMatch(source, /window\.location\.search \|\| window\.location\.hash/);
+  assert.match(source, /name: "checkout_start"/);
+  assert.match(source, /data: \{ plan: interval \}/);
+  assert.match(read("client/src/pages/Pricing.jsx"), /trackUmamiCheckoutStart/);
+  assert.doesNotMatch(read("client/src/pages/Pricing.jsx"), /checkout_start[\s\S]{0,80}email/);
+});
+
+test("checkout_start sends a sanitized url and a referrer with no query", () => {
+  const payload = sanitizeUmamiPayload(
+    {
+      url: "http://127.0.0.1:5022/pricing?email=a@b.com&token=x&session_id=cs_123&utm_source=fb",
+      referrer: "https://www.facebook.com/share?email=a@b.com&utm_source=fb#frag",
+      name: "checkout_start",
+      data: { plan: "monthly" },
+    },
+    {
+      origin: "http://127.0.0.1:5022",
+      pathname: "/pricing",
+      search: "?email=a@b.com&token=x&session_id=cs_123&utm_source=fb",
+    },
+    "https://www.facebook.com/share?email=a@b.com&utm_source=fb#frag",
+  );
+  assert.equal(payload.url, "/pricing?utm_source=fb");
+  assert.equal(payload.referrer, "https://www.facebook.com/share");
+  assert.doesNotMatch(payload.url, /email=|token=|session_id=/);
+  assert.doesNotMatch(payload.referrer, /\?|#/);
+  assert.deepEqual(payload.data, { plan: "monthly" });
 });
 
 test("signup completion is an allowlisted Umami event", () => {
