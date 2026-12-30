@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { notifyTrialWillEnd, annualRenewalIsDue } from "../server/billing/trialReminder.mjs";
 import { allowedAnalyticsPath } from "../server/funnelEvents.mjs";
 import { AUTO_RENEWAL_TERMS, noticeBeforePriceChange } from "../shared/autoRenewal.mjs";
+import { sendDueAnnualRenewalReminders } from "../server/billing/annualRenewalJob.mjs";
+import { notifySubscribersBeforePriceChange, priceChangeFromStripePrice } from "../server/billing/priceChangeNotice.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -52,6 +54,98 @@ test("health paths stay out of analytics and third-party scripts", () => {
   assert.match(read("client/src/legal/legalContent.ts"), /up to 30 days for abuse monitoring/);
 });
 
+test("daily yearly reminder sends once when renewal is about 30 days away", async () => {
+  const reminders = new Map();
+  const users = [{ id: "11111111-1111-4111-8111-111111111111", email: "pat@example.invalid", name: "Pat", stripe_customer_id: "cus_year" }];
+  const pool = {
+    async query(sql, params = []) {
+      if (sql.includes("CREATE TABLE")) return { rows: [], rowCount: 0 };
+      if (sql.includes("FROM users")) return { rows: users.filter((user) => user.stripe_customer_id === params[0]), rowCount: 1 };
+      if (sql.includes("INSERT INTO annual_renewal_reminders")) {
+        const key = `${params[0]}:${params[1]}`;
+        if (reminders.has(key)) return { rows: [], rowCount: 0 };
+        reminders.set(key, true);
+        return { rows: [{ user_id: params[0] }], rowCount: 1 };
+      }
+      if (sql.includes("DELETE FROM annual_renewal_reminders")) {
+        reminders.delete(`${params[0]}:${params[1]}`);
+        return { rows: [], rowCount: 1 };
+      }
+      throw new Error(sql);
+    },
+  };
+  const sent = [];
+  const periodEnd = Math.floor(Date.now() / 1000) + 30 * 86400;
+  const subscription = {
+    customer: "cus_year",
+    current_period_end: periodEnd,
+    items: { data: [{ price: { recurring: { interval: "year" } } }] },
+  };
+  const first = await sendDueAnnualRenewalReminders({
+    pool,
+    listSubscriptions: async () => [subscription],
+    sendReminder: async (email, name, details) => {
+      sent.push({ email, name, details });
+      return { success: true };
+    },
+  });
+  const second = await sendDueAnnualRenewalReminders({
+    pool,
+    listSubscriptions: async () => [subscription],
+    sendReminder: async () => {
+      sent.push("duplicate");
+      return { success: true };
+    },
+  });
+  assert.equal(first.length, 1);
+  assert.equal(second.length, 0);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].email, "pat@example.invalid");
+  assert.match(read("server/app.mjs"), /startAnnualRenewalReminderJob/);
+  assert.match(read("docs/platform/SUBSCRIPTION_FLOW.md"), /15 to 45 days/);
+});
+
+test("price-change notice emails current subscribers before the change", async () => {
+  const notices = new Set();
+  const pool = {
+    async query(sql, params = []) {
+      if (sql.includes("CREATE TABLE")) return { rows: [], rowCount: 0 };
+      if (sql.includes("FROM users")) {
+        return { rows: [{ id: "22222222-2222-4222-8222-222222222222", email: "pro@example.invalid", name: "Pro" }], rowCount: 1 };
+      }
+      if (sql.includes("INSERT INTO price_change_notices")) {
+        const key = params.join(":");
+        if (notices.has(key)) return { rows: [], rowCount: 0 };
+        notices.add(key);
+        return { rows: [{ user_id: params[0] }], rowCount: 1 };
+      }
+      throw new Error(sql);
+    },
+  };
+  const sent = [];
+  const result = await notifySubscribersBeforePriceChange({
+    pool,
+    currentPrice: "$12.99",
+    newPrice: "$14.99",
+    effectiveDate: "March 1, 2027",
+    sendNotice: async (email, name, details) => {
+      sent.push({ email, name, details });
+      return { success: true };
+    },
+  });
+  assert.equal(result.sent.length, 1);
+  assert.equal(sent[0].email, "pro@example.invalid");
+  assert.match(sent[0].details.notice, /Account > Billing/);
+  assert.deepEqual(priceChangeFromStripePrice({ id: "price_year", unit_amount: 1499 }, 1299), {
+    priceId: "price_year",
+    currentPrice: "$12.99",
+    newPrice: "$14.99",
+  });
+  assert.match(read("server/routes/webhook.mjs"), /price\.updated/);
+  assert.match(read("server/routes/adminBilling.mjs"), /price-change-notice/);
+  assert.match(read("scripts/notify-price-change.mjs"), /notifySubscribersBeforePriceChange/);
+});
+
 test("public Facebook links use the live Genuine Love Project page", () => {
   const facebookUrl = "https://www.facebook.com/thegenuineloveproject";
   const deadUrl = /facebook\.com\/genuineloveproj/;
@@ -74,4 +168,10 @@ test("public Facebook links use the live Genuine Love Project page", () => {
   assert.match(read("seo_meta_blocks.json"), new RegExp(escaped));
   assert.match(read("server/seo/crawlerMeta.mjs"), new RegExp(escaped));
   assert.match(read("client/src/components/SacredFooter.jsx"), /SOCIAL_LINKS\.facebook/);
+  const sacred = read("client/src/components/sacred/SacredFooter.jsx");
+  assert.match(sacred, /https:\/\/www\.facebook\.com\/thegenuineloveproject/);
+  assert.match(sacred, /aria-label="Facebook \(opens in a new tab\)"/);
+  assert.match(sacred, /target="_blank"/);
+  assert.match(sacred, /rel="noopener noreferrer"/);
+  assert.match(sacred, />\s*Facebook\s*</);
 });

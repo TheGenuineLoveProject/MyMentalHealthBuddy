@@ -551,6 +551,24 @@ export async function sendAnnualRenewalReminder(toEmail, userName, { renewsAt = 
   }
 }
 
+export async function sendPriceChangeNotice(toEmail, userName, { notice } = {}) {
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const result = await client.emails.send({
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
+      to: toEmail,
+      subject: "Your MyMentalHealthBuddy price is changing",
+      html: `<p>Hi ${escapeHtml(userName || "friend")},</p><p>${escapeHtml(notice || "")}</p>`,
+    });
+    if (result?.error != null) throw new Error("Billing email provider rejected the request");
+    return { success: true, id: result?.data?.id };
+  } catch (error) {
+    logger.error("[Email] Failed to send price-change notice", { error: error?.message || error });
+    return { success: false, error: error.message };
+  }
+}
+
 export async function sendEliteOnboardingNotice({ buyerEmail, buyerName = "" } = {}) {
   const ownerEmail = process.env.ELITE_OWNER_EMAIL || process.env.CONTACT_NOTIFY_EMAIL || supportReplyTo();
   try {

@@ -92,7 +92,7 @@ test('Starter and subscription checkout', async t => {
       'stripe': 'export default class { constructor(){return globalThis.starterFixture.fixture} }',
       '../db/client.mjs': 'export const db=globalThis.starterFixture.db; export default db',
       '../middleware/auth.mjs': 'export function requireAuth(req,res,next){ req.dbUserId=globalThis.starterFixture.id; next() }',
-      '../services/email.mjs': 'export async function sendUpgradeConfirmation(){} export async function sendCancellationAcknowledgment(){} export async function sendTrialEndingReminder(to,name,opts){ globalThis.starterFixture.reminders.push({to,name,opts}); return {success:true}; } export async function sendEliteOnboardingNotice(){}',
+      '../services/email.mjs': 'export async function sendUpgradeConfirmation(){} export async function sendCancellationAcknowledgment(){} export async function sendTrialEndingReminder(to,name,opts){ globalThis.starterFixture.reminders.push({to,name,opts}); return {success:true}; } export async function sendEliteOnboardingNotice(){} export async function sendAnnualRenewalReminder(){ return {success:true}; } export async function sendPriceChangeNotice(){ return {success:true}; }',
       '../utils/metrics.mjs':'export function increment(){}',
       '../observability/safetyAlerts.mjs':'export function alertWebhookSignatureFailure(){}',
       '../utils/logger.mjs':'export const logger={info(){},warn(){},error(){}}',

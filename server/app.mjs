@@ -1320,6 +1320,39 @@ server.on("listening", () => {
         console.warn("[SERVER] retention jobs skipped:", err?.message || err);
       });
   }, 8000).unref();
+  setTimeout(() => {
+    Promise.all([
+      import("./billing/annualRenewalJob.mjs"),
+      import("./db/client.mjs"),
+      import("./services/email.mjs"),
+      import("stripe"),
+    ]).then(([{ startAnnualRenewalReminderJob }, { pool }, { sendAnnualRenewalReminder }, stripeModule]) => {
+      if (!process.env.STRIPE_SECRET_KEY || !pool) return;
+      const Stripe = stripeModule.default;
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+      startAnnualRenewalReminderJob({
+        pool,
+        sendReminder: sendAnnualRenewalReminder,
+        listSubscriptions: async () => {
+          const found = [];
+          let startingAfter;
+          for (let page = 0; page < 20; page += 1) {
+            const batch = await stripe.subscriptions.list({
+              status: "active",
+              limit: 100,
+              ...(startingAfter ? { starting_after: startingAfter } : {}),
+            });
+            found.push(...batch.data);
+            if (!batch.has_more || batch.data.length === 0) break;
+            startingAfter = batch.data[batch.data.length - 1].id;
+          }
+          return found;
+        },
+      });
+    }).catch((err) => {
+      console.warn("[SERVER] annual renewal reminder job skipped:", err?.message || err);
+    });
+  }, 8000).unref();
 });
 
 server.on("error", (err) => {
