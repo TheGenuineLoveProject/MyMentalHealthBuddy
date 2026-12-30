@@ -394,10 +394,10 @@ export default function Pricing() {
                   </div>
 
                   {tier.comingSoon ? (
-                    <div className="flex items-baseline gap-2 mb-2">
+                    <div className="flex flex-wrap items-baseline gap-2 mb-2">
                       <span className="text-[2rem] font-bold" style={{ color: 'var(--glp-sage-deep)', whiteSpace: 'nowrap' }}>$29.99</span>
                       <span className="text-sm font-medium" style={{ color: 'var(--glp-sage-deep)', whiteSpace: 'nowrap' }}>/month</span>
-                      <span className="text-xl font-bold" style={{ color: 'var(--glp-sage-deep)' }} data-testid={`text-coming-soon-${tier.name.toLowerCase()}`}>Coming soon</span>
+                      <span className="text-xl font-bold" style={{ color: 'var(--glp-sage-deep)', whiteSpace: 'nowrap' }} data-testid={`text-coming-soon-${tier.name.toLowerCase()}`}>Coming soon</span>
                     </div>
                   ) : (
                   <div className="flex items-baseline gap-2 mb-2">
@@ -491,6 +491,7 @@ export default function Pricing() {
                       href={user ? "/dashboard" : "/register"}
                       className="block w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 text-center rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg"
                       style={{
+                        color: '#ffffff',
                         background: 'linear-gradient(135deg, var(--glp-deep-teal, var(--glp-sage-deep)), var(--glp-sage))',
                         boxShadow: '0 10px 24px color-mix(in srgb, var(--glp-deep-teal, var(--glp-sage-deep)) 26%, transparent)'
                       }}
