@@ -3,7 +3,8 @@
 // TARGET is the database that should be brought up to match SOURCE.
 // The script never writes unless --apply is passed, and --apply writes only to TARGET.
 
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import { parse as parseConnectionString } from "pg-connection-string";
 import { getPostgresConnectionString, getPostgresSslConfig } from "../server/db/sslConfig.mjs";
@@ -245,9 +246,17 @@ function columnSql(column, { allowNotNull = true } = {}) {
   return parts.join(" ");
 }
 
-function sequenceStartSql(sequenceName, table, column) {
+function sequenceStartSql(sequenceName, columns) {
   const seq = quoteQualified(sequenceName);
-  return `SELECT setval('${seq.replace(/'/g, "''")}', COALESCE((SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)}), 1), (SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)}) IS NOT NULL);`;
+  const peaks = columns.map(({ table, column }) => `(SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)})`);
+  const peak = peaks.length === 1 ? peaks[0] : `(SELECT MAX(value) FROM (VALUES ${peaks.map((item) => `(${item})`).join(", ")}) AS peak(value))`;
+  return `SELECT setval('${seq.replace(/'/g, "''")}', COALESCE(${peak}, 1), ${peak} IS NOT NULL);`;
+}
+
+function columnsUsingSequence(columns, sequenceName) {
+  return columns
+    .filter((column) => sequenceNameFromDefault(column.column_default).split(".").pop() === sequenceName)
+    .map((column) => ({ table: column.table_name, column: column.column_name }));
 }
 
 function indexSql(indexdef) {
@@ -263,7 +272,10 @@ function constraintSql(table, constraint) {
 function compare(source, target) {
   const report = [];
   const sequences = [];
+  const sequenceStarts = [];
   const sequenceOwners = [];
+  const skippedTables = new Set();
+  const skippedColumns = new Set();
   const seenSequences = new Set();
   const creates = [];
   const columnsToAdd = [];
@@ -317,6 +329,8 @@ function compare(source, target) {
       const cols = source.columns.filter((column) => column.table_name === table.name);
       const unreproducible = cols.filter((column) => identitySql(column) === null);
       if (unreproducible.length) {
+        skippedTables.add(table.name);
+        missingTables.delete(table.name);
         for (const column of unreproducible) {
           manual.push(`MANUAL REVIEW: ${table.name}.${column.column_name} is an identity column whose sequence options could not be read. The table was not created.`);
         }
@@ -353,6 +367,7 @@ function compare(source, target) {
     if (!other) {
       report.push(`MISSING COLUMN ${key}`);
       if (identitySql(column) === null) {
+        skippedColumns.add(key);
         manual.push(`MANUAL REVIEW: ${key} is an identity column whose sequence options could not be read. The column was not created.`);
         continue;
       }
@@ -378,7 +393,9 @@ function compare(source, target) {
 
   const targetConstraints = new Map(target.constraints.map((item) => [`${item.table_name}.${item.conname}`, item]));
   for (const constraint of source.constraints) {
-    if (!targetTables.has(constraint.table_name)) continue;
+    if (!targetTables.has(constraint.table_name) || skippedTables.has(constraint.table_name)) continue;
+    if ([...skippedTables].some((table) => constraint.definition.includes(`REFERENCES ${table}`) || constraint.definition.includes(`REFERENCES ${quoteIdent(table)}`))) continue;
+    if ([...skippedColumns].some((key) => key.startsWith(`${constraint.table_name}.`) && constraint.definition.includes(quoteIdent(key.split(".")[1])))) continue;
     const key = `${constraint.table_name}.${constraint.conname}`;
     const other = targetConstraints.get(key);
     if (!other) {
@@ -396,6 +413,8 @@ function compare(source, target) {
     if (source.constraintIndexes.has(index.indexname)) continue;
     const other = targetIndexes.get(index.indexname);
     if (!other) {
+      if (skippedTables.has(index.tablename)) continue;
+      if ([...skippedColumns].some((key) => key.startsWith(`${index.tablename}.`) && index.indexdef.includes(quoteIdent(key.split(".")[1])))) continue;
       if (!targetTables.has(index.tablename) && !missingTables.has(index.tablename)) continue;
       report.push(`MISSING INDEX ${index.indexname}`);
       indexesToAdd.push(`${indexSql(index.indexdef)};`);
@@ -416,7 +435,6 @@ function compare(source, target) {
       }
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type};`);
       if (sequence.owned_table) {
-        sequences.push(sequenceStartSql(sequence.name, sequence.owned_table, sequence.owned_column));
         sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
       }
       continue;
@@ -446,7 +464,21 @@ function compare(source, target) {
     manual.push(`MANUAL REVIEW: target has extra sequence ${sequence.name}. This tool does not drop sequences.`);
   }
 
-  const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
+  for (const sequence of source.sequences || []) {
+    if (targetSequences.has(sequence.name) || sequence.ownership === "i") continue;
+    const users = columnsUsingSequence(source.columns, sequence.name);
+    if (sequence.owned_table && !users.some((column) => column.table === sequence.owned_table && column.column === sequence.owned_column)) {
+      users.push({ table: sequence.owned_table, column: sequence.owned_column });
+    }
+    const present = users.filter((column) => {
+      if (skippedTables.has(column.table) || skippedColumns.has(`${column.table}.${column.column}`)) return false;
+      if (targetColumns.has(`${column.table}.${column.column}`)) return true;
+      return columnsToAdd.some((statement) => statement.startsWith(`ALTER TABLE ${quoteIdent(column.table)} ADD COLUMN IF NOT EXISTS ${quoteIdent(column.column)} `));
+    });
+    if (present.length) sequenceStarts.push(sequenceStartSql(sequence.name, present));
+  }
+
+  const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceStarts, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
   return { report, sql, manual };
 }
 
@@ -560,6 +592,15 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function launchedAsMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return import.meta.url === pathToFileURL(process.argv[1]).href;
+  }
+}
+
+if (launchedAsMain()) {
   await main();
 }

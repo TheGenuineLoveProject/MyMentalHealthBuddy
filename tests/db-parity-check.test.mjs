@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import pg from "pg";
 import { connectHostForPg, databaseIdentity, isLoopbackHost } from "../scripts/db-parity-check.mjs";
 
@@ -31,6 +34,19 @@ function runParity(args, env) {
     encoding: "utf8",
   });
 }
+
+test("parity check runs when launched through a symlink", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mmhb-parity-"));
+  const link = join(dir, "db-parity-check.mjs");
+  symlinkSync(new URL("../scripts/db-parity-check.mjs", import.meta.url), link);
+  const result = spawnSync(process.execPath, [link], {
+    cwd: new URL("..", import.meta.url).pathname,
+    env: { ...process.env, SOURCE_DATABASE_URL: "", TARGET_DATABASE_URL: "" },
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /SOURCE_DATABASE_URL and TARGET_DATABASE_URL are required/);
+});
 
 test("parity check refuses --apply when target is the same database as source", () => {
   const url = "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_same";
@@ -383,6 +399,50 @@ test("parity check advances a recreated sequence past existing rows and leaves u
     const mismatch = runParity([], env);
     assert.equal(mismatch.status, 0, mismatch.stderr || mismatch.stdout);
     assert.match(mismatch.stdout, /MANUAL REVIEW: sequence loose_seq ownership differs/);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
+test("parity check advances a shared sequence past every column and adds a missing owner column first", async () => {
+  const sourceName = "mmhb_parity_shared_source";
+  const targetName = "mmhb_parity_shared_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE SEQUENCE shared_seq AS integer;
+      CREATE TABLE items (
+        id integer PRIMARY KEY DEFAULT nextval('shared_seq'),
+        legacy_id integer DEFAULT nextval('shared_seq')
+      );
+      ALTER SEQUENCE shared_seq OWNED BY items.id;
+    `);
+    await target.query(`
+      CREATE TABLE items (legacy_id integer);
+      INSERT INTO items (legacy_id) VALUES (9);
+    `);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    const nextId = await target.query(`SELECT nextval('shared_seq') AS id`);
+    assert.equal(Number(nextId.rows[0].id), 10);
   } finally {
     await source.end();
     await target.end();
