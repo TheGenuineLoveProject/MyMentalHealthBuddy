@@ -22,7 +22,8 @@ describe("Pro purchase path", () => {
     expect(billing).toContain("/account/billing");
     expect(webhook).toContain("charge.refunded === true");
     expect(webhook).toContain('subscriptionStatus: linked.starterOwned ? "starter" : "free"');
-    expect(webhook).toContain('billingFlag: "revoked"');
+    expect(webhook).toContain("refunded_hold:");
+    expect(webhook).toContain("newPurchaseAfterRefund");
     expect(webhook).toContain("subscriptionExpiresAt: linked.starterOwned ? null : new Date()");
     expect(webhook).toContain("Checkout subscription period end unavailable");
   });

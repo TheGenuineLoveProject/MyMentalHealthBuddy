@@ -54,6 +54,12 @@ const fixture = {
       invoice: globalThis.starterFixture?.chargeInvoice === undefined ? 'in_1' : globalThis.starterFixture.chargeInvoice,
     }),
   },
+  invoices: {
+    retrieve: async (id) => ({
+      id,
+      subscription: globalThis.starterFixture?.invoiceSubscriptions?.[id] || 'sub_pro',
+    }),
+  },
   checkout: { sessions: {
     async retrieve(key, options) {
       assert.deepEqual(options.expand, ['line_items']);
@@ -263,13 +269,28 @@ test('Starter and subscription checkout', async t => {
       await post(signed('charge.refunded', { id: 'ch_pro_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
       const row = await account();
       assert.equal(row.subscription_status, 'starter');
-      assert.equal(row.billing_flag, 'revoked');
+      assert.equal(row.billing_flag, 'refunded_hold:sub_pro');
       assert.equal(row.subscription_expires_at, null);
       await post(signed('customer.subscription.updated', {
         id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
       assert.equal((await account()).subscription_status, 'starter');
+      await post(event({ mode: 'subscription', subscription: 'sub_new', metadata: { plan: 'pro' } }, 'price_month'));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).billing_flag, null);
+    });
+    await t.test('refund of an older invoice does not cancel the current subscription', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_new' WHERE id = $1`, [id]);
+      canceledSubscriptions.length = 0;
+      globalThis.starterFixture.invoiceSubscriptions = { in_old: 'sub_old' };
+      await post(signed('charge.refunded', { id: 'ch_old_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_old' }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'pro');
+      assert.equal(row.stripe_subscription_id, 'sub_new');
+      assert.deepEqual(canceledSubscriptions, []);
+      globalThis.starterFixture.invoiceSubscriptions = {};
     });
     await t.test('Starter refund revokes the entitlement once', async () => {
       await reset();

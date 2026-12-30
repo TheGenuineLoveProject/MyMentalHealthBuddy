@@ -114,7 +114,25 @@ async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId) {
 }
 
 function accessHeld(flag) {
-  return typeof flag === "string" && (flag === "revoked" || flag.startsWith("disputed:"));
+  return typeof flag === "string" && (
+    flag === "revoked" ||
+    flag.startsWith("disputed:") ||
+    flag.startsWith("refunded_hold:")
+  );
+}
+
+function refundHoldSubscriptionId(flag) {
+  if (typeof flag !== "string" || !flag.startsWith("refunded_hold:")) return null;
+  return flag.slice("refunded_hold:".length) || null;
+}
+
+async function subscriptionIdForInvoice(invoiceRef) {
+  const invoiceId = typeof invoiceRef === "string" ? invoiceRef : invoiceRef?.id;
+  if (!invoiceId || !stripe?.invoices?.retrieve) return null;
+  const invoice = await stripe.invoices.retrieve(invoiceId);
+  return typeof invoice?.subscription === "string"
+    ? invoice.subscription
+    : invoice?.subscription?.id || null;
 }
 
 function parseDisputeFlag(flag) {
@@ -337,7 +355,13 @@ router.post(
               });
               throw new Error("Checkout buyer customer mismatch");
             }
-            if (accessHeld(linked.billingFlag)) {
+            const refundedSubscriptionId = refundHoldSubscriptionId(linked.billingFlag);
+            const newPurchaseAfterRefund = Boolean(
+              refundedSubscriptionId &&
+              session.subscription &&
+              session.subscription !== refundedSubscriptionId
+            );
+            if (accessHeld(linked.billingFlag) && !newPurchaseAfterRefund) {
               return { linked, checkoutPlan, held: true };
             }
             let expiresAt = null;
@@ -682,10 +706,12 @@ router.post(
           if (event.type === "charge.refunded" && charge.refunded !== true && !(charge.amount_refunded > 0)) {
             break;
           }
+          let refundedSubscriptionId = null;
           if (event.type === "charge.refunded" && charge.refunded === true && charge.invoice) {
+            refundedSubscriptionId = await subscriptionIdForInvoice(charge.invoice);
             const linkedBefore = await findUserByStripeLink(db, { customerId });
-            if (linkedBefore?.stripeSubscriptionId) {
-              await cancelSubscriptionQuietly(linkedBefore.stripeSubscriptionId);
+            if (refundedSubscriptionId && linkedBefore?.stripeSubscriptionId === refundedSubscriptionId) {
+              await cancelSubscriptionQuietly(refundedSubscriptionId);
             }
           }
           const outcome = await withProcessedEvent(event, async (tx) => {
@@ -715,13 +741,17 @@ router.post(
             if (oneTimeStarter && linked.starterOwned) {
               await revokeStarterEntitlement(tx, customerId, "refunded");
             } else if (charge.refunded === true) {
-              // Full refund ends paid access. Hold the account so a later
-              // subscription update cannot restore Pro while Stripe is still active.
+              // A full refund of an older invoice must not remove a newer paid plan.
+              if (refundedSubscriptionId && linked.stripeSubscriptionId && refundedSubscriptionId !== linked.stripeSubscriptionId) {
+                return;
+              }
+              // Full refund ends paid access. Hold the refunded subscription so a
+              // later update cannot restore it. A new checkout can still grant Pro.
               // Starter is a one-time unlock, so its fallback must not carry an expiry.
               await tx.update(users).set({
                 subscriptionStatus: linked.starterOwned ? "starter" : "free",
                 subscriptionExpiresAt: linked.starterOwned ? null : new Date(),
-                billingFlag: "revoked",
+                billingFlag: `refunded_hold:${refundedSubscriptionId || linked.stripeSubscriptionId || "unknown"}`,
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
             } else {

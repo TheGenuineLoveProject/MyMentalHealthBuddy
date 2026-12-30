@@ -42,6 +42,21 @@ export function isOwnerOrAdmin(user) {
 }
 
 async function requireOwnerSession(req, res, next) {
+  const authorization = req.headers.authorization;
+  const accountToken = typeof authorization === "string" && authorization.startsWith("Bearer ")
+    ? authorization.slice(7).trim()
+    : "";
+  if (accountToken) {
+    try {
+      const { verifySessionToken } = await import("../services/sessionBoundary.mjs");
+      const user = await verifySessionToken(accountToken);
+      req.user = user;
+      req.dbUserId = user.id;
+      return next();
+    } catch {
+      // A leftover account token must not block a valid administrator session.
+    }
+  }
   const adminSession = req.headers["x-admin-session"];
   if (typeof adminSession === "string" && adminSession) {
     const { requireVerifiedAdministrator } = await import("../middleware/adminAccess.mjs");
