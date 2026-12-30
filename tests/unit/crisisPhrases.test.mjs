@@ -50,6 +50,8 @@ describe("crisis phrase fixtures", () => {
     expect(journalEntriesHaveCrisis(["quiet morning", "kll myself"])).toBe(true);
     const later = Array.from({ length: 41 }, (_, i) => (i === 40 ? "kll myself" : `quiet day ${i}`));
     expect(journalEntriesHaveCrisis(later)).toBe(true);
+    expect(journalEntriesHaveCrisis([{ title: "kll myself", content: "Today I walked outside." }])).toBe(true);
+    expect(journalEntriesHaveCrisis([{ title: "I want to end", content: "it was a long day" }])).toBe(false);
   });
 
   for (const phrase of data.phrases) {

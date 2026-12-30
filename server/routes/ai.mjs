@@ -150,7 +150,7 @@ router.delete('/history', optionalAuth, async (req,res)=>{
 
 /**
  * POST /api/ai/journal-summary
- * Body: { entries: Array<string | { content }> }
+ * Body: { entries: Array<string | { title?, content?, text? }> }
  * Pure, non-destructive. No DB writes. Safe for guest + auth.
  */
 router.post("/journal-summary", optionalAuth, async (req, res) => {

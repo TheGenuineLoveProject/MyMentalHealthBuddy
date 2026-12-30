@@ -175,18 +175,25 @@ function containsBoundedKeyword(normalized, keyword) {
   return new RegExp(`(?:^|[^a-z0-9'])${escaped}(?:s|es|d|ed|ing)?(?:$|[^a-z0-9'])`).test(normalized);
 }
 
+export function journalEntryFields(entry) {
+  if (typeof entry === "string") return entry.trim() ? [entry] : [];
+  if (!entry || typeof entry !== "object") return [];
+  // Scan title and body separately so a title ending in "end" and a body
+  // starting with "it" cannot form a crisis phrase across the two fields.
+  return [entry.title, entry.content, entry.text]
+    .filter((value) => typeof value === "string" && value.trim())
+    .map((value) => value.trim());
+}
+
 export function journalEntryText(entry) {
-  if (typeof entry === "string") return entry;
-  if (entry && typeof entry === "object") return String(entry.content || entry.text || "");
-  return "";
+  return journalEntryFields(entry).join("\n");
 }
 
 export function journalEntriesHaveCrisis(entries) {
   if (!Array.isArray(entries)) return false;
-  return entries.slice(0, 500).some((entry) => {
-    const text = journalEntryText(entry).trim();
-    return Boolean(text) && detectCrisis(text);
-  });
+  return entries.slice(0, 500).some((entry) =>
+    journalEntryFields(entry).some((text) => detectCrisis(text)),
+  );
 }
 
 function levenshtein(a, b) {
