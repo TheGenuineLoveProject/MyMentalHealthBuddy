@@ -66,7 +66,6 @@
 |----------|---------------|-------------|
 | `RESEND_API_KEY` | Email services | Resend API for email |
 | `RESEND_FROM_EMAIL` | Email services | Verified Resend sender. Required to send. Replies go to the support address |
-| `MAILING_ADDRESS` | Lead emails | Physical mailing address included in signup email |
 
 ### Canva Integration (Optional)
 | Variable | Location Used | Description |
@@ -139,3 +138,5 @@ NODE_ENV=development
 - ✅ GitHub OAuth configured
 - ✅ Stripe configured
 - ✅ OpenAI configured
+
+| `MAILING_ADDRESS` | Lead emails | Physical mailing address included in signup email |
