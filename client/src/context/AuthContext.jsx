@@ -432,7 +432,7 @@ export function AuthProvider({ children }) {
   const combinedLoading = isLoading || replitLoading;
 
   const subscriptionStatus = user?.subscriptionStatus || "free";
-  const isPro = subscriptionStatus === "pro";
+  const isPro = subscriptionStatus === "pro" || subscriptionStatus === "elite";
 
   if (import.meta.env.DEV && user && !combinedLoading) {
     console.debug("[Auth] subscriptionStatus:", subscriptionStatus, "isPro:", isPro);

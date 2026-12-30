@@ -340,14 +340,33 @@ router.post(
             if (accessHeld(linked.billingFlag)) {
               return { linked, checkoutPlan, held: true };
             }
+            let expiresAt = null;
+            let trialEndIso = null;
+            try {
+              const liveSubscription = await stripe.subscriptions.retrieve(session.subscription);
+              if (liveSubscription?.current_period_end) {
+                expiresAt = new Date(liveSubscription.current_period_end * 1000);
+              } else if (liveSubscription?.trial_end) {
+                expiresAt = new Date(liveSubscription.trial_end * 1000);
+              }
+              if (liveSubscription?.trial_end) {
+                trialEndIso = new Date(liveSubscription.trial_end * 1000).toISOString();
+              }
+            } catch (retrieveErr) {
+              logger.warn("checkout.session.completed: subscription retrieve skipped", {
+                error: retrieveErr.message,
+                sessionId: session.id,
+              });
+            }
             await tx.update(users).set({
               stripeCustomerId: session.customer,
               stripeSubscriptionId: session.subscription,
               subscriptionStatus: checkoutPlan,
+              ...(expiresAt ? { subscriptionExpiresAt: expiresAt } : {}),
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
-            return { linked, checkoutPlan, held: false };
+            return { linked, checkoutPlan, held: false, trialEndIso };
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           if (outcome.held) return res.json({ received: true });
@@ -359,8 +378,16 @@ router.post(
           increment("subscription_transition", { plan: `free_to_${checkoutPlan}` });
           const trialDays = Number.parseInt(authoritativeSession?.metadata?.trialDays || "0", 10) || 0;
           if (outcome.linked.email) {
-            sendUpgradeConfirmation(outcome.linked.email, outcome.linked.name || "", { trialDays, interval: authoritativeSession?.metadata?.interval || "monthly" }).catch(err => {
-              logger.warn("Failed to send upgrade email", { error: err.message });
+            sendUpgradeConfirmation(outcome.linked.email, outcome.linked.name || "", {
+              trialDays,
+              interval: authoritativeSession?.metadata?.interval || "monthly",
+              trialEnd: outcome.trialEndIso || null,
+            }).then((result) => {
+              if (!result?.success) {
+                logger.error("Failed to send upgrade email", { errorCode: result?.errorCode || "EMAIL_SEND_FAILED" });
+              }
+            }).catch(err => {
+              logger.error("Failed to send upgrade email", { errorCode: err?.code || "EMAIL_SEND_FAILED", error: err.message });
             });
           }
           if (checkoutPlan === "elite") {
@@ -677,6 +704,14 @@ router.post(
             const oneTimeStarter = !charge.invoice;
             if (oneTimeStarter && linked.starterOwned) {
               await revokeStarterEntitlement(tx, customerId, "refunded");
+            } else if (charge.refunded === true) {
+              // Full refund ends paid access. Partial refunds only flag the account.
+              await tx.update(users).set({
+                subscriptionStatus: linked.starterOwned ? "starter" : "free",
+                subscriptionExpiresAt: new Date(),
+                billingFlag: "refunded",
+                updatedAt: new Date(),
+              }).where(eq(users.id, linked.id));
             } else {
               await tx.update(users).set({
                 billingFlag: "refunded",

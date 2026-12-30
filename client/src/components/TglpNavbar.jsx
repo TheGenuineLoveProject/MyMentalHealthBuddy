@@ -38,6 +38,8 @@ const PRIMARY_LINKS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/chat", label: "AI Chat", icon: MessageCircle },
   { href: "/journal", label: "Journal", icon: BookOpen },
+  { href: "/calming-scenes", label: "Relax", icon: Heart },
+  { href: "/pricing", label: "Pricing", icon: Crown },
   { href: "/crisis", label: "Crisis", icon: LifeBuoy },
 ];
 
@@ -139,7 +141,7 @@ export default function TglpNavbar() {
   const { user, isPro, logout, token } = useAuth();
   const hasAdminSession = useVerifiedAdminSession(location);
   const primaryLinks = user?.role === "admin" || hasAdminSession
-    ? [...PRIMARY_LINKS, { href: "/admin", label: "Command Center", icon: LayoutDashboard }]
+    ? [...PRIMARY_LINKS, { href: "/owner", label: "Command Center", icon: LayoutDashboard }]
     : PRIMARY_LINKS;
   const [signOutPending, setSignOutPending] = useState(false);
   const [signOutError, setSignOutError] = useState("");

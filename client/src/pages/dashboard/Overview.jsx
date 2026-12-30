@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { 
@@ -15,13 +15,16 @@ import { pickBenefits } from "@/lib/benefits";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
+import PlanHome from "@/components/dashboard/PlanHome";
+import { isBillingSuccessSearch } from "@/lib/billingSuccess";
 
 const QUICK_ACTIONS = [
   { label: "Daily Reflection", icon: Sunrise, href: "/reflect", color: "gold" },
   { label: "Start Journal", icon: BookOpen, href: "/journal", color: "sage" },
   { label: "AI wellness companion", icon: MessageSquare, href: "/chat", color: "blush" },
   { label: "Mood Check", icon: Heart, href: "/state-tracker", color: "teal" },
-  { label: "Daily Wisdom", icon: Lightbulb, href: "/wisdom", color: "sage" }
+  { label: "Daily Wisdom", icon: Lightbulb, href: "/wisdom", color: "sage" },
+  { label: "Calming Scenes", icon: Sunrise, href: "/calming-scenes", color: "teal" }
 ];
 
 const WELLNESS_INSIGHTS = [
@@ -160,18 +163,25 @@ function InsightItem({ insight }) {
 export default function DashboardOverview() {
   const { toast } = useToast();
   const { isPro } = useAuth();
+  const [billingSuccess, setBillingSuccess] = useState(() =>
+    typeof window !== "undefined" && isBillingSuccessSearch(window.location.search)
+  );
+
+  const { data: subscription } = useQuery({
+    queryKey: ["/api/billing/subscription-status"],
+    retry: false,
+    staleTime: 30000,
+  });
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("billing") === "success") {
-      toast({
-        title: "Welcome to Pro!",
-        description: "Your subscription is active. All premium features are now unlocked.",
-      });
-      window.history.replaceState({}, "", "/dashboard");
-      queryClient.invalidateQueries({ queryKey: ["/api/billing/subscription-status"] });
-    }
-  }, []);
+    if (!billingSuccess) return;
+    toast({
+      title: "Welcome to Pro",
+      description: "Your Pro plan is on. Start with the path on this dashboard.",
+    });
+    queryClient.invalidateQueries({ queryKey: ["/api/billing/subscription-status"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+  }, [billingSuccess]);
 
   useSEO({
     title: "Your Dashboard - MyMentalHealthBuddy",
@@ -316,6 +326,16 @@ export default function DashboardOverview() {
           <p className={styles.leadText}>A quiet place to check in with yourself, use your tools, and notice your progress.</p>
         </header>
 
+        <PlanHome
+          isPro={isPro}
+          billingSuccess={billingSuccess}
+          subscription={subscription}
+          onDismissSuccess={() => {
+            setBillingSuccess(false);
+            window.history.replaceState({}, "", "/dashboard");
+          }}
+        />
+
         <div className={styles.statsGrid}>
           {stats.map((stat, i) => (
             <StatCard key={i} stat={stat} />
@@ -404,7 +424,7 @@ export default function DashboardOverview() {
                 </div>
                 <div>
                   <p className="text-sm font-medium" style={{ color: "var(--glp-sage-deep, #1a3a2a)" }}>
-                    Want more? Pro adds unlimited AI sessions and deeper insights.
+                    Want more? Pro adds unlimited AI companion messages. Everything in Free stays included.
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--glp-ink-50, #7a8a7a)" }}>
                     7-day free trial, cancel anytime before it ends. Then $12.99/month or $79.99/year.
@@ -412,7 +432,7 @@ export default function DashboardOverview() {
                 </div>
               </div>
               <Link
-                href="/account/subscription"
+                href="/pricing"
                 className="inline-flex items-center gap-1.5 transition-all hover:-translate-y-0.5"
                 style={{
                   padding: "8px 16px",

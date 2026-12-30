@@ -21,6 +21,8 @@ import {
 } from "../services/mfaChallenges.service.mjs";
 import { consumeMfaRecoveryLogin } from "../services/mfaRecoveryLogin.service.mjs";
 import { consumeMfaTotpLogin } from "../services/mfaTotpLogin.service.mjs";
+import { sendWelcomeEmail } from "../services/email.mjs";
+import { logger } from "../utils/logger.mjs";
 
 const router = express.Router();
 
@@ -226,6 +228,10 @@ router.post("/register", authRateLimit, async (req, res) => {
 
     // No cookie or access credential is exposed before COMMIT succeeds.
     res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
+
+    sendWelcomeEmail(user.email, user.name).catch((err) => {
+      logger.error("[Auth] Failed to send welcome email", { errorCode: err?.code || "EMAIL_SEND_FAILED" });
+    });
 
     return res.json({
       ok: true,

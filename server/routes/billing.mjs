@@ -156,6 +156,21 @@ router.post("/checkout", async (req, res) => {
         return badRequest(res, "Starter is not available for this account.");
       }
     }
+    if (plan === "pro") {
+      const { rows } = await db.execute(sql`
+        SELECT subscription_status, subscription_expires_at
+        FROM users WHERE id = ${dbUserId} LIMIT 1
+      `);
+      const current = rows[0];
+      const expiresAt = current?.subscription_expires_at ? new Date(current.subscription_expires_at) : null;
+      const stillActive = !expiresAt || (!Number.isNaN(expiresAt.getTime()) && expiresAt > new Date());
+      if (current && ["pro", "elite"].includes(current.subscription_status) && stillActive) {
+        return res.status(409).json({
+          error: "You already have Pro. Manage billing to change or cancel your subscription.",
+          manageUrl: "/account/billing",
+        });
+      }
+    }
     const customerId = await getOrCreateStripeCustomer(dbUserId, req.user?.email || req.user?.claims?.email);
     if (isElite) {
       const stored = await db.execute(sql`
@@ -365,10 +380,11 @@ router.get("/subscription-status", async (req, res) => {
 
     return ok(res, {
       plan,
-      status: isActive ? "active" : "none",
-      currentPeriodEnd: user.subscription_expires_at || null,
+      status: isActive ? (trialEnd ? "trialing" : "active") : "none",
+      currentPeriodEnd: user.subscription_expires_at || trialEnd || null,
       cancelAtPeriodEnd,
       trialEnd,
+      intervalHint: plan === "pro" || plan === "elite" ? "see_billing" : null,
     });
   } catch (err) {
     logger.error("Subscription status error", { error: err.message });

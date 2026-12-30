@@ -114,7 +114,7 @@ const VALUE_BRIDGE = [
 ];
 
 export default function Pricing() {
-  const { user } = useAuth();
+  const { user, isPro } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -191,6 +191,20 @@ export default function Pricing() {
       return;
     }
 
+    if (planId === "pro" && isPro) {
+      setLocation("/account/billing");
+      return;
+    }
+
+    if (planId === "pro" && !renewalConsent) {
+      toast({
+        title: "Confirm the renewal terms",
+        description: "Tick the renewal-terms box before starting checkout.",
+      });
+      document.querySelector('[data-testid="checkbox-renewal-consent"]')?.focus();
+      return;
+    }
+
     setCheckingOut(true);
     try {
       const checkoutToken = getAuthToken();
@@ -203,7 +217,7 @@ export default function Pricing() {
         credentials: "include",
         body: JSON.stringify({
           plan: planId,
-          interval: planId === "starter" ? "one_time" : planId === "pro" ? billingPeriod : "monthly",
+          interval: planId === "starter" ? "one_time" : planId === "pro" ? interval : "monthly",
           ...(planId === "pro" ? { autoRenewalConsent: renewalConsent, termsVersion: "2026-12-30.1" } : {}),
         }),
       });
@@ -232,12 +246,12 @@ export default function Pricing() {
 
   useEffect(() => {
     const pending = readPendingPlan();
-    if (!pending || !user) return;
+    if (!pending) return;
     if (pending.interval === "yearly") setBillingPeriod("yearly");
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("checkout") !== "1") return;
-    clearPendingPlan();
-    startCheckout(pending.plan, pending.interval, true);
+    if (pending.interval === "monthly") setBillingPeriod("monthly");
+    // Keep the choice visible after sign-in. Never auto-start checkout and
+    // never pre-tick the renewal consent box.
+    if (user) clearPendingPlan();
   }, [user]);
 
   const submitEmail = (e) => {
@@ -291,14 +305,16 @@ export default function Pricing() {
             <h1 className="text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold mb-6 font-display leading-tight" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-pricing-title">
               Continue Your Journey <span>With Lumi</span>
             </h1>
-            <p className="text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)' }} data-testid="text-pricing-subtitle">
-              Compare the available tools and plans below. Review the amount, billing interval,
-              and cancellation terms at checkout before subscribing. These tools are not clinical care.
+            <p className="text-base max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', fontSize: '1rem' }} data-testid="text-pricing-subtitle">
+              Free includes journaling, check-ins, Calming Scenes, and 3 AI companion messages a day.
+              Pro removes that daily limit. Pro is $12.99/month or $79.99/year, with a 7-day free trial.
+              A card is required. After you pay, you land on your dashboard with a Start here path.
+              Manage or cancel anytime in Account → Billing → Manage subscription. Elite is coming soon.
             </p>
             {SHOW_YEARLY_BILLING ? (
               <div className="mt-4 flex items-center justify-center gap-2" data-testid="pricing-yearly-toggle">
-                <button type="button" onClick={() => setBillingPeriod("monthly")} aria-pressed={billingPeriod === "monthly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "monthly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "monthly" ? "white" : "var(--glp-sage-deep)" }}>Monthly</button>
-                <button type="button" onClick={() => setBillingPeriod("yearly")} aria-pressed={billingPeriod === "yearly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "yearly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "yearly" ? "white" : "var(--glp-sage-deep)" }}>Yearly</button>
+                <button type="button" onClick={() => setBillingPeriod("monthly")} aria-pressed={billingPeriod === "monthly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "monthly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "monthly" ? "white" : "var(--glp-sage-deep)", whiteSpace: "nowrap", overflowWrap: "normal", minWidth: "5.75rem" }}>Monthly</button>
+                <button type="button" onClick={() => setBillingPeriod("yearly")} aria-pressed={billingPeriod === "yearly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "yearly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "yearly" ? "white" : "var(--glp-sage-deep)", whiteSpace: "nowrap", overflowWrap: "normal", minWidth: "5.75rem" }}>Yearly</button>
                 <span className="text-sm" data-testid="pricing-yearly-savings">Save ${PRO_YEARLY_SAVINGS.toFixed(2)} a year with Pro yearly</span>
               </div>
             ) : null}
@@ -307,7 +323,7 @@ export default function Pricing() {
             ) : null}
 
             {/* V30 — Social proof stat */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6" data-testid="row-social-proof">
+            <div className="mt-8 hidden sm:flex flex-wrap items-center justify-center gap-3 sm:gap-6" data-testid="row-social-proof">
               <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm" style={{ border: '1px solid var(--glp-sage-20)' }}>
                 <Users className="w-4 h-4" style={{ color: 'var(--glp-sage-deep)' }} aria-hidden="true" />
                 <span className="text-sm font-semibold" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-stat-users">Self-guided check-ins</span>
@@ -325,7 +341,7 @@ export default function Pricing() {
           </div>
 
           {/* Tier cards — V28: white cards, circle icons, sage gradient buttons */}
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 19rem), 1fr))', maxWidth: '48rem', margin: '0 auto' }} data-testid="grid-pricing-tiers">
+          <div className="pricing-tier-grid" style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 19rem), 1fr))', maxWidth: '48rem', margin: '0 auto' }} data-testid="grid-pricing-tiers">
             {tiers.map((tier, index) => {
               const Icon = tier.icon;
               return (
@@ -336,6 +352,7 @@ export default function Pricing() {
                     animationDelay: `${index * 100}ms`,
                     position: 'relative',
                     padding: tier.comingSoon ? '1.5rem' : '2rem',
+                    order: tier.name === "Pro" ? 0 : tier.name === "Free" ? 1 : 2,
                     ...(tier.comingSoon ? { gridColumn: '1 / -1' } : {}),
                     background: 'linear-gradient(180deg, var(--glp-paper, #FAF9F7), color-mix(in srgb, var(--glp-sage) 7%, white))',
                     border: tier.popular ? '2px solid var(--glp-gold)' : '1px solid var(--glp-sage-20)',
@@ -375,8 +392,8 @@ export default function Pricing() {
 
                   {tier.comingSoon ? (
                     <div className="flex items-baseline gap-2 mb-2">
-                      <span className="text-[2rem] font-bold" style={{ color: 'var(--glp-sage-deep)' }}>$29.99</span>
-                      <span className="text-sm font-medium" style={{ color: 'var(--glp-sage-deep)' }}>/month</span>
+                      <span className="text-[2rem] font-bold" style={{ color: 'var(--glp-sage-deep)', whiteSpace: 'nowrap' }}>$29.99</span>
+                      <span className="text-sm font-medium" style={{ color: 'var(--glp-sage-deep)', whiteSpace: 'nowrap' }}>/month</span>
                       <span className="text-xl font-bold" style={{ color: 'var(--glp-sage-deep)' }} data-testid={`text-coming-soon-${tier.name.toLowerCase()}`}>Coming soon</span>
                     </div>
                   ) : (
@@ -412,14 +429,18 @@ export default function Pricing() {
                   )}
 
                   {tier.planId === "pro" && (
-                    <label className="mb-4 flex items-start gap-2 text-sm text-left" data-testid="label-renewal-consent">
+                    <label className="mb-4 flex items-start gap-2 text-sm text-left" data-testid="label-renewal-consent" id="pro-renewal-help">
                       <input
                         type="checkbox"
                         checked={renewalConsent}
                         onChange={(event) => setRenewalConsent(event.target.checked)}
                         data-testid="checkbox-renewal-consent"
+                        className="mt-1 h-5 w-5 shrink-0"
+                        style={{ outline: "2px solid transparent" }}
+                        onFocus={(event) => { event.currentTarget.style.outline = "3px solid #1a3a2a"; event.currentTarget.style.outlineOffset = "2px"; }}
+                        onBlur={(event) => { event.currentTarget.style.outline = "2px solid transparent"; }}
                       />
-                      <span>7-day free trial, then $12.99/mo or $79.99/yr, renews until cancelled, cancel online anytime in Account &gt; Billing.</span>
+                      <span>7-day free trial, then $12.99/mo or $79.99/yr, renews until cancelled, cancel online anytime in Account &gt; Billing. Tick this box to continue.</span>
                     </label>
                   )}
 
@@ -437,8 +458,10 @@ export default function Pricing() {
                   ) : tier.planId ? (
                     <button
                       onClick={() => startCheckout(tier.planId)}
-                      disabled={checkingOut || (tier.planId === "pro" && !renewalConsent)}
-className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut ? 'opacity-70 cursor-not-allowed' : ''}`}
+                      disabled={checkingOut}
+                      aria-disabled={checkingOut || (tier.planId === "pro" && (!renewalConsent || isPro)) ? "true" : "false"}
+                      aria-describedby={tier.planId === "pro" ? "pro-renewal-help" : undefined}
+className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut || (tier.planId === "pro" && !renewalConsent) ? 'opacity-80' : ''}`}
                       style={{
                         background: tier.popular
                           ? 'linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))'
@@ -453,7 +476,7 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                         <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Redirecting…</span>
                       ) : (
                         <span className="flex flex-col items-center gap-0.5">
-                          <span>{tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "7-day free trial, cancel anytime before it ends" : `Start ${formatTrialLength(proTrialDays)} free, cancel anytime before it ends`) : tier.cta}</span>
+                          <span>{isPro && tier.planId === "pro" ? "Manage billing" : tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "7-day free trial, cancel anytime before it ends" : `Start ${formatTrialLength(proTrialDays)} free, cancel anytime before it ends`) : tier.cta}</span>
                           <span className="text-xs font-medium text-white">
                             {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.period}`}
                           </span>
@@ -488,6 +511,15 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-8 max-w-2xl mx-auto text-left text-sm leading-relaxed" data-testid="pricing-after-pay" style={{ color: 'var(--glp-ink)' }}>
+            <p><strong>Who:</strong> Adults 18+ who want educational wellness tools.</p>
+            <p><strong>What:</strong> Pro unlocks unlimited AI companion messages. Free tools stay free.</p>
+            <p><strong>When:</strong> Right after checkout you return to the dashboard. The trial lasts 7 days.</p>
+            <p><strong>Where:</strong> Dashboard for your plan, AI companion at /chat, billing at Account → Billing.</p>
+            <p><strong>Why:</strong> So you know what you bought and how to cancel before a charge.</p>
+            <p><strong>How:</strong> Choose monthly or yearly, confirm the renewal terms, then complete Stripe checkout.</p>
           </div>
 
           {/* V30 — Value Bridge: Free vs Paid */}

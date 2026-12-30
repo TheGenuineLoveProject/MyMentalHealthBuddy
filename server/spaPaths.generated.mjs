@@ -611,6 +611,7 @@ export default [
   "/overthinking",
   "/overview",
   "/overwhelmed",
+  "/owner",
   "/panicked",
   "/parenting",
   "/partner",

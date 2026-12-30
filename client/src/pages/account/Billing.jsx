@@ -204,12 +204,15 @@ export default function Billing() {
                     </div>
                     <div>
                       <h2 className="text-heading-lg text-teal capitalize">{currentPlan === "pro" ? "Pro" : "Current"} Plan</h2>
-                      <p className="text-body-sm text-[var(--sage-600)]">
-                        {subscriptionData?.cancelAtPeriodEnd
+                      <p className="text-body-sm text-[var(--sage-600)]" data-testid="text-billing-plan-status">
+                        {subscriptionData?.status === "trialing"
+                          ? `Free trial ends on ${formatDate(subscriptionData?.trialEnd || subscriptionData?.currentPeriodEnd)}. First charge is then $12.99/month or $79.99/year unless you cancel.`
+                          : subscriptionData?.cancelAtPeriodEnd
                           ? `Cancels on ${formatDate(subscriptionData?.currentPeriodEnd)}`
                           : `Renews on ${formatDate(subscriptionData?.currentPeriodEnd)}`
                         }
                       </p>
+                      <p className="text-body-sm mt-1">Pro includes unlimited AI companion messages. Everything in Free stays included. Cancel with Manage subscription.</p>
                     </div>
                   </div>
                   <Button
@@ -300,7 +303,7 @@ export default function Billing() {
                     <AutoRenewDisclosure
                       planName={PRO_PLAN.name}
                       price={PRO_PLAN.price}
-                      period="month"
+                      period="month or year"
                       trialDays={currentPlan === "free" ? proTrialDays : 0}
                       className="mb-4"
                     />

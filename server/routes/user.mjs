@@ -497,6 +497,68 @@ router.post("/reflection", isAuthenticated, requireEducationalAck, async (req, r
 });
 
 
+const VISIT_KIND = "account:mmhb_visit_count";
+
+function visitCountFromPayload(payload) {
+  if (typeof payload === "number" && Number.isSafeInteger(payload) && payload >= 0) return payload;
+  if (payload && typeof payload === "object" && Number.isSafeInteger(payload.count) && payload.count >= 0) {
+    return payload.count;
+  }
+  return 0;
+}
+
+router.get("/visit-count", isAuthenticated, async (req, res) => {
+  try {
+    const { pool } = await import("../db/connection.mjs");
+    const { rows } = await pool.query(
+      "SELECT payload FROM private_history_items WHERE user_id=$1 AND tool_kind=$2 AND deleted_at IS NULL",
+      [req.dbUserId, VISIT_KIND],
+    );
+    return res.json({ ok: true, count: visitCountFromPayload(rows[0]?.payload) });
+  } catch (error) {
+    logger.warn("Visit count read unavailable", { error: error?.message || error });
+    return res.json({ ok: true, count: 0, persisted: false });
+  }
+});
+
+router.post("/visit-count", isAuthenticated, async (req, res) => {
+  try {
+    const { pool } = await import("../db/connection.mjs");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [`visit-count:${req.dbUserId}`]);
+      const current = await client.query(
+        "SELECT id, payload, revision FROM private_history_items WHERE user_id=$1 AND tool_kind=$2 FOR UPDATE",
+        [req.dbUserId, VISIT_KIND],
+      );
+      const next = Math.min(visitCountFromPayload(current.rows[0]?.payload) + 1, Number.MAX_SAFE_INTEGER);
+      const payload = JSON.stringify({ count: next });
+      if (current.rows[0]) {
+        await client.query(
+          "UPDATE private_history_items SET payload=$3, revision=revision+1, updated_at=now(), deleted_at=NULL WHERE user_id=$1 AND tool_kind=$2",
+          [req.dbUserId, VISIT_KIND, payload],
+        );
+      } else {
+        await client.query(
+          "INSERT INTO private_history_items(user_id,tool_kind,payload) VALUES($1,$2,$3)",
+          [req.dbUserId, VISIT_KIND, payload],
+        );
+      }
+      await client.query("COMMIT");
+      return res.json({ ok: true, count: next });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  } catch (error) {
+    logger.warn("Visit count save unavailable", { error: error?.message || error });
+    return res.json({ ok: true, count: 1, persisted: false });
+  }
+});
+
 // Health check endpoint for admin daily tools monitoring
 router.get("/", (req, res) => {
   res.json({ ok: true, module: "user", status: "operational", timestamp: new Date().toISOString() });

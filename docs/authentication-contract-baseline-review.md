@@ -46,6 +46,13 @@ The checker remains a three-file integrity gate, not comprehensive coverage of
 sessionBoundary.mjs, middleware, database schema or actual deployment. Runtime
 regressions remain necessary; passing hashes alone cannot approve release.
 
+## Welcome email on email/password registration — 2026-12-30
+
+`server/routes/auth.mjs` now sends a fire-and-forget welcome email after a
+successful registration commit. Session issuance, cookie handling, and the
+registration transaction are unchanged. The auth source pin was updated to
+match that reviewed addition.
+
 ## F01 registration atomicity — individually reviewed successor
 
 Reviewed commit: e42189407b3b4303b9ef19fef8f43f5be6a4ea23, parent

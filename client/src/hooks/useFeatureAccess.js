@@ -36,7 +36,7 @@ export function checkFeatureAccess(featureKey, subscriptionStatus) {
   const feature = FEATURE_ACCESS[featureKey];
   if (!feature) return { allowed: true, reason: "unknown_feature" };
 
-  const isPro = subscriptionStatus === "pro";
+  const isPro = subscriptionStatus === "pro" || subscriptionStatus === "elite";
   const requiredPlan = feature.requiredPlan || "free";
   const allowed = requiredPlan === "free" || (requiredPlan === "pro" && isPro);
 

@@ -46,11 +46,16 @@ export default function ConsentBanner() {
   useEffect(() => {
     if (!visible) {
       document.body.style.paddingBottom = "";
+      document.documentElement.style.scrollPaddingBottom = "";
       return;
     }
     const height = bannerRef.current?.offsetHeight || 96;
     document.body.style.paddingBottom = `${height + 8}px`;
-    return () => { document.body.style.paddingBottom = ""; };
+    document.documentElement.style.scrollPaddingBottom = `${height + 8}px`;
+    return () => {
+      document.body.style.paddingBottom = "";
+      document.documentElement.style.scrollPaddingBottom = "";
+    };
   }, [visible, showSettings]);
 
   const saveConsent = (type) => {

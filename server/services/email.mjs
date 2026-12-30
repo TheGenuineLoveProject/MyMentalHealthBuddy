@@ -25,16 +25,22 @@ function requireFromEmail(fromEmail) {
 let connectionSettings = null;
 const EMAIL_CONNECTOR_TIMEOUT_MS = 10000;
 
-async function getCredentials() {
+function emailError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+async function resolveConnectorCredentials() {
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY 
-    ? 'repl ' + process.env.REPL_IDENTITY 
-    : process.env.WEB_REPL_RENEWAL 
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+  const xReplitToken = process.env.REPL_IDENTITY
+    ? 'repl ' + process.env.REPL_IDENTITY
+    : process.env.WEB_REPL_RENEWAL
+    ? 'depl ' + process.env.WEB_REPL_RENEWAL
     : null;
 
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  if (!hostname || !xReplitToken) {
+    throw emailError('EMAIL_CONNECTOR_UNAVAILABLE', 'Replit Resend connector is not configured');
   }
 
   connectionSettings = await fetch(
@@ -49,20 +55,61 @@ async function getCredentials() {
   ).then(res => res.json()).then(data => data.items?.[0]);
 
   if (!connectionSettings || (!connectionSettings.settings.api_key)) {
-    throw new Error('Resend not connected');
+    throw emailError('EMAIL_CONNECTOR_UNAVAILABLE', 'Resend not connected');
   }
   return {
-    apiKey: connectionSettings.settings.api_key, 
-    fromEmail: connectionSettings.settings.from_email
+    apiKey: connectionSettings.settings.api_key,
+    fromEmail: connectionSettings.settings.from_email,
+    source: 'connector',
   };
 }
 
+// Production deployments provide RESEND_API_KEY / RESEND_FROM_EMAIL.
+// The Replit connector remains a fallback when those secrets are absent.
+export async function resolveEmailCredentials() {
+  const envKey = String(process.env.RESEND_API_KEY || '').trim();
+  const envFrom = String(process.env.RESEND_FROM_EMAIL || '').trim();
+  if (envKey && envFrom) {
+    return { apiKey: envKey, fromEmail: envFrom, source: 'env' };
+  }
+  if (envKey && !envFrom) {
+    throw emailError('EMAIL_FROM_MISSING', 'RESEND_FROM_EMAIL is not configured');
+  }
+  try {
+    return await resolveConnectorCredentials();
+  } catch (error) {
+    if (error?.code) throw error;
+    throw emailError('EMAIL_CREDENTIALS_MISSING', error?.message || 'Email credentials are not configured');
+  }
+}
+
+async function getCredentials() {
+  return resolveEmailCredentials();
+}
+
 async function getResendClient() {
-  const { apiKey } = await getCredentials();
+  const credentials = await resolveEmailCredentials();
   return {
-    client: new Resend(apiKey),
-    fromEmail: connectionSettings.settings.from_email
+    client: new Resend(credentials.apiKey),
+    fromEmail: credentials.fromEmail,
+    source: credentials.source,
   };
+}
+
+async function recordEmailSend(kind, result) {
+  try {
+    const { logAuditEvent } = await import('../utils/auditLogger.mjs');
+    await logAuditEvent({
+      action: kind === 'upgrade' ? 'email_upgrade' : 'email_welcome',
+      resourceType: 'email',
+      metadata: {
+        success: Boolean(result?.success),
+        errorCode: result?.success ? null : (result?.errorCode || 'EMAIL_SEND_FAILED'),
+      },
+    });
+  } catch {
+    // Status recording must never block the send path.
+  }
 }
 
 export async function sendWelcomeEmail(toEmail, userName) {
@@ -73,7 +120,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
       from: requireFromEmail(fromEmail),
       replyTo: supportReplyTo(),
       to: toEmail,
-      subject: 'Welcome to The Genuine Love Project',
+      subject: 'Welcome to MyMentalHealthBuddy',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Welcome, ${userName || 'friend'}</h1>
@@ -100,12 +147,17 @@ export async function sendWelcomeEmail(toEmail, userName) {
           </p>
 
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            Your account starts on Free. If you want unlimited AI companion messages, new Pro members get a 7-day free trial, cancel anytime before it ends. Pro is $12.99/month or $79.99/year after the trial. Elite is coming soon.
+            Your account starts on Free. Open your dashboard to see a Start here path: AI companion, Journal, Calming Scenes, a learning topic, and a check-in. If you want unlimited AI companion messages, new Pro members get a 7-day free trial, cancel anytime before it ends. Pro is $12.99/month or $79.99/year after the trial. A card is required for the trial. Elite is coming soon.
+          </p>
+          <p style="color: #555; font-size: 16px; line-height: 1.7;">
+            <a href="https://www.mymentalhealthbuddy.com/dashboard" style="color: #2d5a4a;">Open your dashboard</a>
+            ·
+            <a href="https://www.mymentalhealthbuddy.com/pricing" style="color: #2d5a4a;">See Free and Pro</a>
           </p>
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With warmth,<br>
-            The Genuine Love Project
+            MyMentalHealthBuddy
           </p>
           
           <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
@@ -118,11 +170,16 @@ export async function sendWelcomeEmail(toEmail, userName) {
       `
     });
     
-    logger.info("[Email] Welcome email sent", { toEmail });
-    return { success: true, id: result.id };
+    logger.info("[Email] Welcome email sent", { toEmail, source: "resolved" });
+    const outcome = { success: true, id: result.id };
+    await recordEmailSend("welcome", outcome);
+    return outcome;
   } catch (error) {
-    logger.error("[Email] Failed to send welcome email", { error: error?.message || error });
-    return { success: false, error: error.message };
+    const errorCode = error?.code || "EMAIL_SEND_FAILED";
+    logger.error("[Email] Failed to send welcome email", { errorCode, error: error?.message || error });
+    const outcome = { success: false, error: error.message, errorCode };
+    await recordEmailSend("welcome", outcome);
+    return outcome;
   }
 }
 
@@ -231,7 +288,7 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
           
           <p style="color: #888; font-size: 14px;">
             With warmth,<br>
-            The Genuine Love Project
+            MyMentalHealthBuddy
           </p>
           
           <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
@@ -310,7 +367,7 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             Take care of yourself,<br>
-            The Genuine Love Project
+            MyMentalHealthBuddy
           </p>
           
           <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
@@ -331,11 +388,15 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
   }
 }
 
-export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0, interval = "monthly" } = {}) {
+export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0, interval = "monthly", trialEnd = null } = {}) {
   const renewal = interval === "yearly" ? "$79.99/year" : "$12.99/month";
+  const chargeAmount = interval === "yearly" ? "$79.99" : "$12.99";
+  const trialEndLabel = trialEnd
+    ? new Date(trialEnd).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Los_Angeles" })
+    : null;
   const trialNote = trialDays > 0
-    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">${trialDays === 7 ? "7-day free trial, cancel anytime before it ends." : `Your free trial lasts ${trialDays} days. Cancel anytime before it ends.`} You will not be charged until the trial ends. After that, Pro is ${renewal} (plus any tax) until you cancel. To avoid any charge, cancel before day ${trialDays} in Account → Billing → Manage Subscription.</p>`
-    : "";
+    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">${trialDays === 7 ? "7-day free trial, cancel anytime before it ends." : `Your free trial lasts ${trialDays} days. Cancel anytime before it ends.`} You will not be charged until the trial ends${trialEndLabel ? ` on ${escapeHtml(trialEndLabel)}` : ""}. After that, Pro is ${renewal} (plus any tax) until you cancel. The first charge is ${chargeAmount}${trialEndLabel ? ` on ${escapeHtml(trialEndLabel)}` : ""}. To avoid any charge, cancel before the trial ends in Account → Billing → Manage subscription.</p>`
+    : `<p style="color: #2C3E50; line-height: 1.6;">Pro is ${renewal} (plus any tax) until you cancel. Manage or cancel anytime in Account → Billing → Manage subscription.</p>`;
   try {
     const { client, fromEmail } = await getResendClient();
     
@@ -346,37 +407,44 @@ export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0
       subject: 'Welcome to Pro — unlimited AI companion messages are on',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-          <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Welcome to Pro, ${userName || 'friend'}</h1>
+          <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Welcome to Pro, ${escapeHtml(userName || 'friend')}</h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            Thank you for choosing to invest in yourself. Your Pro membership is now active, 
-            and the daily limit on AI companion messages is removed.
+            Your Pro membership is now active. The daily limit on AI companion messages is removed.
+            Everything in Free stays included.
           </p>
           ${trialNote}
           
           <div style="background: #f8f5f0; padding: 20px; border-radius: 8px; margin: 30px 0;">
             <p style="color: #2d5a4a; font-size: 16px; margin: 0 0 10px 0; font-weight: bold;">
-              What's now available to you:
+              What Pro includes:
             </p>
             <ul style="color: #555; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px;">
               <li>Unlimited AI companion messages (no daily limit)</li>
-              <li>Everything in Free: mood tracking, journaling, daily reflections, guided journaling and crisis resources</li>
+              <li>Everything in Free: mood tracking, journaling, daily reflections, guided journaling, calming scenes, and crisis resources</li>
             </ul>
           </div>
-          
+
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            There's no rush to explore everything at once. 
-            Take your time — your tools will be here whenever you're ready.
+            Start here after you sign in:
           </p>
+          <ul style="color: #555; font-size: 15px; line-height: 1.8; margin: 0 0 20px 0; padding-left: 20px;">
+            <li><a href="https://www.mymentalhealthbuddy.com/dashboard" style="color: #2d5a4a;">Dashboard — Your Pro plan and Start here path</a></li>
+            <li><a href="https://www.mymentalhealthbuddy.com/chat" style="color: #2d5a4a;">AI companion</a></li>
+            <li><a href="https://www.mymentalhealthbuddy.com/journal" style="color: #2d5a4a;">Journal</a></li>
+            <li><a href="https://www.mymentalhealthbuddy.com/calming-scenes" style="color: #2d5a4a;">Calming Scenes</a></li>
+            <li><a href="https://www.mymentalhealthbuddy.com/account/billing" style="color: #2d5a4a;">Account → Billing → Manage subscription</a></li>
+          </ul>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            You can manage your subscription anytime from your 
-            <a href="https://www.mymentalhealthbuddy.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">billing page</a>.
+            A $0 trial invoice does not send a separate payment receipt. Your first paid receipt appears after the trial if you stay subscribed.
+            You can manage or cancel anytime from
+            <a href="https://www.mymentalhealthbuddy.com/account/billing" style="color: #2d5a4a; text-decoration: underline;">Account → Billing</a>.
           </p>
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With gratitude,<br>
-            The Genuine Love Project
+            MyMentalHealthBuddy
           </p>
           
           <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
@@ -397,10 +465,15 @@ export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0
       throw new Error('Billing email provider returned no message ID');
     }
     logger.info("[Email] Upgrade confirmation accepted", { toEmail });
-    return { success: true, id: messageId };
+    const outcome = { success: true, id: messageId };
+    await recordEmailSend("upgrade", outcome);
+    return outcome;
   } catch (error) {
-    logger.error("[Email] Failed to send upgrade confirmation", { error: error?.message || error });
-    return { success: false, error: error.message };
+    const errorCode = error?.code || "EMAIL_SEND_FAILED";
+    logger.error("[Email] Failed to send upgrade confirmation", { errorCode, error: error?.message || error });
+    const outcome = { success: false, error: error.message, errorCode };
+    await recordEmailSend("upgrade", outcome);
+    return outcome;
   }
 }
 
@@ -447,7 +520,7 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With care,<br>
-            The Genuine Love Project
+            MyMentalHealthBuddy
           </p>
           
           <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
@@ -595,9 +668,9 @@ export async function sendEliteOnboardingNotice({ buyerEmail, buyerName = "" } =
 
 export async function testEmailConnection() {
   try {
-    await getCredentials();
-    return { connected: true, fromEmail: connectionSettings?.settings?.from_email };
+    const credentials = await getCredentials();
+    return { connected: true, fromEmail: credentials.fromEmail, source: credentials.source };
   } catch (error) {
-    return { connected: false, error: error.message };
+    return { connected: false, error: error.message, errorCode: error?.code || "EMAIL_CREDENTIALS_MISSING" };
   }
 }

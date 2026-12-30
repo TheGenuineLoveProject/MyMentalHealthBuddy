@@ -55,7 +55,17 @@ export default function WelcomeBackBanner() {
     // v5.6 V16: if the cross-session ReturnLoop will fire (visit count >= 2),
     // suppress this within-session banner so the two never stack.
     try {
-      const count = parseInt(readAccountText(VISIT_COUNT_KEY) || "0", 10) || 0;
+      const cached = parseInt(readSession("mmhb:visit_count_cache") || "0", 10) || 0;
+      const stored = readAccountText(VISIT_COUNT_KEY);
+      let parsedStored = 0;
+      try {
+        parsedStored = stored && stored.startsWith("{")
+          ? Number(JSON.parse(stored)?.count || 0)
+          : parseInt(stored || "0", 10) || 0;
+      } catch {
+        parsedStored = 0;
+      }
+      const count = Math.max(cached, parsedStored);
       if (count >= 2) return;
     } catch { /* noop */ }
 

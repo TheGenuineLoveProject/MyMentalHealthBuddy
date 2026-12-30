@@ -102,8 +102,7 @@ export default function SacredFooter() {
               className="text-sm leading-relaxed max-w-md mb-6"
               style={{ color: '#3a3a3a', opacity: 0.75 }}
             >
-              A sacred space for healing, growth, and genuine self-love. We believe every soul 
-              deserves access to compassionate support on their journey to wholeness.
+              MyMentalHealthBuddy offers private educational tools for reflection, journaling, and calm. This is education, not therapy.
             </p>
             
             {/* Social Links */}
@@ -237,6 +236,10 @@ export default function SacredFooter() {
           >
             © {currentYear} MyMentalHealthBuddy. All rights reserved.
           </p>
+          <p className="text-sm text-center" data-testid="footer-crisis-resources">
+            Crisis support: call or text <a href="tel:988">988</a>, or text HOME to <a href="sms:741741">741741</a>.
+            {" "}<Link href="/crisis">Crisis resources</Link>
+          </p>
           
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4" style={{ color: '#eac33b' }} />
@@ -244,7 +247,7 @@ export default function SacredFooter() {
               className="text-sm italic"
               style={{ color: '#8fbf9f', fontFamily: "'Cormorant Garamond', serif" }}
             >
-              Live in Genuine Love
+              Education, not therapy
             </span>
           </div>
         </div>

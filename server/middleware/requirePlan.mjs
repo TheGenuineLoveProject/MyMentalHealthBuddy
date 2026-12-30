@@ -1,24 +1,24 @@
 import { sql } from "drizzle-orm";
 import db from "../db/client.mjs";
 import { logger } from "../utils/logger.mjs";
+import { planFromUserRow } from "../utils/planStatus.mjs";
 
 const PLAN_HIERARCHY = {
   free: 0,
-  pro: 1,
+  starter: 1,
+  pro: 2,
+  elite: 3,
 };
 
 async function getUserPlan(userId) {
   try {
     const result = await db.execute(sql`
-      SELECT tier, status FROM subscriptions 
-      WHERE user_id = ${userId} AND status IN ('active', 'trialing')
+      SELECT subscription_status, subscription_expires_at
+      FROM users
+      WHERE id = ${userId}
       LIMIT 1
     `);
-    
-    if (result.rows?.length > 0) {
-      return result.rows[0].tier || "free";
-    }
-    return "free";
+    return planFromUserRow(result.rows?.[0]);
   } catch (error) {
     logger.error("Error fetching user plan", { userId, error: error.message });
     return "free";
@@ -59,7 +59,7 @@ export function requirePlan(requiredPlan) {
         code: "PLAN_REQUIRED",
         requiredPlan,
         currentPlan: userPlan,
-        upgradeUrl: "/billing"
+        upgradeUrl: "/pricing"
       });
     }
 

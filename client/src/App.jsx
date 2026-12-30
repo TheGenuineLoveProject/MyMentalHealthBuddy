@@ -11,7 +11,6 @@ import { EmotionProvider } from "./context/EmotionContext.jsx";
 import ResponsiveWrapper from "./components/ResponsiveWrapper.jsx";
 import EmotionBackgroundProvider from "./components/EmotionBackgroundProvider.jsx";
 import LivingLumiAvatar from "./components/lumi/LivingLumiAvatar";
-import LumiPresenceLayer from "@/components/lumi/LumiPresenceLayer";
 // v5.8.35 perf: GratitudePrompt lazy — global widget, mounts on every page but
 // rarely used; no need to block initial render.
 const GratitudePrompt = lazy(() => import("./components/GratitudePrompt.jsx"));
@@ -49,7 +48,6 @@ import { usePageViewTracker } from "./hooks/useAnalytics.mjs";
 const AICompanion = lazy(() => import("./components/AICompanion.jsx"));
 const AccessibilityToolbar = lazy(() => import("./components/AccessibilityToolbar.jsx"));
 import ToastContainer from "./components/ui/toast-container";
-import SEOContentDiscoveryRail from "./components/navigation/SEOContentDiscoveryRail.jsx";
 import HubRoutes from "./routes/HubRoutes.jsx";
 import ToolRoutes from "./routes/ToolRoutes.jsx";
 import EducationalAckGate from "./components/tools/EducationalAckGate.jsx";
@@ -339,6 +337,8 @@ import {
 
 const MMHBTermsPage = lazy(() => import("./pages/Terms"));
 const PageNotFound = lazy(() => import("./pages/PageNotFound.jsx"));
+const CalmingScenesPage = lazy(() => import("./pages/CalmingScenesPage.jsx"));
+const OwnerCommandCenter = lazy(() => import("./pages/admin/OwnerCommandCenter.jsx"));
 
 function ConfigRoute({ route }) {
   const routeKey = routeKeyFromRoute(route);
@@ -605,9 +605,7 @@ export default function App() {
               {/* /premium showed sample (not real) charts and a separate Stripe pricing table.
                   One honest checkout: send it to /pricing. */}
               <Route path="/premium">{() => <Redirect to="/pricing" />}</Route>
-              <Route path="/upgrade">
-                <ProtectedRoute><Upgrade /></ProtectedRoute>
-              </Route>
+              <Route path="/upgrade">{() => <Redirect to="/pricing" />}</Route>
               <Route path="/what-you-get">
                 <ProtectedRoute><SubscriberBenefitsPage /></ProtectedRoute>
               </Route>
@@ -624,7 +622,7 @@ export default function App() {
 
               {/* Wellness Pages - Config Driven */}
               <Route path="/self-care">{() => <ConfigRoute route="/self-care" />}</Route>
-              <Route path="/calming-scenes">{() => <ConfigRoute route="/calming-scenes" />}</Route>
+              <Route path="/calming-scenes"><AgeConsentGate><Suspense fallback={<LoadingFallback />}><CalmingScenesPage /></Suspense></AgeConsentGate></Route>
               <Route path="/sleep-guide">{() => <ConfigRoute route="/sleep-guide" />}</Route>
               <Route path="/stress-response">{() => <ConfigRoute route="/stress-response" />}</Route>
               <Route path="/emotional-intelligence">{() => <ConfigRoute route="/emotional-intelligence" />}</Route>
@@ -647,15 +645,15 @@ export default function App() {
               <Route path="/depression"><WellnessRoute><DepressionCanonical /></WellnessRoute></Route>
               <Route path="/calm">{() => <ConfigRoute route="/meditation" />}</Route>
               <Route path="/stress">{() => <ConfigRoute route="/breathing" />}</Route>
-              <Route path="/relax">{() => <ConfigRoute route="/calming-scenes" />}</Route>
+              <Route path="/relax"><AgeConsentGate><Suspense fallback={<LoadingFallback />}><CalmingScenesPage /></Suspense></AgeConsentGate></Route>
               <Route path="/emotions"><WellnessRoute><Suspense fallback={<div>Loading...</div>}><EmotionalIntelligenceHubPage /></Suspense></WellnessRoute></Route>
               <Route path="/feelings"><WellnessRoute><MoodPage /></WellnessRoute></Route>
               <Route path="/trauma"><WellnessRoute><RecoveryPage /></WellnessRoute></Route>
               <Route path="/love"><WellnessRoute><SelfLovePage /></WellnessRoute></Route>
               <Route path="/hope"><WellnessRoute><GrowthPage /></WellnessRoute></Route>
               <Route path="/mindset"><WellnessRoute><GrowthPage /></WellnessRoute></Route>
-              <Route path="/sleep">{() => <ConfigRoute route="/calming-scenes" />}</Route>
-              <Route path="/rest">{() => <ConfigRoute route="/calming-scenes" />}</Route>
+              <Route path="/sleep"><AgeConsentGate><Suspense fallback={<LoadingFallback />}><CalmingScenesPage /></Suspense></AgeConsentGate></Route>
+              <Route path="/rest"><AgeConsentGate><Suspense fallback={<LoadingFallback />}><CalmingScenesPage /></Suspense></AgeConsentGate></Route>
               <Route path="/focus">{() => <ConfigRoute route="/meditation" />}</Route>
               <Route path="/clarity">{() => <ConfigRoute route="/meditation" />}</Route>
               <Route path="/strength"><WellnessRoute><GrowthPage /></WellnessRoute></Route>
@@ -1464,6 +1462,9 @@ export default function App() {
               <Route path="/admin">
                 <AdminGuard><AdminCommandCenter /></AdminGuard>
               </Route>
+              <Route path="/owner">
+                <AdminGuard allowOwnerEmails><OwnerCommandCenter /></AdminGuard>
+              </Route>
               <Route path="/admin/health">
                 <AdminGuard><AdminHealthDashboard /></AdminGuard>
               </Route>
@@ -1612,9 +1613,6 @@ export default function App() {
               <Route>{() => <PageNotFound />}</Route>
             </Switch>
           </Suspense>
-          </SafeBoundary>
-          <SafeBoundary label="DiscoveryRail">
-            <SEOContentDiscoveryRail />
           </SafeBoundary>
           </main>
           {/* v5.8.35 perf: lazy global widgets — Suspense fallback is null

@@ -98,20 +98,21 @@ export function getFullRouteConfig(pathname, routesArray, opts = {}) {
 
   const protectedRoute = Boolean(opts.protected || routeData?.protected);
 
-  return {
+  return injectMicrocopy({
+    ...(routeData || {}),
     routeKey,
     canonicalPath: meta.canonicalPath,
     title: routeData?.title || meta.title,
     description: routeData?.description || meta.description,
     benefits: meta.benefits,
     internalLinks: meta.internalLinks,
-    modules: meta.modules,
+    modules: routeData?.modules || meta.modules,
     protected: protectedRoute,
     hero: routeData?.hero || null,
     sections: routeData?.sections || [],
     category: routeData?.category || null,
     pageLabel: routeData?.pageLabel || null,
-  };
+  });
 }
 
 // --- RouteKey -> Path resolver (single source of truth) ---
@@ -739,10 +740,10 @@ const categoryPresets = {
         subtitle: 'Find what resonates with you today.',
         variant: 'glow',
         cards: [
-          { icon: 'Activity', title: 'Breathwork', text: 'Calm your nervous system.' },
-          { icon: 'Leaf', title: 'Grounding', text: 'Return to the present.' },
-          { icon: 'Heart', title: 'Self-Care', text: 'Nurture yourself.' },
-          { icon: 'Moon', title: 'Rest', text: 'Honor your need for quiet.' }
+          { icon: 'Activity', title: 'Breathwork', text: 'Calm your nervous system.', href: '/breathing' },
+          { icon: 'Leaf', title: 'Grounding', text: 'Return to the present.', href: '/grounding' },
+          { icon: 'Heart', title: 'Self-Care', text: 'Nurture yourself.', href: '/self-care' },
+          { icon: 'Moon', title: 'Rest', text: 'Honor your need for quiet.', href: '/calming-scenes' }
         ]
       }
     ]
@@ -2732,6 +2733,21 @@ const rawRoutes = [
         href: '#all' 
       }
     },
+    sections: [
+      {
+        id: 'all',
+        eyebrow: 'Available Practices',
+        title: 'Choose your path',
+        subtitle: 'Find what resonates with you today.',
+        variant: 'glow',
+        cards: [
+          { icon: 'Activity', title: 'Breathwork', text: 'A short breathing practice.', href: '/breathing' },
+          { icon: 'Leaf', title: 'Grounding', text: 'Return to the present.', href: '/grounding' },
+          { icon: 'Heart', title: 'Self-Care', text: 'Nurture yourself.', href: '/self-care' },
+          { icon: 'Moon', title: 'Rest', text: 'Look at a quiet scene.', href: '/calming-scenes' }
+        ]
+      }
+    ],
     practice: {
       beginner: {
         duration: '10s',

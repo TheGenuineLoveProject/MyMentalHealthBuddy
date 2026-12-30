@@ -10,7 +10,7 @@
  * - 3-level reading modes (Kids / Standard / Deep)
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import AOS from 'aos';
 import { gsap } from 'gsap';
@@ -46,6 +46,9 @@ import PageScaffold from "./layout/PageScaffold.tsx";
 import { ModulesPanel } from "./modules/ModulesPanel";
 import { getRouteMeta, resolveInternalLinks } from "../content/meta/routeMetaRegistry";
 import { RelatedLinksBlock } from "./RelatedLinksBlock";
+import TenSecondPractice from "./TenSecondPractice.jsx";
+import { isHashHref, isTenSecondCta, scrollToHash } from "../lib/heroCta.js";
+import SEOContentDiscoveryRail from "./navigation/SEOContentDiscoveryRail.jsx";
 
 const iconMap = {
   Heart, Shield, Brain, Sparkles, Star, Sun, Moon, Leaf,
@@ -62,9 +65,39 @@ function getIcon(iconName) {
   return iconMap[iconName] || Heart;
 }
 
+function HeroCtaLink({ cta, className, testId, children, onTenSecond }) {
+  const href = cta?.href || "#all";
+  const handleClick = (event) => {
+    if (isTenSecondCta(cta)) {
+      event.preventDefault();
+      onTenSecond?.();
+      return;
+    }
+    if (isHashHref(href)) {
+      event.preventDefault();
+      scrollToHash(href);
+    }
+  };
+
+  if (isHashHref(href) || isTenSecondCta(cta)) {
+    return (
+      <a href={href} className={className} data-testid={testId} onClick={handleClick}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={className} data-testid={testId}>
+      {children}
+    </Link>
+  );
+}
+
 function HeroSection({ hero, readingLevel = 'intermediate' }) {
   const logoRef = useRef(null);
   const prefersReducedMotion = useRef(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
 
   useEffect(() => {
     prefersReducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -173,28 +206,31 @@ function HeroSection({ hero, readingLevel = 'intermediate' }) {
             data-aos-delay="500"
           >
             {hero.primaryCta && (
-              <Link
-                href={hero.primaryCta.href}
+              <HeroCtaLink
+                cta={hero.primaryCta}
                 className={styles.primaryCta}
-                data-testid="button-hero-primary"
+                testId="button-hero-primary"
+                onTenSecond={() => setPracticeOpen(true)}
               >
                 {primaryLabel}
                 <ArrowRight className={styles.ctaIcon} />
-              </Link>
+              </HeroCtaLink>
             )}
             {hero.secondaryCta && (
-              <Link
-                href={hero.secondaryCta.href}
+              <HeroCtaLink
+                cta={hero.secondaryCta}
                 className={styles.secondaryCta}
-                data-testid="button-hero-secondary"
+                testId="button-hero-secondary"
+                onTenSecond={() => setPracticeOpen(true)}
               >
                 {secondaryLabel}
                 <ChevronRight className={styles.ctaIcon} />
-              </Link>
+              </HeroCtaLink>
             )}
           </div>
         )}
       </div>
+      <TenSecondPractice open={practiceOpen} onClose={() => setPracticeOpen(false)} />
     </section>
   );
 }
@@ -747,32 +783,9 @@ function PracticeSectionsRenderer({ practiceSections, practiceTiers, microcopy, 
         }
 
         if (section.type === 'navigation' && section.links) {
-          return (
-            <section 
-              key={section.id}
-              id={section.id}
-              className={styles.navigationSection}
-              data-aos="fade-up"
-              data-aos-delay={300}
-            >
-              <h2 className={styles.navigationSectionTitle}>{section.title}</h2>
-              <div className={styles.navigationLinks}>
-                {section.links.map((link, linkIdx) => (
-                  <Link
-                    key={linkIdx}
-                    href={link.href}
-                    className={styles.navigationLink}
-                    data-testid={`link-next-${linkIdx}`}
-                    data-aos="fade-up"
-                    data-aos-delay={350 + linkIdx * 50}
-                  >
-                    {link.label}
-                    <ArrowRight className={styles.navLinkIcon} />
-                  </Link>
-                ))}
-              </div>
-            </section>
-          );
+          // Keep next-step navigation out of the gap between the hero and the
+          // main path cards. The later "What to do next" block covers this.
+          return null;
         }
 
         return null;
@@ -1141,12 +1154,14 @@ export default function PageTemplate({ config, children, routeKey }) {
             <ModulesGrid modules={config.modules} />
             
             <ModulesPanel routeKey={effectiveRouteKey} />
-            
-            <RelatedLinksBlock links={resolvedLinks} />
 
+            <div id="all">
             {config.sections && config.sections.map((section, index) => (
               <ContentSection key={section.id || index} section={section} index={index} readingLevel={readingLevel} />
             ))}
+            </div>
+
+            <RelatedLinksBlock links={resolvedLinks} title="What to do next" subtitle="Pick one next step" />
 
             <GentleDisclaimer disclaimer={config.disclaimer} tone={tone} />
             {children}
@@ -1154,6 +1169,7 @@ export default function PageTemplate({ config, children, routeKey }) {
         )}
       </div>
 
+      <SEOContentDiscoveryRail />
       <SacredFooter />
     </SacredLayout>
   );

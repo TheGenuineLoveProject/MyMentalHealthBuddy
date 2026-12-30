@@ -8037,6 +8037,14 @@ h3,
   box-shadow: var(--glp-card-shadow);
 }
 
+/* Class names such as cardTitle/cardText contain "card" and were inheriting
+   the card border, which made titles look like empty input fields. */
+:where([class*="cardTitle" i], [class*="cardText" i], [class*="cardMeta" i], [class*="cardIcon" i]) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
 /* Avatar square / red background artifact mitigation.
    This does not animate avatars yet; it removes obvious container bleed and prepares the 3D-object presentation layer. */
 :where([class*="avatar" i], [class*="mascot" i], [class*="lumi" i], [data-avatar], [data-mascot]) {

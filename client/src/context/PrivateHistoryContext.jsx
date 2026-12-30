@@ -5,6 +5,7 @@ import { sessionGeneration } from "../lib/browserSession";
 import { getRequestHeaders } from "../lib/queryClient";
 import { privateHistoryRequest } from "../lib/privateHistoryRequest";
 import { createPrivateHistoryClient, PrivateHistoryError, setPrivateHistoryRuntime } from "../lib/privateHistoryClient";
+import { historyKindLabel, visibleDraftWarnings, visiblePendingSaves } from "../lib/privateHistoryLabels";
 
 const Context = createContext(null);
 
@@ -122,20 +123,26 @@ export function PrivateHistoryProvider({ children }) {
 function PrivateHistoryStatus({ client }) {
   useSyncExternalStore(client.subscribe, client.snapshot, client.snapshot);
   const [error, setError] = useState("");
-  const pending = client.pending;
+  const pending = visiblePendingSaves(client.pending);
+  const draftWarnings = visibleDraftWarnings(client.draftWarnings);
   useEffect(() => {
     const warn = event => {
-      if (client.pending.length) { event.preventDefault(); event.returnValue = ""; }
+      if (visiblePendingSaves(client.pending).length) { event.preventDefault(); event.returnValue = ""; }
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [client]);
-  if (!pending.length && !client.error && !client.draftWarnings.length) return null;
+  if (!pending.length && !client.error && !draftWarnings.length) return null;
+  if (!pending.length && !draftWarnings.length && client.error) {
+    // Operational background writes must not surface as a user-content save warning.
+    const onlyInternal = client.pending.length > 0 && visiblePendingSaves(client.pending).length === 0;
+    if (onlyInternal) return null;
+  }
   return <aside className="border border-amber-300 bg-amber-50 text-amber-950 p-4" aria-label="Unconfirmed private work">
-    <p role="alert">{error || client.error?.message || "Account saves are unconfirmed. Your pending work is not saved history."}</p>
-    {client.draftWarnings.map(([kind, message]) => <p key={kind}>{kind}: {message}</p>)}
+    <p role="alert">{error || client.error?.message || "A save is not confirmed. Keep your writing and retry."}</p>
+    {draftWarnings.map(([kind, message]) => <p key={kind}>{historyKindLabel(kind)}: {message}</p>)}
     {pending.map(([kind, op]) => <div key={op.body.operationId} className="mt-2 flex gap-3 flex-wrap">
-      <span>{kind}{op.conflict ? " — conflict: review the latest version" : " — unconfirmed"}</span>
+      <span>{historyKindLabel(kind)}{op.conflict ? " — conflict: review the latest version" : " — not confirmed yet"}</span>
       {!op.conflict && <button className="underline" onClick={() => client.retry(kind, op.body.operationId).catch(err => setError(err.message))}>Retry exact save</button>}
       <a className="underline" href="/account/private-history">Review full content</a>
     </div>)}
