@@ -904,7 +904,7 @@ const ROUTE_META = {
   },
   "/about": {
     title: `About | ${BRAND_FULL}`,
-    description: "The mission of The Genuine Love Project — fostering self-love, healing, and emotional growth.",
+    description: "The mission of MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC — fostering self-love, healing, and emotional growth.",
     canonical: `${SITE_ORIGIN}/about`,
     ogImage: BRAND_OG_IMAGE,
   },
@@ -946,7 +946,7 @@ const ROUTE_META = {
   },
   "/blog": {
     title: `Blog | ${BRAND_FULL}`,
-    description: "Educational reflections, wellness articles, and healing insights from The Genuine Love Project community.",
+    description: "Educational reflections, wellness articles, and healing insights from MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC.",
     canonical: `${SITE_ORIGIN}/blog`,
     ogImage: BRAND_OG_IMAGE,
   },

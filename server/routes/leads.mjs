@@ -156,7 +156,7 @@ router.get("/confirm", async (req, res) => {
   const rows = await db.execute(sql`SELECT id, email, unsubscribe_token, confirm_sent_at FROM leads WHERE confirm_token = ${token} LIMIT 1`);
   const lead = rows.rows?.[0];
   if (!lead || confirmationExpired(lead.confirm_sent_at)) return res.status(404).send("This confirmation link is no longer valid.");
-  await db.execute(sql`UPDATE leads SET status = 'confirmed', confirmed_at = NOW(), confirm_token = NULL, updated_at = NOW() WHERE id = ${lead.id}`);
+  await db.execute(sql`UPDATE leads SET status = 'confirmed', confirmed_at = NOW(), consent_at = COALESCE(consent_at, NOW()), confirm_token = NULL, updated_at = NOW() WHERE id = ${lead.id}`);
   const guideUrl = `${appOrigin()}/healing-library-starter-guide`;
   const unsubscribeUrl = `${appOrigin()}/api/leads/unsubscribe?token=${lead.unsubscribe_token}`;
   await sendLeadEmail(
