@@ -7,6 +7,7 @@ import auditLogRoutes from "./routes/audit-logs.mjs";
 import authRoutes from "./routes/auth.mjs";
 import { setupAuth } from "./replit_integrations/auth/index.mjs";
 import billingRoutes from "./routes/billing.mjs";
+import { injectCrawlerMeta } from "./seo/crawlerMeta.mjs";
 import webhookRoutes from "./routes/webhook.mjs";
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT ERROR:', err);
@@ -1095,7 +1096,7 @@ app.get("*", async (req, res, next) => {
   const staticMeta = ROUTE_META[req.path] || null;
 
   if (staticMeta) {
-    return res.type("html").send(injectMeta(baseHtml, staticMeta));
+    return res.type("html").send(injectCrawlerMeta(injectMeta(baseHtml, staticMeta), req.path));
   }
 
   const blogSlugMatch = req.path.match(BLOG_SLUG_RE);
@@ -1173,7 +1174,7 @@ app.get("*", async (req, res, next) => {
     }
   }
 
-  return res.status(unknownPath ? 404 : 200).type("html").send(baseHtml);
+  return res.status(unknownPath ? 404 : 200).type("html").send(injectCrawlerMeta(baseHtml, req.path));
 });
 
 /* =========================================================

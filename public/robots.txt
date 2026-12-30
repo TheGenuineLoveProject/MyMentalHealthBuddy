@@ -52,6 +52,7 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /account
 Disallow: /billing
+Disallow: /checkout
 
 # Sitemap location
 Sitemap: https://mymentalhealthbuddy.com/sitemap.xml

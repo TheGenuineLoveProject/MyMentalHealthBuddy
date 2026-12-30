@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /checkout
+Disallow: /billing
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /api/
 
 Sitemap: https://mymentalhealthbuddy.com/sitemap.xml
