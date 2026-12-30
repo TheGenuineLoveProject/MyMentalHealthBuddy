@@ -4,7 +4,7 @@ import { logger } from "./logger.mjs";
 import { resolveSupportEmail } from "../../shared/supportEmail.mjs";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
-const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "no-reply@example.com";
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "positivetalkspace@gmail.com";
 
 let resend = null;
 

@@ -24,6 +24,29 @@ test('register and contact success paths stay fail-closed', () => {
   assert.match(app, /\/api\/admin\/contact-messages/);
 });
 
+test('public support address is the shared Gmail inbox', () => {
+  assert.equal(read('shared/supportEmail.mjs').includes('positivetalkspace@gmail.com'), true);
+  assert.equal(read('client/src/config/supportEmail.ts').includes('positivetalkspace@gmail.com'), true);
+  for (const file of [
+    'client/src/pages/Contact.jsx',
+    'client/src/pages/EliteOnboarding.jsx',
+    'client/src/pages/SupportPage.tsx',
+    'client/src/pages/LegalPage.jsx',
+    'client/src/components/ui/Footer.jsx',
+    'client/src/components/layout/Footer.tsx',
+    'client/src/legal/PrivacyHighlights.tsx',
+    'client/src/legal/legalContent.ts',
+    'server/services/email.mjs',
+    'server/services/newsletterSend.mjs',
+    'server/utils/email.mjs',
+    'PRIVACY.md',
+    'ENV_CHECKLIST.md',
+  ]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /genuinelove\.project|support@thegenuineloveproject\.com|privacy@genuinelove|hello@genuineloveproject\.com|admin@genuineloveproject\.com|no-reply@example\.com/);
+  }
+});
+
 test('legal pages use the December 2026 legal content', () => {
   assert.match(read('client/src/pages/Terms.tsx'), /legalContent/);
   assert.match(read('client/src/pages/Privacy.jsx'), /legalContent/);

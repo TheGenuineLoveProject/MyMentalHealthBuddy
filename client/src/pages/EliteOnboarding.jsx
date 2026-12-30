@@ -3,8 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Calendar, Mail, Sparkles } from "lucide-react";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
+import { SUPPORT_EMAIL } from "@/config/supportEmail";
 
-const OWNER_EMAIL = "support@thegenuineloveproject.com";
+const OWNER_EMAIL = SUPPORT_EMAIL;
 
 export default function EliteOnboarding() {
   const { data, isLoading, error } = useQuery({
