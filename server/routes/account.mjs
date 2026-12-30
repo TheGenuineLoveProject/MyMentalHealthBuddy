@@ -192,7 +192,7 @@ router.post("/password-reset/request", authRateLimit, async (req, res) => {
       process.env.APP_PUBLIC_URL ||
       process.env.FRONTEND_URL ||
       process.env.REPLIT_DOMAINS?.split(",")?.[0]?.replace(/^/, "https://") ||
-      "https://www.genuineloveproject.com";
+      "https://mymentalhealthbuddy.com";
 
     const resetUrl = `${publicBaseUrl.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(token)}`;
 

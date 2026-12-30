@@ -5,7 +5,7 @@ import {
 import db from "../db/client.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { createSession, createSessionInTransaction, rotateSession, revokePresentedSessions, sessionError } from "../services/sessionBoundary.mjs";
-import { loginRateLimit,
+import { loginRateLimit, loginAccountRateLimit,
   authRateLimit } from "../middleware/rateLimit.mjs";
 import { makeRefreshToken } from "../auth/tokens.mjs";
 import { getRefreshCookieOptions } from "../utils/cookies.mjs";
@@ -244,7 +244,7 @@ router.post("/register", authRateLimit, async (req, res) => {
   }
 });
 
-router.post("/login", loginRateLimit, async (req, res) => {
+router.post("/login", loginRateLimit, loginAccountRateLimit, async (req, res) => {
   try {
     await ensureUsersTable();
 

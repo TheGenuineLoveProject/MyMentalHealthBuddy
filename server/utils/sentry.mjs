@@ -23,6 +23,21 @@ export function initSentry(_app) {
         delete event.request.headers.authorization;
         delete event.request.headers.cookie;
       }
+      if (event.request) {
+        delete event.request.data;
+        delete event.request.cookies;
+        if (typeof event.request.query_string === "string") event.request.query_string = "";
+      }
+      if (event.user) {
+        delete event.user.email;
+        delete event.user.username;
+        delete event.user.ip_address;
+      }
+      if (event.extra) {
+        for (const key of Object.keys(event.extra)) {
+          if (/email|journal|chat|message|body|content|text/i.test(key)) delete event.extra[key];
+        }
+      }
       return event;
     },
   });

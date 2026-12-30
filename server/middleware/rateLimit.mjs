@@ -148,6 +148,30 @@ export const loginRateLimit = createInMemoryLimiter({
   message: "Invalid credentials",
 });
 
+const accountLoginAttempts = new Map();
+export function loginAccountRateLimit(req, res, next) {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!email) return next();
+  const now = Date.now();
+  const entry = accountLoginAttempts.get(email) || { count: 0, firstAt: now, blockedUntil: 0 };
+  if (entry.blockedUntil && now < entry.blockedUntil) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+  if (now - entry.firstAt > 15 * 60 * 1000) {
+    entry.count = 0;
+    entry.firstAt = now;
+    entry.blockedUntil = 0;
+  }
+  entry.count += 1;
+  const max = process.env.NODE_ENV === "test" ? 100 : 8;
+  if (entry.count > max) entry.blockedUntil = now + 15 * 60 * 1000;
+  accountLoginAttempts.set(email, entry);
+  if (entry.blockedUntil && now < entry.blockedUntil) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+  return next();
+}
+
 /**
  * Optional: expensive operations (AI chat etc.)
  */

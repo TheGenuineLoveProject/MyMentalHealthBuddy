@@ -24,6 +24,11 @@ selection or new unexplained drift.
 - account.mjs: the sole difference adds revocation inside password-reset token
   consumption/password replacement's transaction. Failure rolls back the reset
   rather than reporting a changed password with sessions left active.
+  The later security pin also records the password-reset fallback origin change
+  to https://mymentalhealthbuddy.com.
+- auth.mjs: the later security pin records a per-account login attempt limit
+  beside the existing IP login limit. Failed and blocked attempts still return
+  the same invalid-credentials response.
 
 These changes match the approved development session repair. They do NOT
 authorize configured schema changes or production activation. Existing recorded
