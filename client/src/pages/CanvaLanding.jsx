@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "wouter";
 import "../styles/meet-lumi-page.css";
+import NewsletterSignup from "../components/NewsletterSignup";
 
 const PATHS = [
   ["01", "Find a starting point", "Not sure what you need? Explore a guided introduction.", "/start", "Start here"],
@@ -49,6 +50,11 @@ export default function CanvaLanding() {
       <aside className="mp-support" aria-label="Crisis support">
         <strong>Need urgent support?</strong> <Link href="/crisis" className="mp-text-link" data-testid="link-crisis">Open crisis resources</Link>. For immediate danger, contact your local emergency services.
       </aside>
+    </section>
+    <section className="mp-wrap mp-section" aria-labelledby="home-guide">
+      <h2 id="home-guide">Get the Healing Library Starter Guide</h2>
+      <p>Confirm your email and we will send a short guide drawn from the library.</p>
+      <NewsletterSignup variant="inline" source="home" />
     </section>
   </div>;
 }

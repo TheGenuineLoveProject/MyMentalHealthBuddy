@@ -65,6 +65,8 @@
 | Variable | Location Used | Description |
 |----------|---------------|-------------|
 | `RESEND_API_KEY` | Email services | Resend API for email |
+| `RESEND_FROM_EMAIL` | Email services | Verified sender used for confirmation and welcome email |
+| `MAILING_ADDRESS` | Lead emails | Physical mailing address included in signup email |
 
 ### Canva Integration (Optional)
 | Variable | Location Used | Description |

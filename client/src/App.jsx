@@ -21,6 +21,7 @@ import RouteGuard from "./components/RouteGuard.jsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { SafeBoundary } from "./components/SafeBoundary.jsx";
 import SkipToContent from "./components/SkipToContent.jsx";
+import HealingLibraryStarterGuide from "./pages/HealingLibraryStarterGuide.jsx";
 import TglpNavbar from "./components/TglpNavbar.jsx";
 import { MMHBAvatarRuntimeProvider } from "./avatar-life/components/MMHBAvatarRuntimeProvider.tsx";
 const AutopilotPage = lazy(() =>
@@ -1212,6 +1213,7 @@ export default function App() {
               {/* Healing Pages - Config Driven */}
               <Route path="/inner-child">{() => <ConfigRoute route="/inner-child" />}</Route>
               <Route path="/healing-library">{() => <HealingLibraryPage />}</Route>
+              <Route path="/healing-library-starter-guide" component={HealingLibraryStarterGuide} />
               <Route path="/healing-journeys">{() => <ConfigRoute route="/healing-journeys" />}</Route>
               <Route path="/healing-journey">{() => <ConfigRoute route="/healing" />}</Route>
               <Route path="/emotional-wellness"><WellnessRoute><MoodPage /></WellnessRoute></Route>

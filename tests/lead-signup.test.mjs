@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const leads = readFileSync(new URL("../server/routes/leads.mjs", import.meta.url), "utf8");
+const form = readFileSync(new URL("../client/src/components/NewsletterSignup.jsx", import.meta.url), "utf8");
+
+test("lead signup uses double opt-in, a honeypot, and an unsubscribe link", () => {
+  assert.match(leads, /company/);
+  assert.match(leads, /confirmToken/);
+  assert.match(leads, /consent_at/);
+  assert.match(leads, /unsubscribe/);
+  assert.match(leads, /MAILING_ADDRESS/);
+  assert.match(leads, /RESEND_FROM_EMAIL|sendTransactionalEmail/);
+  assert.match(form, /name="company"/);
+  assert.match(readFileSync(new URL("../client/src/pages/CanvaLanding.jsx", import.meta.url), "utf8"), /NewsletterSignup/);
+  assert.match(readFileSync(new URL("../client/src/components/ui/ReflectionFooter.jsx", import.meta.url), "utf8"), /NewsletterSignup/);
+});

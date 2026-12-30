@@ -388,6 +388,7 @@ export default [
   "/healing-journey",
   "/healing-journeys",
   "/healing-library",
+  "/healing-library-starter-guide",
   "/healing-tools",
   "/health",
   "/heard",

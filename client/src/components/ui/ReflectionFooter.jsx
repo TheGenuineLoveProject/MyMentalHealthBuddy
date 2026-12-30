@@ -8,6 +8,7 @@
  *   <SafetyFooter variant="prominent" /> - highlighted for high-emotion pages
  */
 import { Link } from 'wouter';
+import NewsletterSignup from '../NewsletterSignup';
 
 const DISCLAIMER = {
   default: "This tool supports self-reflection and emotional awareness. It is not therapy, medical advice, or crisis intervention. You can pause or stop at any time.",
@@ -61,6 +62,7 @@ export default function SafetyFooter({
         </div>
       )}
       
+      {variant !== "compact" ? <NewsletterSignup variant="footer" source="footer" /> : null}
       <div className={`safety-footer__secondary mt-3 text-xs flex flex-wrap items-center gap-2 ${variant === "compact" ? "justify-center" : ""}`}>
         <Link href="/blog" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded" data-testid="link-footer-blog">
           Blog
