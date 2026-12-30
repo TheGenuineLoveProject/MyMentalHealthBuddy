@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Info, LifeBuoy, ArrowRight } from "lucide-react";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 // Shown at the bottom of every Wellness Library, Books, and Downloads page.
 export default function EducationNotice() {
@@ -30,9 +31,10 @@ export default function EducationNotice() {
         <div className="flex items-start gap-3">
           <LifeBuoy className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 text-sm text-foreground/90 leading-relaxed">
-            <p className="mb-2">
-              In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). Veterans: dial 988, then press 1.
-            </p>
+            <div className="mb-2">
+              <CrisisNotice />
+              <p>Veterans: dial 988, then press 1.</p>
+            </div>
             <Link
               href="/crisis"
               className="inline-flex items-center gap-1 font-medium text-rose-600 dark:text-rose-300 hover:underline"

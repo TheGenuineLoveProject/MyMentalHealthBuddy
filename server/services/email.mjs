@@ -15,6 +15,25 @@ import { resolveSupportEmail } from '../../shared/supportEmail.mjs';
 import { crisisEmailHtml } from '../../shared/crisisCopy.mjs';
 import { unsubscribeUrl } from './emailUnsubscribe.mjs';
 
+export async function optionalEmailsAllowed(toEmail) {
+  try {
+    const { default: db } = await import('../db/client.mjs');
+    const { sql } = await import('drizzle-orm');
+    const found = await db.execute(sql`
+      SELECT p.preferences
+      FROM users u
+      LEFT JOIN user_preferences p ON p.user_id = u.id
+      WHERE u.email = ${toEmail}
+    `);
+    return !(found.rows || []).some((row) => {
+      const prefs = row?.preferences;
+      return prefs && (prefs.marketingEmails === false || prefs.emailDigest?.digestEnabled === false);
+    });
+  } catch {
+    return true;
+  }
+}
+
 async function marketingUnsubscribeHtml(toEmail) {
   try {
     const { default: db } = await import('../db/client.mjs');
@@ -221,6 +240,9 @@ export async function sendWelcomeEmail(toEmail, userName) {
 
 export async function sendChallengeReminder(toEmail, userName, dayNumber) {
   try {
+    if (!(await optionalEmailsAllowed(toEmail))) {
+      return { success: false, skipped: true, error: "Optional emails are off" };
+    }
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
@@ -275,6 +297,9 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
 
 export async function sendMilestoneEmail(toEmail, userName, milestone) {
   try {
+    if (!(await optionalEmailsAllowed(toEmail))) {
+      return { success: false, skipped: true, error: "Optional emails are off" };
+    }
     const { client, fromEmail } = await getResendClient();
     
     const milestoneMessages = {

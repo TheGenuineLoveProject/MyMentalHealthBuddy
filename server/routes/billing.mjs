@@ -134,6 +134,17 @@ router.post("/checkout", async (req, res) => {
     if (!req.dbUserId) return unauthorized(res);
     const body = req.body ?? {};
     const plan = body.plan ?? body.tier ?? "pro";
+    if (plan === "pro") {
+      const pastDueAccount = await db.execute(sql`
+        SELECT billing_flag, stripe_customer_id
+        FROM users WHERE id = ${req.dbUserId} LIMIT 1
+      `);
+      const pastDueRow = pastDueAccount.rows?.[0];
+      if (pastDueRow?.billing_flag === "past_due" && pastDueRow?.stripe_customer_id) {
+        const url = await billingPortalUrl(pastDueRow.stripe_customer_id);
+        return ok(res, { url, portal: true });
+      }
+    }
     if (plan === "pro" && body.autoRenewalConsent !== true) {
       return badRequest(res, "Confirm the automatic renewal terms before checkout.");
     }

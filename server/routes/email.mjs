@@ -23,17 +23,18 @@ async function unsubscribeOptionalEmail(req, res) {
   const userId = readUnsubscribeToken(req.query?.token || req.body?.token);
   if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
   try {
-    const [existing] = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId)).limit(1);
-    const current = existing?.preferences && typeof existing.preferences === "object" ? existing.preferences : {};
+    const rows = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId));
+    const current = rows.find((row) => row?.preferences && typeof row.preferences === "object")?.preferences || {};
     const preferences = {
       ...current,
       marketingEmails: false,
       emailDigest: { ...(current.emailDigest || {}), digestEnabled: false },
     };
-    if (existing) {
+    if (rows.length) {
       await db.update(userPreferences).set({ preferences, updatedAt: new Date() }).where(eq(userPreferences.userId, userId));
     } else {
       await db.insert(userPreferences).values({ userId, preferences });
+      await db.update(userPreferences).set({ preferences, updatedAt: new Date() }).where(eq(userPreferences.userId, userId));
     }
     return res.json({ ok: true, unsubscribed: true });
   } catch (error) {

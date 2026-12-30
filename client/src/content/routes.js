@@ -2663,7 +2663,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Wellness practices are gentle invitations, not requirements. If anything feels overwhelming, pause. You can always return later.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -2794,7 +2795,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'There is no pressure to do everything. Start with what feels gentle and manageable.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -2909,7 +2911,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Learning about healing can sometimes bring up difficult feelings. Take breaks as needed.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -3026,7 +3029,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Sometimes we need distraction; sometimes we need presence. Both are valid.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -3141,7 +3145,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'If you feel dizzy or uncomfortable, stop and breathe normally. These practices are supportive tools, not medical treatment.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -3361,7 +3366,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Grounding can sometimes bring up difficult feelings. If you feel overwhelmed, pause and try just breathing slowly.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Breathing Exercise', href: '/breathing' }
       ]
@@ -3607,7 +3613,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'If affirmations feel forced or bring up difficult feelings, that is completely normal. Go gently. You can pause anytime.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -3793,7 +3800,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Meditation can sometimes bring up difficult emotions. If it feels too much, stop and try a grounding exercise instead.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -4021,7 +4029,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Self-care can feel impossible when you are struggling. That is okay. Even noticing you need care is a first step.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -4248,7 +4257,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Exploring emotions can bring up difficult feelings. Go slowly and take breaks as needed.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -4477,7 +4487,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Sleep difficulties can be frustrating. Be patient with yourself. These are gentle suggestions, not rules.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -4644,7 +4655,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Learning about your stress response can sometimes activate it. If you feel overwhelmed, pause and try a grounding exercise.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -4873,7 +4885,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Inner child work can bring up intense emotions. Go very slowly. It is okay to stop and return another time.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -5081,7 +5094,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Body awareness can sometimes feel uncomfortable. Go at your own pace.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -5223,7 +5237,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Spiritual practices are personal. There is no right or wrong way.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -5364,7 +5379,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Healing is not linear. It is okay to start, pause, and return.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -5505,7 +5521,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Change is hard. Start smaller than you think. Progress over perfection.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -5646,7 +5663,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Routines should serve you, not stress you. Start with one tiny anchor.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -5787,7 +5805,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Changing thought patterns takes time. Be patient with yourself.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -5929,7 +5948,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Mirror work can bring up strong emotions. Go at your own pace.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true },
         { label: 'Grounding Exercise', href: '/grounding' }
       ]
@@ -6071,7 +6091,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Rituals are personal. There is no wrong way to create meaning.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -6212,7 +6233,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'Wisdom is meant to inspire, not pressure. Take what resonates.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -6354,7 +6376,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'These practices have helped many. Go gently at your own pace.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
@@ -6495,7 +6518,8 @@ const rawRoutes = [
       title: 'If this feels hard',
       text: 'You do not need to master everything. Take what helps and leave the rest.',
       resources: [
-        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Call 988', href: 'tel:988', external: true },
+        { label: 'Call 911', href: 'tel:911', external: true },
         { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },

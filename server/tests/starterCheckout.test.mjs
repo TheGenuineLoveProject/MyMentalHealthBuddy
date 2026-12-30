@@ -497,6 +497,12 @@ test('Starter and subscription checkout', async t => {
       }).expect(200);
       assert.equal(redirected.body.url, 'https://example.invalid/portal');
       assert.equal(redirected.body.portal, true);
+      await pool.query(`UPDATE users SET billing_flag = 'past_due', stripe_customer_id = 'cus_test' WHERE id = $1`, [id]);
+      const withoutConsent = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly',
+      }).expect(200);
+      assert.equal(withoutConsent.body.url, 'https://example.invalid/portal');
+      assert.equal(withoutConsent.body.portal, true);
       globalThis.starterFixture.subscriptions = [];
     });
     await t.test('checkout refuses a second subscription when Stripe already has an unpaid one', async () => {

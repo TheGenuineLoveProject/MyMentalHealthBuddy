@@ -63,13 +63,17 @@ export function SafetyDisclaimer({
               <Phone className={styles.linkIcon} aria-hidden="true" />
               Crisis Resources
             </Link>
+            <CrisisCopyBlock />
             <a 
               href="tel:988" 
               className={styles.crisisLink}
               data-testid="link-crisis-988"
             >
               <ExternalLink className={styles.linkIcon} aria-hidden="true" />
-              In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.
+              Call 988
+            </a>
+            <a href="tel:911" className={styles.crisisLink}>
+              Call 911
             </a>
           </div>
         )}
