@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
-import { db } from "../db/connection.mjs";
+import { db, pool } from "../db/connection.mjs";
 import { logger } from "../utils/logger.mjs";
 import {
   DELETE_TABLES,
@@ -65,10 +65,63 @@ async function safeDelete(table, column, userId) {
   }
 }
 
+const USER_CONTENT_TABLES = [
+  ["journals", "user_id"],
+  ["moods", "user_id"],
+  ["reflections", "user_id"],
+  ["daily_reflections", "user_id"],
+  ["states", "user_id"],
+  ["ai_messages", "user_id"],
+  ["account_conversation_state", "user_id"],
+  ["private_history_items", "user_id"],
+  ["private_history_operations", "user_id"],
+  ["gratitude_entries", "user_id"],
+  ["tool_sessions", "user_id"],
+];
+
+async function tableExists(table) {
+  const result = await pool.query(`SELECT to_regclass($1) AS name`, [`public.${table}`]);
+  return Boolean(result.rows[0]?.name);
+}
+
+async function deleteWhere(table, column, value) {
+  if (!(await tableExists(table))) return;
+  await pool.query(`DELETE FROM ${table} WHERE ${column} = $1`, [value]);
+}
+
+export async function purgeUserContent(userId, email) {
+  for (const [table, column] of USER_CONTENT_TABLES) {
+    await deleteWhere(table, column, userId);
+  }
+  if (email) await deleteWhere("newsletter_subscribers", "email", email);
+}
+
+export async function remainingUserContent(userId, email) {
+  const leftovers = [];
+  for (const [table, column] of USER_CONTENT_TABLES) {
+    if (!(await tableExists(table))) continue;
+    const result = await pool.query(`SELECT 1 FROM ${table} WHERE ${column} = $1 LIMIT 1`, [userId]);
+    if (result.rowCount > 0) leftovers.push(table);
+  }
+  if (email && (await tableExists("newsletter_subscribers"))) {
+    const result = await pool.query(`SELECT 1 FROM newsletter_subscribers WHERE email = $1 LIMIT 1`, [email]);
+    if (result.rowCount > 0) leftovers.push("newsletter_subscribers");
+  }
+  if (await tableExists("users")) {
+    const result = await pool.query(
+      `SELECT 1 FROM users WHERE id = $1 LIMIT 1`,
+      [userId],
+    );
+    if (result.rowCount > 0) leftovers.push("users");
+  }
+  return leftovers;
+}
+
 export async function deleteUserAccount(userId) {
   const userRows = await db
     .select({
       id: users.id,
+      email: users.email,
       stripeCustomerId: users.stripeCustomerId,
     })
     .from(users)
@@ -76,6 +129,7 @@ export async function deleteUserAccount(userId) {
     .limit(1);
 
   if (userRows.length === 0) {
+    await purgeUserContent(userId, null);
     return { deleted: false, userId };
   }
 
@@ -88,12 +142,16 @@ export async function deleteUserAccount(userId) {
   await safeDelete(userPreferences, "userId", userId);
 
   // These tables require a user id, so delete the user's rows instead of nulling them.
-  await db.delete(sharedReflections).where(eq(sharedReflections.userId, userId));
-  await db.delete(blogComments).where(eq(blogComments.userId, userId));
-  await db
-    .update(communityAffirmations)
-    .set({ userId: null })
-    .where(eq(communityAffirmations.userId, userId));
+  await safeDelete(sharedReflections, "userId", userId);
+  await safeDelete(blogComments, "userId", userId);
+  try {
+    await db
+      .update(communityAffirmations)
+      .set({ userId: null })
+      .where(eq(communityAffirmations.userId, userId));
+  } catch (err) {
+    logger.warn("Account deletion skipped table", { table: "community_affirmations", error: err?.message });
+  }
 
   for (const entry of ANONYMIZE_TABLES) {
     if (["sharedReflections", "blogComments", "communityAffirmations", "blogPosts", "socialPosts", "digitalProducts"].includes(entry.key)) {
@@ -102,6 +160,11 @@ export async function deleteUserAccount(userId) {
   }
 
   deleteUserMemoryFiles(userId);
+  await purgeUserContent(userId, userRows[0].email);
   await db.delete(users).where(eq(users.id, userId));
+  const leftovers = await remainingUserContent(userId, userRows[0].email);
+  if (leftovers.length > 0) {
+    throw new Error(`Account deletion left user content in ${leftovers.join(", ")}`);
+  }
   return { deleted: true, userId };
 }

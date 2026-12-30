@@ -23,11 +23,35 @@ test("unused Canva asset proxy is closed and reset links use the public host", (
   assert.doesNotMatch(read("server/routes/account.mjs"), /genuineloveproject\.com/);
 });
 
-test("Sentry drops bodies, emails, and journal or chat text", () => {
-  const sentry = read("server/utils/sentry.mjs");
-  assert.match(sentry, /delete event\.request\.data/);
-  assert.match(sentry, /delete event\.user\.email/);
-  assert.match(sentry, /journal\|chat\|message/);
+test("Sentry drops bodies, emails, and journal or chat text", async () => {
+  const { scrubSentryEvent, scrubSentryBreadcrumb } = await import("../server/utils/sentry.mjs");
+  const event = scrubSentryEvent({
+    message: "failed for pat@example.com",
+    request: {
+      data: { journal: "private journal text" },
+      cookies: { session: "secret" },
+      headers: { authorization: "Bearer abc", cookie: "a=b" },
+      query_string: "token=abc",
+    },
+    user: { id: "user-1", email: "pat@example.com", username: "pat" },
+    extra: { chat: "chat secret text", note: "ok" },
+    breadcrumbs: [{ message: "saved journal for pat@example.com", data: { journal: "private journal text", path: "/journal" } }],
+    exception: { values: [{ value: "token eyJhbGciOiJIUzI1NiJ9.abc.def for pat@example.com" }] },
+  });
+  assert.equal(event.request.data, undefined);
+  assert.equal(event.request.cookies, undefined);
+  assert.equal(event.user.email, undefined);
+  assert.equal(event.extra.chat, undefined);
+  assert.match(event.message, /\[redacted-email\]/);
+  assert.doesNotMatch(event.message, /pat@example.com/);
+  assert.equal(event.breadcrumbs[0].data.journal, undefined);
+  assert.doesNotMatch(event.breadcrumbs[0].message, /pat@example.com/);
+  assert.doesNotMatch(event.exception.values[0].value, /pat@example.com/);
+  assert.doesNotMatch(event.exception.values[0].value, /eyJ/);
+  const crumb = scrubSentryBreadcrumb({ message: "chat from pat@example.com", data: { text: "chat secret text", route: "/chat" } });
+  assert.equal(crumb.data.text, undefined);
+  assert.doesNotMatch(crumb.message, /pat@example.com/);
+  assert.match(read("server/app.mjs"), /req\.path === "\/" \|\| req\.path === "\/index\.html"/);
 });
 
 test("privacy policy states OpenAI retention for abuse monitoring", () => {

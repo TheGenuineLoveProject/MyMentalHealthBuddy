@@ -903,8 +903,8 @@ app.get("/sitemap.xml", (_req, res, next) => {
   if (!fs.existsSync(file)) return next();
   res.type("application/xml").send(rewritePublicHost(fs.readFileSync(file, "utf8")));
 });
-app.use(express.static(CLIENT_DIST, {
-  index: "index.html",
+const serveClientDist = express.static(CLIENT_DIST, {
+  index: false,
   etag: true,
   lastModified: true,
   setHeaders: (res, filePath) => {
@@ -923,7 +923,13 @@ app.use(express.static(CLIENT_DIST, {
     // redeploy is reflected immediately; the SW is network-first for these too.
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   }
-}));
+});
+app.use((req, res, next) => {
+  // The homepage shell must pass through the SPA handler so the CSP nonce is
+  // written onto the inline theme script. Static index.html has no nonce.
+  if (req.method === "GET" && (req.path === "/" || req.path === "/index.html")) return next();
+  return serveClientDist(req, res, next);
+});
 
 // ===== SERVER-SIDE META INJECTION =====
 // Injects route-specific title, description, canonical, and Open Graph/Twitter
@@ -1173,7 +1179,8 @@ app.get("*", async (req, res, next) => {
   if (!baseHtml) {
     const indexFile = path.join(CLIENT_DIST, "index.html");
     // cacheControl:false so sendFile doesn't overwrite the no-store header above.
-    return res.status(unknownPath ? 404 : 200).sendFile(path.resolve(indexFile), { cacheControl: false });
+    const rawHtml = fs.readFileSync(indexFile, "utf8");
+    return res.status(unknownPath ? 404 : 200).type("html").send(withCspNonce(rawHtml, res.locals.cspNonce));
   }
 
   const staticMeta = ROUTE_META[req.path] || null;
