@@ -509,7 +509,7 @@ export default function Start() {
       });
       const data = await res.json();
       if (data?.crisis === true) {
-        window.dispatchEvent(new CustomEvent("mmhb:crisis-save"));
+        window.dispatchEvent(new CustomEvent("mmhb:crisis-save", { detail: { saved: res.ok } }));
       }
       if (res.ok) {
         setStreak(data);

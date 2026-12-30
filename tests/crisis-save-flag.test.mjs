@@ -34,10 +34,20 @@ test("non-AI save routes flag crisis after the write and do not add a journal-su
     assert.match(card, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave/);
-  assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave\(body\)/);
+  assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave\(body, \{ saved: false \}\)/);
   assert.match(read("client/src/App.jsx"), /CrisisSaveCard/);
   assert.match(read("server/app.mjs"), /crisisRefusedSave/);
   assert.match(read("server/middleware/crisisRefusedSave.mjs"), /res\.statusCode === 403/);
+});
+
+test("the resource card says the entry was not saved only when the save was refused", async () => {
+  const { crisisSaveMessage } = await import("../client/src/lib/crisisSaveNotice.js");
+  assert.equal(crisisSaveMessage(true), "Your entry was saved.");
+  assert.equal(crisisSaveMessage(false), "Your entry wasn't saved.");
+  const card = read("client/src/components/CrisisSaveCard.jsx");
+  assert.match(card, /crisisSaveMessage\(saved\)/);
+  assert.match(read("client/src/lib/privateHistoryRequest.js"), /saved: response\.ok/);
+  assert.match(read("client/src/pages/Start.tsx"), /saved: res\.ok/);
 });
 
 test("a refused save still returns the crisis resource block", async () => {

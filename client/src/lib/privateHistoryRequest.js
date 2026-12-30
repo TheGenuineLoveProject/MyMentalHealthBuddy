@@ -22,7 +22,7 @@ export async function privateHistoryRequest(method, url, body, {
     headers: requestHeaders, body: body ? JSON.stringify(body) : undefined,
   });
   const result = await response.json();
-  noteCrisisSave(result);
+  noteCrisisSave(result, { saved: response.ok });
   assertActive();
   if (!response.ok) throw new PrivateHistoryError(
     result.message || "Account save is not confirmed. Keep your text and retry.",
