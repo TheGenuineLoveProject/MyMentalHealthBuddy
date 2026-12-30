@@ -122,10 +122,32 @@ function accessHeld(flag) {
   );
 }
 
-function refundHoldSubscriptionId(flag) {
+function refundHold(flag) {
   if (typeof flag !== "string" || !flag.startsWith("refunded_hold:")) return null;
-  const subscriptionId = flag.slice("refunded_hold:".length) || null;
-  return subscriptionId && subscriptionId !== "unknown" ? subscriptionId : null;
+  const [subscriptionId, heldAtRaw] = flag.slice("refunded_hold:".length).split(":");
+  if (!subscriptionId || subscriptionId === "unknown") return null;
+  const heldAt = heldAtRaw ? Number(heldAtRaw) : null;
+  return {
+    subscriptionId,
+    heldAt: Number.isFinite(heldAt) ? heldAt : null,
+  };
+}
+
+function refundHoldSubscriptionId(flag) {
+  return refundHold(flag)?.subscriptionId || null;
+}
+
+function refundHoldFlag(subscriptionId) {
+  return `refunded_hold:${subscriptionId}:${Math.floor(Date.now() / 1000)}`;
+}
+
+function subscriptionCanLiftRefundHold(flag, subscriptionId, createdUnix) {
+  const hold = refundHold(flag);
+  if (!hold || !subscriptionId || subscriptionId === hold.subscriptionId) return false;
+  // A leftover sibling subscription is older than the refund. Only a subscription
+  // created after the hold can restore paid access before checkout links it.
+  if (!hold.heldAt || !createdUnix) return false;
+  return Number(createdUnix) >= hold.heldAt;
 }
 
 function accountHasCurrentPaidSubscription(linked) {
@@ -496,6 +518,10 @@ router.post(
             logger.warn(`${event.type} missing customer field`, { subscriptionId: subscription.id });
             break;
           }
+          if (!subscription.created && stripe?.subscriptions?.retrieve) {
+            const liveSubscription = await stripe.subscriptions.retrieve(subscription.id);
+            subscription.created = liveSubscription?.created || null;
+          }
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = await findUserByStripeLink(tx, {
               customerId: subscription.customer,
@@ -512,8 +538,11 @@ router.post(
             if (!eventTargetsCurrentSubscription(linked, subscription.id)) {
               return { canonicalStatus: linked.subscriptionStatus, held: true };
             }
-            const refundedSubscriptionId = refundHoldSubscriptionId(linked.billingFlag);
-            const newPurchaseAfterRefund = Boolean(refundedSubscriptionId && subscription.id !== refundedSubscriptionId);
+            const newPurchaseAfterRefund = subscriptionCanLiftRefundHold(
+              linked.billingFlag,
+              subscription.id,
+              subscription.created,
+            );
             if (accessHeld(linked.billingFlag) && !newPurchaseAfterRefund) {
               return { canonicalStatus: linked.subscriptionStatus, held: true };
             }
@@ -660,9 +689,11 @@ router.post(
           const subscriptionId = subscriptionIdFromInvoice(invoice);
           let invoicePlan = null;
           let invoiceExpiresAt = null;
+          let invoiceSubscriptionCreated = null;
           if (subscriptionId) {
             const subscription = await stripe.subscriptions.retrieve(subscriptionId);
             invoicePlan = mapSubscriptionToPlan(subscription);
+            invoiceSubscriptionCreated = subscription?.created || null;
             if (subscription?.current_period_end) {
               invoiceExpiresAt = new Date(subscription.current_period_end * 1000);
             } else if (subscription?.trial_end) {
@@ -695,8 +726,11 @@ router.post(
               throw new Error("Invoice buyer not found");
             }
             if (!eventTargetsCurrentSubscription(linked, subscriptionId)) return;
-            const refundedSubscriptionId = refundHoldSubscriptionId(linked.billingFlag);
-            const newPurchaseAfterRefund = Boolean(refundedSubscriptionId && subscriptionId && subscriptionId !== refundedSubscriptionId);
+            const newPurchaseAfterRefund = subscriptionCanLiftRefundHold(
+              linked.billingFlag,
+              subscriptionId,
+              invoiceSubscriptionCreated,
+            );
             if (accessHeld(linked.billingFlag) && !newPurchaseAfterRefund) return;
             // A paid Elite subscription must not be written back to Pro by a
             // later invoice whose first line is an unused Pro credit.
@@ -771,6 +805,7 @@ router.post(
             const linkedBefore = await findUserByStripeLink(db, { customerId });
             if (linkedBefore?.stripeSubscriptionId === refundedSubscriptionId) {
               await cancelSubscriptionQuietly(refundedSubscriptionId);
+              await cancelOtherActiveSubscriptions(customerId, refundedSubscriptionId);
             }
           }
           const outcome = await withProcessedEvent(event, async (tx) => {
@@ -813,7 +848,7 @@ router.post(
               await tx.update(users).set({
                 subscriptionStatus: linked.starterOwned ? "starter" : "free",
                 subscriptionExpiresAt: linked.starterOwned ? null : new Date(),
-                billingFlag: `refunded_hold:${refundedSubscriptionId}`,
+                billingFlag: refundHoldFlag(refundedSubscriptionId),
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
             } else {

@@ -32,7 +32,7 @@ const fixture = {
       if (globalThis.starterFixture?.retrieveFails) {
         throw new Error(`synthetic subscription retrieve failure: ${subscriptionId}`);
       }
-      return { id: subscriptionId, status: 'active', current_period_end: 2000000000 };
+      return { id: subscriptionId, status: 'active', current_period_end: 2000000000, created: Math.floor(Date.now() / 1000) };
     },
     update: async (id, args) => {
       updatedSubscriptions.push({ id, args });
@@ -271,7 +271,7 @@ test('Starter and subscription checkout', async t => {
       await post(signed('charge.refunded', { id: 'ch_pro_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
       const row = await account();
       assert.equal(row.subscription_status, 'starter');
-      assert.equal(row.billing_flag, 'refunded_hold:sub_pro');
+      assert.match(row.billing_flag, /^refunded_hold:sub_pro:\d+$/);
       assert.equal(row.subscription_expires_at, null);
       await post(signed('customer.subscription.updated', {
         id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
@@ -307,7 +307,7 @@ test('Starter and subscription checkout', async t => {
       await post(signed('charge.refunded', { id: 'ch_free_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
       const refunded = await account();
       assert.equal(refunded.subscription_status, 'free');
-      assert.equal(refunded.billing_flag, 'refunded_hold:sub_pro');
+      assert.match(refunded.billing_flag, /^refunded_hold:sub_pro:\d+$/);
       assert.ok(new Date(refunded.subscription_expires_at) <= new Date());
       await post(signed('invoice.paid', {
         id: 'in_free_repurchase', customer: 'cus_test', subscription: 'sub_new',
@@ -344,6 +344,31 @@ test('Starter and subscription checkout', async t => {
       assert.equal(restored.subscription_status, 'pro');
       assert.equal(restored.stripe_subscription_id, 'sub_new');
       assert.ok(new Date(restored.subscription_expires_at) > new Date());
+    });
+    await t.test('leftover sibling subscription cannot lift a refund hold', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      await post(signed('charge.refunded', { id: 'ch_sibling_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      const refunded = await account();
+      assert.equal(refunded.subscription_status, 'free');
+      assert.match(refunded.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_old', status: 'active', current_period_end: 2000000000, created: 1700000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_old', customer: 'cus_test', status: 'active', created: 1700000000, current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      await post(signed('invoice.paid', {
+        id: 'in_sibling', customer: 'cus_test', subscription: 'sub_old',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      const held = await account();
+      assert.equal(held.subscription_status, 'free');
+      assert.match(held.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      assert.equal(held.stripe_subscription_id, 'sub_pro');
+      globalThis.starterFixture.subscriptions = [];
     });
     await t.test('full refund stays retryable when the invoice subscription cannot be read', async () => {
       await reset('pro');
