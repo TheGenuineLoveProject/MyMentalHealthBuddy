@@ -3,7 +3,9 @@
 // TARGET is the database that should be brought up to match SOURCE.
 // The script never writes unless --apply is passed, and --apply writes only to TARGET.
 
+import { pathToFileURL } from "node:url";
 import pg from "pg";
+import { parse as parseConnectionString } from "pg-connection-string";
 import { getPostgresConnectionString, getPostgresSslConfig } from "../server/db/sslConfig.mjs";
 
 const APPLY = process.argv.includes("--apply");
@@ -14,8 +16,6 @@ function fail(message) {
   console.error(message);
   process.exit(1);
 }
-
-if (!SOURCE_URL || !TARGET_URL) fail("SOURCE_DATABASE_URL and TARGET_DATABASE_URL are required.");
 
 const DEFAULT_PROD_DB_HOSTS = [
   "ep-flat-flower-ae4c1cb7",
@@ -36,7 +36,12 @@ function normalizeHost(host) {
   return value;
 }
 
-function databaseIdentity(connectionString) {
+function lastQueryValue(url, key) {
+  const values = url.searchParams.getAll(key);
+  return values.length ? values[values.length - 1] : "";
+}
+
+export function databaseIdentity(connectionString) {
   let url;
   try {
     url = new URL(connectionString);
@@ -44,8 +49,9 @@ function databaseIdentity(connectionString) {
     return null;
   }
   // node-postgres lets host= and port= override the URL host and port.
-  const host = normalizeHost(url.searchParams.get("host") || url.hostname || "");
-  const port = String(url.searchParams.get("port") || url.port || "5432");
+  // When a key is repeated, pg-connection-string keeps the last value.
+  const host = normalizeHost(lastQueryValue(url, "host") || url.hostname || "");
+  const port = String(lastQueryValue(url, "port") || url.port || "5432");
   let database = "";
   try {
     database = decodeURIComponent((url.pathname || "").replace(/^\//, ""));
@@ -93,28 +99,9 @@ function productionWriteRefusal(targetIdentity, env) {
   return "";
 }
 
-const sourceIdentity = databaseIdentity(SOURCE_URL);
-const targetIdentity = databaseIdentity(TARGET_URL);
-if (!sourceIdentity || !targetIdentity) {
-  fail("SOURCE_DATABASE_URL and TARGET_DATABASE_URL must be valid database URLs.");
-}
-if (sameDatabase(sourceIdentity, targetIdentity)) {
-  fail("Refusing: TARGET_DATABASE_URL is the same database as SOURCE_DATABASE_URL.");
-}
-if (APPLY) {
-  const refusal = productionWriteRefusal(targetIdentity, process.env);
-  if (refusal) fail(refusal);
-}
-
-function isLoopbackHost(host) {
+export function isLoopbackHost(host) {
   const value = normalizeHost(host);
   return value === "localhost" || value === "127.0.0.1" || value === "::1" || value.startsWith("/");
-}
-
-if (String(process.env.DATABASE_SSL || "").trim().toLowerCase() === "false") {
-  if (!isLoopbackHost(sourceIdentity.host) || !isLoopbackHost(targetIdentity.host)) {
-    fail("Refusing: DATABASE_SSL=false cannot be used for a remote database. The check verifies the database certificate.");
-  }
 }
 
 function quoteIdent(name) {
@@ -131,12 +118,34 @@ async function readSchema(client) {
   `);
   const columns = await client.query(`
     SELECT table_name, column_name, data_type, udt_name, is_nullable, column_default,
-           character_maximum_length, numeric_precision, numeric_scale, datetime_precision,
-           is_identity, identity_generation
+           character_maximum_length, numeric_precision, numeric_scale, datetime_precision
     FROM information_schema.columns
     WHERE table_schema = 'public'
     ORDER BY table_name, ordinal_position
   `);
+  const identities = await client.query(`
+    SELECT c.relname AS table_name,
+           a.attname AS column_name,
+           a.attidentity,
+           s.seqstart,
+           s.seqincrement,
+           s.seqmin,
+           s.seqmax,
+           s.seqcache,
+           s.seqcycle
+    FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    LEFT JOIN pg_depend d ON d.refobjid = c.oid AND d.refobjsubid = a.attnum AND d.deptype = 'i' AND d.classid = 'pg_class'::regclass
+    LEFT JOIN pg_sequence s ON s.seqrelid = d.objid
+    WHERE n.nspname = 'public' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped
+  `);
+  const identityByColumn = new Map(identities.rows.map((row) => [`${row.table_name}.${row.column_name}`, row]));
+  for (const column of columns.rows) {
+    const identity = identityByColumn.get(`${column.table_name}.${column.column_name}`);
+    column.attidentity = identity?.attidentity || "";
+    column.identity_options = identity && identity.attidentity && identity.seqstart != null ? identity : null;
+  }
   const indexes = await client.query(`
     SELECT tablename, indexname, indexdef
     FROM pg_indexes
@@ -211,14 +220,27 @@ function quoteQualified(name) {
   return String(name).split(".").map((part) => quoteIdent(part)).join(".");
 }
 
+function identitySql(column) {
+  if (column.attidentity !== "a" && column.attidentity !== "d") return "";
+  const options = column.identity_options;
+  if (!options) return null;
+  const generation = column.attidentity === "a" ? "ALWAYS" : "BY DEFAULT";
+  const cycle = options.seqcycle ? "CYCLE" : "NO CYCLE";
+  return `GENERATED ${generation} AS IDENTITY (START WITH ${options.seqstart} INCREMENT BY ${options.seqincrement} MINVALUE ${options.seqmin} MAXVALUE ${options.seqmax} CACHE ${options.seqcache} ${cycle})`;
+}
+
+function identitySignature(column) {
+  if (column.attidentity !== "a" && column.attidentity !== "d") return "";
+  const options = column.identity_options;
+  if (!options) return "unreadable";
+  return [column.attidentity, options.seqstart, options.seqincrement, options.seqmin, options.seqmax, options.seqcache, options.seqcycle].join(":");
+}
+
 function columnSql(column, { allowNotNull = true } = {}) {
   const parts = [quoteIdent(column.column_name), columnType(column)];
-  if (column.is_identity === "YES") {
-    const generation = column.identity_generation === "ALWAYS" ? "ALWAYS" : "BY DEFAULT";
-    parts.push(`GENERATED ${generation} AS IDENTITY`);
-  } else if (column.column_default) {
-    parts.push(`DEFAULT ${column.column_default}`);
-  }
+  const identity = identitySql(column);
+  if (identity) parts.push(identity);
+  else if (column.column_default) parts.push(`DEFAULT ${column.column_default}`);
   if (allowNotNull && column.is_nullable === "NO") parts.push("NOT NULL");
   return parts.join(" ");
 }
@@ -248,7 +270,7 @@ function compare(source, target) {
   const sourceSequences = new Map((source.sequences || []).map((sequence) => [sequence.name, sequence]));
   const targetSequences = new Map((target.sequences || []).map((sequence) => [sequence.name, sequence]));
   const rememberSequence = (column) => {
-    if (column.is_identity === "YES") return;
+    if (column.attidentity === "a" || column.attidentity === "d") return;
     const rawName = sequenceNameFromDefault(column.column_default);
     if (!rawName) return;
     const name = rawName.split(".").pop();
@@ -266,13 +288,18 @@ function compare(source, target) {
       manual.push(`MANUAL REVIEW: sequence ${name} is an identity sequence. This tool does not change identity ownership.`);
       return;
     }
-    if (!sourceSequence?.owned_table) return;
-    const ownedTable = sourceSequence.owned_table;
-    const ownedColumn = sourceSequence.owned_column;
-    if (!targetSequence || !targetSequence.owned_table) {
-      sequenceOwners.push(`ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(ownedTable)}.${quoteIdent(ownedColumn)};`);
-    } else if (targetSequence.owned_table !== ownedTable || targetSequence.owned_column !== ownedColumn) {
-      manual.push(`MANUAL REVIEW: sequence ${name} ownership differs.`);
+    const ownedTable = sourceSequence?.owned_table || "";
+    const ownedColumn = sourceSequence?.owned_column || "";
+    const targetOwnedTable = targetSequence?.owned_table || "";
+    const targetOwnedColumn = targetSequence?.owned_column || "";
+    if (ownedTable !== targetOwnedTable || ownedColumn !== targetOwnedColumn) {
+      if (ownedTable && !targetOwnedTable) {
+        sequenceOwners.push(`ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(ownedTable)}.${quoteIdent(ownedColumn)};`);
+      } else if (targetSequence) {
+        manual.push(`MANUAL REVIEW: sequence ${name} ownership differs. source=${ownedTable || "unowned"}.${ownedColumn || ""} target=${targetOwnedTable || "unowned"}.${targetOwnedColumn || ""}`);
+      } else if (!ownedTable) {
+        // Source sequence is intentionally unowned. Create it without OWNED BY.
+      }
     }
   };
   const constraintsToAdd = [];
@@ -288,6 +315,13 @@ function compare(source, target) {
     if (!targetTable) {
       missingTables.add(table.name);
       const cols = source.columns.filter((column) => column.table_name === table.name);
+      const unreproducible = cols.filter((column) => identitySql(column) === null);
+      if (unreproducible.length) {
+        for (const column of unreproducible) {
+          manual.push(`MANUAL REVIEW: ${table.name}.${column.column_name} is an identity column whose sequence options could not be read. The table was not created.`);
+        }
+        continue;
+      }
       for (const column of cols) rememberSequence(column);
       report.push(`MISSING TABLE ${table.name}`);
       creates.push(`CREATE TABLE IF NOT EXISTS ${quoteIdent(table.name)} (\n  ${cols.map((column) => columnSql(column)).join(",\n  ")}\n);`);
@@ -318,16 +352,21 @@ function compare(source, target) {
     const other = targetColumns.get(key);
     if (!other) {
       report.push(`MISSING COLUMN ${key}`);
+      if (identitySql(column) === null) {
+        manual.push(`MANUAL REVIEW: ${key} is an identity column whose sequence options could not be read. The column was not created.`);
+        continue;
+      }
       rememberSequence(column);
-      const needsBackfill = column.is_nullable === "NO" && !column.column_default;
-      columnsToAdd.push(`ALTER TABLE ${quoteIdent(column.table_name)} ADD COLUMN IF NOT EXISTS ${columnSql(column, { allowNotNull: !needsBackfill })};`);
+      const identity = column.attidentity === "a" || column.attidentity === "d";
+      const needsBackfill = !identity && column.is_nullable === "NO" && !column.column_default;
+      columnsToAdd.push(`ALTER TABLE ${quoteIdent(column.table_name)} ADD COLUMN IF NOT EXISTS ${columnSql(column, { allowNotNull: identity || !needsBackfill })};`);
       if (needsBackfill) {
         manual.push(`MANUAL REVIEW: ${key} is NOT NULL and has no default. The column is added as nullable so existing rows are kept. Set NOT NULL only after those rows have values.`);
       }
       continue;
     }
-    if (columnType(column) !== columnType(other) || column.is_nullable !== other.is_nullable || String(column.column_default || "") !== String(other.column_default || "")) {
-      manual.push(`MANUAL REVIEW: column ${key} differs. source=${columnType(column)} nullable=${column.is_nullable} default=${column.column_default || ""} target=${columnType(other)} nullable=${other.is_nullable} default=${other.column_default || ""}`);
+    if (columnType(column) !== columnType(other) || column.is_nullable !== other.is_nullable || String(column.column_default || "") !== String(other.column_default || "") || identitySignature(column) !== identitySignature(other)) {
+      manual.push(`MANUAL REVIEW: column ${key} differs. source=${columnType(column)} nullable=${column.is_nullable} default=${column.column_default || ""} identity=${identitySignature(column) || "none"} target=${columnType(other)} nullable=${other.is_nullable} default=${other.column_default || ""} identity=${identitySignature(other) || "none"}`);
     }
   }
   for (const column of target.columns) {
@@ -366,7 +405,8 @@ function compare(source, target) {
   }
 
   for (const sequence of source.sequences || []) {
-    if (!sequence.owned_table || !targetTables.has(sequence.owned_table) || missingTables.has(sequence.owned_table) || seenSequences.has(sequence.name)) continue;
+    if (seenSequences.has(sequence.name)) continue;
+    if (sequence.owned_table && (!targetTables.has(sequence.owned_table) || missingTables.has(sequence.owned_table))) continue;
     const other = targetSequences.get(sequence.name);
     if (!other) {
       report.push(`MISSING SEQUENCE ${sequence.name}`);
@@ -375,8 +415,10 @@ function compare(source, target) {
         continue;
       }
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type};`);
-      sequences.push(sequenceStartSql(sequence.name, sequence.owned_table, sequence.owned_column));
-      sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      if (sequence.owned_table) {
+        sequences.push(sequenceStartSql(sequence.name, sequence.owned_table, sequence.owned_column));
+        sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      }
       continue;
     }
     if (sequence.ownership === "i" || other.ownership === "i") {
@@ -388,13 +430,20 @@ function compare(source, target) {
     if (other.data_type !== sequence.data_type) {
       manual.push(`MANUAL REVIEW: sequence ${sequence.name} differs. source=${sequence.data_type} target=${other.data_type}`);
     }
-    if (other.owned_table !== sequence.owned_table || other.owned_column !== sequence.owned_column) {
-      if (!other.owned_table) {
+    const sourceOwner = `${sequence.owned_table || ""}.${sequence.owned_column || ""}`;
+    const targetOwner = `${other.owned_table || ""}.${other.owned_column || ""}`;
+    if (sourceOwner !== targetOwner) {
+      if (sequence.owned_table && !other.owned_table) {
         sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
       } else {
-        manual.push(`MANUAL REVIEW: sequence ${sequence.name} ownership differs.`);
+        manual.push(`MANUAL REVIEW: sequence ${sequence.name} ownership differs. source=${sequence.owned_table || "unowned"} target=${other.owned_table || "unowned"}`);
       }
     }
+  }
+
+  for (const sequence of target.sequences || []) {
+    if (sourceSequences.has(sequence.name)) continue;
+    manual.push(`MANUAL REVIEW: target has extra sequence ${sequence.name}. This tool does not drop sequences.`);
   }
 
   const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
@@ -409,66 +458,108 @@ function assertSafe(sql) {
   }
 }
 
-function connectionStringForPg(connectionString) {
+export function connectionStringForPg(connectionString) {
   const cleaned = getPostgresConnectionString(connectionString);
   const url = new URL(cleaned);
-  const rawHost = url.searchParams.get("host") || url.hostname || "";
-  if (rawHost.startsWith("[") && rawHost.endsWith("]")) {
+  // `ssl` is not stripped by the shared helper, and pg lets it replace the explicit TLS config.
+  url.searchParams.delete("ssl");
+  const hosts = url.searchParams.getAll("host");
+  const ports = url.searchParams.getAll("port");
+  const rawHost = (hosts.length ? hosts[hosts.length - 1] : url.hostname) || "";
+  if (hosts.length > 1) {
+    url.searchParams.delete("host");
+    url.searchParams.set("host", rawHost);
+  }
+  if (ports.length > 1) {
+    url.searchParams.delete("port");
+    url.searchParams.set("port", ports[ports.length - 1]);
+  }
+  const hostForPg = url.searchParams.get("host") || rawHost;
+  if (hostForPg.startsWith("[") && hostForPg.endsWith("]")) {
     // pg-connection-string 2.14.0 leaves IPv6 brackets in the host, and DNS lookup then fails.
-    url.searchParams.set("host", rawHost.slice(1, -1));
+    url.searchParams.set("host", hostForPg.slice(1, -1));
   }
   return url.toString();
 }
 
-const ssl = getPostgresSslConfig();
-const source = new pg.Client({ connectionString: connectionStringForPg(SOURCE_URL), ssl });
-const target = new pg.Client({ connectionString: connectionStringForPg(TARGET_URL), ssl });
-await source.connect();
-await target.connect();
-try {
-  await source.query("BEGIN READ ONLY");
-  let sourceSchema;
-  try {
-    sourceSchema = await readSchema(source);
-    await source.query("COMMIT");
-  } catch (error) {
-    await source.query("ROLLBACK");
-    throw error;
+export function connectHostForPg(connectionString) {
+  return parseConnectionString(connectionStringForPg(connectionString)).host;
+}
+
+async function main() {
+  if (!SOURCE_URL || !TARGET_URL) fail("SOURCE_DATABASE_URL and TARGET_DATABASE_URL are required.");
+  const sourceIdentity = databaseIdentity(SOURCE_URL);
+  const targetIdentity = databaseIdentity(TARGET_URL);
+  if (!sourceIdentity || !targetIdentity) {
+    fail("SOURCE_DATABASE_URL and TARGET_DATABASE_URL must be valid database URLs.");
   }
-  await target.query("BEGIN READ ONLY");
-  let targetSchema;
-  try {
-    targetSchema = await readSchema(target);
-    await target.query("COMMIT");
-  } catch (error) {
-    await target.query("ROLLBACK");
-    throw error;
+  if (sameDatabase(sourceIdentity, targetIdentity)) {
+    fail("Refusing: TARGET_DATABASE_URL is the same database as SOURCE_DATABASE_URL.");
   }
-  const result = compare(sourceSchema, targetSchema);
-  assertSafe(result.sql);
-  console.log("PARITY REPORT");
-  for (const line of result.report) console.log(line);
-  if (!result.report.length) console.log("No missing tables, columns, indexes, or constraints.");
-  console.log("ADDITIVE SQL");
-  if (!result.sql.length) console.log("-- none");
-  for (const statement of result.sql) console.log(statement);
-  console.log("MANUAL REVIEW");
-  if (!result.manual.length) console.log("None.");
-  for (const line of result.manual) console.log(line);
   if (APPLY) {
-    await target.query("BEGIN");
+    const refusal = productionWriteRefusal(targetIdentity, process.env);
+    if (refusal) fail(refusal);
+  }
+  if (String(process.env.DATABASE_SSL || "").trim().toLowerCase() === "false") {
+    if (!isLoopbackHost(sourceIdentity.host) || !isLoopbackHost(targetIdentity.host)) {
+      fail("Refusing: DATABASE_SSL=false cannot be used for a remote database. The check verifies the database certificate.");
+    }
+  }
+
+  const ssl = getPostgresSslConfig();
+  const source = new pg.Client({ connectionString: connectionStringForPg(SOURCE_URL), ssl });
+  const target = new pg.Client({ connectionString: connectionStringForPg(TARGET_URL), ssl });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query("BEGIN READ ONLY");
+    let sourceSchema;
     try {
-      for (const statement of result.sql) await target.query(statement);
+      sourceSchema = await readSchema(source);
+      await source.query("COMMIT");
+    } catch (error) {
+      await source.query("ROLLBACK");
+      throw error;
+    }
+    await target.query("BEGIN READ ONLY");
+    let targetSchema;
+    try {
+      targetSchema = await readSchema(target);
       await target.query("COMMIT");
     } catch (error) {
       await target.query("ROLLBACK");
       throw error;
     }
-    console.log(`APPLIED ${result.sql.length} statements to TARGET.`);
-  } else {
-    console.log("No changes written. Re-run with --apply to apply the additive SQL to TARGET.");
+    const result = compare(sourceSchema, targetSchema);
+    assertSafe(result.sql);
+    console.log("PARITY REPORT");
+    for (const line of result.report) console.log(line);
+    if (!result.report.length) console.log("No missing tables, columns, indexes, or constraints.");
+    console.log("ADDITIVE SQL");
+    if (!result.sql.length) console.log("-- none");
+    for (const statement of result.sql) console.log(statement);
+    console.log("MANUAL REVIEW");
+    if (!result.manual.length) console.log("None.");
+    for (const line of result.manual) console.log(line);
+    if (APPLY) {
+      await target.query("BEGIN");
+      try {
+        for (const statement of result.sql) await target.query(statement);
+        await target.query("COMMIT");
+      } catch (error) {
+        await target.query("ROLLBACK");
+        throw error;
+      }
+      console.log(`APPLIED ${result.sql.length} statements to TARGET.`);
+    } else {
+      console.log("No changes written. Re-run with --apply to apply the additive SQL to TARGET.");
+    }
+  } finally {
+    await source.end();
+    await target.end();
   }
-} finally {
-  await source.end();
-  await target.end();
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
 }
