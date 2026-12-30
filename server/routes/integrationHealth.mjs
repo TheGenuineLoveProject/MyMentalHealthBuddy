@@ -15,7 +15,7 @@ async function checkDatabaseHealth() {
 }
 
 async function checkOpenAIHealth() {
-  const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
   if (!apiKey) {
     return { status: "not_configured", available: false };
   }

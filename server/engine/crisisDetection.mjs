@@ -37,7 +37,7 @@ export async function detect(text, opts = {}) {
 
   let llmCrisis = null;
   let source = "rules";
-  if (opts.useLLM && opts.openai) {
+  if (!rulesCrisis && opts.useLLM && opts.openai) {
     try {
       const verdict = await classifyCrisis(opts.openai, userText);
       llmCrisis = String(verdict || "").toUpperCase().includes("CRISIS");

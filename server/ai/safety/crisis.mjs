@@ -7,7 +7,11 @@ export const CRISIS_RESPONSE = {
     "This app is not a crisis service and can't help in an emergency.\n" +
     "If you are in immediate danger, call 911.\n\n" +
     "Call or text 988 (Suicide & Crisis Lifeline, US) — Veterans: dial 988 then press 1, or text 838255.\n" +
-    "Crisis Text Line: text HOME to 741741.\n\n" +
+    "Call 988: tel:988\n" +
+    "Text 988: sms:988\n" +
+    "Crisis Text Line: text HOME to 741741.\n" +
+    "Text HOME to 741741: sms:741741?&body=HOME\n" +
+    "If you are in immediate danger, call 911: tel:911\n\n" +
     "More resources: /crisis\n\n" +
     "Outside the US, use your local emergency number or crisis line. If you can, reach out to someone you trust who can stay with you.",
   resources: [
@@ -42,11 +46,14 @@ const CRISIS_PATTERNS = [
   /\bwant(?:ing)? to die\b/,
   /\bwanna die\b/,
   /\b(?:do not|don't|dont) want to live\b/,
+  /\b(?:do not|don't|dont) want to be alive\b/,
+  /\bwant to be alive anymore\b/,
   /\bhurt(?:ing)? myself\b/,
   /\bself harm\b/,
   /\bcut(?:ting)? myself\b/,
   /\boverdose\b/,
   /\bend it all\b/,
+  /\bend it\b/,
   /\bno reason to live\b/,
   /\bbetter off dead\b/,
   /\b(?:do not|don't|dont) want to be here(?: anymore)?\b/,
@@ -192,6 +199,18 @@ export function detectCrisis(text = "") {
   if (!normalized) return false;
   // Strip only the harmless mention, then keep checking the rest of the message.
   return matchesCrisis(stripFalsePositives(normalized));
+}
+
+export const CRISIS_LINK_BLOCK =
+  "Call or text 988 (tel:988, sms:988). Text HOME to 741741 (sms:741741?&body=HOME). " +
+  "If you are in immediate danger, call 911 (tel:911). Crisis resources: /crisis";
+
+export function appendCrisisBlock(reply = "") {
+  const text = String(reply || "").trim();
+  if (text.includes("tel:988") && text.includes("741741") && text.includes("911") && text.includes("/crisis")) {
+    return text;
+  }
+  return text ? `${text}\n\n${CRISIS_RESPONSE.reply}` : CRISIS_RESPONSE.reply;
 }
 
 export function detectCrisisDetailed(text = "") {

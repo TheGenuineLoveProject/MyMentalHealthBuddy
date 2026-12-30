@@ -12,6 +12,12 @@ export default function CrisisCtaLinks({ className = "" }) {
       <a href={TEXT_HOME_HREF} aria-label="Text HOME to 741741, Crisis Text Line">
         Text HOME to 741741
       </a>
+      <a href="tel:911" aria-label="Call 911 for immediate danger">
+        Call 911
+      </a>
+      <a href="/crisis" aria-label="Open crisis resources">
+        Crisis resources
+      </a>
     </span>
   );
 }

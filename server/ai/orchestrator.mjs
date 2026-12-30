@@ -23,7 +23,7 @@
 // =====================================================================
 
 import { safetyGuardInput } from "./safety/guard.mjs";
-import { detectCrisis, CRISIS_RESPONSE } from "./safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, appendCrisisBlock } from "./safety/crisis.mjs";
 import { asksIfHuman, AI_IDENTITY_REPLY } from "./humanQuestion.mjs";
 import { recordCrisisReferral } from "../crisisReferralCounts.mjs";
 import { AI_POLICY } from "./safety/policy.mjs";
@@ -46,8 +46,11 @@ import { executeTool } from "./toolExecutor.mjs";
 // ================================
 // FEATURE FLAGS (CONTROL LAYER)
 // ================================
-const ENABLE_CLASSIFIER = true;
 const ENABLE_RISK = true;
+
+function classifierEnabled() {
+        return process.env.ENABLE_CRISIS_CLASSIFIER === "true";
+}
 
 export async function orchestrateAIRequest({
         route = "/api/ai/chat",
@@ -86,7 +89,7 @@ export async function orchestrateAIRequest({
                         mode: "crisis_response",
                         response: {
                                 isCrisis: true,
-                                reply: guarded.response?.reply || CRISIS_RESPONSE.reply,
+                                reply: appendCrisisBlock(guarded.response?.reply || CRISIS_RESPONSE.reply),
                                 resources: guarded.response?.resources || CRISIS_RESPONSE.resources,
                                 signals: ["safety_guard_crisis"],
                                 action: "escalate_immediately",
@@ -119,8 +122,11 @@ export async function orchestrateAIRequest({
 
         const cleanText = guarded?.cleanText || trimmed;
 
+        // Keyword detection is the floor and does not depend on the classifier flag.
+        const keywordCrisis = detectCrisis(trimmed) || detectCrisis(cleanText);
+
         let verdict = null;
-        if (ENABLE_CLASSIFIER && openai) {
+        if (!keywordCrisis && classifierEnabled() && openai) {
                 try {
                         verdict = await classifyCrisis(openai, cleanText);
                 } catch {
@@ -151,11 +157,10 @@ export async function orchestrateAIRequest({
                 });
         }
 
-        const fallbackRisk = verdict === null &&
-                (detectCrisis(trimmed) || AI_POLICY.mildRisk.test(trimmed));
-        const signal = verdict === "CRISIS" ? "classifier_high" :
+        const signal = keywordCrisis ? "keyword_floor" :
+                verdict === "CRISIS" ? "classifier_high" :
                 risk?.level === "high" ? "risk_engine_high" :
-                fallbackRisk ? "classifier_unknown_risk" : null;
+                (verdict === null && AI_POLICY.mildRisk.test(trimmed)) ? "classifier_unknown_risk" : null;
         const isCrisis = signal !== null;
 
         if (!isCrisis && asksIfHuman(cleanText)) {
@@ -187,7 +192,7 @@ export async function orchestrateAIRequest({
                         mode: "crisis_response",
                         response: {
                                 isCrisis: true,
-                                reply: CRISIS_RESPONSE.reply,
+                                reply: appendCrisisBlock(CRISIS_RESPONSE.reply),
                                 resources: CRISIS_RESPONSE.resources,
                                 signals: [signal],
                                 action: "escalate_immediately",
@@ -334,7 +339,7 @@ export async function orchestrateAIRequest({
                         mode: "crisis_response",
                         response: {
                                 isCrisis: true,
-                                reply: CRISIS_RESPONSE.reply,
+                                reply: appendCrisisBlock(CRISIS_RESPONSE.reply),
                                 resources: CRISIS_RESPONSE.resources,
                                 signals: ["ai_output_crisis_match"],
                                 action: "escalate_immediately",

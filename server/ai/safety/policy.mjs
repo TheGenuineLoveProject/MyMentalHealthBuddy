@@ -9,7 +9,8 @@ export const AI_POLICY = {
   // runs through normalization, typo repair, and false-positive guards.
   crisisKeywords: [
     "kill myself", "end my life", "suicide", "suicidal", "want to die",
-    "don't want to live", "dont want to live", "hurt myself", "self-harm",
+    "don't want to live", "dont want to live", "don't want to be alive", "dont want to be alive",
+    "hurt myself", "self-harm",
     "self harm", "cut myself", "overdose", "end it all", "no reason to live",
     "better off dead", "unalive", "kms", "off myself", "end myself",
     "never wake up", "better off without me", "tired of being alive",

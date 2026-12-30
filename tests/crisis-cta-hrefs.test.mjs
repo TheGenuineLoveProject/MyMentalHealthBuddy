@@ -20,6 +20,10 @@ test("crisis call and text actions use tel and sms links", () => {
   assert.match(links, /aria-label="Call 988, Suicide and Crisis Lifeline"/);
   assert.match(links, /aria-label="Text 988, Suicide and Crisis Lifeline"/);
   assert.match(links, /aria-label="Text HOME to 741741, Crisis Text Line"/);
+  assert.match(links, /href="tel:911"/);
+  assert.match(links, /href="\/crisis"/);
+  assert.match(read("client/src/components/CrisisReplyText.jsx"), /tel:988/);
+  assert.match(read("client/src/components/AICompanion.jsx"), /CrisisReplyText/);
 
   const crisis = read("client/src/pages/CrisisResources.jsx");
   assert.match(crisis, /CALL_988_HREF/);
@@ -33,7 +37,14 @@ test("crisis call and text actions use tel and sms links", () => {
     "client/src/pages/Start.tsx",
     "client/src/components/chat/AIChatPanel.tsx",
     "client/src/components/AICompanion.jsx",
+    "client/src/pages/Start.tsx",
   ]) {
+    if (path.endsWith("Start.tsx")) {
+      assert.match(read(path), /href="tel:988"/);
+      assert.match(read(path), /href="sms:988"/);
+      assert.match(read(path), /href="sms:741741\?&body=HOME"/);
+      continue;
+    }
     assert.match(read(path), /CrisisCtaLinks/, path);
   }
 });
