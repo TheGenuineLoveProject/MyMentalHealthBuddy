@@ -22,7 +22,7 @@ function fixture(fn) {
 }
 test("required migration is byte identical, manifest-bound and alongside canonical runtime data", () => fixture((source, stage) => {
   const snapshot = inspectSessionMigration(source);
-  assert.equal(snapshot.sha256, "d66927c4463a55a25959f94d364b8286f2b21a3f4e1352cb7f4208689a7e013c");
+  assert.equal(snapshot.sha256, "af99601e1f4261333bb020d5e6cfeb282c55e123d05d48c4fe5f2b09ae6ab62d");
   stageSessionMigration(snapshot, stage);
   verifySessionMigration(source, stage, snapshot);
   assert.deepEqual(fs.readFileSync(path.join(stage, SESSION_MIGRATION_OUTPUT)), snapshot.bytes);

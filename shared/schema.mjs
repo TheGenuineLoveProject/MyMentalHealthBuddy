@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, uuid, integer, varchar, boolean, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, integer, varchar, boolean, jsonb, index, uniqueIndex, unique, date, bigint, primaryKey, check, foreignKey } from "drizzle-orm/pg-core";
 
 /**
  * =====================================================
@@ -32,6 +32,16 @@ export const users = pgTable("users", {
   profileImageUrl: text("profile_image_url"),
   timezone: varchar("timezone", { length: 100 }).default("UTC").notNull(),
   termsAcceptedAt: timestamp("terms_accepted_at"),
+  // Age gate, health-data consent, and educational acknowledgement.
+  // Nullable, with no defaults, matching the production columns added at boot.
+  over18: boolean("over_18"),
+  over18ConfirmedAt: timestamp("over_18_confirmed_at"),
+  healthDataConsentAt: timestamp("health_data_consent_at"),
+  educationalAckAt: timestamp("educational_ack_at"),
+  educationalAckVersion: text("educational_ack_version"),
+  lastAiNoticeAt: timestamp("last_ai_notice_at"),
+  autoRenewalConsentAt: timestamp("auto_renewal_consent_at"),
+  autoRenewalTermsVersion: text("auto_renewal_terms_version"),
 });
 
 /* ================= JOURNALS ================= */
@@ -592,6 +602,12 @@ export const leads = pgTable("leads", {
   utmTerm: varchar("utm_term", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  consentAt: timestamp("consent_at"),
+  confirmToken: varchar("confirm_token", { length: 64 }),
+  confirmedAt: timestamp("confirmed_at"),
+  unsubscribeToken: varchar("unsubscribe_token", { length: 64 }),
+  status: varchar("status", { length: 20 }).default("pending"),
+  confirmSentAt: timestamp("confirm_sent_at"),
 });
 
 /* =====================================================
@@ -1216,5 +1232,135 @@ export const awarenessDetections = pgTable("awareness_detections", {
   index("idx_awareness_detections_severity").on(table.severity),
   index("idx_awareness_detections_rule").on(table.ruleKey),
   index("idx_awareness_detections_flagged").on(table.flagged),
+]);
+
+/* Tables created by boot SQL or manual migrations. Declared so a schema
+ * push does not drop them. Column types, defaults, keys, and indexes match
+ * the CREATE statements in server boot code and migrations/manual. */
+
+export const crisisReferralCounts = pgTable("crisis_referral_counts", {
+  day: date("day").notNull(),
+  kind: varchar("kind", { length: 40 }).notNull(),
+  total: integer("total").notNull().default(0),
+}, (table) => [
+  primaryKey({ name: "crisis_referral_counts_pkey", columns: [table.day, table.kind] }),
+]);
+
+export const annualRenewalReminders = pgTable("annual_renewal_reminders", {
+  userId: uuid("user_id").notNull(),
+  periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+}, (table) => [
+  primaryKey({ name: "annual_renewal_reminders_pkey", columns: [table.userId, table.periodEnd] }),
+]);
+
+export const priceChangeNotices = pgTable("price_change_notices", {
+  userId: uuid("user_id").notNull(),
+  priceId: text("price_id").notNull(),
+  effectiveDate: text("effective_date").notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+}, (table) => [
+  primaryKey({ name: "price_change_notices_pkey", columns: [table.userId, table.priceId, table.effectiveDate] }),
+]);
+
+export const privateHistoryItems = pgTable("private_history_items", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull(),
+  toolKind: varchar("tool_kind", { length: 200 }).notNull(),
+  schemaVersion: integer("schema_version").notNull().default(1),
+  payload: jsonb("payload").notNull(),
+  revision: integer("revision").notNull().default(1),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+}, (table) => [
+  unique("private_history_items_user_id_tool_kind_key").on(table.userId, table.toolKind),
+  index("private_history_owner_updated").on(table.userId, table.updatedAt.desc().nullsFirst(), table.id),
+  check("private_history_items_schema_version_check", sql`${table.schemaVersion} = 1`),
+  check("private_history_items_revision_check", sql`${table.revision} > 0`),
+]);
+
+export const privateHistoryOperations = pgTable("private_history_operations", {
+  userId: uuid("user_id").notNull(),
+  operationId: uuid("operation_id").notNull(),
+  requestFingerprint: text("request_fingerprint").notNull(),
+  targetId: uuid("target_id").notNull(),
+  operationKind: varchar("operation_kind", { length: 16 }).notNull(),
+  result: jsonb("result").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ name: "private_history_operations_pkey", columns: [table.userId, table.operationId] }),
+]);
+
+export const authSessionFamilies = pgTable("auth_session_families", {
+  id: uuid("id").primaryKey(),
+  kind: text("kind").notNull(),
+  userId: uuid("user_id"),
+  oidcSessionHash: text("oidc_session_hash").unique("auth_session_families_oidc_session_hash_key"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+}, (table) => [
+  index("auth_session_families_user_id_idx").on(table.userId),
+  index("auth_session_families_expires_at_idx").on(table.expiresAt),
+  check("auth_session_families_kind_check", sql`${table.kind} in ('account', 'exchanged_admin', 'oidc')`),
+  check("auth_session_families_check", sql`${table.expiresAt} > ${table.createdAt}`),
+  check("auth_session_families_check1", sql`(${table.kind} = 'account' AND ${table.userId} IS NOT NULL AND ${table.oidcSessionHash} IS NULL) OR (${table.kind} = 'exchanged_admin' AND ${table.userId} IS NULL AND ${table.oidcSessionHash} IS NULL) OR (${table.kind} = 'oidc' AND ${table.userId} IS NOT NULL AND ${table.oidcSessionHash} IS NOT NULL)`),
+]);
+
+export const authSessionRefreshCredentials = pgTable("auth_session_refresh_credentials", {
+  tokenHash: text("token_hash").primaryKey(),
+  sessionId: uuid("session_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+}, (table) => [
+  index("auth_session_refresh_credentials_session_id_idx").on(table.sessionId),
+  foreignKey({
+    name: "auth_session_refresh_credentials_session_id_fkey",
+    columns: [table.sessionId],
+    foreignColumns: [authSessionFamilies.id],
+  }).onDelete("restrict"),
+  check("auth_session_refresh_credentials_check", sql`${table.expiresAt} > ${table.createdAt}`),
+]);
+
+export const accountDeletionRequests = pgTable("account_deletion_requests", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  requestKey: uuid("request_key").notNull(),
+  status: text("status").notNull().default("received"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  unique("account_deletion_requests_user_id_request_key_key").on(table.userId, table.requestKey),
+  uniqueIndex("account_deletion_one_active").on(table.userId).where(sql`${table.status} = 'received'`),
+  check("account_deletion_requests_status_check", sql`${table.status} in ('received', 'cancelled')`),
+]);
+
+export const accountConversationState = pgTable("account_conversation_state", {
+  userId: uuid("user_id").primaryKey(),
+  generation: integer("generation").notNull().default(0),
+  revision: integer("revision").notNull().default(0),
+  context: jsonb("context"),
+  cleanupPending: boolean("cleanup_pending").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  index("account_conversation_cleanup_pending").on(table.userId).where(sql`${table.cleanupPending} = true`),
+  check("account_conversation_state_generation_check", sql`${table.generation} >= 0`),
+  check("account_conversation_state_revision_check", sql`${table.revision} >= 0`),
+  check("account_conversation_state_context_check", sql`${table.context} IS NULL OR jsonb_typeof(${table.context}) = 'object'`),
+]);
+
+export const mfaTotpReplay = pgTable("mfa_totp_replay", {
+  userId: uuid("user_id").primaryKey(),
+  enrollmentDigest: text("enrollment_digest").notNull(),
+  lastStep: bigint("last_step", { mode: "bigint" }).notNull(),
+}, (table) => [
+  foreignKey({
+    name: "mfa_totp_replay_user_id_fkey",
+    columns: [table.userId],
+    foreignColumns: [users.id],
+  }).onDelete("cascade"),
+  check("mfa_totp_replay_last_step_check", sql`${table.lastStep} >= 0`),
 ]);
 
