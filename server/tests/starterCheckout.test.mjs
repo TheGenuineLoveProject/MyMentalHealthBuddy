@@ -278,6 +278,19 @@ test('Starter and subscription checkout', async t => {
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
       assert.equal((await account()).subscription_status, 'starter');
+      await post(signed('invoice.paid', {
+        id: 'in_repurchase', customer: 'cus_test', subscription: 'sub_new',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).stripe_subscription_id, 'sub_new');
+      assert.equal((await account()).billing_flag, null);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_new', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).stripe_subscription_id, 'sub_new');
       await post(event({ mode: 'subscription', subscription: 'sub_new', metadata: { plan: 'pro' } }, 'price_month'));
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).billing_flag, null);

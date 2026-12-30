@@ -30,6 +30,7 @@ const USER_LINK_COLUMNS = {
   subscriptionStatus: users.subscriptionStatus,
   stripeCustomerId: users.stripeCustomerId,
   stripeSubscriptionId: users.stripeSubscriptionId,
+  subscriptionExpiresAt: users.subscriptionExpiresAt,
   billingFlag: users.billingFlag,
 };
 
@@ -127,9 +128,21 @@ function refundHoldSubscriptionId(flag) {
   return subscriptionId && subscriptionId !== "unknown" ? subscriptionId : null;
 }
 
+function accountHasCurrentPaidSubscription(linked) {
+  if (!["pro", "elite"].includes(linked?.subscriptionStatus)) return false;
+  if (!linked.subscriptionExpiresAt) return true;
+  const expires = new Date(linked.subscriptionExpiresAt);
+  return !Number.isNaN(expires.getTime()) && expires > new Date();
+}
+
 function eventTargetsCurrentSubscription(linked, subscriptionId) {
   if (!subscriptionId || !linked?.stripeSubscriptionId) return true;
-  return linked.stripeSubscriptionId === subscriptionId;
+  if (linked.stripeSubscriptionId === subscriptionId) return true;
+  const heldId = refundHoldSubscriptionId(linked.billingFlag);
+  if (heldId && heldId === subscriptionId) return false;
+  // A different subscription is stale only while the stored one is still the active paid plan.
+  // After a refund or cancel, a new purchase can arrive before checkout links the new id.
+  return !accountHasCurrentPaidSubscription(linked);
 }
 
 async function subscriptionIdForInvoice(invoiceRef) {
@@ -489,7 +502,9 @@ router.post(
             if (!eventTargetsCurrentSubscription(linked, subscription.id)) {
               return { canonicalStatus: linked.subscriptionStatus, held: true };
             }
-            if (accessHeld(linked.billingFlag)) {
+            const refundedSubscriptionId = refundHoldSubscriptionId(linked.billingFlag);
+            const newPurchaseAfterRefund = Boolean(refundedSubscriptionId && subscription.id !== refundedSubscriptionId);
+            if (accessHeld(linked.billingFlag) && !newPurchaseAfterRefund) {
               return { canonicalStatus: linked.subscriptionStatus, held: true };
             }
             const inGrace = ["active", "trialing", "past_due"].includes(subscription.status);
@@ -663,7 +678,9 @@ router.post(
               throw new Error("Invoice buyer not found");
             }
             if (!eventTargetsCurrentSubscription(linked, subscriptionId)) return;
-            if (accessHeld(linked.billingFlag)) return;
+            const refundedSubscriptionId = refundHoldSubscriptionId(linked.billingFlag);
+            const newPurchaseAfterRefund = Boolean(refundedSubscriptionId && subscriptionId && subscriptionId !== refundedSubscriptionId);
+            if (accessHeld(linked.billingFlag) && !newPurchaseAfterRefund) return;
             // A paid Elite subscription must not be written back to Pro by a
             // later invoice whose first line is an unused Pro credit.
             const nextPlan = linked.subscriptionStatus === "elite" && invoicePlan === "pro"
@@ -671,6 +688,8 @@ router.post(
               : invoicePlan;
             await tx.update(users).set({
               subscriptionStatus: nextPlan,
+              stripeCustomerId: invoice.customer,
+              stripeSubscriptionId: subscriptionId || linked.stripeSubscriptionId,
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
