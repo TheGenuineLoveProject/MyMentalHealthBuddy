@@ -131,7 +131,8 @@ async function readSchema(client) {
   `);
   const columns = await client.query(`
     SELECT table_name, column_name, data_type, udt_name, is_nullable, column_default,
-           character_maximum_length, numeric_precision, numeric_scale, datetime_precision
+           character_maximum_length, numeric_precision, numeric_scale, datetime_precision,
+           is_identity, identity_generation
     FROM information_schema.columns
     WHERE table_schema = 'public'
     ORDER BY table_name, ordinal_position
@@ -158,11 +159,12 @@ async function readSchema(client) {
     SELECT seq.relname AS name,
            format_type(s.seqtypid, NULL) AS data_type,
            tbl.relname AS owned_table,
-           attr.attname AS owned_column
+           attr.attname AS owned_column,
+           dep.deptype AS ownership
     FROM pg_class seq
     JOIN pg_namespace seq_ns ON seq_ns.oid = seq.relnamespace
     JOIN pg_sequence s ON s.seqrelid = seq.oid
-    LEFT JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype = 'a' AND dep.classid = 'pg_class'::regclass
+    LEFT JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype IN ('a', 'i') AND dep.classid = 'pg_class'::regclass
     LEFT JOIN pg_class tbl ON tbl.oid = dep.refobjid
     LEFT JOIN pg_attribute attr ON attr.attrelid = tbl.oid AND attr.attnum = dep.refobjsubid
     WHERE seq.relkind = 'S' AND seq_ns.nspname = 'public'
@@ -211,9 +213,19 @@ function quoteQualified(name) {
 
 function columnSql(column, { allowNotNull = true } = {}) {
   const parts = [quoteIdent(column.column_name), columnType(column)];
-  if (column.column_default) parts.push(`DEFAULT ${column.column_default}`);
+  if (column.is_identity === "YES") {
+    const generation = column.identity_generation === "ALWAYS" ? "ALWAYS" : "BY DEFAULT";
+    parts.push(`GENERATED ${generation} AS IDENTITY`);
+  } else if (column.column_default) {
+    parts.push(`DEFAULT ${column.column_default}`);
+  }
   if (allowNotNull && column.is_nullable === "NO") parts.push("NOT NULL");
   return parts.join(" ");
+}
+
+function sequenceStartSql(sequenceName, table, column) {
+  const seq = quoteQualified(sequenceName);
+  return `SELECT setval('${seq.replace(/'/g, "''")}', COALESCE((SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)}), 1), (SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)}) IS NOT NULL);`;
 }
 
 function indexSql(indexdef) {
@@ -236,6 +248,7 @@ function compare(source, target) {
   const sourceSequences = new Map((source.sequences || []).map((sequence) => [sequence.name, sequence]));
   const targetSequences = new Map((target.sequences || []).map((sequence) => [sequence.name, sequence]));
   const rememberSequence = (column) => {
+    if (column.is_identity === "YES") return;
     const rawName = sequenceNameFromDefault(column.column_default);
     if (!rawName) return;
     const name = rawName.split(".").pop();
@@ -249,8 +262,13 @@ function compare(source, target) {
     } else if (targetSequence.data_type !== sequenceType) {
       manual.push(`MANUAL REVIEW: sequence ${name} differs. source=${sequenceType} target=${targetSequence.data_type}`);
     }
-    const ownedTable = sourceSequence?.owned_table || column.table_name;
-    const ownedColumn = sourceSequence?.owned_column || column.column_name;
+    if (sourceSequence?.ownership === "i" || targetSequence?.ownership === "i") {
+      manual.push(`MANUAL REVIEW: sequence ${name} is an identity sequence. This tool does not change identity ownership.`);
+      return;
+    }
+    if (!sourceSequence?.owned_table) return;
+    const ownedTable = sourceSequence.owned_table;
+    const ownedColumn = sourceSequence.owned_column;
     if (!targetSequence || !targetSequence.owned_table) {
       sequenceOwners.push(`ALTER SEQUENCE ${quoteQualified(rawName)} OWNED BY ${quoteIdent(ownedTable)}.${quoteIdent(ownedColumn)};`);
     } else if (targetSequence.owned_table !== ownedTable || targetSequence.owned_column !== ownedColumn) {
@@ -352,8 +370,19 @@ function compare(source, target) {
     const other = targetSequences.get(sequence.name);
     if (!other) {
       report.push(`MISSING SEQUENCE ${sequence.name}`);
+      if (sequence.ownership === "i") {
+        manual.push(`MANUAL REVIEW: identity sequence ${sequence.name} is missing on ${sequence.owned_table}. This tool does not rewrite identity columns.`);
+        continue;
+      }
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type};`);
+      sequences.push(sequenceStartSql(sequence.name, sequence.owned_table, sequence.owned_column));
       sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
+      continue;
+    }
+    if (sequence.ownership === "i" || other.ownership === "i") {
+      if (sequence.ownership !== other.ownership || other.owned_table !== sequence.owned_table || other.owned_column !== sequence.owned_column) {
+        manual.push(`MANUAL REVIEW: identity sequence ${sequence.name} differs.`);
+      }
       continue;
     }
     if (other.data_type !== sequence.data_type) {
@@ -380,9 +409,20 @@ function assertSafe(sql) {
   }
 }
 
+function connectionStringForPg(connectionString) {
+  const cleaned = getPostgresConnectionString(connectionString);
+  const url = new URL(cleaned);
+  const rawHost = url.searchParams.get("host") || url.hostname || "";
+  if (rawHost.startsWith("[") && rawHost.endsWith("]")) {
+    // pg-connection-string 2.14.0 leaves IPv6 brackets in the host, and DNS lookup then fails.
+    url.searchParams.set("host", rawHost.slice(1, -1));
+  }
+  return url.toString();
+}
+
 const ssl = getPostgresSslConfig();
-const source = new pg.Client({ connectionString: getPostgresConnectionString(SOURCE_URL), ssl });
-const target = new pg.Client({ connectionString: getPostgresConnectionString(TARGET_URL), ssl });
+const source = new pg.Client({ connectionString: connectionStringForPg(SOURCE_URL), ssl });
+const target = new pg.Client({ connectionString: connectionStringForPg(TARGET_URL), ssl });
 await source.connect();
 await target.connect();
 try {

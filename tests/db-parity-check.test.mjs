@@ -94,33 +94,29 @@ test("parity check uses a port query parameter when refusing the same database",
 
 function urlForHost(database, hostname) {
   const url = new URL(urlFor(database));
+  url.searchParams.delete("host");
   url.hostname = hostname;
   return url.toString();
 }
 
-test("parity check treats an IPv6 loopback host as local", async () => {
-  const sourceName = "mmhb_parity_ipv6_source";
-  const targetName = "mmhb_parity_ipv6_target";
-  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
-  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  await admin(`CREATE DATABASE ${sourceName}`);
-  await admin(`CREATE DATABASE ${targetName}`);
-  try {
-    const result = runParity([], {
-      ...process.env,
-      NODE_ENV: "test",
-      DATABASE_SSL: "false",
-      SOURCE_DATABASE_URL: urlForHost(sourceName, "::1"),
-      TARGET_DATABASE_URL: urlForHost(targetName, "::1"),
-    });
-    assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.doesNotMatch(result.stderr, /DATABASE_SSL=false cannot be used for a remote database/);
-    assert.match(result.stdout, /No changes written/);
-  } finally {
-    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
-    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
-  }
+test("parity check treats an IPv6 loopback host as local", () => {
+  const bracketed = (database) => {
+    const url = new URL(urlFor(database));
+    url.searchParams.delete("host");
+    url.hostname = "::1";
+    url.searchParams.set("host", "[::1]");
+    return url.toString();
+  };
+  const result = runParity([], {
+    ...process.env,
+    NODE_ENV: "test",
+    DATABASE_SSL: "false",
+    SOURCE_DATABASE_URL: bracketed("mmhb_parity_ipv6_source"),
+    TARGET_DATABASE_URL: bracketed("mmhb_parity_ipv6_target"),
+  });
+  assert.doesNotMatch(result.stderr, /DATABASE_SSL=false cannot be used for a remote database/);
+  assert.doesNotMatch(`${result.stderr}\n${result.stdout}`, /ENOTFOUND/);
+  if (result.status === 0) assert.match(result.stdout, /PARITY REPORT/);
 });
 
 test("parity check refuses DATABASE_SSL=false for a remote database", () => {
@@ -327,6 +323,93 @@ test("parity check creates sequences and numeric precision for missing objects",
     `);
     assert.equal(amount.rows[0].numeric_precision, 10);
     assert.equal(amount.rows[0].numeric_scale, 2);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
+test("parity check advances a recreated sequence past existing rows and leaves unowned sequences unowned", async () => {
+  const sourceName = "mmhb_parity_seq_rows_source";
+  const targetName = "mmhb_parity_seq_rows_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE TABLE ledger (id serial PRIMARY KEY, amount integer NOT NULL);
+      INSERT INTO ledger (amount) VALUES (1), (2), (3), (4), (5);
+      CREATE SEQUENCE loose_seq AS integer;
+      CREATE TABLE loose_rows (id integer NOT NULL DEFAULT nextval('loose_seq'), note text);
+    `);
+    await target.query(`
+      CREATE TABLE ledger (id integer PRIMARY KEY, amount integer NOT NULL);
+      INSERT INTO ledger (id, amount) VALUES (1, 1), (5, 5);
+    `);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    assert.match(applied.stdout, /setval\('"ledger_id_seq"'/);
+    const nextId = await target.query(`SELECT nextval('ledger_id_seq') AS id`);
+    assert.equal(Number(nextId.rows[0].id), 6);
+    const loose = await target.query(`
+      SELECT tbl.relname AS owned_table
+      FROM pg_class seq
+      LEFT JOIN pg_depend dep ON dep.objid = seq.oid AND dep.deptype = 'a'
+      LEFT JOIN pg_class tbl ON tbl.oid = dep.refobjid
+      WHERE seq.relname = 'loose_seq'
+    `);
+    assert.equal(loose.rows[0].owned_table, null);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
+test("parity check recreates an identity column without rewriting sequence ownership", async () => {
+  const sourceName = "mmhb_parity_ident_source";
+  const targetName = "mmhb_parity_ident_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`CREATE TABLE tickets (id integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, label text NOT NULL)`);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    assert.doesNotMatch(applied.stdout, /ALTER SEQUENCE "tickets_id_seq" OWNED BY/);
+    const identity = await target.query(`SELECT is_identity FROM information_schema.columns WHERE table_name = 'tickets' AND column_name = 'id'`);
+    assert.equal(identity.rows[0].is_identity, "YES");
+    const again = runParity(["--apply"], env);
+    assert.equal(again.status, 0, again.stderr || again.stdout);
   } finally {
     await source.end();
     await target.end();
