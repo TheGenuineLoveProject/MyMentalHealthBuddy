@@ -48,7 +48,7 @@ export function buildProSuccessState({
       { href: "/chat", label: "AI companion" },
       { href: "/journal", label: "Journal" },
       { href: "/calming-scenes", label: "Calming Scenes" },
-      { href: "/anxiety", label: "A learning topic" },
+      { href: "/learn", label: "A learning topic" },
       { href: "/state", label: "Check-in" },
     ],
     plan,
@@ -59,7 +59,7 @@ export const FREE_START_HERE = [
   { href: "/chat", label: "AI companion", detail: "3 free messages per day" },
   { href: "/journal", label: "Journal", detail: "Write privately at your pace" },
   { href: "/calming-scenes", label: "Calming Scenes", detail: "Look at a quiet scene and pause anytime" },
-  { href: "/anxiety", label: "A learning topic", detail: "Short educational reading" },
+  { href: "/learn", label: "A learning topic", detail: "Short educational reading" },
   { href: "/state", label: "Check-in", detail: "Name how you feel today" },
 ];
 
@@ -67,6 +67,6 @@ export const PRO_START_HERE = [
   { href: "/chat", label: "AI companion", detail: "Unlimited messages on Pro" },
   { href: "/journal", label: "Journal", detail: "Write privately at your pace" },
   { href: "/calming-scenes", label: "Calming Scenes", detail: "Look at a quiet scene and pause anytime" },
-  { href: "/anxiety", label: "A learning topic", detail: "Short educational reading" },
+  { href: "/learn", label: "A learning topic", detail: "Short educational reading" },
   { href: "/state", label: "Check-in", detail: "Name how you feel today" },
 ];

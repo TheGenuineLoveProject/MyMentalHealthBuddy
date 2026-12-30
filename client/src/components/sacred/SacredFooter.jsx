@@ -22,6 +22,7 @@ import NewsletterSignup from "@/components/NewsletterSignup";
 import { LumiSceneRenderer } from "@/lumi-registry/components/LumiSceneRenderer";
 import "@/styles/healing-animations.css";
 import SafetyNote from "@/components/SafetyNote.jsx";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 export default function SacredFooter() {
   const currentYear = new Date().getFullYear();
@@ -236,10 +237,9 @@ export default function SacredFooter() {
           >
             © {currentYear} MyMentalHealthBuddy. All rights reserved.
           </p>
-          <p className="text-sm text-center" data-testid="footer-crisis-resources">
-            Crisis support: call or text <a href="tel:988">988</a>, or text HOME to <a href="sms:741741">741741</a>.
-            {" "}<Link href="/crisis">Crisis resources</Link>
-          </p>
+          <div className="text-sm text-center" data-testid="footer-crisis-resources">
+            <CrisisNotice />
+          </div>
           
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4" style={{ color: '#eac33b' }} />

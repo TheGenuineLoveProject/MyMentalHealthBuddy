@@ -12,6 +12,14 @@
 import { Resend } from 'resend';
 import { logger } from '../utils/logger.mjs';
 import { resolveSupportEmail } from '../../shared/supportEmail.mjs';
+import { crisisEmailHtml } from '../../shared/crisisCopy.mjs';
+
+function maskEmail(email) {
+  const value = String(email || "");
+  const at = value.indexOf("@");
+  if (at < 1) return "***";
+  return `${value[0]}***${value.slice(at)}`;
+}
 
 function supportReplyTo() {
   return resolveSupportEmail(process.env.SUPPORT_EMAIL);
@@ -154,6 +162,11 @@ export async function sendWelcomeEmail(toEmail, userName) {
             ·
             <a href="https://www.mymentalhealthbuddy.com/pricing" style="color: #2d5a4a;">See Free and Pro</a>
           </p>
+          <p style="color: #555; font-size: 16px; line-height: 1.7;">
+            Questions? Email <a href="mailto:positivetalkspace@gmail.com" style="color: #2d5a4a;">positivetalkspace@gmail.com</a>.
+            Manage optional emails anytime:
+            <a href="https://www.mymentalhealthbuddy.com/email-preferences" style="color: #2d5a4a;">email preferences</a>.
+          </p>
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With warmth,<br>
@@ -164,7 +177,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
           
           <p style="color: #999; font-size: 12px;">
             This is educational support—not therapy or medical advice.<br>
-            If you're in crisis, call 988 or text HOME to 741741.
+            ${crisisEmailHtml()}
           </p>
         </div>
       `
@@ -177,7 +190,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
     if (typeof messageId !== "string" || !messageId.trim()) {
       throw new Error("Welcome email provider returned no message ID");
     }
-    logger.info("[Email] Welcome email sent", { toEmail, source: "resolved" });
+    logger.info("[Email] Welcome email sent", { toEmail: maskEmail(toEmail), source: "resolved" });
     const outcome = { success: true, id: messageId };
     await recordEmailSend("welcome", outcome);
     return outcome;
@@ -206,7 +219,7 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
           </h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            Hi ${userName || 'friend'},
+            Hi ${escapeHtml(userName || 'friend')},
           </p>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
@@ -229,13 +242,13 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
           
           <p style="color: #999; font-size: 12px;">
             Educational support only—not therapy.<br>
-            Crisis support: 988 | Text HOME to 741741
+            ${crisisEmailHtml()}
           </p>
         </div>
       `
     });
     
-    logger.info("[Email] Challenge reminder sent", { toEmail });
+    logger.info("[Email] Challenge reminder sent", { toEmail: maskEmail(toEmail) });
     return { success: true, id: result.id };
   } catch (error) {
     logger.error("[Email] Failed to send challenge reminder", { error: error?.message || error });
@@ -279,7 +292,7 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
           </h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            ${userName || 'Friend'},
+            ${escapeHtml(userName || 'Friend')},
           </p>
           
           <p style="color: #555; font-size: 18px; line-height: 1.7;">
@@ -308,7 +321,7 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
       `
     });
     
-    logger.info("[Email] Milestone email sent", { toEmail });
+    logger.info("[Email] Milestone email sent", { toEmail: maskEmail(toEmail) });
     return { success: true, id: result.id };
   } catch (error) {
     logger.error("[Email] Failed to send milestone email", { error: error?.message || error });
@@ -337,7 +350,7 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
           <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Account Deletion Request</h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            Dear ${userName || 'friend'},
+            Dear ${escapeHtml(userName || 'friend')},
           </p>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
@@ -381,13 +394,13 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
           
           <p style="color: #999; font-size: 12px;">
             This is an automated email regarding your account.<br>
-            Crisis support: 988 | Text HOME to 741741
+            ${crisisEmailHtml()}
           </p>
         </div>
       `
     });
     
-    logger.info("[Email] Account deletion email sent", { toEmail });
+    logger.info("[Email] Account deletion email sent", { toEmail: maskEmail(toEmail) });
     return { success: true, id: result.id };
   } catch (error) {
     logger.error("[Email] Failed to send account deletion email", { error: error?.message || error });
@@ -458,7 +471,7 @@ export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0
           
           <p style="color: #999; font-size: 12px;">
             This is educational support—not therapy or medical advice.<br>
-            If you're in crisis, call 988 or text HOME to 741741.
+            ${crisisEmailHtml()}
           </p>
         </div>
       `
@@ -471,7 +484,7 @@ export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0
     if (typeof messageId !== 'string' || !messageId.trim()) {
       throw new Error('Billing email provider returned no message ID');
     }
-    logger.info("[Email] Upgrade confirmation accepted", { toEmail });
+    logger.info("[Email] Upgrade confirmation accepted", { toEmail: maskEmail(toEmail) });
     const outcome = { success: true, id: messageId };
     await recordEmailSend("upgrade", outcome);
     return outcome;
@@ -499,7 +512,7 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
       subject: 'Your Subscription Update',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-          <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">We hear you, ${userName || 'friend'}</h1>
+          <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">We hear you, ${escapeHtml(userName || 'friend')}</h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
             Your Pro subscription has been canceled. You'll keep unlimited AI companion messages 
@@ -534,7 +547,7 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
           
           <p style="color: #999; font-size: 12px;">
             This is educational support—not therapy or medical advice.<br>
-            If you're in crisis, call 988 or text HOME to 741741.
+            ${crisisEmailHtml()}
           </p>
         </div>
       `
@@ -547,7 +560,7 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
     if (typeof messageId !== 'string' || !messageId.trim()) {
       throw new Error('Billing email provider returned no message ID');
     }
-    logger.info("[Email] Cancellation acknowledgment accepted", { toEmail });
+    logger.info("[Email] Cancellation acknowledgment accepted", { toEmail: maskEmail(toEmail) });
     return { success: true, id: messageId };
   } catch (error) {
     logger.error("[Email] Failed to send cancellation acknowledgment", { error: error?.message || error });
@@ -594,7 +607,7 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
           <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
           <p style="color: #999; font-size: 12px;">
             MyMentalHealthBuddy offers educational support only, not therapy.<br>
-            Crisis support: call or text 988 | Text HOME to 741741
+            ${crisisEmailHtml()}
           </p>
         </div>
       `
@@ -602,7 +615,7 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
     if (result?.error != null) {
       throw new Error('Billing email provider rejected the request');
     }
-    logger.info("[Email] Trial ending reminder accepted", { toEmail });
+    logger.info("[Email] Trial ending reminder accepted", { toEmail: maskEmail(toEmail) });
     return { success: true, id: result?.data?.id };
   } catch (error) {
     logger.error("[Email] Failed to send trial ending reminder", { error: error?.message || error });

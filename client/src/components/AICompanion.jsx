@@ -10,6 +10,8 @@ import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
 import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 import CrisisReplyText from "@/components/CrisisReplyText.jsx";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
+import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 
 function useQueryClientSafe() {
   try {
@@ -123,7 +125,7 @@ export default function AICompanion({ className = "" }) {
         return response?.response?.reply ? response.response : response;
       } catch {
         return {
-          reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.",
+          reply: `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`,
         };
       }
     },
@@ -293,16 +295,10 @@ export default function AICompanion({ className = "" }) {
             </header>
 
             <div className="mx-4 mt-2 p-3 rounded-lg bg-[var(--glp-rose)]/10 border border-[var(--glp-rose)]/20">
-              <p className="text-xs text-gray-600 dark:text-gray-300">
-                This is a supportive AI companion for emotional wellness, not a replacement for professional care.{" "}
-                <a 
-                  href="/crisis" 
-                  className="underline text-[var(--glp-teal)] hover:text-[var(--glp-sage)] font-medium"
-                  data-testid="link-crisis-support"
-                >
-                  Need immediate support? Visit our crisis resources →
-                </a>
-              </p>
+              <div className="text-xs text-gray-600 dark:text-gray-300" data-testid="link-crisis-support">
+                <p>This is an educational self-reflection tool, not therapy or a substitute for professional care.</p>
+                <CrisisNotice />
+              </div>
             </div>
 
             <div className="utility-companion-messages flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-label="Companion messages" aria-live="polite" tabIndex={0}>
@@ -388,9 +384,10 @@ export default function AICompanion({ className = "" }) {
                   <Send className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
-              <p className="text-xs text-gray-400 dark:text-gray-500 text-center mt-3">
-                This is emotional support, not therapy. If in crisis, please seek professional help.
-              </p>
+              <div className="text-xs text-gray-400 dark:text-gray-500 text-center mt-3">
+                <p>This is an educational self-reflection tool, not therapy or a substitute for professional care.</p>
+                <CrisisNotice />
+              </div>
             </div>
           </div>
           </div>

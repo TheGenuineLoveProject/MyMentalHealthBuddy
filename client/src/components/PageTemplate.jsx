@@ -28,6 +28,7 @@ import {
 import SacredLayout from './sacred/SacredLayout.jsx';
 import SacredFooter from './sacred/SacredFooter.jsx';
 import SacredSection from './sacred/SacredSection.jsx';
+import CrisisCopyBlock from './CrisisNotice.jsx';
 
 // Canonical Lumi brand PNG (matches LumiV6.tsx + BuddyAvatar.tsx). Restored
 // after the "Remove unused icon imports" commit accidentally deleted the
@@ -146,7 +147,7 @@ function HeroSection({ hero, readingLevel = 'intermediate' }) {
                 motion="reduced"
                 data-testid="img-logo-badge-lumi"
               />
-          <span className={styles.logoBadgeText}>Genuine Love</span>
+          <span className={styles.logoBadgeText}>MyMentalHealthBuddy</span>
         </div>
 
         {eyebrow && (
@@ -668,13 +669,9 @@ function PracticeCrisisLink({ crisisLinkEnabled }) {
       data-aos="fade-up"
       data-aos-delay="400"
     >
-      <p className={styles.practiceCrisisText}>
-        If this practice brings up difficult feelings, that's okay. You can{' '}
-        <Link href="/crisis" className={styles.practiceCrisisAnchor} data-testid="link-practice-crisis">
-          visit our crisis resources
-        </Link>{' '}
-        anytime.
-      </p>
+      <div className={styles.practiceCrisisText} data-testid="link-practice-crisis">
+        <CrisisCopyBlock />
+      </div>
     </aside>
   );
 }

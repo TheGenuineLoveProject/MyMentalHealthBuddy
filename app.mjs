@@ -799,7 +799,7 @@ app.use(express.static(CLIENT_DIST, {
 // the correct metadata without waiting for JavaScript execution.
 
 const SITE_ORIGIN = "https://mymentalhealthbuddy.com";
-const BRAND_FULL = "MyMentalHealthBuddy by The Genuine Love Project";
+const BRAND_FULL = "MyMentalHealthBuddy";
 const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
 
 const ROUTE_META = {

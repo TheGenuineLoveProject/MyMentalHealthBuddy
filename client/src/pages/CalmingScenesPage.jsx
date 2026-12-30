@@ -6,6 +6,7 @@ import { useSEO } from "../hooks/useSEO";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import SafetyFooter from "../components/ui/ReflectionFooter";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const scenes = [
   {
@@ -13,7 +14,7 @@ const scenes = [
     name: "Ocean Waves",
     description: "A quiet shore with a wide horizon. Use it when you want a slow visual pause.",
     image: "/lumi/scenes/lumi-soft-presence-scene.webp",
-    alt: "Soft blue shoreline scene for a quiet visual pause",
+    alt: "Lumi sitting with eyes closed and a small sprout, against a soft sky",
     breathPrompt: "Breathe in as the wave rises. Breathe out as it recedes.",
   },
   {
@@ -21,7 +22,7 @@ const scenes = [
     name: "Peaceful Forest",
     description: "A woodland path with filtered light. Use it when you want to feel grounded.",
     image: "/lumi/scenes/lumi-path-scene.webp",
-    alt: "Woodland path scene with soft green light",
+    alt: "Lumi walking on a winding path through green hills",
     breathPrompt: "Breathe in slowly. Breathe out and let your shoulders drop.",
   },
   {
@@ -29,7 +30,7 @@ const scenes = [
     name: "Mountain Sunrise",
     description: "Open sky and distant peaks. Use it when you want a little more space.",
     image: "/lumi/scenes/lumi-meditation-scene.webp",
-    alt: "Calm mountain and sky scene at sunrise colors",
+    alt: "Lumi sitting with eyes closed inside a glowing ring",
     breathPrompt: "Breathe in and look far ahead. Breathe out and soften your gaze.",
   },
   {
@@ -37,7 +38,7 @@ const scenes = [
     name: "Flower Meadow",
     description: "Warm light and open ground. Use it for a short daytime reset.",
     image: "/lumi/scenes/lumi-heart-scene.webp",
-    alt: "Warm meadow-like scene with gentle color",
+    alt: "Lumi standing and holding a glowing heart",
     breathPrompt: "Breathe in gently. Breathe out and notice one color around you.",
   },
   {
@@ -45,7 +46,7 @@ const scenes = [
     name: "Starlit Night",
     description: "A darker, quieter scene. Use it when you are winding down.",
     image: "/lumi/scenes/lumi-float-idle-scene.webp",
-    alt: "Quiet night-toned scene for winding down",
+    alt: "Lumi floating with eyes closed among small stars",
     breathPrompt: "Breathe in with the stillness. Breathe out and let the day end.",
   },
   {
@@ -53,7 +54,7 @@ const scenes = [
     name: "Gentle Rain",
     description: "A sheltered, slower scene. Use it when thoughts feel busy.",
     image: "/lumi/scenes/lumi-companion-scene.webp",
-    alt: "Sheltered companion scene suggesting gentle rain and rest",
+    alt: "Lumi sitting in a hooded suit beneath a glowing halo",
     breathPrompt: "Breathe in. Breathe out and let one worry wait until later.",
   },
 ];
@@ -77,6 +78,12 @@ export default function CalmingScenesPage() {
     media.addEventListener?.("change", update);
     return () => media.removeEventListener?.("change", update);
   }, []);
+
+  useEffect(() => {
+    const still = Boolean(activeScene && (paused || reduceMotion));
+    document.documentElement.classList.toggle("calming-scenes-paused", still);
+    return () => document.documentElement.classList.remove("calming-scenes-paused");
+  }, [activeScene, paused, reduceMotion]);
 
   const openScene = (scene) => {
     setActiveId(scene.id);
@@ -119,7 +126,7 @@ export default function CalmingScenesPage() {
             <a
               href="#scenes"
               className="inline-flex items-center rounded-full px-5 py-3 font-semibold text-white"
-              style={{ background: "var(--glp-sage-deep)" }}
+              style={{ background: "var(--glp-sage-deep)", color: "#ffffff" }}
               data-testid="button-see-scenes"
             >
               See scenes
@@ -151,8 +158,9 @@ export default function CalmingScenesPage() {
               alt={activeScene.alt}
               className="w-full max-h-[28rem] object-cover"
               style={{
-                transform: paused || reduceMotion ? "none" : "scale(1.03)",
-                transition: reduceMotion ? "none" : "transform 8s ease",
+                transform: "none",
+                transition: "none",
+                animation: paused || reduceMotion ? "none" : undefined,
               }}
             />
             <div className="p-6">
@@ -209,9 +217,9 @@ export default function CalmingScenesPage() {
           </div>
         </section>
 
-        <p className="text-sm mb-8">
-          If you are in crisis, call or text 988, or text HOME to 741741.
-        </p>
+        <div className="text-sm mb-8">
+          <CrisisNotice />
+        </div>
         <SafetyFooter variant="default" />
       </div>
     </WellnessPageShell>

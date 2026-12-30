@@ -31,6 +31,7 @@ const AutopilotPage = lazy(() =>
   }))
 );
 import AgeConsentGate from "./components/AgeConsentGate.jsx";
+import EmailPreferences from "./pages/EmailPreferences.jsx";
 import TermsAcceptanceGate from "./components/TermsAcceptanceGate.jsx";
 import AdminGuard from "./components/AdminGuard.jsx";
 import { routeKeyFromRoute } from "./utils/routeKey.js";
@@ -399,6 +400,10 @@ function WellnessRoute({ children }) {
   );
 }
 
+function PublicWellnessRoute({ children }) {
+  return <AgeConsentGate>{children}</AgeConsentGate>;
+}
+
 function PageViewTracker() {
   usePageViewTracker();
   return null;
@@ -637,7 +642,7 @@ export default function App() {
               <Route path="/routines"><WellnessRoute><RoutinesPage /></WellnessRoute></Route>
               <Route path="/habits"><WellnessRoute><RoutinesPage /></WellnessRoute></Route>
               <Route path="/growth"><WellnessRoute><GrowthCanonical /></WellnessRoute></Route>
-              <Route path="/peacescape"><WellnessRoute><PeacescapePage /></WellnessRoute></Route>
+              <Route path="/peacescape"><PublicWellnessRoute><PeacescapePage /></PublicWellnessRoute></Route>
               <Route path="/recovery"><WellnessRoute><RecoveryPage /></WellnessRoute></Route>
               <Route path="/reflection"><WellnessRoute><ReflectionPage /></WellnessRoute></Route>
               <Route path="/prompts"><WellnessRoute><JournalPage /></WellnessRoute></Route>
@@ -1361,6 +1366,7 @@ export default function App() {
               <Route path="/resources">{() => <ConfigRoute route="/resources" />}</Route>
               <Route path="/contact"><Contact /></Route>
               <Route path="/privacy"><Privacy /></Route>
+              <Route path="/email-preferences"><EmailPreferences /></Route>
               <Route path="/washington-health-privacy"><WashingtonHealthPrivacy /></Route>
               <Route path="/invite"><ProtectedRoute><Invite /></ProtectedRoute></Route>
               <Route path="/help">{() => <ConfigRoute route="/help" />}</Route>

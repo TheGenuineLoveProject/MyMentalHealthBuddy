@@ -3,7 +3,7 @@ import express from "express";
 import Stripe from "stripe";
 import { db } from "../db/client.mjs";
 import { users, webhookEvents } from "../../shared/schema.mjs";
-import { and, eq, isNull, notInArray, or } from "drizzle-orm";
+import { and, eq, isNull, notInArray, or, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
 import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendEliteOnboardingNotice, sendPriceChangeNotice } from "../services/email.mjs";
@@ -888,10 +888,18 @@ router.post(
           } else if (event.type === "charge.refunded" && charge.refunded === true && !refundedInvoiceId) {
             const linkedBefore = await findUserByStripeLink(db, { customerId });
             if (!linkedBefore?.starterOwned) {
-              logger.error("Refunded charge invoice unavailable", {
+              logger.error("REFUND_UNRESOLVED refunded charge invoice unavailable", {
                 chargeId: charge.id,
                 customer: customerId,
               });
+              try {
+                await db.execute(sql`
+                  INSERT INTO audit_log (action, resource_type, resource_id, metadata)
+                  VALUES ('refund_unresolved', 'stripe_charge', ${charge.id}, ${JSON.stringify({ customer: customerId, tag: "REFUND_UNRESOLVED" })})
+                `);
+              } catch (auditErr) {
+                logger.error("REFUND_UNRESOLVED audit record failed", { error: auditErr?.message || auditErr });
+              }
               return res.json({ received: true });
             }
           }

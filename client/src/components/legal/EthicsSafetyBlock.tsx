@@ -22,8 +22,8 @@ export default function EthicsSafetyBlock({
   return (
     <Wrapper>
       <p className="mb-3">
-        MyMentalHealthBuddy provides reflection tools for self-awareness and
-        emotional support. It is <span className="font-medium">not</span> a
+        MyMentalHealthBuddy provides educational self-reflection and coaching-style
+        practice. It is <span className="font-medium">not</span> a
         substitute for professional medical, psychological, or crisis care.
       </p>
 

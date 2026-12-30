@@ -82,6 +82,19 @@ export default function OwnerCommandCenter() {
         </p>
       </section>
 
+      <section className="mt-8" data-testid="owner-refund-unresolved">
+        <h2 className="text-xl font-semibold">Unresolved refunds</h2>
+        {(overview.refundUnresolved || []).length === 0 ? (
+          <p className="mt-2 text-sm">No REFUND_UNRESOLVED records.</p>
+        ) : (
+          <ul className="mt-2 text-sm">
+            {overview.refundUnresolved.map((row) => (
+              <li key={`${row.chargeId}-${row.at}`}>REFUND_UNRESOLVED {row.chargeId} at {formatWhen(row.at)}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className="mt-8" data-testid="owner-signups">
         <h2 className="text-xl font-semibold">Recent signups</h2>
         <div className="mt-3 overflow-x-auto">

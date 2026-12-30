@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const STEPS = [
   "Pause.",
@@ -79,9 +80,9 @@ export default function TenSecondPractice({ open, onClose }) {
             Stop
           </button>
         </div>
-        <p style={{ fontSize: "0.85rem", marginTop: "1rem" }}>
-          If you need crisis help, call or text 988, or text HOME to 741741.
-        </p>
+        <div style={{ fontSize: "0.85rem", marginTop: "1rem" }}>
+          <CrisisNotice />
+        </div>
       </div>
     </div>
   );

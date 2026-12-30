@@ -27,7 +27,7 @@ const CRISIS_HOTLINES = [
   },
   {
     name: "National Alliance on Mental Illness (NAMI)",
-    description: "Non-crisis emotional support, mental health information, and resources",
+    description: "Non-crisis peer support, mental health information, and resources",
     phone: "1-800-950-NAMI (6264)",
     text: "Text NAMI to 62640",
     website: "https://www.nami.org/nami-helpline/",

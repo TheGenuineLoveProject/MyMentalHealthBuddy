@@ -322,7 +322,7 @@ export default function EmotionalIntelligencePage() {
           ]}
           duration="10–20 min per pillar"
           control="Explore at your own pace"
-          disclaimer="Educational emotional support—not therapy. If you need crisis help, visit"
+          disclaimer="Educational self-reflection, not therapy or a substitute for professional care. If you need crisis help, visit"
           crisisLink="/crisis"
           variant="minimal"
           className="mb-8"

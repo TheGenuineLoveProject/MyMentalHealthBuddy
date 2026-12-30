@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
-import { Shield, Heart, AlertCircle, ExternalLink, ArrowLeft } from 'lucide-react';
+import { Shield, Heart, AlertCircle, ArrowLeft } from 'lucide-react';
+import CrisisNotice from '@/components/CrisisNotice.jsx';
 
 const CONSENT_STORAGE_KEY = 'glp_age_confirmed';
 
@@ -200,18 +201,8 @@ export default function AgeConsentGate({ children, onConsent }) {
           </Link>
         </div>
 
-        <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-          <p style={{ fontSize: '0.75rem', color: 'var(--glp-ink, #5a6b5f)', margin: '0 0 0.5rem' }}>
-            Need immediate support?
-          </p>
-          <Link
-            href="/crisis"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.875rem', color: 'var(--glp-sage-deep, #2f6b4f)', fontWeight: 600 }}
-            data-testid="link-crisis-resources"
-          >
-            Access Crisis Resources
-            <ExternalLink style={{ width: '12px', height: '12px' }} aria-hidden="true" />
-          </Link>
+        <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--glp-ink, #5a6b5f)' }} data-testid="link-crisis-resources">
+          <CrisisNotice />
         </div>
 
         <p style={{ marginTop: '1rem', fontSize: '0.75rem', color: 'var(--glp-ink, #5a6b5f)', textAlign: 'center' }}>

@@ -74,6 +74,11 @@ const fixture = {
         : 'sub_pro',
     }),
   },
+  billingPortal: { sessions: {
+    async create() {
+      return { url: 'https://example.invalid/portal' };
+    },
+  } },
   checkout: { sessions: {
     async retrieve(key, options) {
       assert.deepEqual(options.expand, ['line_items']);
@@ -481,10 +486,23 @@ test('Starter and subscription checkout', async t => {
       assert.equal(blocked.body.manageUrl, '/account/billing');
       globalThis.starterFixture.subscriptions = [];
     });
-    await t.test('checkout refuses a second subscription when Stripe already has a past due one', async () => {
+    await t.test('checkout sends a past due customer to the billing portal', async () => {
       await reset('free');
       globalThis.starterFixture.subscriptions = [{
         id: 'sub_past_due', status: 'past_due', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      const redirected = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly', autoRenewalConsent: true, termsVersion: '2026-12-30.1',
+      }).expect(200);
+      assert.equal(redirected.body.url, 'https://example.invalid/portal');
+      assert.equal(redirected.body.portal, true);
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('checkout refuses a second subscription when Stripe already has an unpaid one', async () => {
+      await reset('free');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_unpaid', status: 'unpaid', current_period_end: 2000000000,
         items: { data: [{ price: { id: 'price_month' } }] },
       }];
       const blocked = await request(app).post('/checkout').send({

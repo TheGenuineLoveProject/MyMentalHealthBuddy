@@ -1897,7 +1897,7 @@ const rawRoutes = [
         subtitle: 'Research shows that tracking progress increases follow-through by 40% (Harkin et al., 2016).',
         bulletPoints: [
           'Dashboard design follows habit-loop psychology: cue → routine → reward.',
-          'Widget-based architecture supports personalized therapeutic workflows.',
+          'Widget-based layout supports personalized reflection practice.',
           'Progress visualization activates intrinsic motivation circuits.',
           'Your one next step: Explore the analytics section for deeper pattern recognition.'
         ]
@@ -2236,7 +2236,7 @@ const rawRoutes = [
         title: 'Expressive Writing Science',
         subtitle: 'Pennebaker\'s research shows expressive writing improves immune function and emotional well-being (Pennebaker & Chung, 2011).',
         bulletPoints: [
-          'Write about difficult experiences for 15–20 minutes to unlock therapeutic benefits.',
+          'Write about a hard moment for 15–20 minutes as a private reflection practice.',
           'Coherence-building: linking events to emotions creates narrative meaning.',
           'Shadow work journaling helps integrate disowned parts of self (Jung, 1959).',
           'Your one next step: Try a timed free-write about something you\'ve been avoiding.'
@@ -2248,7 +2248,7 @@ const rawRoutes = [
         id: 'prompts',
         eyebrow: 'Writing Prompts',
         title: 'Guided reflection',
-        subtitle: 'Therapeutic prompts to guide your writing.',
+        subtitle: 'Reflection prompts to guide your writing.',
         variant: 'glow',
         cards: [
           { icon: 'Heart', title: 'Self-Compassion', text: 'Write a letter to your younger self.' },
@@ -2516,7 +2516,7 @@ const rawRoutes = [
     category: 'ai',
     pageLabel: 'AI Chat',
     title: 'AI Companion — MyMentalHealthBuddy',
-    description: 'Your 24/7 trauma-informed AI companion for emotional support and guidance.',
+    description: 'An AI companion for educational self-reflection and coaching-style practice.',
     hero: {
       eyebrow: 'Always Here For You',
       title: 'A compassionate ear',
@@ -2786,14 +2786,15 @@ const rawRoutes = [
         ctaLabel: 'Start 3–10 minute practice',
         reflection: ['What wellness practice calls to you most right now?']
       },
-      safetyLink: { label: 'Need immediate support?', href: '/crisis' },
+      safetyLink: { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).', href: '/crisis' },
       stopNote: 'You can pause, stop, or switch to the 10-second reset anytime.'
     },
     disclaimer: {
       title: 'If this feels hard',
       text: 'There is no pressure to do everything. Start with what feels gentle and manageable.',
       resources: [
-        { label: 'Crisis Support (988)', href: 'tel:988', external: true }
+        { label: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.', href: 'tel:988', external: true },
+        { label: 'Or text HOME to 741741 (Crisis Text Line).', href: 'sms:741741?&body=HOME', external: true }
       ]
     },
     gentleBenefits: {
@@ -2806,7 +2807,7 @@ const rawRoutes = [
         'Exploring at your own pace may help you build your personal toolkit.'
       ],
       stopPause: 'There is no pressure to try everything. Start with what calls to you.',
-      crisisLine: { text: 'If you feel overwhelmed,', href: '/crisis', linkLabel: 'crisis support is here' }
+      crisisLine: { text: 'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).', href: '/crisis', linkLabel: 'Crisis resources' }
     }
   },
   {
@@ -2839,7 +2840,7 @@ const rawRoutes = [
       subtitle: {
         beginner: 'Simple explanations of healing concepts.',
         standard: 'Evidence-based resources for your journey.',
-        deep: 'A curated library of therapeutic frameworks and modalities.'
+        deep: 'A curated library of educational frameworks and practice notes.'
       },
       helperLine: {
         beginner: 'Pick what interests you.',

@@ -206,10 +206,10 @@ export default function Billing() {
                       <h2 className="text-heading-lg text-teal capitalize">{currentPlan === "pro" ? "Pro" : "Current"} Plan</h2>
                       <p className="text-body-sm text-[var(--sage-600)]" data-testid="text-billing-plan-status">
                         {subscriptionData?.status === "trialing"
-                          ? `Free trial ends on ${formatDate(subscriptionData?.trialEnd || subscriptionData?.currentPeriodEnd)}. First charge is then $12.99/month or $79.99/year unless you cancel.`
+                          ? `Free trial ends on ${formatDate(subscriptionData?.trialEnd || subscriptionData?.currentPeriodEnd)}. First charge is then ${subscriptionData?.interval === "yearly" ? "$79.99/year" : subscriptionData?.interval === "monthly" ? "$12.99/month" : "$12.99/month or $79.99/year"} unless you cancel.`
                           : subscriptionData?.cancelAtPeriodEnd
-                          ? `Cancels on ${formatDate(subscriptionData?.currentPeriodEnd)}`
-                          : `Renews on ${formatDate(subscriptionData?.currentPeriodEnd)}`
+                          ? `Cancels on ${formatDate(subscriptionData?.currentPeriodEnd)}${subscriptionData?.interval ? ` (${subscriptionData.interval})` : ""}`
+                          : `Renews ${subscriptionData?.interval === "yearly" ? "yearly" : subscriptionData?.interval === "monthly" ? "monthly" : ""} on ${formatDate(subscriptionData?.currentPeriodEnd)}`.replace("  ", " ")
                         }
                       </p>
                       <p className="text-body-sm mt-1">Pro includes unlimited AI companion messages. Everything in Free stays included. Cancel with Manage subscription.</p>

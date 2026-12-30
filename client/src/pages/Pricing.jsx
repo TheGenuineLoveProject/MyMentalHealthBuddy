@@ -314,6 +314,19 @@ export default function Pricing() {
             <p className="md:hidden text-base max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', fontSize: '1rem' }} data-testid="text-pricing-subtitle-mobile">
               Free includes journaling and 3 AI messages a day. Pro is $12.99/month or $79.99/year, with a 7-day free trial. Cancel anytime in Account → Billing.
             </p>
+            {!isPro ? (
+              <div className="md:hidden mt-4">
+                <button
+                  type="button"
+                  onClick={() => startCheckout("pro")}
+                  className="w-full py-3.5 px-6 rounded-full font-semibold text-white"
+                  style={{ background: "linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))", color: "#ffffff" }}
+                  data-testid="button-choose-pro-mobile"
+                >
+                  {proTrialDays > 0 ? "Start 7-day free trial" : "Subscribe to Pro"}
+                </button>
+              </div>
+            ) : null}
             {SHOW_YEARLY_BILLING ? (
               <div className="mt-4 flex items-center justify-center gap-2" data-testid="pricing-yearly-toggle">
                 <button type="button" onClick={() => setBillingPeriod("monthly")} aria-pressed={billingPeriod === "monthly"} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: billingPeriod === "monthly" ? "var(--glp-sage-deep)" : "white", color: billingPeriod === "monthly" ? "white" : "var(--glp-sage-deep)", whiteSpace: "nowrap", overflowWrap: "normal", minWidth: "5.75rem" }}>Monthly</button>
@@ -620,7 +633,7 @@ export default function Pricing() {
             <div className="relative z-10">
               <p className="text-xs uppercase tracking-wider font-bold mb-3" style={{ color: 'var(--glp-sage-deep)', opacity: 0.7 }}>You can always come back</p>
               <h2 className="text-2xl md:text-3xl font-bold mb-3" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-return-title">
-                Your healing isn't a race
+                Your practice can go at your pace
               </h2>
               <p className="max-w-xl mx-auto mb-6" style={{ color: 'var(--glp-sage-deep)', opacity: 0.85 }}>
                 Start with the free tier. Upgrade when (and only if) it feels right. Downgrade anytime. We're here for the long road, not a single transaction.

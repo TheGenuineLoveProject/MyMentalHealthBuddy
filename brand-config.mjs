@@ -1,8 +1,8 @@
 // scripts/brand-config.mjs
 export const BRAND = {
   name: "MyMentalHealthBuddy",
-  byline: "by The Genuine Love Project",
-  fullName: "MyMentalHealthBuddy by The Genuine Love Project",
+  byline: "",
+  fullName: "MyMentalHealthBuddy",
   tagline: "Mental Health from A to Z",
   palette: {
     serenitySage: "#6D9B8D",

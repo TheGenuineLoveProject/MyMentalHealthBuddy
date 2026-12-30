@@ -143,6 +143,23 @@ export function registerOwnerOverview(router, {
         LIMIT 20
       `);
 
+      let refundUnresolved = [];
+      try {
+        const refundRows = await query(`
+          SELECT resource_id AS "chargeId", metadata, created_at AS "createdAt"
+          FROM audit_log
+          WHERE action = 'refund_unresolved'
+          ORDER BY created_at DESC
+          LIMIT 10
+        `);
+        refundUnresolved = (refundRows.rows || []).map((row) => ({
+          chargeId: row.chargeId,
+          at: row.createdAt,
+        }));
+      } catch {
+        refundUnresolved = [];
+      }
+
       const lastEmail = { welcome: null, upgrade: null };
       for (const row of emailRows.rows || []) {
         const meta = typeof row.metadata === "string" ? JSON.parse(row.metadata || "{}") : (row.metadata || {});
@@ -187,6 +204,7 @@ export function registerOwnerOverview(router, {
             hasStripeSubscription: Boolean(row.hasStripeSubscription),
           })),
           emailStatus: lastEmail,
+          refundUnresolved,
           health,
           siteMap: SITE_MAP,
         },

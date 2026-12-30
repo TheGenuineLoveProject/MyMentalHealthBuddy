@@ -31,7 +31,7 @@ describe("billing success state", () => {
       "/chat",
       "/journal",
       "/calming-scenes",
-      "/anxiety",
+      "/learn",
       "/state",
     ]);
   });

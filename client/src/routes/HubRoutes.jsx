@@ -13,6 +13,7 @@ import {
   SelfAwarenessHubPage, NervousSystemHubPage, PresenceHubPage, WisdomHubPage,
   SelfDiscoveryHubPage
 } from "./lazyRoutes.jsx";
+import AgeConsentGate from "../components/AgeConsentGate.jsx";
 
 export default function HubRoutes({ WellnessRoute, ProtectedRoute }) {
   return (
@@ -54,7 +55,7 @@ export default function HubRoutes({ WellnessRoute, ProtectedRoute }) {
       <Route path="/hubs/focus"><WellnessRoute><FocusHubPage /></WellnessRoute></Route>
       <Route path="/hubs/spirituality"><WellnessRoute><SpiritualityHubPage /></WellnessRoute></Route>
       <Route path="/hubs/motivation"><WellnessRoute><MotivationHubPage /></WellnessRoute></Route>
-      <Route path="/hubs/acceptance"><WellnessRoute><AcceptanceHubPage /></WellnessRoute></Route>
+      <Route path="/hubs/acceptance"><AgeConsentGate><AcceptanceHubPage /></AgeConsentGate></Route>
       <Route path="/hubs/creativity"><WellnessRoute><CreativityHubPage /></WellnessRoute></Route>
       <Route path="/hubs/self-awareness"><WellnessRoute><SelfAwarenessHubPage /></WellnessRoute></Route>
       <Route path="/hubs/nervous-system"><WellnessRoute><NervousSystemHubPage /></WellnessRoute></Route>

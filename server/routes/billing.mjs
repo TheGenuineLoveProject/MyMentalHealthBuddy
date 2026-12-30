@@ -62,6 +62,29 @@ function generateIdempotencyKey(userId, plan, timestamp) {
   return crypto.createHash("sha256").update(data).digest("hex").substring(0, 32);
 }
 
+const LIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due", "unpaid"];
+
+function appBaseUrl() {
+  const replitDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
+  const candidateBaseUrl =
+    process.env.APP_BASE_URL ||
+    process.env.PUBLIC_APP_URL ||
+    process.env.CLIENT_URL ||
+    process.env.CORS_ORIGIN ||
+    (replitDomain ? `https://${replitDomain}` : "http://localhost:5000");
+  return /^https?:\/\//.test(candidateBaseUrl)
+    ? candidateBaseUrl.replace(/\/$/, "")
+    : "http://localhost:5000";
+}
+
+async function billingPortalUrl(customerId) {
+  const portal = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: `${appBaseUrl()}/account/billing`,
+  });
+  return portal.url;
+}
+
 async function getOrCreateStripeCustomer(userId, email) {
   const userResult = await db.execute(sql`SELECT stripe_customer_id, email FROM users WHERE id = ${userId}`);
   const existingCustomerId = userResult.rows?.[0]?.stripe_customer_id;
@@ -156,14 +179,20 @@ router.post("/checkout", async (req, res) => {
         return badRequest(res, "Starter is not available for this account.");
       }
     }
+    let localPastDue = false;
     if (plan === "pro") {
       const { rows } = await db.execute(sql`
-        SELECT subscription_status, subscription_expires_at
+        SELECT subscription_status, subscription_expires_at, billing_flag, stripe_customer_id
         FROM users WHERE id = ${dbUserId} LIMIT 1
       `);
       const current = rows[0];
       const expiresAt = current?.subscription_expires_at ? new Date(current.subscription_expires_at) : null;
       const stillActive = !expiresAt || (!Number.isNaN(expiresAt.getTime()) && expiresAt > new Date());
+      localPastDue = current?.billing_flag === "past_due";
+      if (localPastDue && current?.stripe_customer_id) {
+        const url = await billingPortalUrl(current.stripe_customer_id);
+        return ok(res, { url, portal: true });
+      }
       if (current && ["pro", "elite"].includes(current.subscription_status) && stillActive) {
         return res.status(409).json({
           error: "You already have Pro. Manage billing to change or cancel your subscription.",
@@ -179,7 +208,7 @@ router.post("/checkout", async (req, res) => {
       `);
       const storedSubscriptionId = stored.rows?.[0]?.stripe_subscription_id || null;
       const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
-      const live = existing.data.filter((sub) => ["active", "trialing", "past_due"].includes(sub.status));
+      const live = existing.data.filter((sub) => LIVE_SUBSCRIPTION_STATUSES.includes(sub.status));
       const current = live.find((sub) => sub.id === storedSubscriptionId) || live[0] || null;
       const currentPrice = current?.items?.data?.[0]?.price?.id;
       if (current && currentPrice && currentPrice !== resolvedPriceId) {
@@ -224,7 +253,11 @@ router.post("/checkout", async (req, res) => {
     }
     if (checkoutMode === "subscription") {
       const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 });
-      const live = (existing.data || []).find((sub) => ["active", "trialing", "past_due"].includes(sub.status));
+      const live = (existing.data || []).find((sub) => LIVE_SUBSCRIPTION_STATUSES.includes(sub.status));
+      if (live?.status === "past_due" || localPastDue) {
+        const url = await billingPortalUrl(customerId);
+        return ok(res, { url, portal: true });
+      }
       if (live) {
         return res.status(409).json({
           error: "You already have Pro. Manage billing to change or cancel your subscription.",
@@ -308,21 +341,8 @@ router.post("/portal", async (req, res) => {
     const customerId = userResult.rows?.[0]?.stripe_customer_id;
     if (!customerId) return badRequest(res, "Missing Stripe customer");
 
-    const replitDomain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
-    const candidateBaseUrl =
-      process.env.APP_BASE_URL ||
-      process.env.PUBLIC_APP_URL ||
-      process.env.CLIENT_URL ||
-      process.env.CORS_ORIGIN ||
-      (replitDomain ? `https://${replitDomain}` : "http://localhost:5000");
-    const baseUrl = /^https?:\/\//.test(candidateBaseUrl)
-      ? candidateBaseUrl.replace(/\/$/, "")
-      : "http://localhost:5000";
-    const portal = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: `${baseUrl}/account/billing`,
-    });
-    return ok(res, { url: portal.url });
+    const url = await billingPortalUrl(customerId);
+    return ok(res, { url });
   } catch (err) {
     return serverError(res, err);
   }
@@ -369,6 +389,7 @@ router.get("/subscription-status", async (req, res) => {
 
     let cancelAtPeriodEnd = false;
     let trialEnd = null;
+    let interval = null;
     if (["pro", "elite"].includes(plan) && stripe && user.stripe_customer_id) {
       try {
         const subs = await stripe.subscriptions.list({
@@ -376,12 +397,16 @@ router.get("/subscription-status", async (req, res) => {
           status: "all",
           limit: 10,
         });
-        const current = subs.data.find((s) => ["active", "trialing"].includes(s.status));
+        const current = subs.data.find((s) => ["active", "trialing", "past_due", "unpaid"].includes(s.status));
         if (current) {
           cancelAtPeriodEnd = current.cancel_at_period_end || false;
           if (current.status === "trialing" && current.trial_end) {
             trialEnd = new Date(current.trial_end * 1000).toISOString();
           }
+          const price = current.items?.data?.[0]?.price;
+          const recurring = price?.recurring?.interval;
+          if (recurring === "year" || price?.id === process.env.STRIPE_PRICE_PRO_YEARLY) interval = "yearly";
+          else if (recurring === "month" || price?.id) interval = "monthly";
         }
       } catch (stripeErr) {
         logger.warn("Failed to fetch Stripe subscription details", { error: stripeErr.message });
@@ -394,7 +419,8 @@ router.get("/subscription-status", async (req, res) => {
       currentPeriodEnd: user.subscription_expires_at || trialEnd || null,
       cancelAtPeriodEnd,
       trialEnd,
-      intervalHint: plan === "pro" || plan === "elite" ? "see_billing" : null,
+      interval,
+      intervalHint: interval,
     });
   } catch (err) {
     logger.error("Subscription status error", { error: err.message });

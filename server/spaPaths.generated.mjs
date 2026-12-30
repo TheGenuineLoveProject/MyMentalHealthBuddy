@@ -273,6 +273,7 @@ export default [
   "/elevated",
   "/elite-tools",
   "/elite/onboarding",
+  "/email-preferences",
   "/embark",
   "/embody",
   "/embrace",

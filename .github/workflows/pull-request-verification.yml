@@ -59,7 +59,8 @@ jobs:
       - run: npm run build
 
       - run: npm run verify:safety-guardrails
-      - run: npx vitest run tests/unit/crisisPhrases.test.mjs
+      - run: npx vitest run tests/unit/crisisPhrases.test.mjs tests/unit/featureAccessExpiry.test.mjs tests/unit/billingSuccessState.test.mjs
+      - run: node --test tests/crisis-copy-surfaces.test.mjs tests/crisis-cta-hrefs.test.mjs
 
       - run: npm run verify:rate-limit
 
