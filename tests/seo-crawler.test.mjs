@@ -95,6 +95,43 @@ test("account, admin, and checkout stay out of the sitemap and robots allow list
   assert.equal(sitemap.includes("https://mymentalhealthbuddy.com/"), false);
 });
 
+test("home and pricing include business facts in the initial HTML for every user agent", () => {
+  const indexHtml = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
+  assert.match(indexHtml, /<noscript data-business-info>/);
+  assert.match(indexHtml, /href="\/business-info\.css"/);
+  const fallback = indexHtml.match(/<noscript data-business-info>[\s\S]*?<\/noscript>/);
+  assert.ok(fallback);
+  assert.doesNotMatch(fallback[0], /<script/);
+  assert.doesNotMatch(fallback[0], /style=/);
+  assert.match(fallback[0], /Aaliyah Draws Art LLC/);
+
+  for (const path of ["/", "/pricing"]) {
+    const html = injectCrawlerMeta(shell, path);
+    const root = html.match(/<div id="root">([\s\S]*?)<\/div>/);
+    assert.ok(root, path);
+    assert.match(root[1], /data-business-info/);
+    assert.match(root[1], /MyMentalHealthBuddy, operated by Aaliyah Draws Art LLC\./);
+    assert.match(root[1], /Free costs \$0\./);
+    assert.match(root[1], /\$12\.99\/month, or \$79\.99\/year/);
+    assert.match(root[1], /7-day free trial/);
+    assert.match(root[1], /cancel online anytime in Account &gt; Billing/);
+    assert.match(root[1], /Elite: \$29\.99\/month, coming soon/);
+    assert.match(root[1], /30-day money-back guarantee/);
+    assert.match(root[1], /href="\/terms"/);
+    assert.match(root[1], /href="\/privacy"/);
+    assert.match(root[1], /href="\/refund"/);
+    assert.match(root[1], /positivetalkspace@gmail\.com/);
+    assert.match(root[1], /not therapy, medical care, or crisis support/);
+    assert.match(root[1], /call or text 988/);
+    assert.match(html, /<noscript data-business-info>/);
+    assert.doesNotMatch(html, /<div id="root"><\/div>/);
+  }
+
+  const other = injectCrawlerMeta(shell, "/glossary");
+  assert.match(other, /<div id="root"><\/div>/);
+  assert.doesNotMatch(other, /data-business-info/);
+});
+
 test("homepage, learn, and books share the www canonical host", () => {
   const origin = publicOrigin();
   assert.equal(origin, "https://www.mymentalhealthbuddy.com");

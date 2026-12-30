@@ -1,0 +1,23 @@
+/* Loaded without JavaScript. Hide the noscript copy when the server already
+   placed the same facts inside #root, and hide that copy after React mounts. */
+#root:not(:empty) ~ noscript[data-business-info] {
+  display: none;
+}
+
+[data-business-info] {
+  font-family: Inter, system-ui, sans-serif;
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1.25rem 2rem;
+  color: #1f2a25;
+  line-height: 1.5;
+}
+
+[data-business-info] h1,
+[data-business-info] h2 {
+  font-weight: 600;
+}
+
+[data-business-info] a {
+  color: #1d6f4a;
+}
