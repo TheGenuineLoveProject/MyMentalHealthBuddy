@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -615,7 +616,8 @@ test("parity check does not treat an unreadable sequence value as unused", async
   await admin(`DROP ROLE IF EXISTS ${role}`);
   await admin(`CREATE DATABASE ${sourceName}`);
   await admin(`CREATE DATABASE ${targetName}`);
-  await admin(`CREATE ROLE ${role} LOGIN`);
+  const password = randomBytes(16).toString("hex");
+  await admin(`CREATE ROLE ${role} LOGIN PASSWORD '${password}'`);
   await admin(`GRANT CONNECT ON DATABASE ${sourceName} TO ${role}`);
   await admin(`GRANT CONNECT ON DATABASE ${targetName} TO ${role}`);
   const source = new pg.Client({ connectionString: urlFor(sourceName) });
@@ -638,7 +640,7 @@ test("parity check does not treat an unreadable sequence value as unused", async
     const readerUrl = (database) => {
       const url = new URL(urlFor(database));
       url.username = role;
-      url.password = "";
+      url.password = password;
       return url.toString();
     };
     const env = {
