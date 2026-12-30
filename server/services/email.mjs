@@ -11,6 +11,16 @@
 
 import { Resend } from 'resend';
 import { logger } from '../utils/logger.mjs';
+import { resolveSupportEmail } from '../../shared/supportEmail.mjs';
+
+function supportReplyTo() {
+  return resolveSupportEmail(process.env.SUPPORT_EMAIL);
+}
+
+function requireFromEmail(fromEmail) {
+  if (!fromEmail) throw new Error('Resend from_email is not configured');
+  return fromEmail;
+}
 
 let connectionSettings = null;
 const EMAIL_CONNECTOR_TIMEOUT_MS = 10000;
@@ -60,7 +70,8 @@ export async function sendWelcomeEmail(toEmail, userName) {
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: 'Welcome to The Genuine Love Project',
       html: `
@@ -120,7 +131,8 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: `Day ${dayNumber}: Your Gentle Challenge Awaits`,
       html: `
@@ -192,7 +204,8 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
     };
     
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: content.title,
       html: `
@@ -251,7 +264,8 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
     });
     
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: 'Account Deletion Request Received',
       html: `
@@ -326,7 +340,8 @@ export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: 'Welcome to Pro — unlimited AI companion messages are on',
       html: `
@@ -398,7 +413,8 @@ export async function sendCancellationAcknowledgment(toEmail, userName, periodEn
       : 'the end of your current billing period';
     
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: 'Your Subscription Update',
       html: `
@@ -483,7 +499,8 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
       : `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free trial ends on ${escapeHtml(endDate)}. After that, Pro renews automatically at the price you chose, $12.99/month or $79.99/year (plus any tax), until you cancel.</p>
           <p style="color: #2C3E50; line-height: 1.6;">If you don't want to be charged, cancel before ${escapeHtml(endDate)} in Account → Billing → Manage Subscription. It only takes a moment, and you won't be charged.</p>`;
     const result = await client.emails.send({
-      from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: toEmail,
       subject: cancelAtPeriodEnd ? 'Your Pro free trial is ending' : 'Reminder: your Pro free trial ends soon',
       html: `
@@ -514,11 +531,12 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
 }
 
 export async function sendEliteOnboardingNotice({ buyerEmail, buyerName = "" } = {}) {
-  const ownerEmail = process.env.ELITE_OWNER_EMAIL || process.env.CONTACT_NOTIFY_EMAIL || "support@thegenuineloveproject.com";
+  const ownerEmail = process.env.ELITE_OWNER_EMAIL || process.env.CONTACT_NOTIFY_EMAIL || supportReplyTo();
   try {
     const { client, fromEmail } = await getResendClient();
     const result = await client.emails.send({
-      from: fromEmail,
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
       to: ownerEmail,
       subject: "New Elite purchase — book onboarding",
       html: `<p>An Elite subscription was purchased.</p>

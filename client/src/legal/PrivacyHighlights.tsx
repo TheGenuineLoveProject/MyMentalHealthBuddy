@@ -1,4 +1,5 @@
 import { Shield, Lock, Eye, Trash2, Bell, UserCheck } from "lucide-react";
+import { SUPPORT_EMAIL } from "@/config/supportEmail";
 
 const PRIVACY_HIGHLIGHTS = [
   {
@@ -90,8 +91,8 @@ export function PrivacyHighlights() {
         For complete details, please read our full{" "}
         <a href="/privacy" className="text-teal-600 hover:underline" data-testid="link-privacy-policy">Privacy Policy</a>.
         Questions? Contact us at{" "}
-        <a href="mailto:privacy@genuinelove.org" className="text-teal-600 hover:underline" data-testid="link-privacy-email">
-          privacy@genuinelove.org
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="text-teal-600 hover:underline" data-testid="link-privacy-email">
+          {SUPPORT_EMAIL}
         </a>
       </p>
     </section>

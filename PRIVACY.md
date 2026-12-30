@@ -62,7 +62,7 @@ We use the following third-party services:
 
 ## Contact
 
-For privacy inquiries, contact us at: privacy@genuineloveproject.com
+For privacy inquiries, contact us at: positivetalkspace@gmail.com
 
 ---
 

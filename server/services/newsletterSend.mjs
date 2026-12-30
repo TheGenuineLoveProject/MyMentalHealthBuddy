@@ -5,6 +5,7 @@
  */
 
 import { logger } from '../utils/logger.mjs';
+import { resolveSupportEmail } from '../../shared/supportEmail.mjs';
 
 const BATCH_SIZE = 50;
 
@@ -26,12 +27,14 @@ export async function sendNewsletter({ subject, htmlBody, textBody, recipients, 
   }
 
   if (dryRun) {
-    const target = adminEmail || 'admin@genuineloveproject.com';
+    const target = adminEmail || resolveSupportEmail(process.env.SUPPORT_EMAIL);
     logger.info('[Newsletter] Dry run — would send to admin only', { subject, recipientCount: 1 });
     try {
       const { client, fromEmail } = await getResendClient();
+      if (!fromEmail) throw new Error('Resend from_email is not configured');
       await client.emails.send({
-        from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+        from: fromEmail,
+        replyTo: resolveSupportEmail(process.env.SUPPORT_EMAIL),
         to: target,
         subject: `[DRY RUN] ${subject}`,
         html: htmlBody || undefined,
@@ -57,10 +60,12 @@ export async function sendNewsletter({ subject, htmlBody, textBody, recipients, 
   for (const batch of batches) {
     try {
       const { client, fromEmail } = await getResendClient();
+      if (!fromEmail) throw new Error('Resend from_email is not configured');
       for (const email of batch) {
         try {
           await client.emails.send({
-            from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
+            from: fromEmail,
+        replyTo: resolveSupportEmail(process.env.SUPPORT_EMAIL),
             to: email,
             subject,
             html: htmlBody || undefined,
