@@ -1,6 +1,6 @@
 import express from "express";
 import { randomUUID } from "crypto";
-import { db } from "../db/connection.mjs";
+import { db, pool } from "../db/connection.mjs";
 import { blogPosts, blogComments, users, leads, publishingEvents, analyticsEvents } from "../../shared/schema.mjs";
 import { eq, desc, and, ilike, or, sql, count, gte } from "drizzle-orm";
 import { success, badRequest } from "../utils/response.mjs";
@@ -8,6 +8,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { validatePublishingContent } from "../../shared/publishingRules.mjs";
 import { publicAuthorName, isPublicFixturePost } from "../blog/publicAuthor.mjs";
+import { BlogAuthorError, resolveBlogAuthorId } from "../blog/systemAuthor.mjs";
 import { slugForExistingPost, slugForNewPost } from "../blog/slug.mjs";
 
 const router = express.Router();
@@ -76,13 +77,17 @@ router.get("/", async (req, res) => {
     const postsWithAuthors = await Promise.all(
       posts.map(async (post) => {
         const authorResult = await db
-          .select({ name: users.name })
+          .select({ name: users.name, role: users.role })
           .from(users)
           .where(eq(users.id, post.authorId))
           .limit(1);
         return {
           ...post,
-          authorName: publicAuthorName({ slug: post.slug, authorName: authorResult[0]?.name }),
+          authorName: publicAuthorName({
+            slug: post.slug,
+            authorName: authorResult[0]?.name,
+            authorRole: authorResult[0]?.role,
+          }),
         };
       })
     );
@@ -287,7 +292,7 @@ router.get("/:slug", async (req, res) => {
       .catch(err => logger.error("Failed to increment view count", { error: err.message }));
     
     const authorResult = await db
-      .select({ name: users.name })
+      .select({ name: users.name, role: users.role })
       .from(users)
       .where(eq(users.id, post.authorId))
       .limit(1);
@@ -324,7 +329,11 @@ router.get("/:slug", async (req, res) => {
 
     return success(res, {
       ...post,
-      authorName: publicAuthorName({ slug: post.slug, authorName: authorResult[0]?.name }),
+      authorName: publicAuthorName({
+        slug: post.slug,
+        authorName: authorResult[0]?.name,
+        authorRole: authorResult[0]?.role,
+      }),
       comments: commentsWithAuthors,
     }, "Post fetched.");
   } catch (err) {
@@ -546,7 +555,13 @@ router.delete("/comments/:commentId", requireAuth, async (req, res) => {
 
 router.post("/admin/create", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const userId = req.dbUserId;
+    let userId;
+    try {
+      userId = await resolveBlogAuthorId(req.dbUserId, { query: (text, params) => pool.query(text, params) });
+    } catch (err) {
+      if (err instanceof BlogAuthorError) return badRequest(res, err.message);
+      throw err;
+    }
     const { title, content, excerpt, tags, featuredImage, contentType = "blog_post" } = req.body;
 
     if (!title || !content) {
