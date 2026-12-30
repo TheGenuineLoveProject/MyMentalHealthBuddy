@@ -139,4 +139,3 @@ NODE_ENV=development
 - ✅ GitHub OAuth configured
 - ✅ Stripe configured
 - ✅ OpenAI configured
-
