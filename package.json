@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "exec node server/app.mjs",
+    "seed:blog-drafts": "node scripts/seed-blog-drafts.mjs",
     "start": "node server/app.mjs",
     "build": "vite build",
     "verify": "bash scripts/verify.sh",

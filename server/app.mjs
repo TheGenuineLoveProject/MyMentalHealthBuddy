@@ -903,10 +903,29 @@ app.get("/service-worker.js", (req, res) => {
   });
 });
 
-app.get("/sitemap.xml", (_req, res, next) => {
+app.get("/sitemap.xml", async (_req, res, next) => {
   const file = path.join(CLIENT_DIST, "sitemap.xml");
   if (!fs.existsSync(file)) return next();
-  res.type("application/xml").send(rewritePublicHost(fs.readFileSync(file, "utf8")));
+  let xml = fs.readFileSync(file, "utf8");
+  if (db) {
+    try {
+      const { appendPublishedBlogUrls } = await import("./blog/sitemapPosts.mjs");
+      const posts = await db
+        .select({
+          slug: blogPostsTable.slug,
+          status: blogPostsTable.status,
+          visibility: blogPostsTable.visibility,
+          publishedAt: blogPostsTable.publishedAt,
+          updatedAt: blogPostsTable.updatedAt,
+        })
+        .from(blogPostsTable)
+        .where(and(eq(blogPostsTable.status, "published"), eq(blogPostsTable.visibility, "public")));
+      xml = appendPublishedBlogUrls(xml, posts);
+    } catch (err) {
+      console.error("[sitemap] published blog urls unavailable", err?.message || err);
+    }
+  }
+  res.type("application/xml").send(rewritePublicHost(xml));
 });
 const serveClientDist = express.static(CLIENT_DIST, {
   index: false,
