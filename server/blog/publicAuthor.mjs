@@ -21,10 +21,12 @@ export function isFixtureAuthorName(name) {
   return FIXTURE_AUTHOR_NAMES.has(String(name || "").trim().toLowerCase());
 }
 
-export function publicAuthorName({ slug, authorName } = {}) {
+export function publicAuthorName({ slug, authorName, authorRole, systemAuthor } = {}) {
+  if (systemAuthor || authorRole === "admin") return "MyMentalHealthBuddy";
   if (slug && SLUG_AUTHORS[slug]) return SLUG_AUTHORS[slug];
   if (isFixtureAuthorName(authorName)) return "MyMentalHealthBuddy Team";
   const trimmed = String(authorName || "").trim();
+  if (trimmed.includes("@")) return "MyMentalHealthBuddy";
   return trimmed || "MyMentalHealthBuddy Team";
 }
 

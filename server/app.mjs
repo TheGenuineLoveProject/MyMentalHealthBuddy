@@ -12,6 +12,7 @@ import { canonicalRedirect, rewritePublicHost } from "./canonicalHost.mjs";
 import { crisisFirst } from "./middleware/crisisFirst.mjs";
 import { crisisRefusedSave } from "./middleware/crisisRefusedSave.mjs";
 import { publicOrigin } from "../shared/publicOrigin.mjs";
+import { publicAuthorName } from "./blog/publicAuthor.mjs";
 import webhookRoutes from "./routes/webhook.mjs";
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT ERROR:', err);
@@ -1230,6 +1231,7 @@ app.get("*", async (req, res, next) => {
           publishedAt: blogPostsTable.publishedAt,
           updatedAt: blogPostsTable.updatedAt,
           authorName: usersTable.name,
+          authorRole: usersTable.role,
         })
         .from(blogPostsTable)
         .leftJoin(usersTable, eq(blogPostsTable.authorId, usersTable.id))
@@ -1258,12 +1260,14 @@ app.get("*", async (req, res, next) => {
           "image": postImage,
           ...(publishedIso && { "datePublished": publishedIso }),
           ...(modifiedIso && { "dateModified": modifiedIso }),
-          ...(post.authorName && {
-            "author": {
-              "@type": "Person",
-              "name": post.authorName,
-            },
-          }),
+          "author": {
+            "@type": "Person",
+            "name": publicAuthorName({
+              slug: post.slug,
+              authorName: post.authorName,
+              authorRole: post.authorRole,
+            }),
+          },
           "publisher": {
             "@type": "Organization",
             "name": BRAND_FULL,

@@ -14,6 +14,7 @@ const FIXTURE_AUTHORS = new Set(["test fixture user", "test user", "fixture user
 
 function publicBlogAuthor(post) {
   const name = String(post?.authorName || "").trim();
+  if (name.includes("@")) return "MyMentalHealthBuddy";
   if (!name || FIXTURE_AUTHORS.has(name.toLowerCase())) return "MyMentalHealthBuddy Team";
   return name;
 }

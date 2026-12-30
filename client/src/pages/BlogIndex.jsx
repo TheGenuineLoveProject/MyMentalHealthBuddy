@@ -33,7 +33,12 @@ function BlogCard({ post }) {
         {post.authorName && (
           <span className="flex items-center gap-1">
             <User className="w-3 h-3" />
-            {["test user", "test fixture user"].includes(String(post.authorName).trim().toLowerCase()) ? "MyMentalHealthBuddy Team" : post.authorName}
+            {(() => {
+              const name = String(post.authorName || "").trim();
+              if (name.includes("@")) return "MyMentalHealthBuddy";
+              if (["test user", "test fixture user"].includes(name.toLowerCase())) return "MyMentalHealthBuddy Team";
+              return name;
+            })()}
           </span>
         )}
         {formattedDate && (

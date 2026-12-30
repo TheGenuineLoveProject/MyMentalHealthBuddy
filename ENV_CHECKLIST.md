@@ -50,6 +50,7 @@
 | `SUPPORT_EMAIL` | `shared/supportEmail.mjs` | Public support address. Defaults to `positivetalkspace@gmail.com` when unset |
 | `VITE_SUPPORT_EMAIL` | `client/src/config/supportEmail.ts` | Client support address. Defaults to `positivetalkspace@gmail.com` when unset |
 | `VITE_UMAMI_WEBSITE_ID` | `client/src/lib/umami.js` | Optional Umami website ID. Analytics stays off unless this is set and the visitor allows analytics. Do Not Track and Global Privacy Control keep it off |
+| `BLOG_SYSTEM_AUTHOR_ID` | `server/blog/systemAuthor.mjs` | Optional. Existing user UUID used as the author when a token-admin session has no user id. If unset, the oldest admin user is used. If neither exists, draft creation returns 400 |
 | `ELITE_OWNER_EMAIL` | `server/services/email.mjs` | Optional. Inbox that receives Elite purchase notices. Falls back to `CONTACT_NOTIFY_EMAIL`, then `SUPPORT_EMAIL`, then `positivetalkspace@gmail.com` |
 | `RESEND_FROM_EMAIL` | Email services | Verified Resend sender. Required to send. Replies go to the support address |
 | `MAILING_ADDRESS` | Lead emails | Physical mailing address included in signup email |
