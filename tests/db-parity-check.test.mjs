@@ -23,6 +23,65 @@ async function admin(sql) {
   }
 }
 
+function runParity(args, env) {
+  return spawnSync(process.execPath, ["scripts/db-parity-check.mjs", ...args], {
+    cwd: new URL("..", import.meta.url).pathname,
+    env,
+    encoding: "utf8",
+  });
+}
+
+test("parity check refuses --apply when target is the same database as source", () => {
+  const url = "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_same";
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    SOURCE_DATABASE_URL: url,
+    TARGET_DATABASE_URL: url,
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /same database as SOURCE_DATABASE_URL/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check refuses a Neon pooler target that is the same database as source", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@Example-Pooler.neon.tech/AppDb",
+    TARGET_DATABASE_URL: "postgresql://other:pw@example.neon.tech:5432/AppDb",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /same database as SOURCE_DATABASE_URL/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check refuses --apply when the target host is the production database", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@ep-flat-flower-ae4c1cb7-pooler.c-2.us-east-2.aws.neon.tech/neondb",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /production database/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check refuses --apply when TARGET_IS_PRODUCTION=1 or NODE_ENV=production", () => {
+  const env = {
+    ...process.env,
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_source",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_target",
+  };
+  const flagged = runParity(["--apply"], { ...env, NODE_ENV: "test", TARGET_IS_PRODUCTION: "1" });
+  assert.notEqual(flagged.status, 0);
+  assert.match(flagged.stderr, /TARGET_IS_PRODUCTION=1/);
+  const production = runParity(["--apply"], { ...env, NODE_ENV: "production", TARGET_IS_PRODUCTION: "" });
+  assert.notEqual(production.status, 0);
+  assert.match(production.stderr, /NODE_ENV=production/);
+});
+
 test("parity check reports additive SQL and applies it only with --apply", async () => {
   const sourceName = "mmhb_parity_source";
   const targetName = "mmhb_parity_target";
@@ -58,6 +117,8 @@ test("parity check reports additive SQL and applies it only with --apply", async
 
     const env = {
       ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
       SOURCE_DATABASE_URL: urlFor(sourceName),
       TARGET_DATABASE_URL: urlFor(targetName),
     };

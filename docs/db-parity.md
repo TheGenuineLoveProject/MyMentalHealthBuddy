@@ -12,7 +12,7 @@ Lupe runs this before every publish.
 2. Set `TARGET_DATABASE_URL` to the workspace development database.
 3. Run `npm run db:parity`.
 4. Read the report. The additive SQL only adds what development lacks. It never drops a table or column, never changes a column type, and never turns row security off.
-5. If the additive SQL is not empty, apply it to development with `npm run db:parity -- --apply`.
+5. If the additive SQL is not empty, apply it to development with `npm run db:parity -- --apply`. The check refuses `--apply` when the target is the same database as the source, including a Neon `-pooler` host, and when the target is the production database. Production means a host in the default list (`ep-flat-flower-ae4c1cb7`, and the owner-provided host `ep-flat-flower-ae4clcb7`), a host named by `PROD_DB_HOST`, `TARGET_IS_PRODUCTION=1`, or `NODE_ENV=production`.
 6. Run `npm run db:parity` again. The report should show no missing tables, columns, indexes, or constraints.
 7. Open the Replit publish preview. Publish only if that preview shows no DROP and no DISABLE RLS.
 8. If the report lists MANUAL REVIEW, stop and ask before publishing. Those differences are not safe to apply automatically.

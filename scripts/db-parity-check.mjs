@@ -17,6 +17,93 @@ function fail(message) {
 
 if (!SOURCE_URL || !TARGET_URL) fail("SOURCE_DATABASE_URL and TARGET_DATABASE_URL are required.");
 
+const DEFAULT_PROD_DB_HOSTS = [
+  "ep-flat-flower-ae4c1cb7",
+  // Owner-provided production hostname recorded in docs/production-hostname-handoff.md.
+  "ep-flat-flower-ae4clcb7",
+];
+
+function normalizeHost(host) {
+  let value = String(host || "").trim().toLowerCase().replace(/\.$/, "");
+  if (value.endsWith(".neon.tech")) {
+    const labels = value.split(".");
+    if (labels[0].endsWith("-pooler")) {
+      labels[0] = labels[0].slice(0, -"-pooler".length);
+      value = labels.join(".");
+    }
+  }
+  return value;
+}
+
+function databaseIdentity(connectionString) {
+  let url;
+  try {
+    url = new URL(connectionString);
+  } catch {
+    return null;
+  }
+  const host = normalizeHost(url.hostname || url.searchParams.get("host") || "");
+  const port = String(url.port || url.searchParams.get("port") || "5432");
+  let database = "";
+  try {
+    database = decodeURIComponent((url.pathname || "").replace(/^\//, ""));
+  } catch {
+    return null;
+  }
+  if (!host || !database) return null;
+  return { host, port, database };
+}
+
+function sameDatabase(left, right) {
+  return left.host === right.host && left.port === right.port && left.database === right.database;
+}
+
+function productionHostEntries(env) {
+  const entries = [...DEFAULT_PROD_DB_HOSTS];
+  for (const part of String(env.PROD_DB_HOST || "").split(/[,\s]+/)) {
+    const value = part.trim();
+    if (value) entries.push(value);
+  }
+  return entries;
+}
+
+function hostMatchesProduction(host, entries) {
+  const normalized = normalizeHost(host);
+  const label = normalized.split(".")[0];
+  return entries.some((entry) => {
+    const needle = normalizeHost(String(entry).replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0].split("@").pop().split(":")[0]);
+    if (!needle) return false;
+    const needleLabel = needle.split(".")[0];
+    return normalized === needle || label === needle || label === needleLabel || normalized.startsWith(`${needle}.`);
+  });
+}
+
+function productionWriteRefusal(targetIdentity, env) {
+  if (String(env.TARGET_IS_PRODUCTION || "").trim() === "1") {
+    return "Refusing to write: TARGET_IS_PRODUCTION=1.";
+  }
+  if (env.NODE_ENV === "production") {
+    return "Refusing to write: NODE_ENV=production.";
+  }
+  if (hostMatchesProduction(targetIdentity.host, productionHostEntries(env))) {
+    return "Refusing to write: TARGET_DATABASE_URL is the production database.";
+  }
+  return "";
+}
+
+const sourceIdentity = databaseIdentity(SOURCE_URL);
+const targetIdentity = databaseIdentity(TARGET_URL);
+if (!sourceIdentity || !targetIdentity) {
+  fail("SOURCE_DATABASE_URL and TARGET_DATABASE_URL must be valid database URLs.");
+}
+if (sameDatabase(sourceIdentity, targetIdentity)) {
+  fail("Refusing: TARGET_DATABASE_URL is the same database as SOURCE_DATABASE_URL.");
+}
+if (APPLY) {
+  const refusal = productionWriteRefusal(targetIdentity, process.env);
+  if (refusal) fail(refusal);
+}
+
 function quoteIdent(name) {
   return `"${String(name).replace(/"/g, '""')}"`;
 }
