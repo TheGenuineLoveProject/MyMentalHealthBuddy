@@ -46,6 +46,13 @@ The checker remains a three-file integrity gate, not comprehensive coverage of
 sessionBoundary.mjs, middleware, database schema or actual deployment. Runtime
 regressions remain necessary; passing hashes alone cannot approve release.
 
+## Welcome email on email/password registration — 2026-12-30
+
+`server/routes/auth.mjs` now sends a fire-and-forget welcome email after a
+successful registration commit. Session issuance, cookie handling, and the
+registration transaction are unchanged. The auth source pin was updated to
+match that reviewed addition.
+
 ## F01 registration atomicity — individually reviewed successor
 
 Reviewed commit: e42189407b3b4303b9ef19fef8f43f5be6a4ea23, parent
@@ -74,3 +81,9 @@ cluster; it does not use the workflow service database. Missing native tools
 fail the step rather than skip it or install dependencies. Each run retains a
 distinct ignored receipt. The original root npm test pipeline is unchanged.
 Release remains NO-GO pending remaining gates.
+
+The auth.mjs pin changed again so the signed-in user payload includes `subscriptionExpiresAt`. Pricing and feature access use that date to treat an expired Pro account as able to buy again. Login, registration, profile refresh, and terms acceptance now return the stored expiry. Session issuance, refresh, logout, and MFA checks are unchanged.
+
+The auth.mjs pin changed again so the signed-in user payload includes `billingFlag`. Pricing and billing use that flag so a past-due customer can open billing without the renewal checkbox. Session issuance, refresh, logout, and MFA checks are unchanged. The account.mjs pin changed because the password-reset email now uses the shared crisis sentences. Password-reset session revocation is unchanged.
+
+The auth.mjs pin changed again so a welcome-email result with `success: false` is logged. Registration still returns only after the session commit, and the welcome send stays fire-and-forget. Session issuance, refresh, logout, and MFA checks are unchanged.

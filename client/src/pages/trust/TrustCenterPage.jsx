@@ -31,7 +31,7 @@ export default function TrustCenterPage() {
         callout={
           <p>
             MyMentalHealthBuddy is educational and supportive — not a substitute
-            for professional care. In crisis, call 988, text 741741, or 911.
+            for professional care. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).
           </p>
         }
       >

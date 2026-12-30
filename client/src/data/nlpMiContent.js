@@ -32,7 +32,7 @@ const HOME = {
   path: '/',
   headline: "You don't have to figure this out alone.",
   subline:
-    'A calm companion for gentle check-ins, emotional support, and quiet moments when you need someone there.',
+    'A calm companion for gentle check-ins, educational reflection, and quiet moments when you want a pause.',
   trustLine: 'Private. No judgment. Emotionally safe.',
   affirmation:
     "You're here. That already means something beautiful.",

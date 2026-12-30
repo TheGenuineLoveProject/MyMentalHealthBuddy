@@ -27,6 +27,7 @@
  */
 import { useEffect, useState } from "react";
 import { useOptionalPrivateHistoryClient } from "@/context/PrivateHistoryContext";
+import { apiRequest } from "@/lib/queryClient";
 import { Link, useLocation } from "wouter";
 import { Heart, X, ArrowRight } from "lucide-react";
 // P6 Path B (v5.8.80): first production consumer of the Phase 16 Reflective
@@ -40,6 +41,7 @@ const VISIT_COUNT_KEY = "mmhb_visit_count";
 const COUNTED_THIS_SESSION_KEY = "mmhb:visit_counted_this_session";
 const DISMISS_KEY = "mmhb:returnloop_dismissed";
 const VISIT_KIND = `account:${VISIT_COUNT_KEY}`;
+const VISIT_COUNT_CACHE_KEY = "mmhb:visit_count_cache";
 
 const MESSAGES = [
   // v5.6 base rotation (5 messages)
@@ -98,7 +100,12 @@ function writeSession(key, val) {
   try { window.sessionStorage.setItem(key, val); } catch { /* noop */ }
 }
 function visitCount(client) {
-  const value = Number(client.peek(VISIT_KIND) ?? 0);
+  try {
+    const cached = Number(window.sessionStorage.getItem(VISIT_COUNT_CACHE_KEY) || "");
+    if (Number.isSafeInteger(cached) && cached >= 0) return cached;
+  } catch { /* Session cache is optional. */ }
+  const raw = client?.peek?.(VISIT_KIND);
+  const value = Number(raw && typeof raw === "object" ? raw.count : raw ?? 0);
   return Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
 
@@ -132,14 +139,18 @@ export default function ReturnLoop() {
         client.assertActive();
         let count = visitCount(client);
         if (readSession(countedKey) !== "true") {
-          const next = Math.min(count + 1, Number.MAX_SAFE_INTEGER);
-          // The captured client fences this write to its verified owner and
-          // generation. Exact pending retries retain their original operation.
-          await client.write(VISIT_KIND, next);
+          // Visit count is operational, not user writing. Save it on the
+          // account visit endpoint so a failed counter never looks like a
+          // journal save warning.
+          const body = await apiRequest("POST", "/api/user/visit-count");
           if (!active) return;
           client.assertActive();
-          writeSession(countedKey, "true");
+          if (body?.ok === false || body?.persisted === false) return;
+          const next = Number(body?.count);
+          if (!Number.isSafeInteger(next) || next < 0) return;
           count = next;
+          writeSession(countedKey, "true");
+          try { window.sessionStorage.setItem(VISIT_COUNT_CACHE_KEY, String(count)); } catch { /* optional */ }
         }
         if (!active || count < 2) return;
         client.assertActive();

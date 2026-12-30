@@ -84,7 +84,7 @@ export default function Contact() {
                     <p style={{ color: 'var(--glp-ink)' }}>We save your message and use email to notify our team. Please leave out private health details.</p>
                   </div>
 
-                  <p className="contact-notice">This inbox is not monitored for emergencies. In the U.S., call or text 988 for crisis support. <Link href="/crisis">Crisis resources</Link></p>
+                  <p className="contact-notice">This inbox is not monitored for emergencies. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). <Link href="/crisis">Crisis resources</Link></p>
                   <p className="contact-notice">
                     Email: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
                   </p>

@@ -9,7 +9,7 @@ export default function Anxiety() {
   const description =
     meta?.seoDescription ||
     meta?.description ||
-    "Supportive anxiety resources — guided breathing, grounding, and calming practices. Trauma-informed, never clinical.";
+    "Educational breathing and grounding practice. Not therapy or a substitute for professional care.";
   const canonical =
     meta?.canonical || "https://mymentalhealthbuddy.com/anxiety";
   const indexable = meta?.indexable !== false;

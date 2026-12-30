@@ -12,6 +12,7 @@ import {
 } from "../engine/therapyIntelligence.mjs";
 import { chatCompletion, isConfigured as aiConfigured, getOpenAIClient } from "../utils/aiClient.mjs";
 import { orchestrateAIRequest } from "../ai/orchestrator.mjs";
+import { CHAT_FAILURE_REPLY } from "../ai/modelConfig.mjs";
 import { conversationStore, readConversationSnapshot, exportDurableConversation, normalizeConversationUserId } from "../account/conversationStore.mjs";
 // v2.0 Prompt 3.2 gap closure: read-only Layer-1 awareness scan attached to req.
 // Never blocks the response path — purely instrumentation. The detection event
@@ -123,7 +124,7 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
     return res.status(503).json({
       ok: false,
       response: {
-        reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. More resources: /crisis",
+        reply: CHAT_FAILURE_REPLY,
       },
     });
   }

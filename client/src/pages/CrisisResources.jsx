@@ -5,6 +5,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { CALL_988_HREF, TEXT_988_HREF, TEXT_HOME_HREF } from "@/lib/crisisLinks";
 import { pickBenefits } from "@/lib/benefits";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const CRISIS_HOTLINES = [
   {
@@ -27,7 +28,7 @@ const CRISIS_HOTLINES = [
   },
   {
     name: "National Alliance on Mental Illness (NAMI)",
-    description: "Non-crisis emotional support, mental health information, and resources",
+    description: "Non-crisis peer support, mental health information, and resources",
     phone: "1-800-950-NAMI (6264)",
     text: "Text NAMI to 62640",
     website: "https://www.nami.org/nami-helpline/",
@@ -101,6 +102,7 @@ const actionBtnStyle = {
 export default function CrisisResources() {
   return (
   <div className="hxos-vnext-crisis">
+  <div className="mx-auto max-w-3xl px-4 pt-6"><CrisisNotice /></div>
   <WellnessPageShell
     title=""
     subtitle=""

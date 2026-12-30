@@ -59,7 +59,8 @@ jobs:
       - run: npm run build
 
       - run: npm run verify:safety-guardrails
-      - run: npx vitest run tests/unit/crisisPhrases.test.mjs
+      - run: npx vitest run tests/unit/crisisPhrases.test.mjs tests/unit/featureAccessExpiry.test.mjs tests/unit/billingSuccessState.test.mjs tests/unit/pendingPlanReturn.test.mjs
+      - run: node --test tests/crisis-copy-surfaces.test.mjs tests/crisis-cta-hrefs.test.mjs tests/email-unsubscribe.test.mjs tests/blog-next-step.test.mjs tests/launch-crisis.test.mjs
 
       - run: npm run verify:rate-limit
 
@@ -83,6 +84,15 @@ jobs:
       - run: node --test tests/db-parity-check.test.mjs
 
       - run: npm run verify:clinical-safety-taxonomy
+
+      - name: Stripe webhook tests
+        env:
+          TZ: UTC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          export PATH="$(ls -d /usr/lib/postgresql/*/bin | tail -n 1):$PATH"
+          npm run test:starter
 
       - name: Verify clean repository
         run: |

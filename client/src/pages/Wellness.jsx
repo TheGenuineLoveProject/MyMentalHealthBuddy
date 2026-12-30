@@ -166,7 +166,7 @@ const TOOL_CATEGORIES = {
       { id: "self-worth", name: "Self-Worth Reflection", icon: Heart, color: "from-violet-400 to-purple-500", link: "/tools/self-worth" },
       { id: "sleepsanctuary", name: "Sleep Sanctuary", icon: Moon, color: "from-indigo-500 to-purple-600" },
       { id: "rituals", name: "Morning/Evening Rituals", icon: Sunrise, color: "from-[var(--glp-gold)] to-[var(--glp-sage)]" },
-      { id: "laughter", name: "Laughter Therapy", icon: Smile, color: "from-[var(--glp-gold)] to-[var(--glp-blossom)]" },
+      { id: "laughter", name: "Laughter Practice", icon: Smile, color: "from-[var(--glp-gold)] to-[var(--glp-blossom)]" },
     ],
   },
 };

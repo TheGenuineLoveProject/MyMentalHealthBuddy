@@ -1060,7 +1060,7 @@ const MANUAL_REGISTRY: Record<string, any> = {
     title: "MyMentalHealthBuddy",
     description: "AI-powered mental wellness tools for self-love, healing, and emotional growth.",
     benefits: [
-      "Access trauma-informed emotional support anytime.",
+      "Open educational self-reflection tools anytime.",
       "Build self-awareness with gentle, evidence-based tools.",
       "Grow at your own pace — no pressure, just support.",
     ],

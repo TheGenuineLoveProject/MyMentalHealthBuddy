@@ -7,10 +7,10 @@ export const BRAND = {
   name: "MyMentalHealthBuddy",
   shortName: "MMHB",
 
-  byline: "by The Genuine Love Project",
+  byline: "",
 
   fullName:
-    "MyMentalHealthBuddy by The Genuine Love Project",
+    "MyMentalHealthBuddy",
 
   tagline: "Live in Genuine Love",
 
@@ -19,7 +19,7 @@ export const BRAND = {
 
   seo: {
     title:
-      "MyMentalHealthBuddy by The Genuine Love Project — Live in Genuine Love",
+      "MyMentalHealthBuddy",
 
     description:
       "AI-powered mental wellness platform for self-love, healing, and emotional growth — private, compassionate, available 24/7.",

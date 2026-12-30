@@ -23,7 +23,7 @@ export const trustRegistry = {
         id: "safety",
         title: "Safety",
         body:
-          "Crisis routing is always one tap away on every wellness surface. If signals of self-harm appear, we surface 988, Crisis Text Line 741741, and 911 immediately.",
+          "Crisis routing is always one tap away on every wellness surface. If signals of self-harm appear, we show this message immediately: In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
       },
       {
         id: "ai-boundaries",
@@ -47,7 +47,7 @@ export const trustRegistry = {
         id: "crisis-disclaimer",
         title: "Crisis Disclaimer",
         body:
-          "MyMentalHealthBuddy is not an emergency service. If you or someone you know is in immediate danger, call 988 (Suicide & Crisis Lifeline), text 741741 (Crisis Text Line), or 911.",
+          "MyMentalHealthBuddy is not an emergency service. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
       },
       {
         id: "transparency-commitment",
@@ -94,7 +94,7 @@ export const trustRegistry = {
         id: "safety-systems",
         title: "Safety Systems",
         body:
-          "Crisis cues trigger immediate routing to 988, 741741, and 911 — bypassing the AI entirely. These pathways are hard-coded, not model-generated.",
+          "Crisis cues trigger an immediate safety message and bypass the AI entirely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). These pathways are hard-coded, not model-generated.",
       },
       {
         id: "ethical-design",

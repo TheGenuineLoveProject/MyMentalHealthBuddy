@@ -11,7 +11,9 @@ export const JOURNALING_DISCLAIMER = `Journal prompts and insights are designed 
 
 export const AI_CHAT_DISCLAIMER = `AI-assisted chat provides supportive conversation and wellness guidance. This is not therapy or professional counseling. For mental health concerns, please consult a licensed professional.`;
 
-export const CRISIS_DISCLAIMER = `If you are in immediate danger or experiencing a mental health emergency, please call 911, go to your nearest emergency room, or contact the 988 Suicide & Crisis Lifeline.`;
+import { CRISIS_COPY } from "./crisisCopy.mjs";
+
+export const CRISIS_DISCLAIMER = CRISIS_COPY;
 
 export function getDisclaimerText() {
   return DISCLAIMER_TEXT;

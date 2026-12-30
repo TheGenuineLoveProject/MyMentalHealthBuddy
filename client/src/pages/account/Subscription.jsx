@@ -106,7 +106,9 @@ export default function Subscription() {
               {subData.currentPeriodEnd && (
                 <p className="text-sm text-muted-foreground flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
-                  {subData.cancelAtPeriodEnd 
+                  {subData.status === "trialing"
+                    ? `Trial ends on ${formatDate(subData.trialEnd || subData.currentPeriodEnd)}`
+                    : subData.cancelAtPeriodEnd 
                     ? `Cancels on ${formatDate(subData.currentPeriodEnd)}`
                     : `Renews on ${formatDate(subData.currentPeriodEnd)}`
                   }

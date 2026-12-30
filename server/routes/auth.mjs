@@ -21,6 +21,8 @@ import {
 } from "../services/mfaChallenges.service.mjs";
 import { consumeMfaRecoveryLogin } from "../services/mfaRecoveryLogin.service.mjs";
 import { consumeMfaTotpLogin } from "../services/mfaTotpLogin.service.mjs";
+import { sendWelcomeEmail } from "../services/email.mjs";
+import { logger } from "../utils/logger.mjs";
 
 const router = express.Router();
 
@@ -120,6 +122,8 @@ function toPublicUser(user) {
     role: user.role || "user",
     createdAt: user.created_at,
     subscriptionStatus: user.subscription_status || "free",
+    subscriptionExpiresAt: user.subscription_expires_at || null,
+    billingFlag: user.billing_flag || null,
     profileImageUrl: user.profile_image_url || null,
     timezone: user.timezone || "UTC",
     termsAcceptedAt: user.terms_accepted_at || null,
@@ -135,6 +139,8 @@ async function findHydratedUserById(userId) {
       role,
       created_at,
       subscription_status,
+      subscription_expires_at,
+      billing_flag,
       profile_image_url,
       timezone,
       terms_accepted_at
@@ -213,6 +219,7 @@ router.post("/register", authRateLimit, async (req, res) => {
         role,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone,
         terms_accepted_at
@@ -226,6 +233,14 @@ router.post("/register", authRateLimit, async (req, res) => {
 
     // No cookie or access credential is exposed before COMMIT succeeds.
     res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
+
+    sendWelcomeEmail(user.email, user.name).then((result) => {
+      if (!result?.success) {
+        logger.error("[Auth] Failed to send welcome email", { errorCode: result?.error || "EMAIL_SEND_FAILED" });
+      }
+    }).catch((err) => {
+      logger.error("[Auth] Failed to send welcome email", { errorCode: err?.code || "EMAIL_SEND_FAILED" });
+    });
 
     return res.json({
       ok: true,
@@ -265,6 +280,7 @@ router.post("/login", loginRateLimit, loginAccountRateLimit, async (req, res) =>
         mfa_enabled,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone,
         terms_accepted_at
@@ -504,6 +520,7 @@ router.post("/accept-terms", requireAuth, async (req, res) => {
         role,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone,
         terms_accepted_at

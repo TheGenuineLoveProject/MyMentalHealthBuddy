@@ -8,8 +8,8 @@ type ResolvedLink = {
 
 export function RelatedLinksBlock({ 
   links = [],
-  title = "Next best step",
-  subtitle = "Choose one"
+  title = "What to do next",
+  subtitle = "Pick one next step"
 }: { 
   links?: ResolvedLink[]; 
   title?: string;
@@ -19,12 +19,13 @@ export function RelatedLinksBlock({
 
   return (
     <section 
-      className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4"
+      className="mt-10 mb-24 rounded-2xl border p-5"
+      style={{ borderColor: "rgba(47,93,93,0.16)", background: "#fff" }}
       data-testid="section-related-links"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <span className="text-xs opacity-70">{subtitle}</span>
+        <h2 className="text-base font-semibold" style={{ color: "#1a3a2a" }}>{title}</h2>
+        <span className="text-xs" style={{ color: "#5a6b60" }}>{subtitle}</span>
       </div>
 
       <div className="mt-3 grid gap-2">
@@ -35,9 +36,9 @@ export function RelatedLinksBlock({
             className="block"
             data-testid={`link-related-${idx}`}
           >
-            <div className="rounded-xl border border-white/10 bg-black/10 px-3 py-2 hover:bg-black/20 transition flex items-center justify-between gap-3">
+            <div className="rounded-xl border px-3 py-3 flex items-center justify-between gap-3" style={{ borderColor: "rgba(47,93,93,0.14)", background: "#f7f4ee", color: "#1a3a2a" }}>
               <div className="text-sm font-medium">{l.label}</div>
-              <span className="text-xs opacity-60" aria-hidden="true">→</span>
+              <span className="text-xs" aria-hidden="true">→</span>
             </div>
           </Link>
         ))}

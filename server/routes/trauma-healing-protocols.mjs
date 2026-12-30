@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 
 const router = Router();
 
@@ -393,8 +394,7 @@ router.get("/all", (req, res) => {
       ],
       safetyReminder: "Trauma healing is profound work. These tools are meant to support your journey, not replace professional care. If you're struggling, please reach out to a trauma-informed therapist. You deserve support.",
       crisisResources: {
-        us: "988 Suicide & Crisis Lifeline: Call or text 988",
-        text: "Crisis Text Line: Text HOME to 741741",
+        us: CRISIS_COPY,
         international: "Find your local crisis line at findahelpline.com"
       }
     }

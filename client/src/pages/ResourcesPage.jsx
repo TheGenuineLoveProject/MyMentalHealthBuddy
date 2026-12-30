@@ -5,6 +5,7 @@ import { pickBenefits } from "@/lib/benefits";
 import { ArrowLeft, ExternalLink, Phone, MessageSquare, Globe, Heart, Shield, Users, BookOpen, Headphones, Sparkles, AlertTriangle, Clock, MapPin } from 'lucide-react';
 import { SEO } from "@/components/SEO";
 import { TEXT_988_HREF, TEXT_HOME_HREF } from "@/lib/crisisLinks";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const crisisResources = [
   {
@@ -127,6 +128,7 @@ export default function ResourcesPage() {
     <div className="min-h-screen v28-paper-bg">
       <div className="content-wrapper py-8">
         <div className="max-w-5xl mx-auto">
+          <CrisisNotice />
           <header className="mb-8">
             <Link href="/wellness-hub" className="inline-flex items-center gap-2 text-body-sm text-[var(--sage-500)] hover:text-[var(--teal-600)] mb-4 transition" data-testid="link-back">
               <ArrowLeft className="h-4 w-4" /> Back to Wellness Hub

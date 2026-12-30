@@ -404,3 +404,14 @@ small,
     min-height: 46px;
   }
 }
+
+html.calming-scenes-paused *,
+html.calming-scenes-paused *::before,
+html.calming-scenes-paused *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+a[data-testid="button-see-scenes"] {
+  color: #ffffff !important;
+}

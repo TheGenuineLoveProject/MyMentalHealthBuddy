@@ -102,7 +102,7 @@ const qaItems = [
   {
     category: "crisis",
     question: "What should I do if I'm having thoughts of self-harm?",
-    answer: "Please reach out immediately: Call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or go to your nearest emergency room. These services are free, confidential, and available 24/7. You deserve support, and help is available."
+    answer: "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). These services are free, confidential, and available 24/7. You deserve support, and help is available."
   },
   {
     category: "crisis",

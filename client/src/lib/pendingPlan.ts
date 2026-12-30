@@ -35,7 +35,9 @@ export function readPendingPlan(): PendingPlan | null {
 }
 
 export function checkoutPath(plan: PendingPlan) {
-  return `/pricing?checkout=1&plan=${plan.plan}&interval=${plan.interval}`;
+  // Return to pricing with the chosen plan and interval. Do not auto-start
+  // checkout: California auto-renew rules need the buyer to tick consent.
+  return `/pricing?plan=${plan.plan}&interval=${plan.interval}`;
 }
 
 export function clearPendingPlan() {

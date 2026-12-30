@@ -8037,6 +8037,14 @@ h3,
   box-shadow: var(--glp-card-shadow);
 }
 
+/* Class names such as cardTitle/cardText contain "card" and were inheriting
+   the card border, which made titles look like empty input fields. */
+:where([class*="cardTitle" i], [class*="cardText" i], [class*="cardMeta" i], [class*="cardIcon" i]) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
 /* Avatar square / red background artifact mitigation.
    This does not animate avatars yet; it removes obvious container bleed and prepares the 3D-object presentation layer. */
 :where([class*="avatar" i], [class*="mascot" i], [class*="lumi" i], [data-avatar], [data-mascot]) {
@@ -8698,7 +8706,7 @@ button:disabled,
   .text-heading-xl,
   .font-sacred.text-3xl,
   .font-display.text-3xl,
-  [data-testid*="title"] {
+  [data-testid*="title"]:not([data-testid*="subtitle"]) {
     font-size: var(--glp-mobile-title-max) !important;
     line-height: 1.08 !important;
     letter-spacing: -0.025em;
@@ -8777,7 +8785,7 @@ button:disabled,
   .text-display-xl,
   .text-display-lg,
   .text-heading-xl,
-  [data-testid*="title"] {
+  [data-testid*="title"]:not([data-testid*="subtitle"]) {
     font-size: clamp(1.55rem, 8.5vw, 2.25rem) !important;
   }
 

@@ -46,11 +46,12 @@ test("chat failure copy includes 988, 741741, 911, and /crisis", () => {
   assert.match(CHAT_FAILURE_REPLY, /\/crisis/);
   const orchestrator = readFileSync(new URL("../server/ai/orchestrator.mjs", import.meta.url), "utf8");
   const route = readFileSync(new URL("../server/routes/ai.mjs", import.meta.url), "utf8");
-  assert.match(orchestrator, /text HOME to 741741/);
-  assert.match(orchestrator, /call 911/);
+  assert.match(orchestrator, /CHAT_FAILURE_REPLY/);
+  assert.match(CHAT_FAILURE_REPLY, /Or text HOME to 741741 \(Crisis Text Line\)/);
+  assert.match(CHAT_FAILURE_REPLY, /call 911/);
   assert.doesNotMatch(orchestrator, /error: aiResult\.error/);
   assert.match(route, /reserveChat\.release/);
-  assert.match(route, /call 911/);
+  assert.match(route, /CHAT_FAILURE_REPLY/);
   assert.doesNotMatch(route, /Internal server error/);
   assert.match(route, /status\(503\)/);
   assert.match(orchestrator, /status: 503/);

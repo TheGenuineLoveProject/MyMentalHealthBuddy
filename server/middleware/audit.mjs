@@ -1,4 +1,5 @@
 import { writeAudit } from "../security/audit.mjs";
+import { redactUnsubscribeTokens } from "../services/emailUnsubscribe.mjs";
 
 export function auditMiddleware(req, res, next) {
   const start = Date.now();
@@ -14,7 +15,7 @@ export function auditMiddleware(req, res, next) {
       ip: req.headers["x-forwarded-for"]?.toString()?.split(",")[0]?.trim() || req.socket.remoteAddress,
       userAgent: req.headers["user-agent"] || null,
       action: "API_REQUEST",
-      route: req.originalUrl,
+      route: redactUnsubscribeTokens(req.originalUrl),
       method: req.method,
       statusCode: res.statusCode,
       meta: {

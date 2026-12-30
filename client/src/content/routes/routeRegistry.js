@@ -156,7 +156,7 @@ export const routeRegistry = {
     description:
       "Gentle anxiety support — breathing practices, grounding, and calm-down resources for moments of overwhelm.",
     seoDescription:
-      "Supportive anxiety resources — guided breathing, grounding, and calming practices. Trauma-informed, never clinical.",
+      "Educational breathing and grounding practice. Not therapy or a substitute for professional care.",
     canonical: canonical("/anxiety"),
     category: "wellness",
     navGroup: NAV_GROUPS.WELLNESS,

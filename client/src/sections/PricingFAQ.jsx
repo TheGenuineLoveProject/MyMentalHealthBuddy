@@ -17,7 +17,7 @@ import { ChevronDown } from "lucide-react";
 const FAQ_ITEMS = [
   {
     q: "Can I switch between plans?",
-    a: "Yes, anytime. When you upgrade, unlimited AI companion messages start right away. If you cancel, Pro stays on until the end of the period you paid for, then you're back on Free.",
+    a: "You can cancel anytime in Account → Billing → Manage subscription. This site does not switch a monthly plan to a yearly plan, or the reverse, inside the billing portal. To change interval, cancel and subscribe again after the current period ends.",
   },
   {
     q: "Is the free tier really free forever?",

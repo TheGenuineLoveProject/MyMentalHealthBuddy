@@ -16,7 +16,7 @@ import { useAuth } from "../context/AuthContext";
  * NEVER to /login, which is the regular user login and confused users
  * who only have an ADMIN_TOKEN (not a user account).
  */
-export default function AdminGuard({ children }) {
+export default function AdminGuard({ children, allowOwnerEmails = false }) {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [status, setStatus] = useState("checking"); // 'checking' | 'allowed' | 'denied'
@@ -67,6 +67,22 @@ export default function AdminGuard({ children }) {
         return;
       }
 
+      if (allowOwnerEmails && user) {
+        try {
+          const token = localStorage.getItem("mmhb_token");
+          const res = await fetch("/api/admin/owner-access", {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            credentials: "include",
+          });
+          if (!cancelled && res.ok) {
+            setStatus("allowed");
+            return;
+          }
+        } catch {
+          // Fall through to the admin login redirect.
+        }
+      }
+
       // Neither proof present — send to admin-login (NOT /login)
       if (!cancelled) {
         setStatus("denied");
@@ -78,7 +94,7 @@ export default function AdminGuard({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [user, isLoading, setLocation]);
+  }, [user, isLoading, setLocation, allowOwnerEmails]);
 
   if (status === "checking" || isLoading) {
     return (

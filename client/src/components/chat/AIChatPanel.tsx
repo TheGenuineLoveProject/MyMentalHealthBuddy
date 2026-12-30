@@ -8,6 +8,8 @@ import { buildGovernanceAttrs } from "@/governance/interactions/buildGovernanceA
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
 import CrisisReplyText from "@/components/CrisisReplyText.jsx";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
+import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -56,7 +58,7 @@ export default function AIChatPanel() {
         data?.reply ||
         data?.message ||
         data?.error ||
-        "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911.";
+        `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY}`;
       const reply = crisis && !String(replyBase).includes("/crisis")
         ? `${replyBase}\n\nMore resources: /crisis`
         : replyBase;
@@ -67,7 +69,7 @@ export default function AIChatPanel() {
       ]);
     } catch (err: any) {
       setError(
-        "I'm having trouble connecting right now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis."
+        `I'm having trouble connecting right now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`
       );
     } finally {
       setLoading(false);
@@ -168,7 +170,8 @@ export default function AIChatPanel() {
       </div>
 
       <div className="mb-4 rounded-xl border p-4 text-sm text-gray-600">
-        Not a substitute for professional care. If you are in crisis, call or text 988.
+        Not a substitute for professional care.
+        <CrisisNotice />
       </div>
 
       <div className="mb-4 min-h-[420px] rounded-xl border p-4">

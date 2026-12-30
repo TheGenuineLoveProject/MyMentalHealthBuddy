@@ -31,7 +31,7 @@ export async function consumeMfaTotpLogin({ userId, jti, code }) {
     return await db.transaction(async tx => {
       const user = (await tx.execute(sql`
         SELECT id, email, name, role, mfa_enabled, mfa_secret, created_at,
-               subscription_status, profile_image_url, timezone
+               subscription_status, subscription_expires_at, profile_image_url, timezone
         FROM users WHERE id = ${userId} FOR UPDATE
       `)).rows?.[0];
       if (!user?.mfa_enabled || !user.mfa_secret) throw new FactorDenied();

@@ -67,7 +67,8 @@ export default function Billing() {
   });
   
   const { toast } = useToast();
-  const { subscriptionStatus, isPro, isLoading: authLoading } = useAuth();
+  const { subscriptionStatus, isPro, billingFlag, isLoading: authLoading } = useAuth();
+  const pastDue = billingFlag === "past_due";
   const [location] = useLocation();
   const [upgrading, setUpgrading] = useState(false);
   const [renewalConsent, setRenewalConsent] = useState(false);
@@ -137,7 +138,7 @@ export default function Billing() {
   });
 
   const handleUpgrade = (plan = "pro", interval = "monthly") => {
-    if (checkoutMutation.isPending || !renewalConsent) return;
+    if (checkoutMutation.isPending || (!renewalConsent && !pastDue)) return;
     setUpgrading(true);
     checkoutMutation.mutate({ plan, interval });
   };
@@ -204,12 +205,15 @@ export default function Billing() {
                     </div>
                     <div>
                       <h2 className="text-heading-lg text-teal capitalize">{currentPlan === "pro" ? "Pro" : "Current"} Plan</h2>
-                      <p className="text-body-sm text-[var(--sage-600)]">
-                        {subscriptionData?.cancelAtPeriodEnd
-                          ? `Cancels on ${formatDate(subscriptionData?.currentPeriodEnd)}`
-                          : `Renews on ${formatDate(subscriptionData?.currentPeriodEnd)}`
+                      <p className="text-body-sm text-[var(--sage-600)]" data-testid="text-billing-plan-status">
+                        {subscriptionData?.status === "trialing"
+                          ? `Free trial ends on ${formatDate(subscriptionData?.trialEnd || subscriptionData?.currentPeriodEnd)}. First charge is then ${subscriptionData?.interval === "yearly" ? "$79.99/year" : subscriptionData?.interval === "monthly" ? "$12.99/month" : "$12.99/month or $79.99/year"} unless you cancel.`
+                          : subscriptionData?.cancelAtPeriodEnd
+                          ? `Cancels on ${formatDate(subscriptionData?.currentPeriodEnd)}${subscriptionData?.interval ? ` (${subscriptionData.interval})` : ""}`
+                          : `Renews ${subscriptionData?.interval === "yearly" ? "yearly" : subscriptionData?.interval === "monthly" ? "monthly" : ""} on ${formatDate(subscriptionData?.currentPeriodEnd)}`.replace("  ", " ")
                         }
                       </p>
+                      <p className="text-body-sm mt-1">Pro includes unlimited AI companion messages. Everything in Free stays included. Cancel with Manage subscription.</p>
                     </div>
                   </div>
                   <Button
@@ -300,7 +304,7 @@ export default function Billing() {
                     <AutoRenewDisclosure
                       planName={PRO_PLAN.name}
                       price={PRO_PLAN.price}
-                      period="month"
+                      period="month or year"
                       trialDays={currentPlan === "free" ? proTrialDays : 0}
                       className="mb-4"
                     />
@@ -321,7 +325,7 @@ export default function Billing() {
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
                       onClick={() => handleUpgrade("pro")}
-                      disabled={!renewalConsent || upgrading}
+                      disabled={(!renewalConsent && !pastDue) || upgrading}
                       data-testid="button-upgrade-pro"
                     >
                       {upgrading ? (
@@ -336,7 +340,7 @@ export default function Billing() {
                       className="w-full mt-2"
                       variant="outline"
                       onClick={() => handleUpgrade("pro", "yearly")}
-                      disabled={!renewalConsent || upgrading}
+                      disabled={(!renewalConsent && !pastDue) || upgrading}
                       data-testid="button-upgrade-pro-yearly"
                     >
                       {proTrialDays > 0 ? "7-day free trial, cancel anytime before it ends — then $79.99/year" : "Subscribe to Pro — $79.99/year"}

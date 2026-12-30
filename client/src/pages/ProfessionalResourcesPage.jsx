@@ -4,6 +4,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { SEO } from "@/components/SEO";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const resources = [
   {
@@ -132,6 +133,8 @@ function ResourceCard({ item }) {
 
 export default function ProfessionalResourcesPage() {
   return (
+    <>
+    <CrisisNotice />
     <WellnessPageShell
       title="ProfessionalResourcesPage"
       subtitle="Educational reflection tools. Choose what feels safe and supportive."
@@ -227,5 +230,6 @@ export default function ProfessionalResourcesPage() {
       </div>
     </div>
   </WellnessPageShell>
+    </>
   );
 }

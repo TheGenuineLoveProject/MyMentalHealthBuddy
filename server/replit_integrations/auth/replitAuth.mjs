@@ -75,7 +75,9 @@ async function upsertUser(claims) {
     const fullName = claims["first_name"] 
       ? `${claims["first_name"]}${claims["last_name"] ? ' ' + claims["last_name"] : ''}`
       : null;
-    sendWelcomeEmail(claims["email"], fullName).catch(err => {
+    sendWelcomeEmail(claims["email"], fullName).then((result) => {
+      if (!result?.success) logger.error("[ReplitAuth] Failed to send welcome email");
+    }).catch(err => {
       logger.error("[ReplitAuth] Failed to send welcome email");
     });
   }

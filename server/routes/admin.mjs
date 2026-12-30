@@ -15,6 +15,7 @@ import { requireAuth as requireAuthCanonical } from "../middleware/auth.mjs";
 import requireAdmin from "../middleware/requireAdmin.mjs";
 import { registerDashboardStats } from "./adminDashboardStats.mjs";
 import { registerBrowserHealth } from "./adminBrowserHealth.mjs";
+import { registerOwnerOverview } from "./adminOwnerOverview.mjs";
 
 const router = Router();
 // Protect the entire diagnostic namespace, including controls and future routes.
@@ -26,6 +27,7 @@ router.use("/health-deep",
 );
 registerDashboardStats(router);
 registerBrowserHealth(router);
+registerOwnerOverview(router);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 
 const requireAuth = requireVerifiedAdministrator;

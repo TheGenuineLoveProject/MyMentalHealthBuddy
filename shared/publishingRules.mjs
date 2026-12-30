@@ -39,7 +39,7 @@ export function validatePublishingContent(title, excerpt, body) {
   if (touchesSensitiveTopic) {
     const hasCrisisLink = /crisis|988|hotline|lifeline|emergency|help\s*line/i.test(combined);
     if (!hasCrisisLink) {
-      warnings.push("Content touches sensitive topics — consider including a crisis support link (e.g., /crisis or 988 Lifeline)");
+      warnings.push("Content touches sensitive topics — consider including a crisis support link to /crisis");
     }
   }
 

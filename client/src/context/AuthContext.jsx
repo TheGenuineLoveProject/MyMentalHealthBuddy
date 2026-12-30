@@ -432,7 +432,9 @@ export function AuthProvider({ children }) {
   const combinedLoading = isLoading || replitLoading;
 
   const subscriptionStatus = user?.subscriptionStatus || "free";
-  const isPro = subscriptionStatus === "pro";
+  const expiresAt = user?.subscriptionExpiresAt ? new Date(user.subscriptionExpiresAt) : null;
+  const planStillActive = !expiresAt || (!Number.isNaN(expiresAt.getTime()) && expiresAt > new Date());
+  const isPro = planStillActive && (subscriptionStatus === "pro" || subscriptionStatus === "elite");
 
   if (import.meta.env.DEV && user && !combinedLoading) {
     console.debug("[Auth] subscriptionStatus:", subscriptionStatus, "isPro:", isPro);
@@ -455,6 +457,7 @@ export function AuthProvider({ children }) {
         refreshToken,
         replitUser,
         subscriptionStatus,
+        billingFlag: user?.billingFlag || null,
         isPro,
       }}
     >

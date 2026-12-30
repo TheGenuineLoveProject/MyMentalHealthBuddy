@@ -12,6 +12,7 @@ import { Link } from 'wouter';
 import { AlertTriangle, Phone, ExternalLink } from 'lucide-react';
 import styles from './SafetyDisclaimer.module.css';
 import { OfficialLumi } from "@/lumi-registry";
+import CrisisCopyBlock from "@/components/CrisisNotice.jsx";
 
 export function SafetyDisclaimer({
   variant = 'default',
@@ -62,13 +63,17 @@ export function SafetyDisclaimer({
               <Phone className={styles.linkIcon} aria-hidden="true" />
               Crisis Resources
             </Link>
+            <CrisisCopyBlock />
             <a 
               href="tel:988" 
               className={styles.crisisLink}
               data-testid="link-crisis-988"
             >
               <ExternalLink className={styles.linkIcon} aria-hidden="true" />
-              988 Lifeline
+              Call 988
+            </a>
+            <a href="tel:911" className={styles.crisisLink}>
+              Call 911
             </a>
           </div>
         )}
@@ -89,14 +94,7 @@ export function NotMedicalAdvice({ className = '' }) {
 export function CrisisNotice({ className = '' }) {
   return (
     <div className={`${styles.crisisNotice} ${className}`}>
-      <p>
-        <strong>If you're in crisis:</strong> Call or text{' '}
-        <a href="tel:988" className={styles.crisisNumber}>988</a>{' '}
-        (Suicide & Crisis Lifeline) or go to{' '}
-        <Link href="/crisis" className={styles.crisisPageLink}>
-          Crisis Resources
-        </Link>
-      </p>
+      <CrisisCopyBlock />
     </div>
   );
 }

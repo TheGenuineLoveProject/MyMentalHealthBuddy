@@ -799,7 +799,7 @@ app.use(express.static(CLIENT_DIST, {
 // the correct metadata without waiting for JavaScript execution.
 
 const SITE_ORIGIN = "https://mymentalhealthbuddy.com";
-const BRAND_FULL = "MyMentalHealthBuddy by The Genuine Love Project";
+const BRAND_FULL = "MyMentalHealthBuddy";
 const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
 
 const ROUTE_META = {
@@ -877,7 +877,7 @@ const ROUTE_META = {
   },
   "/anxiety": {
     title: `Anxiety Support | ${BRAND_FULL}`,
-    description: "Supportive anxiety resources — guided breathing, grounding, and calming practices. Trauma-informed, never clinical.",
+    description: "Educational breathing and grounding practice. Not therapy or a substitute for professional care.",
     canonical: `${SITE_ORIGIN}/anxiety`,
     ogImage: BRAND_OG_IMAGE,
   },

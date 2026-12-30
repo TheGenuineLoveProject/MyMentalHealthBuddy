@@ -1,4 +1,5 @@
 import { Phone, Heart } from 'lucide-react';
+import CrisisNotice from '@/components/CrisisNotice.jsx';
 
 export function SafetyNotice({ className = '' }) {
   return (
@@ -16,7 +17,7 @@ export function SafetyNotice({ className = '' }) {
             Need immediate support?
           </h3>
           <p className="text-sm text-[var(--glp-ink)]/70 mb-3">
-            If you're in crisis or need to talk to someone right now, help is available 24/7.
+            <CrisisNotice />
           </p>
           <a
             href="tel:988"

@@ -25,11 +25,22 @@ let cancelFailures = 0;
 const fixture = {
   webhooks: Stripe.webhooks,
   subscriptions: {
-    list: async () => ({ data: globalThis.starterFixture?.subscriptions || [] }),
+    list: async (args = {}) => {
+      const all = globalThis.starterFixture?.subscriptions || [];
+      const limit = args.limit || 10;
+      const start = args.starting_after
+        ? Math.max(0, all.findIndex((sub) => sub.id === args.starting_after) + 1)
+        : 0;
+      const data = all.slice(start, start + limit);
+      return { data, has_more: start + data.length < all.length };
+    },
     retrieve: async (subscriptionId) => {
       const found = (globalThis.starterFixture?.subscriptions || []).find((sub) => sub.id === subscriptionId);
       if (found) return found;
-      throw new Error(`synthetic subscription retrieve failure: ${subscriptionId}`);
+      if (globalThis.starterFixture?.retrieveFails) {
+        throw new Error(`synthetic subscription retrieve failure: ${subscriptionId}`);
+      }
+      return { id: subscriptionId, status: 'active', current_period_end: 2000000000, created: Math.floor(Date.now() / 1000) };
     },
     update: async (id, args) => {
       updatedSubscriptions.push({ id, args });
@@ -49,8 +60,25 @@ const fixture = {
       id,
       customer: 'cus_test',
       invoice: globalThis.starterFixture?.chargeInvoice === undefined ? 'in_1' : globalThis.starterFixture.chargeInvoice,
+      payment_intent: globalThis.starterFixture?.chargePaymentIntent || null,
     }),
   },
+  invoicePayments: {
+    list: async () => ({ data: globalThis.starterFixture?.invoicePayments || [] }),
+  },
+  invoices: {
+    retrieve: async (id) => ({
+      id,
+      subscription: Object.hasOwn(globalThis.starterFixture?.invoiceSubscriptions || {}, id)
+        ? globalThis.starterFixture.invoiceSubscriptions[id]
+        : 'sub_pro',
+    }),
+  },
+  billingPortal: { sessions: {
+    async create() {
+      return { url: 'https://example.invalid/portal' };
+    },
+  } },
   checkout: { sessions: {
     async retrieve(key, options) {
       assert.deepEqual(options.expand, ['line_items']);
@@ -71,9 +99,10 @@ test('Starter and subscription checkout', async t => {
   const run = (cmd, ...args) => execFileSync(cmd, args, { env: { PATH: process.env.PATH, HOME: dir, LC_ALL: 'C' }, stdio: 'pipe' });
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   run('initdb','-D',dir+'/db','-U','fixture','-A','trust','--no-locale','-E','UTF8');
-  run('pg_ctl','-D',dir+'/db','-l',dir+'/pg.log','-o',`-k ${dir} -c listen_addresses=''`,'-w','start');
+  run('pg_ctl','-D',dir+'/db','-l',dir+'/pg.log','-o',`-k ${dir} -c listen_addresses='' -c timezone=UTC`,'-w','start');
   const pool = new pg.Pool({host:dir,user:'fixture',database:'postgres',port:5432,ssl:false});
   try {
+    await pool.query(`SET TIME ZONE 'UTC'`);
     await pool.query(`CREATE TABLE users (id uuid PRIMARY KEY, email text UNIQUE, name text, stripe_customer_id text,
       stripe_subscription_id text, subscription_status text, subscription_expires_at timestamp,
       starter_owned boolean DEFAULT false NOT NULL, billing_flag text, updated_at timestamp);
@@ -106,6 +135,11 @@ test('Starter and subscription checkout', async t => {
     app.use(express.json(), (await import('../routes/billing.mjs')).default);
     hooks.deregister();
     const reset = async (plan='free') => {
+      globalThis.starterFixture.retrieveFails = false;
+      globalThis.starterFixture.chargeInvoice = undefined;
+      globalThis.starterFixture.chargePaymentIntent = null;
+      globalThis.starterFixture.invoicePayments = [];
+      globalThis.starterFixture.subscriptions = [];
       await pool.query('TRUNCATE users, grants_log, webhook_events');
       await pool.query(`INSERT INTO users (id,email,name,stripe_customer_id,subscription_status,subscription_expires_at,starter_owned) VALUES ($1,$2,'Buyer','cus_test',$3,'2001-01-01',false)`,[id,email,plan]);
     };
@@ -158,6 +192,15 @@ test('Starter and subscription checkout', async t => {
     await t.test('monthly Pro checkout still grants Pro',async()=>{
       await reset();await post(event({mode:'subscription',subscription:'sub_test',metadata:{plan:'pro'},customer_details:{email}},'price_month'));
       assert.equal((await account()).subscription_status,'pro');
+      assert.ok((await account()).subscription_expires_at);
+    });
+    await t.test('checkout stays retryable when the subscription period cannot be read',async()=>{
+      await reset();
+      globalThis.starterFixture.retrieveFails = true;
+      await post(event({mode:'subscription',subscription:'sub_test',metadata:{plan:'pro'},customer_details:{email}},'price_month'), 500);
+      assert.equal((await account()).subscription_status,'free');
+      assert.equal((await pool.query('SELECT * FROM webhook_events')).rowCount,0);
+      globalThis.starterFixture.retrieveFails = false;
     });
     await t.test('Starter checkout rejects tier=starter unless STARTER_CHECKOUT_ENABLED=true',async()=>{
       await reset();
@@ -201,7 +244,7 @@ test('Starter and subscription checkout', async t => {
       assert.equal(s.subscription_data.trial_period_days,7);
       assert.equal(s.payment_method_collection,'always');
     });
-    const signed = (type, object) => ({ id: randomUUID(), type, data: { object } });
+    const signed = (type, object, created = Math.floor(Date.now() / 1000)) => ({ id: randomUUID(), type, created, data: { object } });
     await t.test('trial_will_end sends one reminder and ignores a duplicate delivery',async()=>{
       await reset('pro');
       globalThis.starterFixture.reminders = [];
@@ -243,6 +286,249 @@ test('Starter and subscription checkout', async t => {
       assert.equal(row.subscription_status, 'starter');
       assert.equal(row.starter_owned, true);
     });
+    await t.test('full Pro refund holds access and keeps a Starter fallback active', async () => {
+      await reset();
+      await post(event());
+      await post(event({ mode: 'subscription', subscription: 'sub_pro', metadata: { plan: 'pro' } }, 'price_month'));
+      await post(signed('charge.refunded', { id: 'ch_pro_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'starter');
+      assert.match(row.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      assert.equal(row.subscription_expires_at, null);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'starter');
+      await post(signed('invoice.paid', {
+        id: 'in_repurchase', customer: 'cus_test', subscription: 'sub_new',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).stripe_subscription_id, 'sub_new');
+      assert.equal((await account()).billing_flag, null);
+      assert.ok(new Date((await account()).subscription_expires_at) > new Date());
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_new', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).stripe_subscription_id, 'sub_new');
+      await post(event({ mode: 'subscription', subscription: 'sub_new', metadata: { plan: 'pro' } }, 'price_month'));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).billing_flag, null);
+      await post(signed('customer.subscription.deleted', {
+        id: 'sub_pro', customer: 'cus_test', status: 'canceled', current_period_end: 2000000000,
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      assert.equal((await account()).stripe_subscription_id, 'sub_new');
+    });
+    await t.test('repurchase invoice restores a current Pro expiry before checkout', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      await post(signed('charge.refunded', { id: 'ch_free_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      const refunded = await account();
+      assert.equal(refunded.subscription_status, 'free');
+      assert.match(refunded.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      assert.ok(refunded.subscription_expires_at);
+      assert.notEqual(new Date(refunded.subscription_expires_at).getUTCFullYear(), 2033);
+      await post(signed('invoice.paid', {
+        id: 'in_free_repurchase', customer: 'cus_test', subscription: 'sub_new',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      const restored = await account();
+      assert.equal(restored.subscription_status, 'pro');
+      assert.equal(restored.stripe_subscription_id, 'sub_new');
+      assert.equal(restored.billing_flag, null);
+      assert.ok(new Date(restored.subscription_expires_at) > new Date());
+      await post(signed('customer.subscription.deleted', {
+        id: 'sub_pro', customer: 'cus_test', status: 'canceled', current_period_end: 2000000000,
+      }));
+      const afterOldCancel = await account();
+      assert.equal(afterOldCancel.subscription_status, 'pro');
+      assert.equal(afterOldCancel.stripe_subscription_id, 'sub_new');
+      assert.ok(new Date(afterOldCancel.subscription_expires_at) > new Date());
+    });
+    await t.test('repurchase invoice reads the subscription from newer invoice payloads', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      await post(signed('customer.subscription.deleted', {
+        id: 'sub_pro', customer: 'cus_test', status: 'canceled', current_period_end: 2000000000,
+      }));
+      const canceled = await account();
+      assert.equal(canceled.subscription_status, 'free');
+      assert.ok(canceled.subscription_expires_at);
+      assert.notEqual(new Date(canceled.subscription_expires_at).getUTCFullYear(), 2033);
+      await post(signed('invoice.paid', {
+        id: 'in_parent_repurchase', customer: 'cus_test',
+        parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_new' } },
+        lines: { data: [{ pricing: { price_details: { price: 'price_month' } } }] },
+      }));
+      const restored = await account();
+      assert.equal(restored.subscription_status, 'pro');
+      assert.equal(restored.stripe_subscription_id, 'sub_new');
+      assert.ok(new Date(restored.subscription_expires_at) > new Date());
+    });
+    await t.test('leftover sibling subscription cannot lift a refund hold', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      await post(signed('charge.refunded', { id: 'ch_sibling_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      const refunded = await account();
+      assert.equal(refunded.subscription_status, 'free');
+      assert.match(refunded.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_old', status: 'active', current_period_end: 2000000000, created: 1700000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_old', customer: 'cus_test', status: 'active', created: 1700000000, current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      await post(signed('invoice.paid', {
+        id: 'in_sibling', customer: 'cus_test', subscription: 'sub_old',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      const held = await account();
+      assert.equal(held.subscription_status, 'free');
+      assert.match(held.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      assert.equal(held.stripe_subscription_id, 'sub_pro');
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('delayed refund uses Stripe time and leaves a newer repurchase alone', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      const refundedAt = Math.floor(Date.now() / 1000) - 120;
+      const repurchaseCreated = refundedAt + 30;
+      canceledSubscriptions.length = 0;
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_new', status: 'active', current_period_end: 2000000000, created: repurchaseCreated,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      await post(signed('charge.refunded', { id: 'ch_delayed_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }, refundedAt));
+      assert.equal(canceledSubscriptions.includes('sub_new'), false);
+      assert.match((await account()).billing_flag, new RegExp(`^refunded_hold:sub_pro:${refundedAt}$`));
+      await post(signed('invoice.paid', {
+        id: 'in_delayed_repurchase', customer: 'cus_test', subscription: 'sub_new',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      const restored = await account();
+      assert.equal(restored.subscription_status, 'pro');
+      assert.equal(restored.stripe_subscription_id, 'sub_new');
+      assert.equal(restored.billing_flag, null);
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('refund cancels an older live subscription beyond the first list page', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      canceledSubscriptions.length = 0;
+      globalThis.starterFixture.subscriptions = [
+        ...Array.from({ length: 100 }, (_, index) => ({ id: `sub_canceled_${index}`, status: 'canceled', created: 1600000000 })),
+        { id: 'sub_old_live', status: 'active', current_period_end: 2000000000, created: 1700000000 },
+      ];
+      await post(signed('charge.refunded', { id: 'ch_paged_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      assert.equal(canceledSubscriptions.includes('sub_old_live'), true);
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('full refund stays retryable when the invoice subscription cannot be read', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      globalThis.starterFixture.invoiceSubscriptions = { in_missing: null };
+      await post(signed('charge.refunded', { id: 'ch_missing_sub', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_missing' }));
+      assert.equal((await account()).subscription_status, 'pro');
+      globalThis.starterFixture.invoiceSubscriptions = {};
+    });
+    await t.test('dahlia refund without charge.invoice still cancels the subscription', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      globalThis.starterFixture.chargeInvoice = 'in_pro';
+      canceledSubscriptions.length = 0;
+      await post(signed('charge.refunded', {
+        id: 'ch_dahlia', customer: 'cus_test', refunded: true, amount_refunded: 1299, payment_intent: 'pi_dahlia',
+      }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'free');
+      assert.match(row.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      assert.equal(canceledSubscriptions.includes('sub_pro'), true);
+      globalThis.starterFixture.chargeInvoice = undefined;
+    });
+    await t.test('unresolvable refund invoice returns 200 and leaves Pro in place', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      globalThis.starterFixture.chargeInvoice = null;
+      globalThis.starterFixture.chargePaymentIntent = null;
+      await post(signed('charge.refunded', {
+        id: 'ch_unresolved', customer: 'cus_test', refunded: true, amount_refunded: 1299,
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      globalThis.starterFixture.chargeInvoice = undefined;
+    });
+    await t.test('subscription update reads the item period end from newer payloads', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_pro', customer: 'cus_test', status: 'active',
+        items: { data: [{ current_period_end: 2000000000, price: { id: 'price_month' } }] },
+      }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'pro');
+      assert.ok(row.subscription_expires_at);
+      assert.equal(new Date(row.subscription_expires_at).getUTCFullYear(), 2033);
+    });
+    await t.test('checkout refuses a second subscription when Stripe already has an active one', async () => {
+      await reset('free');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_live', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      const blocked = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly', autoRenewalConsent: true, termsVersion: '2026-12-30.1',
+      }).expect(409);
+      assert.equal(blocked.body.manageUrl, '/account/billing');
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('checkout sends a past due customer to the billing portal', async () => {
+      await reset('free');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_past_due', status: 'past_due', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      const redirected = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly', autoRenewalConsent: true, termsVersion: '2026-12-30.1',
+      }).expect(200);
+      assert.equal(redirected.body.url, 'https://example.invalid/portal');
+      assert.equal(redirected.body.portal, true);
+      await pool.query(`UPDATE users SET billing_flag = 'past_due', stripe_customer_id = 'cus_test' WHERE id = $1`, [id]);
+      const withoutConsent = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly',
+      }).expect(200);
+      assert.equal(withoutConsent.body.url, 'https://example.invalid/portal');
+      assert.equal(withoutConsent.body.portal, true);
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('checkout refuses a second subscription when Stripe already has an unpaid one', async () => {
+      await reset('free');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_unpaid', status: 'unpaid', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      const blocked = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly', autoRenewalConsent: true, termsVersion: '2026-12-30.1',
+      }).expect(409);
+      assert.equal(blocked.body.manageUrl, '/account/billing');
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('refund of an older invoice does not cancel the current subscription', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_new' WHERE id = $1`, [id]);
+      canceledSubscriptions.length = 0;
+      globalThis.starterFixture.invoiceSubscriptions = { in_old: 'sub_old' };
+      await post(signed('charge.refunded', { id: 'ch_old_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_old' }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'pro');
+      assert.equal(row.stripe_subscription_id, 'sub_new');
+      assert.deepEqual(canceledSubscriptions, []);
+      globalThis.starterFixture.invoiceSubscriptions = {};
+    });
     await t.test('Starter refund revokes the entitlement once', async () => {
       await reset();
       await post(event());
@@ -263,7 +549,8 @@ test('Starter and subscription checkout', async t => {
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_test', status: 'active', items: { data: [{ price: { id: 'price_month' } }] },
+        id: 'sub_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
       }];
       await post(signed('invoice.paid', {
         id: 'in_restore', customer: 'cus_test', subscription: 'sub_test',
@@ -297,7 +584,8 @@ test('Starter and subscription checkout', async t => {
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_pro', status: 'active', items: { data: [{ price: { id: 'price_month' } }] },
+        id: 'sub_pro', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
       }];
       await post(signed('invoice.paid', {
         id: 'in_after_loss', customer: 'cus_test', subscription: 'sub_pro',
@@ -355,7 +643,8 @@ test('Starter and subscription checkout', async t => {
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).billing_flag, 'elite_upgrade_pending');
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_pro', status: 'active', items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
+        id: 'sub_pro', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
       }];
       await post(signed('customer.subscription.updated', {
         id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
@@ -378,7 +667,8 @@ test('Starter and subscription checkout', async t => {
       await reset('elite');
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_elite' WHERE id = $1`, [id]);
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_elite', status: 'active', items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
+        id: 'sub_elite', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
       }];
       await post(signed('invoice.paid', {
         id: 'in_proration', customer: 'cus_test', subscription: 'sub_elite',
@@ -396,8 +686,8 @@ test('Starter and subscription checkout', async t => {
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
       canceledSubscriptions.length = 0;
       globalThis.starterFixture.subscriptions = [
-        { id: 'sub_pro', status: 'active' },
-        { id: 'sub_elite', status: 'active' },
+        { id: 'sub_pro', status: 'active', current_period_end: 2000000000 },
+        { id: 'sub_elite', status: 'active', current_period_end: 2000000000 },
       ];
       await post(event({ mode: 'subscription', subscription: 'sub_elite', metadata: { plan: 'elite' } }, 'price_elite'));
       assert.equal((await account()).subscription_status, 'elite');
@@ -409,8 +699,8 @@ test('Starter and subscription checkout', async t => {
       canceledSubscriptions.length = 0;
       cancelFailures = 1;
       globalThis.starterFixture.subscriptions = [
-        { id: 'sub_pro', status: 'active' },
-        { id: 'sub_elite', status: 'active' },
+        { id: 'sub_pro', status: 'active', current_period_end: 2000000000 },
+        { id: 'sub_elite', status: 'active', current_period_end: 2000000000 },
       ];
       const eliteCheckout = event({ mode: 'subscription', subscription: 'sub_elite', metadata: { plan: 'elite' } }, 'price_elite');
       await post(eliteCheckout, 500);

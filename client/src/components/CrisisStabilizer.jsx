@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Heart, Phone, Shield, Wind, Eye, Hand, Volume2, Sparkles, ChevronRight, CheckCircle, AlertTriangle, RotateCcw } from "lucide-react";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const GROUNDING_STEPS = [
   {
@@ -200,6 +201,7 @@ export default function CrisisStabilizer({ onComplete, onXpEarned }) {
       aria-label="Crisis Resources Grounding Exercise"
     >
       <div className="p-6 border-b border-slate-700/50">
+        <CrisisNotice />
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center">
@@ -216,8 +218,8 @@ export default function CrisisStabilizer({ onComplete, onXpEarned }) {
             data-testid="link-crisis-hotline"
           >
             <Phone className="w-4 h-4" />
-            <span className="hidden sm:inline">Crisis Line: 988</span>
-            <span className="sm:hidden">988</span>
+            <span className="hidden sm:inline">Call 988</span>
+            <span className="sm:hidden">Call 988</span>
           </a>
         </div>
         

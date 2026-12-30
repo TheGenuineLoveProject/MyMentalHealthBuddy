@@ -19,6 +19,14 @@ test('crisis language is detected before any model call', () => {
   }
 });
 
+test('the /api/crisis reply includes the shared crisis pair and a /crisis link', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../server/routes/crisis.mjs', import.meta.url), 'utf8');
+  assert.match(source, /CRISIS_COPY/);
+  assert.match(source, /resourcesUrl:\s*"\/crisis"/);
+  assert.match(source, /More resources: \/crisis/);
+});
+
 test('canonical crisis reply includes 988, Crisis Text Line, 911, and /crisis', () => {
   for (const token of ['988', '741741', '911', '/crisis', 'HOME']) {
     assert.ok(CRISIS_RESPONSE.reply.includes(token), token);

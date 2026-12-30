@@ -151,7 +151,7 @@ export default function NervousSystemFloodingPage() {
                   not because you're weak, but because your system is overloaded.
                 </p>
                 <p className="text-sm text-rose-700 dark:text-rose-300 mb-2">
-                  If you're in the U.S., you can call or text <strong>988</strong> right now. You don't have to be suicidal. 
+                  In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). 
                   You can say exactly what you just said:
                 </p>
                 <p className="text-sm text-rose-800 dark:text-rose-200 font-medium italic mb-2">

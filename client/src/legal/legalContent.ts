@@ -20,7 +20,7 @@ export const TERMS: LegalDoc = {
   "summaryTitle": "The short version",
   "summary": [
     "MyMentalHealthBuddy offers educational wellness and self-reflection tools. It is not therapy or medical care.",
-    "**In a crisis, call or text 988** (Suicide & Crisis Lifeline), text HOME to 741741, or call 911.",
+    "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
     "You must be 18 or older to use the app.",
     "**Paid subscriptions renew automatically** every month until you cancel. You can cancel anytime in [Account → Billing](/account/billing).",
     "Your first payment for a paid plan is covered by a 30-day money-back guarantee. See the [Refund Policy](/refund).",
@@ -58,8 +58,8 @@ export const TERMS: LegalDoc = {
         "The Service is not an emergency or crisis service and is not monitored in real time. If you are thinking about harming yourself or someone else, or you are in danger:"
       ],
       "bullets": [
-        "**Call or text 988** to reach the 988 Suicide & Crisis Lifeline (United States), any time, 24/7.",
-        "**Text HOME to 741741** to reach the Crisis Text Line.",
+        "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.",
+        "Or text HOME to 741741 (Crisis Text Line).",
         "**Call 911** or go to the nearest emergency room if there is immediate danger."
       ],
       "after": [

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, AlertTriangle, Heart, RotateCcw, ShieldAlert } from "lucide-react";
 import SEO from "@/components/SEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 const TITLE = "Mood Self-Check (PHQ-9, educational)";
 
 const QUESTIONS = [
@@ -102,6 +103,7 @@ export default function PHQ9Assessment() {
               You answered that you have had thoughts of being better off dead or of hurting yourself. We hear you.
               Please reach out to crisis support right now — you do not have to face this alone.
             </p>
+            <div className="mt-4"><CrisisNotice /></div>
             <div className="mt-4 flex flex-wrap gap-3">
               <a href="tel:988" className="rounded-xl px-4 py-2 font-semibold" style={{ background: '#9f1239', color: '#ffffff' }} aria-label="Call 988, Suicide and Crisis Lifeline">Call 988</a>
               <a href="sms:988" className="rounded-xl px-4 py-2 font-semibold" style={{ background: '#9f1239', color: '#ffffff' }} aria-label="Text 988, Suicide and Crisis Lifeline">Text 988</a>
