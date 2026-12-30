@@ -6,6 +6,7 @@ import { logger } from "../utils/logger.mjs";
 import { db } from "../db/client.mjs";
 import { reflections } from "../../shared/schema.mjs";
 import { eq, desc, and } from "drizzle-orm";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 
 const router = Router();
 
@@ -86,14 +87,14 @@ router.post("/entries", authGuard, requireHealthDataConsent, async (req, res) =>
       }
     }
 
-    return res.json({
+    return res.json(withCrisisFlag({
       ok: true,
       entry: {
         id: entry.id,
         text: entry.text,
         date: entry.createdAt.toISOString(),
       },
-    });
+    }, trimmed));
   } catch (err) {
     logger.error("Failed to save reflection entry", { error: err.message });
     return res.status(500).json({ ok: false, message: "Could not save reflection." });

@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { isExtendedAdministratorOperation } from "../../../shared/administratorPaths.mjs";
 import { readSessionItem, sessionGeneration, advanceSessionGeneration } from "./browserSession";
 import { csrfHeaders } from "./csrf";
+import { noteCrisisSave } from "./crisisSaveNotice";
 
 const TOKEN_KEY = "mmhb_token";
 const CONSENT_STORAGE_KEY = "glp_age_confirmed";
@@ -38,6 +39,7 @@ async function throwIfResNotOk(res) {
     error.status = res.status;
     try {
       const body = JSON.parse(text);
+      noteCrisisSave(body);
       if (typeof body.code === "string") error.code = body.code;
       if (typeof body.requestId === "string") error.requestId = body.requestId;
       if ((body.code === "HEALTH_CONSENT_REQUIRED" || body.code === "EDUCATIONAL_ACK_REQUIRED") && typeof body.error === "string" && body.error) {
@@ -134,7 +136,10 @@ export async function apiRequest(method, url, data, options) {
     method,
     headers,
     body: data ? JSON.stringify(data) : undefined,
-  }, readJson, options);
+  }, readJson, options).then((payload) => {
+    noteCrisisSave(payload);
+    return payload;
+  });
 }
 
 export async function apiDownload(url, options) {

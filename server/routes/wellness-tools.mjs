@@ -6,6 +6,7 @@ import { success, badRequest, failWithCode } from "../utils/response.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { insertOwnedRetry } from "../db/ownedRetry.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 
 const router = express.Router();
 
@@ -44,7 +45,7 @@ router.post("/values", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     logger.error("Failed to save values entry:", error);
     return badRequest(res, "Failed to save values entry");
@@ -88,7 +89,7 @@ router.post("/boundaries", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     logger.error("Failed to save boundary script:", error);
     return badRequest(res, "Failed to save boundary script");
@@ -183,7 +184,7 @@ router.post("/movement", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, log, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: log }, req.body));
   } catch (error) {
     logger.error("Failed to save movement log:", error);
     return badRequest(res, "Failed to save movement log");
@@ -227,7 +228,7 @@ router.post("/coherence", requireAuth, async (req, res) => {
       })
       .returning();
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     logger.error("Failed to save coherence entry:", error);
     return badRequest(res, "Failed to save coherence entry");
@@ -288,7 +289,7 @@ router.post("/meaning-map", requireAuth, async (req, res) => {
         stateSnapshot: JSON.stringify({ answers: answers || {} }),
       });
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save meaning map:", error);
@@ -333,7 +334,7 @@ router.post("/grief-letter", requireAuth, async (req, res) => {
         tags: recipient ? JSON.stringify({ recipient }) : null,
       });
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save grief letter:", error);
@@ -401,7 +402,7 @@ router.post("/weekly-reflection", requireAuth, async (req, res) => {
         tags: weekRange ? JSON.stringify({ weekRange }) : null,
       });
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save weekly reflection:", error);
@@ -460,7 +461,7 @@ router.post("/challenge-progress", requireAuth, async (req, res) => {
         text: JSON.stringify(progress),
       });
     
-    return success(res, entry, null, 201);
+    return res.status(201).json(withCrisisFlag({ ok: true, data: entry }, req.body));
   } catch (error) {
     if (error.status) return failWithCode(res, error.status, error.message);
     logger.error("Failed to save challenge progress:", error);

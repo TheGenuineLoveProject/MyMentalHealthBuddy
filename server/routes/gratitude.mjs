@@ -5,6 +5,7 @@ import { eq, desc, gte, and } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { insertOwnedRetry } from "../db/ownedRetry.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 
 const router = express.Router();
 router.use(requireAuth, (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
@@ -77,7 +78,7 @@ router.post("/", async (req, res) => {
         response,
       });
 
-    res.status(201).json(entry);
+    res.status(201).json(withCrisisFlag(entry, prompt, response));
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
     logger.error("Error saving gratitude entry:", { error: error?.message || error });

@@ -13,6 +13,7 @@ import {
   mapJournalEntry,
 } from "../db/helpers.mjs";
 import { increment } from "../utils/metrics.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 import { requireHealthDataConsent } from "../healthConsent.mjs";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
@@ -96,12 +97,12 @@ router.post("/", requireAuth, requireHealthDataConsent, async (req, res) => {
       }
     }
 
-    return res.status(200).json({
+    return res.status(200).json(withCrisisFlag({
       ok: true,
       data: mapJournalEntry(row),
       communityShare,
       partial: communityShare.requested && !communityShare.confirmed,
-    });
+    }, title, content));
   } catch (err) {
     logger.error("Failed to create journal entry", { error: err?.message || err });
     if (!res.headersSent) {

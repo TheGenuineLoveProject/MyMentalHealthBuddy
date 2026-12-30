@@ -8,6 +8,7 @@ import express from "express";
 // every handler in this file reads.
 import { requireAuth as isAuthenticated } from "../middleware/auth.mjs";
 import { requireEducationalAck } from "../educationalAck.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 import { db } from "../db/connection.mjs";
 import { journals, moods, aiMessages, therapySessions, dailyQuests, dailyReflections, communityAffirmations } from "../../shared/schema.mjs";
 import { eq, and, gte, desc, count, sql } from "drizzle-orm";
@@ -461,7 +462,7 @@ router.post("/reflection", isAuthenticated, requireEducationalAck, async (req, r
         .where(eq(dailyReflections.id, existing.id))
         .returning();
 
-      return res.json({ ok: true, reflection: updated, updated: true });
+      return res.json(withCrisisFlag({ ok: true, reflection: updated, updated: true }, content, mood, gratitude, intention));
     }
 
     const [reflection] = await db
@@ -488,7 +489,7 @@ router.post("/reflection", isAuthenticated, requireEducationalAck, async (req, r
       }
     }
 
-    res.json({ ok: true, reflection, created: true });
+    res.json(withCrisisFlag({ ok: true, reflection, created: true }, content, mood, gratitude, intention));
   } catch (error) {
     logger.error("Error saving reflection:", { error: error?.message || error });
     res.status(500).json({ ok: false, message: "Failed to save reflection" });

@@ -1,0 +1,42 @@
+import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { freeTextFromBody } from "./crisisFirst.mjs";
+
+const SAVE_PREFIXES = [
+  "/api/journal",
+  "/api/mood",
+  "/api/moods",
+  "/api/gratitude",
+  "/api/reflection",
+  "/api/wellness-tools",
+  "/api/private-history",
+  "/api/streaks",
+  "/api/user/reflection",
+];
+
+function isSavePath(pathname) {
+  const path = String(pathname || "");
+  return SAVE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+// Runs before the educational-ack and health-consent gates. A refused save
+// stays refused, and a crisis phrase still returns the resource block.
+export function crisisRefusedSave(req, res, next) {
+  if (!["POST", "PUT", "PATCH"].includes(req.method) || !isSavePath(req.path)) return next();
+  const text = freeTextFromBody(req.body);
+  if (!text || !detectCrisis(text)) return next();
+
+  const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+  const originalJson = res.json.bind(res);
+  res.json = (body) => {
+    if (res.statusCode === 403 && body && typeof body === "object" && !Array.isArray(body)) {
+      return originalJson({
+        ...body,
+        crisis: true,
+        reply,
+        resources: CRISIS_RESPONSE.resources,
+      });
+    }
+    return originalJson(body);
+  };
+  return next();
+}
