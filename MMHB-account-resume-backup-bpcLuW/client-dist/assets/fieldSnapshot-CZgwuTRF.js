@@ -1,1 +1,0 @@
-import{a as c}from"./privateHistoryClient-BNigA8uZ.js";function f(t,r){try{const n=c();return Object.entries(r).every(([i,e])=>{const o=n.draftActions.find(([s])=>s===`${t}/${i}`)?.[1];return JSON.stringify(o?.current?.())===JSON.stringify(e)})}catch{return!1}}export{f as t};

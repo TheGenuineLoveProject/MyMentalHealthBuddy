@@ -139,8 +139,12 @@ yarn-debug.log*
 yarn-error.log*
 diagnostics/visual-submit-check/button-contrast-risk-search.txt
 diagnostics/visual-submit-check/lumi-motion-search.txt
+*.zip
 *.tar.gz
 *.tgz
+MMHB-*
+mmhb-*
+source_review/
 *.sqlite
 *.sqlite3
 *.db

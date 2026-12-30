@@ -1,9 +1,0 @@
-{
-  "status": "STRICT_VERIFIER_PROCESS_FINISHED",
-  "exitCode": 0,
-  "seconds": 180.91,
-  "verifierSha256": "89961f5999326b31d79a6e4dc2f6dddcc470caaf53e03b1d45c89690fd5e7134",
-  "previousReceiptSha256": "514e7e4fa7548aa66b301e323c3252d16c2a55174d1564548b9638657a8c2770",
-  "applicationSourceModifiedByWrapper": false,
-  "deploymentPerformed": false
-}
