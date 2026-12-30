@@ -7,6 +7,7 @@ import { success, badRequest } from "../utils/response.mjs";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { validatePublishingContent } from "../../shared/publishingRules.mjs";
+import { publicAuthorName, isPublicFixturePost } from "../blog/publicAuthor.mjs";
 
 const router = express.Router();
 
@@ -52,6 +53,10 @@ router.get("/", async (req, res) => {
     if (tag && typeof tag === "string" && tag.trim()) {
       conditions.push(ilike(blogPosts.tags, `%${tag.trim()}%`));
     }
+
+    conditions.push(sql`lower(${blogPosts.title}) NOT LIKE '%test fixture%'`);
+    conditions.push(sql`lower(${blogPosts.slug}) NOT LIKE '%test-fixture%'`);
+    conditions.push(sql`lower(${blogPosts.slug}) NOT LIKE 'fixture-%'`);
     
     const posts = await db
       .select({
@@ -84,7 +89,7 @@ router.get("/", async (req, res) => {
           .limit(1);
         return {
           ...post,
-          authorName: authorResult[0]?.name || "Anonymous",
+          authorName: publicAuthorName({ slug: post.slug, authorName: authorResult[0]?.name }),
         };
       })
     );
@@ -246,7 +251,7 @@ router.get("/rss", async (_req, res) => {
     res.type("application/rss+xml").send(`<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>The Genuine Love Project Blog</title>
+    <title>MyMentalHealthBuddy Blog</title>
     <link>https://mymentalhealthbuddy.com/blog</link>
     <atom:link href="https://mymentalhealthbuddy.com/api/blog/rss" rel="self" type="application/rss+xml" />
     <description>Gentle reflections on mental wellness, self-love, and personal growth from The Genuine Love Project.</description>
@@ -315,14 +320,18 @@ router.get("/:slug", async (req, res) => {
           .limit(1);
         return {
           ...comment,
-          authorName: userResult[0]?.name || "Anonymous",
+          authorName: publicAuthorName({ authorName: userResult[0]?.name }),
         };
       })
     );
 
+    if (isPublicFixturePost(post)) {
+      return res.status(404).json({ ok: false, message: "Post not found." });
+    }
+
     return success(res, {
       ...post,
-      authorName: authorResult[0]?.name || "Anonymous",
+      authorName: publicAuthorName({ slug: post.slug, authorName: authorResult[0]?.name }),
       comments: commentsWithAuthors,
     }, "Post fetched.");
   } catch (err) {
@@ -507,7 +516,7 @@ router.post("/:postId/comments", requireAuth, async (req, res) => {
 
     return success(res, {
       ...inserted[0],
-      authorName: userResult[0]?.name || "Anonymous",
+      authorName: publicAuthorName({ authorName: userResult[0]?.name }),
     }, "Comment added.");
   } catch (err) {
     logger.error("Failed to add comment", { error: err.message });

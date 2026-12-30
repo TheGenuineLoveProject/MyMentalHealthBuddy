@@ -4,6 +4,7 @@ import db from "../db/client.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { authGuard } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { detectCrisis as detectCanonicalCrisis } from "../ai/safety/crisis.mjs";
 
 const router = express.Router();
 
@@ -49,8 +50,7 @@ const FLOW_PROMPTS = {
 };
 
 function detectCrisis(message) {
-  const lowerMessage = message.toLowerCase();
-  return CRISIS_KEYWORDS.some(keyword => lowerMessage.includes(keyword));
+  return detectCanonicalCrisis(message);
 }
 
 function generateId(prefix = "id") {

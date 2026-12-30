@@ -297,15 +297,20 @@ import {
   OrderHistory,
   PricingPage,
   PricingReal,
+  EliteOnboarding,
   RefundHelp,
   LegalPage,
   SafetyCenter,
+  SafetyPage,
+  HealingLibraryPage,
   DataRetention,
   CommunityGuidelines,
   PublicRoadmap,
   CreatorProfile,
   PressKit,
   CourseCatalog,
+  CourseDetail,
+  WellnessGlossaryPage,
   PracticeLibrary,
   RolesPermissions,
   FeatureFlags,
@@ -462,6 +467,7 @@ export default function App() {
               <Route path="/meet-lumi">{() => <Redirect to="/lumi" />}</Route>
               <Route path="/start" component={Start} />
               <Route path="/pricing" component={PricingReal} />
+              <Route path="/elite/onboarding"><ProtectedRoute><EliteOnboarding /></ProtectedRoute></Route>
               <Route path="/coming-soon">{() => <ComingSoon />}</Route>
               <Route path="/challenge" component={Challenge} />
               <Route path="/challenge/day/:dayNum" component={ChallengeDay} />
@@ -500,10 +506,12 @@ export default function App() {
               <Route path="/ai-chat">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>
-              <Route path="/therapy">
+              <Route path="/wellness-chat">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>
-              <Route path="/therapy-tools"><ToolsPage /></Route>
+              <Route path="/therapy">{() => <Redirect to="/wellness-chat" />}</Route>
+              <Route path="/wellness-tools"><ToolsPage /></Route>
+              <Route path="/therapy-tools">{() => <Redirect to="/wellness-tools" />}</Route>
               <Route path="/coach">
                 <WellnessRoute><AIChatPage /></WellnessRoute>
               </Route>
@@ -584,6 +592,8 @@ export default function App() {
               <Route path="/tools/boundary-builder"><BoundaryBuilderTool /></Route>
               <Route path="/tools/sleep-quality-calculator"><SleepQualityCalculator /></Route>
               <Route path="/tools/nervous-system-check"><NervousSystemCheck /></Route>
+              <Route path="/tools/breath"><WellnessRoute><BreathTool /></WellnessRoute></Route>
+              <Route path="/tools/reframe"><WellnessRoute><ReframePage /></WellnessRoute></Route>
               <ToolRoutes path="/tools/*" WellnessRoute={WellnessRoute} ConfigRoute={ConfigRoute} />
               <HubRoutes path={/^\/(?:hubs(?:\/.*)?|explore\/(?:topics|pathways|search))\/?$/} WellnessRoute={WellnessRoute} ProtectedRoute={ProtectedRoute} />
               <Route path="/twelve-practices">
@@ -1203,7 +1213,7 @@ export default function App() {
 
               {/* Healing Pages - Config Driven */}
               <Route path="/inner-child">{() => <ConfigRoute route="/inner-child" />}</Route>
-              <Route path="/healing-library">{() => <ConfigRoute route="/healing-library" />}</Route>
+              <Route path="/healing-library">{() => <HealingLibraryPage />}</Route>
               <Route path="/healing-journeys">{() => <ConfigRoute route="/healing-journeys" />}</Route>
               <Route path="/healing-journey">{() => <ConfigRoute route="/healing" />}</Route>
               <Route path="/emotional-wellness"><WellnessRoute><MoodPage /></WellnessRoute></Route>
@@ -1335,7 +1345,7 @@ export default function App() {
               <Route path="/news">{() => <ConfigRoute route="/news" />}</Route>
               <Route path="/research">{() => <ConfigRoute route="/research" />}</Route>
               <Route path="/glossary">{() => <ConfigRoute route="/glossary" />}</Route>
-              <Route path="/wellness-glossary">{() => <ConfigRoute route="/wellness-glossary" />}</Route>
+              <Route path="/wellness-glossary" component={WellnessGlossaryPage} />
               <Route path="/research-evidence">{() => <ConfigRoute route="/research-evidence" />}</Route>
               <Route path="/glossary-full">{() => <ConfigRoute route="/glossary-full" />}</Route>
               <Route path="/how-to-guides">{() => <ConfigRoute route="/how-to-guides" />}</Route>
@@ -1534,7 +1544,7 @@ export default function App() {
               <Route path="/legal">{() => <ConfigRoute route="/legal" />}</Route>
               <Route path="/ethics">{() => <ConfigRoute route="/ethics" />}</Route>
               <Route path="/disclaimer" component={Disclaimer} />
-              <Route path="/safety">{() => <ConfigRoute route="/safety" />}</Route>
+              <Route path="/safety">{() => <SafetyPage />}</Route>
               <Route path="/accessibility">{() => <ConfigRoute route="/accessibility" />}</Route>
               <Route path="/cookies">{() => <ConfigRoute route="/cookies" />}</Route>
 
@@ -1546,6 +1556,7 @@ export default function App() {
               <Route path="/our-story">{() => <CreatorProfile />}</Route>
               <Route path="/press">{() => <PressKit />}</Route>
               <Route path="/courses">{() => <CourseCatalog />}</Route>
+              <Route path="/courses/:id" component={CourseDetail} />
               <Route path="/learn/courses">{() => <CourseCatalog />}</Route>
               <Route path="/practices">{() => <PracticeLibrary />}</Route>
               <AdminRoutes path={/^(?:\/admin\/roles|\/admin\/feature-flags|\/admin\/alerts|\/admin\/feedback|\/admin\/narrative|\/admin\/engagement|\/admin\/analytics|\/admin\/users|\/admin\/tools)\/?$/i} AdminGuard={AdminGuard} RolesPermissions={RolesPermissions} FeatureFlags={FeatureFlags} SystemAlerts={SystemAlerts} FeedbackAggregator={FeedbackAggregator} NarrativeDrafts={NarrativeDrafts} EngagementDashboard={EngagementDashboard} AnalyticsDashboard={AnalyticsDashboard} AdminUsers={AdminUsers} AdminTools={AdminTools} />

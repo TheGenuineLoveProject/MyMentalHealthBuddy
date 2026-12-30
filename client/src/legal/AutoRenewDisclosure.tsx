@@ -13,7 +13,7 @@ type Props = {
 export default function AutoRenewDisclosure({ planName, price, period, className = "", trialDays = 0 }: Props) {
   const every = period === "year" ? "every year" : "every month";
   const per = period === "year" ? "year" : "month";
-  // 90 -> "3 months (90 days)", 100 -> "100 days"
+  // 7 -> "7 days", 30 -> "1 month (30 days)"
   const freeLength =
     trialDays > 0 && trialDays % 30 === 0
       ? `${trialDays / 30 === 1 ? "1 month" : `${trialDays / 30} months`} (${trialDays} days)`
@@ -33,9 +33,9 @@ export default function AutoRenewDisclosure({ planName, price, period, className
       {trialDays > 0 ? (
         <p>
           <strong>
-            {planName}: free for {freeLength}, then {price}/{per} (plus any tax) until you cancel.
+            {trialDays === 7 ? "7-day free trial, cancel anytime before it ends" : `${planName}: free for ${freeLength}`}, then {price}/{per} (plus any tax) until you cancel.
           </strong>{" "}
-          A card is required, but you will not be charged today. Cancel anytime before your free period ends in{" "}
+          A card is required, but you will not be charged today. Cancel anytime before your free trial ends in{" "}
           <Link href="/account/billing" className="underline font-medium">Account → Billing</Link>{" "}
           → Manage Subscription and you won't be charged. For new {planName} members only, one free period per person;
           checkout shows your exact terms before you confirm.

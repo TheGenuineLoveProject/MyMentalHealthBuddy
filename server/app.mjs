@@ -67,7 +67,9 @@ import db from "./db/client.mjs";
 import { ensureSchema } from "./db/ensureSchema.mjs";
 import { createStartupReadiness } from "./startupReadiness.mjs";
 import { blogPosts as blogPostsTable, users as usersTable } from "../shared/schema.mjs";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
+import crypto from "node:crypto";
+import { verifySessionToken } from "./services/sessionBoundary.mjs";
 
 // Expose to session-boundary helpers without touching working modules.
 globalThis.issueCsrfToken = issueCsrfToken;
@@ -491,22 +493,53 @@ app.use("/api/health", healthRoutes);
 app.use(csrfProtection);
 
 // ===== AI RATE LIMIT (single source of truth) =====
-const aiLimiter = rateLimit({
-  // Defer chat burst denials until after the orchestrator's safety checks.
-  handler(req, res, next, options) {
-    if (req.method === "POST" && /^\/chat\/?$/i.test(req.path)) {
-      res.locals.chatBurstLimited = true;
-      return next();
-    }
-    return res.status(options.statusCode).send(options.message);
-  },
+// Signed-out visitors get a lower ceiling to limit anonymous abuse and cost.
+// Signed-in users keep a higher, still bounded, per-minute allowance.
+const AI_GUEST_RATE_LIMIT_PER_MIN = Number(process.env.AI_GUEST_RATE_LIMIT_PER_MIN || 8);
+const AI_AUTH_RATE_LIMIT_PER_MIN = Number(process.env.AI_AUTH_RATE_LIMIT_PER_MIN || 30);
+
+function aiRateLimitKey(req) {
+  if (req.dbUserId) return `user:${req.dbUserId}`;
+  if (req.user?.id) return `user:${req.user.id}`;
+  if (req.session?.userId) return `user:${req.session.userId}`;
+  return `ip:${ipKeyGenerator(req.ip || "unknown")}`;
+}
+
+function isSignedInAiRequest(req) {
+  return Boolean(req.dbUserId || req.user?.id || req.session?.userId || req.session?.user?.id);
+}
+
+// Defer chat burst denials until after the orchestrator's safety checks so
+// crisis messages still receive 988 / 741741 / 911 resources.
+function deferChatBurstLimit(req, res, next, options) {
+  if (req.method === "POST" && /^\/chat\/?$/i.test(req.path)) {
+    res.locals.chatBurstLimited = true;
+    return next();
+  }
+  return res.status(options.statusCode).send(options.message);
+}
+
+const aiGuestLimiter = rateLimit({
+  handler: deferChatBurstLimit,
   windowMs: 60 * 1000,
-  max: 30,
+  max: AI_GUEST_RATE_LIMIT_PER_MIN,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: aiRateLimitKey,
+  skip: (req) => isSignedInAiRequest(req),
 });
 
-app.use("/api/ai", aiLimiter);
+const aiAuthLimiter = rateLimit({
+  handler: deferChatBurstLimit,
+  windowMs: 60 * 1000,
+  max: AI_AUTH_RATE_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: aiRateLimitKey,
+  skip: (req) => !isSignedInAiRequest(req),
+});
+
+app.use("/api/ai", optionalAuth, aiGuestLimiter, aiAuthLimiter);
 
 // ===== ADMIN RATE LIMITS =====
 // Two limiters, intentionally split:
@@ -593,12 +626,20 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/telemetry", telemetryRoutes);
 
 // Buddy anonymous healing flow limiter
-const buddyLimiter = rateLimit({
+const buddyGuestLimiter = rateLimit({
   windowMs: 60_000,
-  max: 30,
+  max: AI_GUEST_RATE_LIMIT_PER_MIN,
+  keyGenerator: aiRateLimitKey,
+  skip: (req) => isSignedInAiRequest(req),
+});
+const buddyAuthLimiter = rateLimit({
+  windowMs: 60_000,
+  max: AI_AUTH_RATE_LIMIT_PER_MIN,
+  keyGenerator: aiRateLimitKey,
+  skip: (req) => !isSignedInAiRequest(req),
 });
 
-app.use("/api/buddy", buddyLimiter);
+app.use("/api/buddy", optionalAuth, buddyGuestLimiter, buddyAuthLimiter);
 app.use("/api", buddyRoutes);
 
 // Streaks engagement counter — optionalAuth populates req.user for the
@@ -980,6 +1021,50 @@ function getIndexHtml() {
 
 const BLOG_SLUG_RE = /^\/blog\/([^/]+)$/;
 
+async function eliteMemberFromRequest(req) {
+  let userId = null;
+  const auth = req.headers?.authorization || "";
+  if (auth.startsWith("Bearer ")) {
+    const decoded = await verifySessionToken(auth.slice("Bearer ".length).trim());
+    userId = decoded.id;
+  } else if (req.cookies?.refresh_token && db) {
+    const tokenHash = crypto.createHash("sha256").update(req.cookies.refresh_token).digest("hex");
+    const session = await db.execute(sql`
+      SELECT f.user_id
+      FROM auth_session_refresh_credentials c
+      JOIN auth_session_families f ON f.id = c.session_id
+      WHERE c.token_hash = ${tokenHash}
+        AND c.consumed_at IS NULL
+        AND c.expires_at > clock_timestamp()
+        AND f.revoked_at IS NULL
+        AND f.expires_at > clock_timestamp()
+      LIMIT 1
+    `);
+    userId = session.rows?.[0]?.user_id || null;
+  }
+  if (!userId || !db) return { status: 401 };
+  const userResult = await db.execute(sql`
+    SELECT subscription_status, billing_flag FROM users WHERE id = ${userId} LIMIT 1
+  `);
+  const user = userResult.rows?.[0];
+  const flag = user?.billing_flag || "";
+  if (!user || user.subscription_status !== "elite" || flag === "revoked" || flag.startsWith("disputed:")) {
+    return { status: 403 };
+  }
+  return { status: 200 };
+}
+
+app.get("/elite/onboarding", async (req, res, next) => {
+  try {
+    const gate = await eliteMemberFromRequest(req);
+    if (gate.status === 401) return res.status(401).json({ error: "Authentication required" });
+    if (gate.status !== 200) return res.status(403).json({ error: "Elite onboarding is available to active Elite members." });
+    return next();
+  } catch {
+    return res.status(401).json({ error: "Authentication required" });
+  }
+});
+
 app.get("*", async (req, res, next) => {
 
   if (req.path.startsWith("/api/")) {
@@ -997,13 +1082,14 @@ app.get("*", async (req, res, next) => {
 
   console.log("[SPA ROUTE]", req.path);
 
-  if (!isClientPath(req.path)) res.status(404);
+  const unknownPath = !isClientPath(req.path);
+  if (unknownPath) res.status(404);
   const baseHtml = getIndexHtml();
 
   if (!baseHtml) {
     const indexFile = path.join(CLIENT_DIST, "index.html");
     // cacheControl:false so sendFile doesn't overwrite the no-store header above.
-    return res.sendFile(path.resolve(indexFile), { cacheControl: false });
+    return res.status(unknownPath ? 404 : 200).sendFile(path.resolve(indexFile), { cacheControl: false });
   }
 
   const staticMeta = ROUTE_META[req.path] || null;
@@ -1073,7 +1159,7 @@ app.get("*", async (req, res, next) => {
 
         return res.type("html").send(
           injectMeta(baseHtml, {
-            title: `${post.title} | The Genuine Love Project Blog`,
+            title: `${post.title} | MyMentalHealthBuddy Blog`,
             description: post.excerpt || `Read "${post.title}" — insights from The Genuine Love Project.`,
             canonical: canonicalUrl,
             ogType: "article",
@@ -1087,7 +1173,7 @@ app.get("*", async (req, res, next) => {
     }
   }
 
-  return res.type("html").send(baseHtml);
+  return res.status(unknownPath ? 404 : 200).type("html").send(baseHtml);
 });
 
 /* =========================================================
@@ -1179,6 +1265,13 @@ server.on("listening", () => {
       console.warn("[SERVER] ensureSchema bootstrap skipped:", err?.message || err);
     });
   });
+  setTimeout(() => {
+    import("./account/retentionJobs.mjs")
+      .then(({ startRetentionJobs }) => startRetentionJobs())
+      .catch((err) => {
+        console.warn("[SERVER] retention jobs skipped:", err?.message || err);
+      });
+  }, 8000).unref();
 });
 
 server.on("error", (err) => {

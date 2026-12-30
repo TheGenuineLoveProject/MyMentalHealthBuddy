@@ -1,277 +1,194 @@
 import { Link } from "wouter";
-import { ArrowLeft, AlertTriangle, Phone, Heart, Shield, ExternalLink, BookOpen, Users } from "lucide-react";
+import { ArrowLeft, Phone, Shield } from "lucide-react";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
-import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
-import { pickBenefits } from "@/lib/benefits";
 
-const CRISIS_HOTLINES = [
+const CRISIS_ROWS = [
   {
-    name: "988 Suicide & Crisis Lifeline",
-    phone: "988",
-    text: "Text 988",
-    available: "24/7",
+    who: "Anyone in the US who is struggling or in crisis",
+    how: "988 Suicide & Crisis Lifeline: call or text 988, or chat at 988lifeline.org",
+    when: "24/7",
   },
   {
-    name: "Crisis Text Line",
-    text: "Text HOME to 741741",
-    available: "24/7",
+    who: "Spanish speakers",
+    how: "Call 988 and press 2, or text AYUDA to 988",
+    when: "24/7",
   },
   {
-    name: "Emergency Services",
-    phone: "911",
-    available: "24/7",
+    who: "People who prefer texting",
+    how: "Crisis Text Line: text HOME to 741741",
+    when: "24/7",
+  },
+  {
+    who: "Veterans, service members, and their loved ones",
+    how: "Veterans Crisis Line: dial 988, then press 1, or text 838255",
+    when: "24/7",
+  },
+  {
+    who: "LGBTQ+ young people (and anyone worried about them)",
+    how: "The Trevor Project: call 1-866-488-7386, or text START to 678-678",
+    when: "24/7",
+  },
+  {
+    who: "Immediate danger or a medical emergency",
+    how: "Call 911 or go to your nearest emergency room",
+    when: "24/7",
   },
 ];
 
 export default function SafetyPage() {
   return (
-  <WellnessPageShell
-    title="SafetyPage"
-    subtitle="Educational reflection tools. Choose what feels safe and supportive."
-    benefits={pickBenefits(["agency","calm","clarity","selfRespect","meaning"], 5)}
-    clarity={{
-      what: "A self-paced reflection tool you control.",
-      why: "To support clarity, values alignment, and gentle next steps.",
-      who: "For adults (18+) who want educational wellness tools (not medical care).",
-      when: "Anytime you want a small reset or a thoughtful pause.",
-      where: "Anywhere you can breathe and write for 1–5 minutes.",
-      how: "Pick one prompt, answer briefly, stop whenever you want."
-    }}
-    examples={[
-      { label: "Beginner", examples: ["Write one honest sentence about how you feel.", "Name one value you want to protect today."] },
-      { label: "Intermediate", examples: ["Describe the situation + the need underneath it.", "Write a boundary you could try in one sentence."] },
-      { label: "Advanced", examples: ["Identify a pattern and the smallest experiment to change it.", "Write a compassionate reframe and one measurable step."] }
-    ]}
-  >
-
-    <>
-      <SEO 
-        title="Safety & Wellness Boundaries - The Genuine Love Project"
-        description="Important safety information about our platform. We are not medical advice. If you are in crisis, please contact emergency services immediately."
+    <div className="min-h-screen bg-[var(--glp-paper,#F7F4EE)]">
+      <SEO
+        title="Safety & Wellness Boundaries - MyMentalHealthBuddy"
+        description="What MyMentalHealthBuddy can and can't do, where to get help right now, and how crisis messages are handled."
       />
-      <div className="min-h-screen bg-[var(--glp-paper)]">
-        <div className="content-wrapper py-12">
-          <div className="max-w-3xl mx-auto">
-            <header className="mb-10">
-              <Link 
-                href="/" 
-                className="inline-flex items-center gap-2 text-sm text-[var(--sage-600)] hover:text-[var(--teal-700)] transition mb-6"
-                data-testid="link-back-safety"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Home
-              </Link>
-              
-              <div className="flex items-center gap-4">
-                <div className="icon-container icon-lg icon-gradient-teal">
-                  <Shield className="w-6 h-6" />
-                </div>
-                <div>
-                  <h1 className="text-heading-xl" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-safety-title">Safety & Wellness Boundaries</h1>
-                  <p className="text-body-sm">Your wellbeing is our priority</p>
-                </div>
-              </div>
-            </header>
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm mb-6"
+          style={{ color: "var(--glp-sage-deep, #1a3a2a)" }}
+          data-testid="link-back-safety"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Home
+        </Link>
 
-            <div className="space-y-8">
-              <section className="card-bordered p-6 rounded-xl" style={{ background: 'var(--glp-rose-15)', border: '1px solid var(--glp-blush)' }} data-testid="section-emergency">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl flex-shrink-0" style={{ background: 'var(--glp-rose-20)' }}>
-                    <Phone className="w-6 h-6" style={{ color: 'var(--glp-rose-dark)' }} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold mb-3" style={{ color: 'var(--glp-rose-dark)' }}>If You Are in Immediate Danger</h2>
-                    <p className="mb-4" style={{ color: 'var(--glp-rose)' }}>
-                      If you or someone you know is in immediate danger, please contact emergency services right away.
-                    </p>
-                    <div className="space-y-3">
-                      {CRISIS_HOTLINES.map((hotline) => (
-                        <div key={hotline.name} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: 'var(--glp-paper)', border: '1px solid var(--glp-rose-15)' }}>
-                          <div className="font-semibold" style={{ color: 'var(--glp-rose-dark)' }}>{hotline.name}</div>
-                          {hotline.phone && (
-                            <a 
-                              href={`tel:${hotline.phone}`}
-                              className="px-3 py-1 rounded-full text-sm font-medium hover:opacity-90 transition"
-                              style={{ background: 'var(--glp-rose)', color: 'var(--glp-paper)' }}
-                              data-testid={`link-call-${hotline.phone}`}
-                            >
-                              Call {hotline.phone}
-                            </a>
-                          )}
-                          {hotline.text && (
-                            <span className="text-sm" style={{ color: 'var(--glp-rose)' }}>{hotline.text}</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                    <Link 
-                      href="/crisis"
-                      className="inline-flex items-center gap-2 mt-4 font-medium hover:opacity-80"
-                      style={{ color: 'var(--glp-rose-dark)' }}
-                      data-testid="link-crisis-resources"
-                    >
-                      View All Crisis Resources <ExternalLink className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              </section>
-
-              <section className="card-bordered p-6 rounded-xl" style={{ background: 'var(--glp-paper)', border: '1px solid var(--glp-gold-30)' }} data-testid="section-not-medical">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl flex-shrink-0" style={{ background: 'var(--glp-gold-30)' }}>
-                    <AlertTriangle className="w-6 h-6" style={{ color: 'var(--glp-gold-dark)' }} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-[var(--glp-ink)] mb-3">This Is Not Medical Advice</h2>
-                    <p className="text-[var(--glp-text-muted)] mb-4">
-                      The Genuine Love Project is a wellness and personal growth platform. It is <strong>not</strong> a substitute for professional medical, mental health, or therapeutic care.
-                    </p>
-                    <ul className="space-y-2 text-[var(--glp-text-muted)]">
-                      <li className="flex items-start gap-2">
-                        <span className="mt-1" style={{ color: 'var(--glp-gold)' }}>•</span>
-                        We do not diagnose or treat mental health conditions
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="mt-1" style={{ color: 'var(--glp-gold)' }}>•</span>
-                        Our AI companion provides supportive reflection, not clinical therapy
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="mt-1" style={{ color: 'var(--glp-gold)' }}>•</span>
-                        No content on this platform should replace professional medical advice
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="mt-1" style={{ color: 'var(--glp-gold)' }}>•</span>
-                        We cannot promise specific outcomes or results
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </section>
-
-              <section className="card-bordered p-6 rounded-xl" data-testid="section-seek-help">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-[var(--sage-100)] flex-shrink-0">
-                    <Users className="w-6 h-6 text-[var(--sage-600)]" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-[var(--glp-ink)] mb-3">When to Seek Professional Help</h2>
-                    <p className="text-[var(--glp-text-muted)] mb-4">
-                      We encourage you to seek professional support if you experience:
-                    </p>
-                    <ul className="space-y-2 text-[var(--glp-text-muted)]">
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--sage-500)] mt-1">•</span>
-                        Persistent feelings of sadness, hopelessness, or emptiness
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--sage-500)] mt-1">•</span>
-                        Thoughts of self-harm or harming others
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--sage-500)] mt-1">•</span>
-                        Significant changes in sleep, appetite, or daily functioning
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--sage-500)] mt-1">•</span>
-                        Trauma symptoms that interfere with your quality of life
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--sage-500)] mt-1">•</span>
-                        Substance use concerns
-                      </li>
-                    </ul>
-                    <Link 
-                      href="/resources"
-                      className="inline-flex items-center gap-2 mt-4 text-[var(--sage-600)] hover:text-[var(--sage-700)] font-medium"
-                      data-testid="link-professional-resources"
-                    >
-                      Find Professional Resources <ExternalLink className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              </section>
-
-              <section className="card-bordered p-6 rounded-xl" data-testid="section-our-purpose">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-[var(--blush-100)] flex-shrink-0">
-                    <Heart className="w-6 h-6 text-[var(--blush-500)]" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-[var(--glp-ink)] mb-3">What We Do Offer</h2>
-                    <p className="text-[var(--glp-text-muted)] mb-4">
-                      The Genuine Love Project provides:
-                    </p>
-                    <ul className="space-y-2 text-[var(--glp-text-muted)]">
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--blush-400)] mt-1">♥</span>
-                        A safe, private space for self-reflection and personal growth
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--blush-400)] mt-1">♥</span>
-                        Evidence-informed wellness tools and practices
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--blush-400)] mt-1">♥</span>
-                        Compassionate AI support for emotional processing
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--blush-400)] mt-1">♥</span>
-                        Educational content about mental wellness
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-[var(--blush-400)] mt-1">♥</span>
-                        Connection to professional resources when needed
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </section>
-
-              <section className="card-bordered p-6 rounded-xl bg-[var(--sage-50)]" data-testid="section-commitment">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-[var(--sage-100)] flex-shrink-0">
-                    <BookOpen className="w-6 h-6 text-[var(--sage-600)]" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold text-[var(--glp-ink)] mb-3">Our Commitment to You</h2>
-                    <p className="text-[var(--glp-text-muted)]">
-                      We are committed to creating a supportive environment that respects your journey. 
-                      Your safety and wellbeing are our top priorities. If at any point you feel this 
-                      platform is not serving your needs, we encourage you to seek support that aligns 
-                      with your path to healing.
-                    </p>
-                    <p className="text-[var(--glp-text-muted)] mt-4">
-                      With genuine care,<br />
-                      <strong className="text-[var(--sage-600)]">The Genuine Love Project Team</strong>
-                    </p>
-                  </div>
-                </div>
-              </section>
-
-              <div className="flex flex-wrap gap-4 pt-4">
-                <Link 
-                  href="/disclaimer"
-                  className="btn-secondary"
-                  data-testid="link-disclaimer"
-                >
-                  Read Full Disclaimer
-                </Link>
-                <Link 
-                  href="/faq"
-                  className="btn-secondary"
-                  data-testid="link-faq"
-                >
-                  Frequently Asked Questions
-                </Link>
-              </div>
-
-              <SafetyFooter variant="prominent" />
+        <header className="mb-10">
+          <div className="flex items-center gap-4">
+            <Shield className="w-8 h-8" style={{ color: "var(--glp-sage-deep, #1a3a2a)" }} />
+            <div>
+              <h1 className="text-3xl font-serif font-bold" data-testid="text-safety-title">
+                Safety & Wellness Boundaries
+              </h1>
+              <p className="mt-2 text-base">Your wellbeing comes first.</p>
             </div>
           </div>
-        </div>
+          <p className="mt-4 leading-relaxed">
+            This page explains what MyMentalHealthBuddy can and can't do, where to get help right now,
+            and how we handle messages that suggest you may be in crisis.
+          </p>
+        </header>
+
+        <section className="rounded-2xl p-6 mb-8 border" data-testid="section-emergency">
+          <div className="flex items-start gap-3 mb-4">
+            <Phone className="w-5 h-5 mt-1" />
+            <h2 className="text-xl font-semibold">If you need help right now</h2>
+          </div>
+          <p className="mb-4 leading-relaxed">
+            If you are in crisis, thinking about suicide, or thinking about hurting yourself, please
+            reach out to a person trained to help. You don't have to be sure, and you don't have to be
+            in danger, to reach out.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr>
+                  <th className="py-2 pr-3">Who it's for</th>
+                  <th className="py-2 pr-3">How to reach them</th>
+                  <th className="py-2">When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CRISIS_ROWS.map((row) => (
+                  <tr key={row.who} className="border-t align-top">
+                    <td className="py-3 pr-3 font-medium">{row.who}</td>
+                    <td className="py-3 pr-3">{row.how}</td>
+                    <td className="py-3">{row.when}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4">
+            If you are outside the United States, contact your local emergency number or a local crisis line.
+          </p>
+          <p className="mt-2">
+            You can also find these and more resources on our{" "}
+            <Link href="/crisis" className="underline">Crisis Resources page</Link>.
+          </p>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">What MyMentalHealthBuddy is</h2>
+          <p className="mb-3 leading-relaxed">
+            MyMentalHealthBuddy is an educational wellness companion. It offers gentle tools for
+            reflection and self-care, such as:
+          </p>
+          <ul className="list-disc pl-6 space-y-1">
+            <li>mood check-ins and journaling</li>
+            <li>breathing, grounding, and mindfulness practices</li>
+            <li>reflection prompts inspired by approaches like CBT, DBT skills, ACT, and self-compassion</li>
+            <li>Lumi, an AI companion you can talk with</li>
+          </ul>
+          <p className="mt-3 leading-relaxed">
+            It is here to support small, kind steps at your own pace. You choose what to try, and you
+            can pause or stop anytime.
+          </p>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">What MyMentalHealthBuddy is not</h2>
+          <ul className="list-disc pl-6 space-y-2">
+            <li><strong>It is not therapy.</strong> Lumi is an AI, not a licensed therapist, counselor, or doctor.</li>
+            <li><strong>It is not a diagnosis.</strong> It cannot tell you whether you have a mental health condition, and it cannot recommend medication.</li>
+            <li><strong>It is not for emergencies.</strong> It cannot call for help for you, monitor you, or respond in real time the way a trained crisis counselor can.</li>
+            <li><strong>It is not a replacement for professional care.</strong> If something feels heavy, ongoing, or hard to manage alone, a qualified mental health professional can help.</li>
+          </ul>
+          <p className="mt-3">MyMentalHealthBuddy is designed for adults aged 18 and older.</p>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">How the AI handles crisis messages</h2>
+          <p className="mb-3">We want to be honest about how this works.</p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>When you write to Lumi, your message is checked for words and phrases that may suggest a crisis, such as thoughts of suicide or self-harm.</li>
+            <li>If a message matches, Lumi stops the usual conversation and shows a caring message with crisis resources, including 988 and Crisis Text Line (text HOME to 741741). It does not try to handle the crisis itself.</li>
+            <li>This check is not perfect. It looks for known words and phrases, so it can miss messages that describe distress in indirect ways, with misspellings, in slang, or in another language such as Spanish. It can also sometimes show crisis resources when you didn't need them.</li>
+            <li>Because of this, please don't rely on the app to notice when you're in crisis. If you are struggling, please use the resources above, even if Lumi doesn't suggest them.</li>
+          </ul>
+          <p className="mt-3 leading-relaxed">
+            If a practice or conversation brings up difficult feelings, it's okay to stop, step away,
+            and reach out to someone you trust or to a crisis line.
+          </p>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">Gentle steps if things feel like too much</h2>
+          <p className="mb-3">These are optional and are not a substitute for getting help.</p>
+          <ol className="list-decimal pl-6 space-y-2">
+            <li><strong>Pause.</strong> Put both feet on the floor and notice where you are.</li>
+            <li><strong>Breathe slowly.</strong> Breathe out a little longer than you breathe in, a few times.</li>
+            <li><strong>Reach out.</strong> Contact someone you trust, or one of the crisis resources above.</li>
+            <li><strong>Make your space safer.</strong> If you have access to things that could harm you, consider moving away from them or asking someone to help keep them safe.</li>
+          </ol>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">Privacy reminders</h2>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Your journal and mood entries are private to your account. We do not use them for advertising, and we do not sell them.</li>
+            <li>When you use an AI feature, the relevant parts of what you write are sent to our AI provider (OpenAI) so it can generate a reply.</li>
+            <li>Please avoid sharing information you wouldn't want stored, such as other people's private details.</li>
+            <li>If you share a device, sign out when you're done.</li>
+            <li>You can export your data or request deletion of your account from your account settings.</li>
+            <li>Read more in our <Link href="/privacy" className="underline">Privacy Policy</Link>.</li>
+          </ul>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold mb-3">Questions</h2>
+          <p>
+            If you have questions about safety or privacy, visit our{" "}
+            <Link href="/support" className="underline">Support page</Link>.
+          </p>
+          <p className="mt-4 italic">
+            MyMentalHealthBuddy provides educational wellness tools. It is not medical advice, therapy, or a crisis service.
+          </p>
+        </section>
+
+        <SafetyFooter variant="prominent" />
       </div>
-    </>
-  </WellnessPageShell>
+    </div>
   );
 }

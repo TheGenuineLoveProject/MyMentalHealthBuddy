@@ -132,7 +132,7 @@ const faqs = [
     questions: [
       {
         q: "Is there a free version?",
-        a: "Yes. Core features including mood tracking, journaling, daily reflection, and community features are free with no expiration. Pro adds unlimited AI sessions and additional tools — only if you want them."
+        a: "Yes. Core features including mood tracking, journaling, daily reflection, and community features are free with no expiration. New Pro members get a 7-day free trial, cancel anytime before it ends. Pro is $12.99/month or $79.99/year and adds unlimited AI companion messages. Elite is coming soon."
       },
       {
         q: "How do I upgrade to Pro?",

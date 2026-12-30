@@ -1,5 +1,5 @@
-// Pro free-period promo, read from the server so the page always matches what checkout does.
-// The server decides (PRO_TRIAL_DAYS and PRO_TRIAL_END_DATE secrets). 0 means no promo.
+// Pro free trial, read from the server so the page always matches what checkout does.
+// The server decides (PRO_TRIAL_DAYS, default 7). 0 means no trial.
 import { useEffect, useState } from "react";
 
 let cached = null;
@@ -37,7 +37,7 @@ export function useProTrialDays() {
   return days;
 }
 
-// 90 -> "3 months", 14 -> "14 days"
+// 7 -> "7 days", 30 -> "1 month"
 export function formatTrialLength(days) {
   if (days > 0 && days % 30 === 0) {
     const months = days / 30;

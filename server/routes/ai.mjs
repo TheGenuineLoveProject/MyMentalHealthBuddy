@@ -26,14 +26,16 @@ import { createChatQuota } from "../utils/chatQuota.mjs";
 const router = express.Router();
 const reserveChat = createChatQuota();
 
-async function activePro(id) {
+async function activeChatPlan(id) {
   const { rows } = await db.execute(sql`
     SELECT subscription_status, subscription_expires_at FROM users WHERE id = ${id} LIMIT 1
   `);
   const account = rows?.[0];
-  // Match the existing Pro entitlement, including legacy higher-tier accounts.
-  return ["pro", "elite"].includes(account?.subscription_status) &&
+  const active = account &&
     (account.subscription_expires_at == null || new Date(account.subscription_expires_at) > new Date());
+  if (!active) return "free";
+  if (["pro", "elite", "starter"].includes(account.subscription_status)) return account.subscription_status;
+  return "free";
 }
 const SYSTEM_PROMPT = `
 You are a gentle, supportive mental health companion.
@@ -69,9 +71,10 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
       userKey: userId,
       beforeChatModel: async () => {
         if (res.locals.chatBurstLimited) return { ok: false, error: "rate_limit", reply: "Please wait a moment before sending another message." };
-        if (accountId && await activePro(accountId)) return null;
-        metered = true;
-        return reserveChat({ userId: accountId, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") });
+        const plan = accountId ? await activeChatPlan(accountId) : "free";
+        if (plan === "pro" || plan === "elite") return null;
+        metered = plan !== "starter";
+        return reserveChat({ userId: accountId, plan, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") });
       },
       onConversationSnapshot: value => { snapshot = value; }
     });

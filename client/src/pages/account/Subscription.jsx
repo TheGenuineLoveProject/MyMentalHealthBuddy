@@ -11,9 +11,11 @@ import { apiRequest } from "@/lib/queryClient";
 
 const PLAN_FEATURES = {
   free: ["Mood tracking", "Basic journaling", "Core wellness tools"],
-  pro: ["Expanded AI-guided reflection sessions", "All wellness tools", "Advanced analytics", "Healing journeys"],
-  team: ["Everything in Pro", "Team dashboard", "Admin controls", "Priority support"],
-  premium: ["Expanded AI-guided reflection sessions", "All wellness tools", "Priority support", "Advanced analytics"]
+  starter: ["25 AI companion messages per day", "Everything in Free"],
+  pro: ["Unlimited AI companion messages", "Everything in Free"],
+  elite: ["Unlimited AI companion messages", "Voice affirmations", "1-on-1 onboarding and human coaching"],
+  team: ["Everything in Pro", "Team dashboard", "Admin controls"],
+  premium: ["Unlimited AI companion messages", "Everything in Free"]
 };
 
 export default function Subscription() {

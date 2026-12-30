@@ -11,7 +11,7 @@ import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { OfficialLumi } from "@/lumi-registry";
+import { getOfficialAsset } from "@/lumi-registry";
 
 const CHALLENGE_DAYS = [
   {
@@ -182,7 +182,7 @@ export default function Challenge() {
 
           <div className="mt-6 flex justify-center">
             <img
-              src={getOfficialAsset("LUMI_ENCOURAGING_SPARK").src}
+              src={getOfficialAsset("LUMI_SOFT_PRESENCE").src}
               alt="Lumi encouraging your challenge"
               className="w-32 h-32 object-contain rounded-full"
               data-testid="img-challenge-lumi"

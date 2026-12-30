@@ -256,17 +256,22 @@ export const Subscription = lazy(() => import("../pages/account/Subscription.jsx
 export const OrderHistory = lazy(() => import("../pages/account/OrderHistory.jsx"));
 export const PricingPage = lazy(() => import("../pages/PricingPage.jsx"));
 export const PricingReal = lazy(() => import("../pages/Pricing.jsx"));
+export const EliteOnboarding = lazy(() => import("../pages/EliteOnboarding.jsx"));
 export const RefundHelp = lazy(() => import("../pages/help/RefundHelp.jsx"));
 export const LegalPage = lazy(() => import("../pages/LegalPage.jsx"));
 
 // Batch 14 - Trust, Safety, Community, Learning (P351-P400)
 export const SafetyCenter = lazy(() => import("../pages/SafetyCenter.jsx"));
+export const SafetyPage = lazy(() => import("../pages/SafetyPage.jsx"));
+export const HealingLibraryPage = lazy(() => import("../pages/HealingLibraryPage.jsx"));
 export const DataRetention = lazy(() => import("../pages/DataRetention.jsx"));
 export const CommunityGuidelines = lazy(() => import("../pages/CommunityGuidelines.jsx"));
 export const PublicRoadmap = lazy(() => import("../pages/PublicRoadmap.jsx"));
 export const CreatorProfile = lazy(() => import("../pages/CreatorProfile.jsx"));
 export const PressKit = lazy(() => import("../pages/PressKit.jsx"));
 export const CourseCatalog = lazy(() => import("../pages/CourseCatalog.jsx"));
+export const CourseDetail = lazy(() => import("../pages/CourseDetail.jsx"));
+export const WellnessGlossaryPage = lazy(() => import("../pages/WellnessGlossaryPage.jsx"));
 export const PracticeLibrary = lazy(() => import("../pages/PracticeLibrary.jsx"));
 export const RolesPermissions = lazy(() => import("../pages/admin/RolesPermissions.jsx"));
 

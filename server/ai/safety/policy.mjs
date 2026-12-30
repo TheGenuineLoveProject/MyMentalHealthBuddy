@@ -5,12 +5,16 @@ export const AI_POLICY = {
   // Conservative fallback only when classification is unavailable or inconclusive.
   mildRisk: /\b(?:die|death|end[\s-]+it|hopeless(?:ness)?|kill)\b/i,
 
-  // Retained for Buddy signal labels; detectCrisis owns the actual rules.
+  // Crisis keywords (direct, indirect, slang, and Spanish). Matching also
+  // runs through normalization, typo repair, and false-positive guards.
   crisisKeywords: [
     "kill myself", "end my life", "suicide", "suicidal", "want to die",
     "don't want to live", "dont want to live", "hurt myself", "self-harm",
     "self harm", "cut myself", "overdose", "end it all", "no reason to live",
-    "better off dead"
+    "better off dead", "unalive", "kms", "off myself", "end myself",
+    "never wake up", "better off without me", "tired of being alive",
+    "quiero matarme", "me quiero morir", "suicidarme", "ya no quiero vivir",
+    "quitarme la vida", "hacerme dano", "me quiero cortar"
   ],
 
   // Hard “refuse” categories for your wellness companion boundaries:

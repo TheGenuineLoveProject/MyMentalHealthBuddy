@@ -160,14 +160,14 @@ export default function Premium() {
       }}
       examples={[
         { label: "Beginner", examples: ["Explore available features.", "Start with one premium tool."] },
-        { label: "Intermediate", examples: ["Use healing journeys regularly.", "Track your advanced analytics."] },
+        { label: "Intermediate", examples: ["Use the journal and mood tools regularly.", "Return to a saved reflection."] },
         { label: "Advanced", examples: ["Create personalized routines.", "Master the AI concierge."] }
       ]}
     >
     <>
       <SEO
         title="Premium Features"
-        description="Pro tools including guided programs, mood analytics, daily planner, and AI-powered suggestions. Cancel anytime."
+        description="Pro includes unlimited AI companion messages. Cancel anytime."
       />
 
       <div className="min-h-screen v28-paper-bg">

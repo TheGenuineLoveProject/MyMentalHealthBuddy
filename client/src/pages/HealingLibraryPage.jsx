@@ -5,9 +5,16 @@ import { BRAND } from "@shared/brand";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import StartHerePathways from "../components/StartHerePathways.jsx";
 import { useSEO, createWebSiteSchema } from "../hooks/useSEO";
+import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
+import expandedModalities from "../content/healingLibraryModalities.json";
+import { HEALING_CONCEPTS, THERAPEUTIC_MODALITIES } from "../content/healingConcepts.js";
+
+const EXPANDED_BY_ID = Object.fromEntries(
+  expandedModalities.map((item) => [item.id, item]),
+);
 
 const HEALING_CATEGORIES = [
   { id: "all", label: "All Modalities", icon: Library },
@@ -141,6 +148,7 @@ const HEALING_MODALITIES = [
 export default function HealingLibraryPage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [expandedModality, setExpandedModality] = useState(null);
+  const [expandedConcept, setExpandedConcept] = useState(null);
 
   useSEO({
     title: "Healing Library",
@@ -148,13 +156,19 @@ export default function HealingLibraryPage() {
     jsonLd: createWebSiteSchema(),
   });
 
+  const modalitiesWithExpanded = HEALING_MODALITIES.map((modality) => {
+    const extra = EXPANDED_BY_ID[modality.id];
+    return extra
+      ? { ...modality, description: extra.description || modality.description, expanded: extra.expanded }
+      : modality;
+  });
   const filteredModalities = activeCategory === "all"
-    ? HEALING_MODALITIES
-    : HEALING_MODALITIES.filter(m => m.category === activeCategory);
+    ? modalitiesWithExpanded
+    : modalitiesWithExpanded.filter(m => m.category === activeCategory);
 
   return (
   <WellnessPageShell
-    title="HealingLibraryPage"
+    title="Healing Library"
     subtitle="Educational reflection tools. Choose what feels safe and supportive."
     benefits={pickBenefits(["agency","calm","clarity","selfRespect","meaning"], 5)}
     clarity={{
@@ -287,10 +301,26 @@ export default function HealingLibraryPage() {
                             </div>
                           </div>
 
+                          {modality.expanded && (
+                            <div className="space-y-3">
+                              <p className="text-sm text-gray-700 dark:text-gray-300">{modality.expanded.explanation}</p>
+                              <p className="text-sm italic text-gray-600 dark:text-gray-400">{modality.expanded.metaphor}</p>
+                              <p className="text-sm text-gray-700 dark:text-gray-300">{modality.expanded.example}</p>
+                              <ul className="list-disc pl-5 text-sm text-gray-700 dark:text-gray-300">
+                                {(modality.expanded.practiceSteps || []).map((step) => (
+                                  <li key={step}>{step}</li>
+                                ))}
+                              </ul>
+                              <p className="text-sm text-gray-700 dark:text-gray-300">{modality.expanded.reflectionQuestion}</p>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">{modality.expanded.evidenceNote}</p>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">{modality.expanded.seekHelp}</p>
+                            </div>
+                          )}
+
                           <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30">
                             <h4 className="text-sm font-medium text-blue-900 dark:text-blue-200 mb-1">Research Note</h4>
                             <p className="text-sm text-blue-700 dark:text-blue-300">
-                              {modality.research}
+                              {modality.expanded?.evidenceNote || modality.research}
                             </p>
                             {modality.sources?.length > 0 && (
                               <p className="mt-2 text-xs text-blue-700 dark:text-blue-300" data-testid={`text-sources-${modality.id}`}>
@@ -329,6 +359,66 @@ export default function HealingLibraryPage() {
             );
           })}
         </div>
+
+        <section className="mt-12" data-testid="healing-concepts">
+          <h2 className="text-2xl font-serif font-bold text-gray-900 dark:text-white mb-4">Healing concepts</h2>
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
+            Open a card to read a fuller explanation, a practice, and when to seek extra support.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            {HEALING_CONCEPTS.map((concept) => {
+              const open = expandedConcept === concept.id;
+              return (
+                <article key={concept.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">{concept.title}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{concept.description}</p>
+                  <button
+                    type="button"
+                    className="mt-3 text-sm text-emerald-700 dark:text-emerald-300"
+                    onClick={() => setExpandedConcept(open ? null : concept.id)}
+                    data-testid={`button-concept-${concept.id}`}
+                  >
+                    {open ? "Show less" : "Read more"}
+                  </button>
+                  {open && concept.expanded && (
+                    <div className="mt-3 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                      <p>{concept.expanded.explanation}</p>
+                      <p className="italic">{concept.expanded.metaphor}</p>
+                      <p>{concept.expanded.example}</p>
+                      <ul className="list-disc pl-5">
+                        {(concept.expanded.practiceSteps || []).map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ul>
+                      <p>{concept.expanded.reflectionQuestion}</p>
+                      <p>{concept.expanded.evidenceNote}</p>
+                      <p>{concept.expanded.seekHelp}</p>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-12" data-testid="therapeutic-modalities">
+          <h2 className="text-2xl font-serif font-bold text-gray-900 dark:text-white mb-4">Therapeutic approaches</h2>
+          <div className="grid md:grid-cols-2 gap-4">
+            {THERAPEUTIC_MODALITIES.map((item) => (
+              <article key={item.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
+                <h3 className="font-semibold text-gray-900 dark:text-white">{item.name}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{item.description}</p>
+                {item.expanded && (
+                  <div className="mt-3 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                    <p>{item.expanded.explanation}</p>
+                    <p className="italic">{item.expanded.metaphor}</p>
+                    <p>{item.expanded.seekHelp}</p>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-12 grid md:grid-cols-3 gap-6">
           <Link

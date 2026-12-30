@@ -43,7 +43,9 @@ export async function detect(text, opts = {}) {
       llmCrisis = String(verdict || "").toUpperCase().includes("CRISIS");
       source = "rules+llm";
     } catch {
-      llmCrisis = null;
+      // Fail safe: a classifier error is treated as crisis so resources show.
+      llmCrisis = true;
+      source = "rules+llm_fail_safe";
     }
   }
 

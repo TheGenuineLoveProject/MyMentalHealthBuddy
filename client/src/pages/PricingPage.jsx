@@ -6,7 +6,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 import NewsletterSignup from "../components/NewsletterSignup";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED } from "@/config/launchFlags";
+import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED } from "@/config/launchFlags";
 
 const PLANS = [
   {
@@ -17,7 +17,7 @@ const PLANS = [
     description: "Core wellness tools, always free",
     features: [
       "Mood tracking & journaling",
-      "5 AI chat sessions per day",
+      "3 AI companion messages per day",
       "Daily reflection prompts",
       "Community affirmation wall",
       "Crisis support resources",
@@ -27,34 +27,15 @@ const PLANS = [
     popular: false
   },
   {
-    id: "starter",
-    name: "Starter",
-    price: 9.99,
-    period: "one-time",
-    description: "A gentle step up — unlock deeper tools with a single payment",
-    features: [
-      "Everything in Free",
-      "25 AI chat sessions per day",
-      "Journal insights & patterns",
-      "Guided reflection exercises"
-    ],
-    cta: "Get Starter",
-    popular: false
-  },
-  {
     id: "pro",
     name: "Pro",
     price: 12.99,
     period: "/month",
     description: "Unlimited AI sessions and the full wellness toolkit",
     features: [
-      "Everything in Starter",
-      "Expanded AI-guided reflection sessions",
-      "Advanced emotional insights",
-      "Guided healing journeys",
-      "Content studio access",
-      "Progress analytics",
-      "Priority support"
+      "Everything in Free",
+      "Unlimited AI companion messages",
+      "Cancel anytime"
     ],
     cta: "Upgrade to Pro",
     popular: true
@@ -64,15 +45,13 @@ const PLANS = [
     name: "Elite",
     price: 29.99,
     period: "/month",
-    description: "The complete experience with premium tools and early access",
+    description: "Coming soon. Elite will include a monthly group coaching session with Maria.",
     features: [
       "Everything in Pro",
       "Voice affirmations",
-      "1-on-1 onboarding session",
-      "Early access to new features",
-      "Elite community access"
+      "A monthly group coaching session with Maria"
     ],
-    cta: "Go Elite",
+    cta: "Coming soon",
     popular: false
   }
 ];
@@ -84,7 +63,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial?",
-    a: "The free plan is yours forever — no trial needed. If you choose Pro, you can cancel anytime and keep access through the end of your paid period."
+    a: "New Pro members get a 7-day free trial, cancel anytime before it ends. The free plan itself stays free. After the trial, Pro is $12.99/month or $79.99/year until you cancel."
   },
   {
     q: "What payment methods do you accept?",
@@ -101,10 +80,14 @@ export default function PricingPage() {
   const [expandedFaq, setExpandedFaq] = useState(null);
   const visiblePlans = PLANS.filter((plan) => {
     if (plan.id === "starter" && !STARTER_PURCHASE_ENABLED) return false;
-    if (plan.id === "elite") return false;
     return true;
   });
   const period = SHOW_YEARLY_BILLING ? billingPeriod : "monthly";
+  const displayPlans = visiblePlans.map((plan) => (
+    plan.id === "pro" && period === "yearly"
+      ? { ...plan, price: 79.99, period: "/year" }
+      : plan
+  ));
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background">
@@ -128,7 +111,14 @@ export default function PricingPage() {
         </header>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto mb-20">
-          {visiblePlans.map(plan => (
+          {SHOW_YEARLY_BILLING ? (
+            <div className="flex justify-center gap-2 mb-8" data-testid="pricing-yearly-toggle">
+              <Button type="button" variant={billingPeriod === "monthly" ? "default" : "outline"} onClick={() => setBillingPeriod("monthly")}>Monthly</Button>
+              <Button type="button" variant={billingPeriod === "yearly" ? "default" : "outline"} onClick={() => setBillingPeriod("yearly")}>Yearly</Button>
+              <span className="self-center text-sm text-muted-foreground">Save $75.89 a year with Pro yearly</span>
+            </div>
+          ) : null}
+          {displayPlans.map(plan => (
             <Card 
               key={plan.id}
               className={`relative ${plan.popular ? "border-primary shadow-lg" : ""}`}
@@ -164,9 +154,10 @@ export default function PricingPage() {
                   <Button 
                     className="w-full min-h-[48px] px-6 py-3 text-base font-semibold rounded-lg" 
                     variant={plan.popular ? "default" : "outline"}
+                    disabled={plan.id === "elite" && !ELITE_PURCHASE_ENABLED}
                     data-testid={`cta-${plan.id}`}
                   >
-                    {plan.cta}
+                    {plan.id === "elite" && !ELITE_PURCHASE_ENABLED ? "Coming soon" : plan.cta}
                   </Button>
                 </a>
               </CardContent>

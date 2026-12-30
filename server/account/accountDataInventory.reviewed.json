@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "shared/schema.mjs",
-      "sha256": "3631ea37803bdefccdc756485afd306f4879e60dbdac25cddff8148dc21ef83b"
+      "sha256": "c9ce2a736c18f9abc28d002b4ff7c9c0b87ec1b122398d53f78e3fc60ded0662"
     },
     {
       "path": "server/db/schema/refreshTokens.js",
@@ -18,7 +18,7 @@
     },
     {
       "path": "server/db/schema.canonical.sql",
-      "sha256": "c1139b22e463f0733f8eceaf34ab1d7a7ee75e4f53180c7cedffe5963786cf2b"
+      "sha256": "f415216618cb1f1b921bfe4ddbc687260ea1d0f23c9ee1a0109773ab3d383335"
     },
     {
       "path": "migrations/manual/20261008_revocable_sessions.sql",
@@ -105,7 +105,10 @@
         "replit_id": "text",
         "profile_image_url": "text",
         "timezone": "varchar",
-        "terms_accepted_at": "timestamp"
+        "terms_accepted_at": "timestamp",
+        "stripe_subscription_id": "text",
+        "starter_owned": "boolean",
+        "billing_flag": "text"
       },
       "owners": [
         {

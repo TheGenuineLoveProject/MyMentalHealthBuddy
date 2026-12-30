@@ -14,7 +14,7 @@ import { accountAction } from "@/lib/accountAction";
 import ToolDraftStatus from "@/components/history/ToolDraftStatus";
 import { usePrivateFormState } from "@/hooks/usePrivateFormState";
 import { Link } from "wouter";
-import { OfficialLumi } from "@/lumi-registry";
+import { getOfficialAsset } from "@/lumi-registry";
 import SEO from "@/components/SEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
 import NextStepCTA from "@/sections/NextStepCTA.jsx";
@@ -232,7 +232,7 @@ export default function CheckIn() {
           data-testid="container-buddy"
         >
           <img
-            src={getOfficialAsset("LUMI_SUPPORTIVE_HEART").src}
+            src={getOfficialAsset("LUMI_HEART").src}
             alt="Lumi gently checking in with you"
             width={128}
             height={128}

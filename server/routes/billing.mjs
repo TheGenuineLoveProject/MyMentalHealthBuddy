@@ -23,43 +23,31 @@ const PLANS = {
   elite: { name: "Elite", priceId: process.env.STRIPE_PRICE_ELITE, mode: "subscription", features: ["unlimited_ai_chat", "advanced_insights", "healing_journeys", "content_studio", "progress_analytics", "priority_support", "voice_affirmations", "early_access", "elite_community"] },
 };
 
-// To reopen Starter/Elite or yearly checkout later, restore their interval
-// price mappings and fulfillment checks before extending this public catalog.
-const PUBLIC_PLANS = { free: PLANS.free, pro: PLANS.pro };
+const PUBLIC_PLANS = { free: PLANS.free, starter: PLANS.starter, pro: PLANS.pro, elite: PLANS.elite };
 
-// ELITE IS "COMING SOON": live Stripe Elite is $19.99/month but the site used to show $29.99,
-// so new Elite checkout stays closed. It opens only when the ELITE_CHECKOUT_ENABLED secret is
-// exactly "true" (monthly only, price from STRIPE_PRICE_ELITE_MONTHLY or STRIPE_PRICE_ELITE).
-// Any request for plan "elite" or for any configured Elite price ID is refused until then.
-const ELITE_CHECKOUT_ENABLED = process.env.ELITE_CHECKOUT_ENABLED === "true";
+// Starter and Elite checkout stay behind kill switches. Each opens only when the
+// matching secret is exactly "true". Yearly checkout stays closed.
+function eliteCheckoutEnabled() {
+  return process.env.ELITE_CHECKOUT_ENABLED === "true";
+}
 const ELITE_MONTHLY_PRICE_ID = process.env.STRIPE_PRICE_ELITE_MONTHLY || process.env.STRIPE_PRICE_ELITE || null;
 const ELITE_PRICE_IDS = new Set(
   [process.env.STRIPE_PRICE_ELITE, process.env.STRIPE_PRICE_ELITE_MONTHLY, process.env.STRIPE_PRICE_ELITE_YEARLY].filter(Boolean)
 );
 
-// PROMO (opt-in, OFF by default): new Pro monthly subscribers get a free period
-// before the first charge. Maria's promotional range is 3 to 6 months.
-// PRO_TRIAL_DAYS: unset, 0, or anything that is not a whole number = off.
-//   90-180 = that many free days (suggested: 90).
-//   1-89   = off (shorter than the 3-month promo).
-//   > 180  = clamped to 180 (6 months).
-// PRO_TRIAL_END_DATE: last day a new free period can start, YYYY-MM-DD (default 2027-06-30,
-// end of that day, Pacific time). After it, checkout charges right away as before.
-// One free period per Stripe customer; card required (Checkout collects it).
-// Before turning it on, the Stripe webhook must also send
-// customer.subscription.trial_will_end so the reminder email can go out.
-function getProTrialDays(now = new Date()) {
-  const raw = process.env.PRO_TRIAL_DAYS?.trim() || "";
+// New Pro subscribers get a free trial before the first charge.
+// PRO_TRIAL_DAYS: unset defaults to 7. 0 turns the trial off.
+//   1-180 = that many free days.
+//   > 180 = clamped to 180.
+// PRO_TRIAL_END_DATE is ignored. A leftover end date must not cancel a short trial.
+// One free trial per Stripe customer; card required (Checkout collects it).
+function getProTrialDays() {
+  const raw = process.env.PRO_TRIAL_DAYS?.trim() || "7";
   if (!/^\d+$/.test(raw)) return 0;
   let days = Number(raw);
   if (!Number.isSafeInteger(days) || days <= 0) return 0;
-  if (days < 90) return 0;
   if (days > 180) days = 180;
-  const endRaw = (process.env.PRO_TRIAL_END_DATE || "2027-06-30").trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endRaw)) return 0;
-  const end = new Date(`${endRaw}T23:59:59-08:00`);
-  if (Number.isNaN(end.getTime()) || now > end) return 0;
-  return Math.min(days, 730);
+  return days;
 }
 
 // True if this Stripe customer ever had a real subscription (any status except
@@ -121,33 +109,100 @@ router.use(requireAuth);
 router.post("/checkout", async (req, res) => {
   try {
     if (!req.dbUserId) return unauthorized(res);
-    const { plan = "pro", interval = "monthly", priceId } = req.body ?? {};
+    const body = req.body ?? {};
+    const plan = body.plan ?? body.tier ?? "pro";
+    const interval = body.interval ?? (plan === "starter" ? "one_time" : "monthly");
+    const priceId = body.priceId;
+    const isStarter = plan === "starter" || body.tier === "starter";
     const hasClientPrice = priceId != null && priceId !== "";
-    const isEliteRequest = plan === "elite" || (hasClientPrice && ELITE_PRICE_IDS.has(priceId));
-    if (isEliteRequest && !ELITE_CHECKOUT_ENABLED) {
-      logger.info("Elite checkout refused (coming soon)", { userId: req.dbUserId });
-      return badRequest(res, "Elite is coming soon and can't be purchased yet.");
+    const isEliteRequest = plan === "elite" || body.tier === "elite" || (hasClientPrice && ELITE_PRICE_IDS.has(priceId));
+    if (isEliteRequest && !eliteCheckoutEnabled()) {
+      logger.info("Elite checkout refused by ELITE_CHECKOUT_ENABLED kill switch", { userId: req.dbUserId });
+      return badRequest(res, "Elite checkout is not enabled");
     }
-    const isElite = plan === "elite" && ELITE_CHECKOUT_ENABLED;
-    if (plan === "starter" && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
-      return badRequest(res, "Starter is not available for purchase.");
+    const isElite = plan === "elite" && eliteCheckoutEnabled();
+    if (isStarter && process.env.STARTER_CHECKOUT_ENABLED !== "true") {
+      return badRequest(res, "Starter checkout is not enabled");
     }
-    if (interval !== "monthly" || (plan !== "pro" && !isElite)) {
-      return badRequest(res, "Only monthly Pro subscriptions are available.");
+    const yearlyPro = plan === "pro" && interval === "yearly";
+    if (isStarter ? interval !== "one_time" : yearlyPro ? false : interval !== "monthly" || (plan !== "pro" && !isElite)) {
+      return badRequest(res, "Invalid plan or billing interval.");
     }
-    // Never let a client-supplied price override the server's monthly price.
-    const resolvedPriceId = isElite ? ELITE_MONTHLY_PRICE_ID : PUBLIC_PLANS.pro.priceId;
+    // Never let a client-supplied price override the server price.
+    const resolvedPriceId = isStarter
+      ? PLANS.starter.priceId
+      : isElite
+        ? ELITE_MONTHLY_PRICE_ID
+        : yearlyPro
+          ? (process.env.STRIPE_PRICE_PRO_YEARLY || null)
+          : PUBLIC_PLANS.pro.priceId;
     if (hasClientPrice && priceId !== resolvedPriceId) {
       return badRequest(res, "Invalid priceId");
     }
     if (!stripe) return serverError(res, new Error("Stripe not configured"));
-    if (!resolvedPriceId) return badRequest(res, `No price configured for monthly ${isElite ? "Elite" : "Pro"}`);
-    const checkoutMode = "subscription";
+    if (!resolvedPriceId) return badRequest(res, `No price configured for ${plan}`);
+    const checkoutMode = isStarter ? "payment" : "subscription";
 
     const dbUserId = req.dbUserId;
+    if (isStarter) {
+      const { rows } = await db.execute(sql`SELECT subscription_status, starter_owned FROM users WHERE id = ${dbUserId}`);
+      if (!rows[0] || rows[0].starter_owned || ["starter", "pro", "elite"].includes(rows[0].subscription_status)) {
+        return badRequest(res, "Starter is not available for this account.");
+      }
+    }
     const customerId = await getOrCreateStripeCustomer(dbUserId, req.user?.email || req.user?.claims?.email);
+    if (isElite) {
+      const stored = await db.execute(sql`
+        SELECT stripe_subscription_id, subscription_status, billing_flag
+        FROM users WHERE id = ${dbUserId} LIMIT 1
+      `);
+      const storedSubscriptionId = stored.rows?.[0]?.stripe_subscription_id || null;
+      const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
+      const live = existing.data.filter((sub) => ["active", "trialing", "past_due"].includes(sub.status));
+      const current = live.find((sub) => sub.id === storedSubscriptionId) || live[0] || null;
+      const currentPrice = current?.items?.data?.[0]?.price?.id;
+      if (current && currentPrice && currentPrice !== resolvedPriceId) {
+        const itemId = current.items.data[0].id;
+        // Invoice the price difference now. pending_if_incomplete leaves the
+        // subscription on the current plan until that invoice is paid.
+        await stripe.subscriptions.update(current.id, {
+          items: [{ id: itemId, price: resolvedPriceId }],
+          proration_behavior: "always_invoice",
+          payment_behavior: "pending_if_incomplete",
+          metadata: { userId: dbUserId, plan: "elite" },
+        }, {
+          idempotencyKey: generateIdempotencyKey(dbUserId, `elite-upgrade-${current.id}`, Date.now()),
+        });
+        await db.execute(sql`
+          UPDATE users
+          SET stripe_subscription_id = ${current.id},
+              billing_flag = 'elite_upgrade_pending',
+              updated_at = NOW()
+          WHERE id = ${dbUserId}
+        `);
+        logger.info("Started Elite upgrade; access waits for the paid invoice", {
+          userId: dbUserId,
+          subscriptionId: current.id,
+        });
+        increment("checkout_initiated", { plan: "elite_upgrade" });
+        const replitDomainUpgrade = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS?.split(",")[0];
+        const candidateUpgradeUrl =
+          process.env.APP_BASE_URL ||
+          process.env.PUBLIC_APP_URL ||
+          process.env.CLIENT_URL ||
+          process.env.CORS_ORIGIN ||
+          (replitDomainUpgrade ? `https://${replitDomainUpgrade}` : "http://localhost:5000");
+        const upgradeBase = /^https?:\/\//.test(candidateUpgradeUrl)
+          ? candidateUpgradeUrl.replace(/\/$/, "")
+          : "http://localhost:5000";
+        return ok(res, { url: `${upgradeBase}/account/billing?elite=pending`, upgraded: false, pending: true });
+      }
+      if (current && currentPrice === resolvedPriceId) {
+        return badRequest(res, "Elite is already active on this account.");
+      }
+    }
     let trialDays = 0;
-    if (plan === "pro" && interval === "monthly" && checkoutMode === "subscription") {
+    if (plan === "pro" && (interval === "monthly" || interval === "yearly") && checkoutMode === "subscription") {
       const offeredDays = getProTrialDays();
       if (offeredDays > 0) {
         try {
@@ -176,7 +231,11 @@ router.post("/checkout", async (req, res) => {
       customer: customerId,
       client_reference_id: dbUserId,
       line_items: [{ price: resolvedPriceId, quantity: 1 }],
-      success_url: `${baseUrl}/dashboard?billing=success`,
+      success_url: isStarter
+        ? `${baseUrl}/account/billing?starter=return`
+        : isElite
+          ? `${baseUrl}/elite/onboarding?billing=success`
+          : `${baseUrl}/dashboard?billing=success`,
       cancel_url: `${baseUrl}/account/billing?canceled=true`,
       metadata: { userId: dbUserId, plan, interval, trialDays: String(trialDays) },
       ...(trialDays > 0
@@ -223,6 +282,26 @@ router.post("/portal", async (req, res) => {
     });
     return ok(res, { url: portal.url });
   } catch (err) {
+    return serverError(res, err);
+  }
+});
+
+router.get("/elite-onboarding", async (req, res) => {
+  try {
+    if (!req.dbUserId) return unauthorized(res);
+    const userResult = await db.execute(sql`
+      SELECT subscription_status, billing_flag
+      FROM users WHERE id = ${req.dbUserId} LIMIT 1
+    `);
+    const user = userResult.rows?.[0];
+    const flag = user?.billing_flag || "";
+    const held = flag === "revoked" || flag.startsWith("disputed:");
+    if (!user || user.subscription_status !== "elite" || held) {
+      return res.status(403).json({ error: "Elite onboarding is available to active Elite members." });
+    }
+    return ok(res, { allowed: true });
+  } catch (err) {
+    logger.error("Elite onboarding access check failed", { error: err.message });
     return serverError(res, err);
   }
 });

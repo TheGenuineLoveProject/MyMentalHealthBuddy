@@ -20,7 +20,7 @@ export default function AliasRedirectRoutes() {
       <Route path="/log">{() => <Redirect to="/journal" />}</Route>
 
               <Route path="/challenges">{() => <Redirect to="/challenge" />}</Route>
-              <Route path="/therapist">{() => <Redirect to="/therapy" />}</Route>
+              <Route path="/therapist">{() => <Redirect to="/wellness-chat" />}</Route>
               <Route path="/donate">{() => <Redirect to="/pricing" />}</Route>
               <Route path="/logs">{() => <Redirect to="/journal" />}</Route>
               <Route path="/tutorial">{() => <Redirect to="/guides" />}</Route>

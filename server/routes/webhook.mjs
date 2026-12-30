@@ -3,10 +3,10 @@ import express from "express";
 import Stripe from "stripe";
 import { db } from "../db/client.mjs";
 import { users, webhookEvents } from "../../shared/schema.mjs";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, notInArray, or } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
-import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder } from "../services/email.mjs";
+import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendEliteOnboardingNotice } from "../services/email.mjs";
 import { alertWebhookSignatureFailure } from "../observability/safetyAlerts.mjs";
 import {
   mapSubscriptionToPlan,
@@ -20,36 +20,201 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" })
   : null;
 
-/**
- * Check if event has already been processed (durable idempotency)
- */
+const USER_LINK_COLUMNS = {
+  id: users.id,
+  email: users.email,
+  name: users.name,
+  starterOwned: users.starterOwned,
+  subscriptionStatus: users.subscriptionStatus,
+  stripeCustomerId: users.stripeCustomerId,
+  stripeSubscriptionId: users.stripeSubscriptionId,
+  billingFlag: users.billingFlag,
+};
+
 async function isProcessed(eventId) {
   try {
-    const rows = await db.select().from(webhookEvents).where(eq(webhookEvents.id, eventId));
-    return rows.length > 0;
+    const rows = await db.select({ id: webhookEvents.id, status: webhookEvents.status })
+      .from(webhookEvents)
+      .where(eq(webhookEvents.id, eventId));
+    return rows.some((row) => row.status === "processed");
   } catch (err) {
     logger.error("Idempotency check failed", { error: err.message, eventId });
-    throw err; // Do not perform side effects when durability cannot be checked.
+    throw err;
   }
 }
 
-/**
- * Mark event as processed (durable persistence)
- */
-async function markProcessed(event) {
-  try {
-    await db.insert(webhookEvents).values({
+function buyerIdsFromSession(session, verified) {
+  const ids = new Set();
+  for (const source of [session, verified]) {
+    if (source?.metadata?.userId) ids.add(source.metadata.userId);
+    if (source?.client_reference_id) ids.add(source.client_reference_id);
+  }
+  return ids;
+}
+
+async function findUserByStripeLink(executor, { userId, customerId, subscriptionId }) {
+  if (userId) {
+    const rows = await executor.select(USER_LINK_COLUMNS).from(users).where(eq(users.id, userId)).limit(1);
+    if (rows[0]) return rows[0];
+  }
+  if (subscriptionId) {
+    const rows = await executor.select(USER_LINK_COLUMNS).from(users).where(eq(users.stripeSubscriptionId, subscriptionId)).limit(1);
+    if (rows[0]) return rows[0];
+  }
+  if (customerId) {
+    const rows = await executor.select(USER_LINK_COLUMNS).from(users).where(eq(users.stripeCustomerId, customerId)).limit(1);
+    if (rows[0]) return rows[0];
+  }
+  return null;
+}
+
+async function flagUnmatchedPayment(event, detail) {
+  logger.error("Unmatched Stripe payment flagged for admin review", {
+    eventId: event.id,
+    type: event.type,
+    review: "admin",
+    ...detail,
+  });
+  increment("stripe_unmatched_payment", { type: event.type });
+}
+
+async function withProcessedEvent(event, work) {
+  return db.transaction(async (tx) => {
+    const inserted = await tx.insert(webhookEvents).values({
       id: event.id,
       eventType: event.type,
       status: "processed",
       processedAt: new Date(),
+    }).onConflictDoNothing().returning({ id: webhookEvents.id });
+    if (!inserted.length) return { duplicate: true };
+    const result = await work(tx);
+    return { duplicate: false, ...(result || {}) };
+  });
+}
+
+function planAfterSubscriptionEnds(user) {
+  return user?.starterOwned ? "starter" : "free";
+}
+
+async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId) {
+  if (!customerId || !keepSubscriptionId || !stripe?.subscriptions?.list || !stripe?.subscriptions?.cancel) return;
+  const listed = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
+  for (const sub of listed.data || []) {
+    if (sub.id === keepSubscriptionId) continue;
+    if (!["active", "trialing", "past_due"].includes(sub.status)) continue;
+    await cancelSubscriptionQuietly(sub.id);
+    logger.info("Canceled previous subscription after Elite became active", {
+      customer: customerId,
+      canceled: sub.id,
+      kept: keepSubscriptionId,
     });
-  } catch (err) {
-    logger.error("Failed to mark event processed", { error: err.message, eventId: event.id });
-    throw err; // Do not acknowledge an event without durable processing evidence.
   }
 }
 
+function accessHeld(flag) {
+  return typeof flag === "string" && (flag === "revoked" || flag.startsWith("disputed:"));
+}
+
+function parseDisputeFlag(flag) {
+  if (typeof flag !== "string" || !flag.startsWith("disputed:")) return null;
+  const [, plan, starterBit, disputeId] = flag.split(":");
+  return {
+    plan: plan || "free",
+    starterOwned: starterBit === "1",
+    disputeId: disputeId || null,
+  };
+}
+
+function wonDisputeId(flag) {
+  if (typeof flag === "string" && flag.startsWith("dispute_won:")) return flag.slice("dispute_won:".length) || null;
+  return null;
+}
+
+async function chargeForDispute(dispute) {
+  if (dispute?.customer && Object.prototype.hasOwnProperty.call(dispute, "invoice")) {
+    return { customer: dispute.customer, invoice: dispute.invoice };
+  }
+  const chargeId = typeof dispute?.charge === "string" ? dispute.charge : dispute?.charge?.id;
+  if (!chargeId || !stripe?.charges?.retrieve) {
+    return { customer: dispute?.customer || null, invoice: dispute?.invoice ?? null };
+  }
+  const charge = await stripe.charges.retrieve(chargeId);
+  return { customer: charge?.customer || dispute?.customer || null, invoice: charge?.invoice ?? null };
+}
+
+async function cancelSubscriptionQuietly(subscriptionId) {
+  if (!subscriptionId || !stripe?.subscriptions?.cancel) return;
+  try {
+    await stripe.subscriptions.cancel(subscriptionId);
+  } catch (err) {
+    const message = String(err?.message || "");
+    if (/canceled|cancelled|No such subscription/i.test(message)) return;
+    throw err;
+  }
+}
+
+// One-time payments have no subscription. A paid, independently expanded
+// Starter price is mandatory. Match by app user id or Stripe customer id only.
+async function fulfillStarter(event, session) {
+  if (session.payment_status && session.payment_status !== "paid") return null;
+  const verified = await stripe.checkout.sessions.retrieve(session.id, { expand: ["line_items"] });
+  if (verified.id !== session.id || verified.mode !== "payment" || verified.subscription) return null;
+  if (verified.payment_status !== "paid") return null;
+
+  const items = verified.line_items?.data;
+  if (!items?.[0]?.price?.id) throw new Error("Missing verified checkout price");
+  if (items.length !== 1 || verified.line_items.has_more ||
+      items[0].price.id !== process.env.STRIPE_PRICE_STARTER ||
+      resolvePlanFromCheckoutSession(verified) !== "starter") return null;
+
+  for (const source of [session, verified]) {
+    if (source.metadata?.plan != null && source.metadata.plan !== "starter") return null;
+  }
+  const ids = buyerIdsFromSession(session, verified);
+  if (ids.size > 1) throw new Error("Conflicting Starter buyer identifiers");
+  const [userId] = ids;
+  const customerId = verified.customer || session.customer || null;
+  if (!userId && !customerId) {
+    await flagUnmatchedPayment(event, { reason: "missing_buyer_ids", sessionId: session.id });
+    throw new Error("Missing Starter buyer");
+  }
+
+  return withProcessedEvent(event, async (tx) => {
+    const linked = userId
+      ? await findUserByStripeLink(tx, { userId })
+      : await findUserByStripeLink(tx, { customerId });
+    if (!linked) {
+      await flagUnmatchedPayment(event, { reason: "starter_buyer_not_found", userId: userId || null, customerId });
+      throw new Error("Starter buyer not found");
+    }
+    if (userId && customerId && linked.stripeCustomerId && linked.stripeCustomerId !== customerId) {
+      await flagUnmatchedPayment(event, { reason: "starter_customer_mismatch", userId, customerId });
+      throw new Error("Starter buyer customer mismatch");
+    }
+    const keepPaidPlan = ["pro", "elite"].includes(linked.subscriptionStatus);
+    await tx.update(users).set({
+      starterOwned: true,
+      stripeCustomerId: customerId || linked.stripeCustomerId,
+      subscriptionStatus: keepPaidPlan ? linked.subscriptionStatus : "starter",
+      subscriptionExpiresAt: keepPaidPlan ? undefined : null,
+      updatedAt: new Date(),
+    }).where(eq(users.id, linked.id));
+    return { received: true };
+  });
+}
+
+async function revokeStarterEntitlement(tx, customerId, flag) {
+  const linked = await findUserByStripeLink(tx, { customerId });
+  if (!linked) return false;
+  const nextStatus = ["pro", "elite"].includes(linked.subscriptionStatus) ? linked.subscriptionStatus : "free";
+  await tx.update(users).set({
+    starterOwned: false,
+    subscriptionStatus: nextStatus,
+    billingFlag: flag,
+    updatedAt: new Date(),
+  }).where(eq(users.id, linked.id));
+  return true;
+}
 
 router.get("/", (_req, res) => {
   res.json({ ok: true, module: "webhooks", status: "operational", timestamp: new Date().toISOString() });
@@ -59,7 +224,6 @@ router.get("/health", (_req, res) => {
   res.json({ ok: true, module: "stripeWebhook", status: stripe ? "configured" : "not_configured", timestamp: new Date().toISOString() });
 });
 
-// IMPORTANT: raw body ONLY for stripe signature verification
 router.post(
   "/stripe",
   express.raw({ type: "application/json" }),
@@ -71,7 +235,6 @@ router.post(
     const sig = req.headers["stripe-signature"];
     let event;
 
-    // Validate webhook signature
     try {
       event = stripe.webhooks.constructEvent(
         req.body,
@@ -88,8 +251,6 @@ router.post(
       return res.status(400).send("Webhook signature verification failed");
     }
 
-    // Keep durability checks inside the error boundary: database failures
-    // must return a retryable response before side effects run.
     try {
       if (await isProcessed(event.id)) {
         logger.info("Duplicate webhook event skipped", { eventId: event.id, type: event.type });
@@ -97,28 +258,27 @@ router.post(
       }
 
       switch (event.type) {
-        case "checkout.session.completed": {
+        case "checkout.session.completed":
+        case "checkout.session.async_payment_succeeded": {
           const session = event.data.object;
+          if (session.mode === "payment") {
+            if (session.subscription) break;
+            const receipt = await fulfillStarter(event, session);
+            if (receipt?.duplicate) return res.json({ received: true, duplicate: true });
+            if (receipt) return res.json({ received: true });
+            break;
+          }
           if (!session.customer || !session.subscription) {
             logger.warn("checkout.session.completed missing customer or subscription", { sessionId: session.id });
             break;
           }
-          // Stripe leaves session.customer_email null when a Customer is
-          // attached at session creation (billing.mjs passes `customer`);
-          // the buyer's email lives on customer_details.email. Derive from
-          // both so the primary activation path can match the user.
-          const customerEmail = session.customer_details?.email || session.customer_email;
-          if (!customerEmail) {
-            logger.warn("checkout.session.completed missing customer email — cannot match user", { customer: session.customer });
+          if (session.payment_status && !["paid", "no_payment_required"].includes(session.payment_status)) {
+            logger.info("checkout session waiting for delayed payment", {
+              sessionId: session.id,
+              paymentStatus: session.payment_status,
+            });
             break;
           }
-          // Re-fetch session with line items expanded — webhook payload
-          // does not include line_items by default. The line item price ID
-          // is the AUTHORITATIVE source for plan tier (what Stripe charged).
-          // SECURITY: if retrieve fails, FAIL CLOSED — throw so the outer
-          // catch returns 500 without markProcessed, letting Stripe retry.
-          // Never grant entitlement from client-supplied metadata alone when
-          // we cannot independently verify the charged price ID.
           let authoritativeSession;
           try {
             authoritativeSession = await stripe.checkout.sessions.retrieve(session.id, {
@@ -130,45 +290,114 @@ router.post(
               sessionId: session.id,
             });
             increment("subscription_mapping_unknown", { source: "checkout_retrieve_failed" });
-            throw expandErr; // outer catch → 500 → no markProcessed → Stripe retries
+            throw expandErr;
           }
           const checkoutPlan = resolvePlanFromCheckoutSession(authoritativeSession);
-          if (!checkoutPlan) {
+          if (!checkoutPlan || checkoutPlan === "starter") {
             const diag = diagnosePlanResolution(authoritativeSession);
-            const alertSource = diag.mismatch ? "checkout_mismatch" : "checkout";
             logger.error(
               diag.mismatch
                 ? "checkout.session.completed: SECURITY metadata.plan != price-derived plan — refusing entitlement"
                 : "checkout.session.completed: unknown plan — refusing to default",
-              {
-                sessionId: session.id,
-                email: session.customer_email,
-                ...diag,
-              }
+              { sessionId: session.id, ...diag }
             );
-            increment("subscription_mapping_unknown", { source: alertSource });
+            increment("subscription_mapping_unknown", { source: diag.mismatch ? "checkout_mismatch" : "checkout" });
             break;
           }
-          const checkoutResult = await db
-            .update(users)
-            .set({
-              stripeCustomerId: session.customer,
-              subscriptionStatus: checkoutPlan,
-              updatedAt: new Date(),
-            })
-            .where(eq(users.email, customerEmail));
-          const checkoutRowsAffected = checkoutResult?.rowCount ?? checkoutResult?.changes ?? 0;
-          if (checkoutRowsAffected === 0) {
-            logger.warn("checkout.session.completed: no user matched by email", { email: customerEmail, customer: session.customer });
-          } else {
-            logger.info("Subscription activated via checkout", { customer: session.customer, status: checkoutPlan });
-            increment("subscription_transition", { plan: `free_to_${checkoutPlan}` });
+          const ids = buyerIdsFromSession(session, authoritativeSession);
+          if (ids.size > 1) throw new Error("Conflicting checkout buyer identifiers");
+          const [userId] = ids;
+          // Cancel a leftover subscription before the event is marked processed,
+          // so a failed cancel is retried and both subscriptions cannot keep billing.
+          if (checkoutPlan === "elite") {
+            await cancelOtherActiveSubscriptions(session.customer, session.subscription);
           }
-          const trialDays = Number.parseInt(authoritativeSession?.metadata?.trialDays || "0", 10) || 0;
-          sendUpgradeConfirmation(customerEmail, session.customer_details?.name || "", { trialDays }).catch(err => {
-            logger.warn("Failed to send upgrade email", { error: err.message });
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = userId
+              ? await findUserByStripeLink(tx, { userId })
+              : await findUserByStripeLink(tx, {
+                  customerId: session.customer,
+                  subscriptionId: session.subscription,
+                });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "subscription_buyer_not_found",
+                userId: userId || null,
+                customerId: session.customer,
+              });
+              throw new Error("Checkout buyer not found");
+            }
+            if (userId && session.customer && linked.stripeCustomerId && linked.stripeCustomerId !== session.customer) {
+              await flagUnmatchedPayment(event, {
+                reason: "subscription_customer_mismatch",
+                userId,
+                customerId: session.customer,
+              });
+              throw new Error("Checkout buyer customer mismatch");
+            }
+            if (accessHeld(linked.billingFlag)) {
+              return { linked, checkoutPlan, held: true };
+            }
+            await tx.update(users).set({
+              stripeCustomerId: session.customer,
+              stripeSubscriptionId: session.subscription,
+              subscriptionStatus: checkoutPlan,
+              billingFlag: null,
+              updatedAt: new Date(),
+            }).where(eq(users.id, linked.id));
+            return { linked, checkoutPlan, held: false };
           });
-          break;
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          if (outcome.held) return res.json({ received: true });
+          logger.info("Subscription activated via checkout", {
+            customer: session.customer,
+            status: checkoutPlan,
+            userId: outcome.linked.id,
+          });
+          increment("subscription_transition", { plan: `free_to_${checkoutPlan}` });
+          const trialDays = Number.parseInt(authoritativeSession?.metadata?.trialDays || "0", 10) || 0;
+          if (outcome.linked.email) {
+            sendUpgradeConfirmation(outcome.linked.email, outcome.linked.name || "", { trialDays, interval: authoritativeSession?.metadata?.interval || "monthly" }).catch(err => {
+              logger.warn("Failed to send upgrade email", { error: err.message });
+            });
+          }
+          if (checkoutPlan === "elite") {
+            sendEliteOnboardingNotice({
+              buyerEmail: outcome.linked.email,
+              buyerName: outcome.linked.name || "",
+            }).catch(err => {
+              logger.warn("Failed to send Elite onboarding notice", { error: err.message });
+            });
+          }
+          return res.json({ received: true });
+        }
+
+        case "checkout.session.async_payment_failed": {
+          const session = event.data.object;
+          const ids = buyerIdsFromSession(session, session);
+          const [userId] = ids;
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, {
+              userId,
+              customerId: session.customer,
+              subscriptionId: session.subscription,
+            });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "async_payment_failed_unmatched",
+                userId: userId || null,
+                customerId: session.customer || null,
+              });
+              return { unmatched: true };
+            }
+            await tx.update(users).set({
+              billingFlag: "async_payment_failed",
+              updatedAt: new Date(),
+            }).where(eq(users.id, linked.id));
+            return { unmatched: false };
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          return res.json({ received: true });
         }
 
         case "customer.subscription.created":
@@ -178,72 +407,107 @@ router.post(
             logger.warn(`${event.type} missing customer field`, { subscriptionId: subscription.id });
             break;
           }
-          const isActive = ["active", "trialing"].includes(subscription.status);
-          let canonicalStatus;
-          if (isActive) {
-            const mappedPlan = mapSubscriptionToPlan(subscription);
-            if (!mappedPlan) {
-              logger.error(`${event.type}: unknown price id — refusing to default to pro`, {
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, {
+              customerId: subscription.customer,
+              subscriptionId: subscription.id,
+            });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "subscription_customer_not_found",
+                customerId: subscription.customer,
                 subscriptionId: subscription.id,
-                priceId: subscription?.items?.data?.[0]?.price?.id ?? null,
-                customer: subscription.customer,
               });
-              increment("subscription_mapping_unknown", { source: "subscription" });
-              break;
+              throw new Error("Subscription buyer not found");
             }
-            canonicalStatus = mappedPlan;
-          } else {
-            canonicalStatus = "free";
-          }
-          const syncResult = await db
-            .update(users)
-            .set({
-              subscriptionStatus: canonicalStatus,
+            if (accessHeld(linked.billingFlag)) {
+              return { canonicalStatus: linked.subscriptionStatus, held: true };
+            }
+            const inGrace = ["active", "trialing", "past_due"].includes(subscription.status);
+            let canonicalStatus;
+            if (inGrace) {
+              const mappedPlan = mapSubscriptionToPlan(subscription);
+              if (!mappedPlan) {
+                logger.error(`${event.type}: unknown price id — refusing to default to pro`, {
+                  subscriptionId: subscription.id,
+                  priceId: subscription?.items?.data?.[0]?.price?.id ?? null,
+                  customer: subscription.customer,
+                });
+                increment("subscription_mapping_unknown", { source: "subscription" });
+                throw new Error("Unknown subscription price");
+              }
+              canonicalStatus = mappedPlan;
+            } else {
+              canonicalStatus = planAfterSubscriptionEnds(linked);
+            }
+            const pendingElite = linked.billingFlag === "elite_upgrade_pending" && canonicalStatus !== "elite";
+            await tx.update(users).set({
+              subscriptionStatus: pendingElite ? linked.subscriptionStatus : canonicalStatus,
+              stripeCustomerId: subscription.customer,
+              stripeSubscriptionId: subscription.id,
               subscriptionExpiresAt: subscription.current_period_end
                 ? new Date(subscription.current_period_end * 1000)
                 : null,
+              billingFlag: pendingElite
+                ? "elite_upgrade_pending"
+                : subscription.status === "past_due" ? "past_due" : null,
               updatedAt: new Date(),
-            })
-            .where(eq(users.stripeCustomerId, subscription.customer));
-          const syncRows = syncResult?.rowCount ?? syncResult?.changes ?? 0;
-          if (syncRows === 0) {
-            logger.warn(`${event.type}: no user found for stripeCustomerId`, { customer: subscription.customer, stripeStatus: subscription.status });
-          } else {
-            logger.info("Subscription status synced", { customer: subscription.customer, stripeStatus: subscription.status, canonicalStatus });
-          }
-          break;
+            }).where(eq(users.id, linked.id));
+            return { canonicalStatus: pendingElite ? linked.subscriptionStatus : canonicalStatus };
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          logger.info("Subscription status synced", {
+            customer: subscription.customer,
+            stripeStatus: subscription.status,
+            canonicalStatus: outcome.canonicalStatus,
+          });
+          return res.json({ received: true });
         }
 
         case "customer.subscription.trial_will_end": {
-          // Stripe sends this 3 days before a trial ends. It only arrives if the
-          // webhook endpoint in Stripe is subscribed to this event.
           const subscription = event.data.object;
-          if (!subscription.customer) {
-            logger.warn("customer.subscription.trial_will_end missing customer field", { subscriptionId: subscription.id });
-            break;
-          }
-          if (subscription.status !== "trialing") {
-            logger.info("trial_will_end ignored: subscription is not trialing", { stripeStatus: subscription.status });
-            break;
-          }
-          const trialUsers = await db.select({ email: users.email, username: users.username })
-            .from(users)
-            .where(eq(users.stripeCustomerId, subscription.customer));
-          const trialUser = trialUsers?.[0];
-          if (!trialUser?.email) {
-            logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
-            break;
-          }
-          // Awaited so a provider failure is logged before the event is marked processed.
-          // Never fails the webhook: Stripe would otherwise retry and could resend.
-          const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.username || "", {
-            trialEnd: subscription.trial_end || null,
-            cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+          const outcome = await withProcessedEvent(event, async () => {
+            if (!subscription.customer) {
+              logger.warn("customer.subscription.trial_will_end missing customer field", { subscriptionId: subscription.id });
+              return;
+            }
+            if (subscription.status !== "trialing") {
+              logger.info("trial_will_end ignored: subscription is not trialing", { stripeStatus: subscription.status });
+              return;
+            }
+            const trialUsers = await db.select({ email: users.email, name: users.name })
+              .from(users)
+              .where(eq(users.stripeCustomerId, subscription.customer));
+            const trialUser = trialUsers?.[0];
+            if (!trialUser?.email) {
+              logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
+              return;
+            }
+            if (typeof sendTrialEndingReminder !== "function") {
+              logger.info("trial_will_end reminder logged; no email sender", {
+                customer: subscription.customer,
+                trialEnd: subscription.trial_end || null,
+              });
+              return;
+            }
+            const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.name || "", {
+              trialEnd: subscription.trial_end || null,
+              cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+            });
+            if (reminder && reminder.success === false) {
+              const missingSender = /not connected|not found|not set|unavailable/i.test(String(reminder.error || ""));
+              if (missingSender) {
+                logger.warn("trial_will_end reminder logged; email sender unavailable", {
+                  customer: subscription.customer,
+                  error: reminder.error,
+                });
+                return;
+              }
+              throw new Error(reminder.error || "Trial ending reminder failed");
+            }
           });
-          if (!reminder?.success) {
-            logger.warn("Trial ending reminder was not sent", { error: reminder?.error });
-          }
-          break;
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          return res.json({ received: true });
         }
 
         case "customer.subscription.deleted": {
@@ -252,37 +516,44 @@ router.post(
             logger.warn("customer.subscription.deleted missing customer field", { subscriptionId: subscription.id });
             break;
           }
-          const userRows = await db.select({ email: users.email, username: users.username })
-            .from(users)
-            .where(eq(users.stripeCustomerId, subscription.customer));
-          
-          const deleteResult = await db
-            .update(users)
-            .set({
-              subscriptionStatus: "free",
-              subscriptionExpiresAt: new Date(),
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, {
+              customerId: subscription.customer,
+              subscriptionId: subscription.id,
+            });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "subscription_deleted_unmatched",
+                customerId: subscription.customer,
+              });
+              throw new Error("Subscription buyer not found");
+            }
+            const held = accessHeld(linked.billingFlag);
+            const fallbackStatus = held && linked.billingFlag === "revoked"
+              ? (linked.starterOwned ? "starter" : "free")
+              : held
+                ? linked.subscriptionStatus
+                : planAfterSubscriptionEnds(linked);
+            await tx.update(users).set({
+              subscriptionStatus: fallbackStatus,
+              subscriptionExpiresAt: fallbackStatus === "starter" ? null : new Date(),
+              billingFlag: held ? linked.billingFlag : null,
               updatedAt: new Date(),
-            })
-            .where(eq(users.stripeCustomerId, subscription.customer));
-          const deleteRows = deleteResult?.rowCount ?? deleteResult?.changes ?? 0;
-          if (deleteRows === 0) {
-            logger.warn("customer.subscription.deleted: no user found for stripeCustomerId", { customer: subscription.customer });
-          } else {
-            logger.info("Subscription deleted, reverted to free", { customer: subscription.customer });
-            increment("subscription_transition", { plan: "pro_to_free" });
-          }
-          
-          const cancelledUser = userRows?.[0];
-          if (cancelledUser?.email) {
+            }).where(eq(users.id, linked.id));
+            return { linked, fallbackStatus };
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          increment("subscription_transition", { plan: "subscription_ended" });
+          if (outcome.linked?.email) {
             sendCancellationAcknowledgment(
-              cancelledUser.email, 
-              cancelledUser.username || "", 
+              outcome.linked.email,
+              outcome.linked.name || "",
               subscription.current_period_end
             ).catch(err => {
               logger.warn("Failed to send cancellation email", { error: err.message });
             });
           }
-          break;
+          return res.json({ received: true });
         }
 
         case "invoice.paid": {
@@ -291,30 +562,50 @@ router.post(
             logger.warn("invoice.paid missing customer field", { invoiceId: invoice.id });
             break;
           }
-          const invoicePlan = mapInvoiceToPlan(invoice);
+          const subscriptionId = typeof invoice.subscription === "string"
+            ? invoice.subscription
+            : invoice.subscription?.id;
+          let invoicePlan = null;
+          if (subscriptionId) {
+            const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+            invoicePlan = mapSubscriptionToPlan(subscription);
+          }
+          if (!invoicePlan) invoicePlan = mapInvoiceToPlan(invoice);
           if (!invoicePlan) {
             logger.error("invoice.paid: unknown price id — refusing to default to pro", {
               invoiceId: invoice.id,
-              priceId: invoice?.lines?.data?.[0]?.price?.id ?? null,
+              subscriptionId: subscriptionId || null,
               customer: invoice.customer,
             });
             increment("subscription_mapping_unknown", { source: "invoice_paid" });
             break;
           }
-          const paidResult = await db
-            .update(users)
-            .set({
-              subscriptionStatus: invoicePlan,
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, {
+              customerId: invoice.customer,
+              subscriptionId: invoice.subscription,
+            });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "invoice_paid_unmatched",
+                customerId: invoice.customer,
+              });
+              throw new Error("Invoice buyer not found");
+            }
+            if (accessHeld(linked.billingFlag)) return;
+            // A paid Elite subscription must not be written back to Pro by a
+            // later invoice whose first line is an unused Pro credit.
+            const nextPlan = linked.subscriptionStatus === "elite" && invoicePlan === "pro"
+              ? "elite"
+              : invoicePlan;
+            await tx.update(users).set({
+              subscriptionStatus: nextPlan,
+              billingFlag: null,
               updatedAt: new Date(),
-            })
-            .where(eq(users.stripeCustomerId, invoice.customer));
-          const paidRows = paidResult?.rowCount ?? paidResult?.changes ?? 0;
-          if (paidRows === 0) {
-            logger.warn("invoice.paid: no user found for stripeCustomerId", { customer: invoice.customer });
-          } else {
-            logger.info("Invoice paid, plan confirmed", { customer: invoice.customer, plan: invoicePlan });
-          }
-          break;
+            }).where(eq(users.id, linked.id));
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          return res.json({ received: true });
         }
 
         case "invoice.payment_failed": {
@@ -323,39 +614,153 @@ router.post(
             logger.warn("invoice.payment_failed missing customer field", { invoiceId: invoice.id });
             break;
           }
-          const failedResult = await db
-            .update(users)
-            .set({
-              subscriptionStatus: "free",
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, {
+              customerId: invoice.customer,
+              subscriptionId: invoice.subscription,
+            });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "invoice_payment_failed_unmatched",
+                customerId: invoice.customer,
+              });
+              throw new Error("Invoice buyer not found");
+            }
+            if (accessHeld(linked.billingFlag)) return;
+            // Keep the paid plan during Stripe dunning / past_due.
+            await tx.update(users).set({
+              billingFlag: "past_due",
               updatedAt: new Date(),
-            })
-            .where(eq(users.stripeCustomerId, invoice.customer));
-          const failedRows = failedResult?.rowCount ?? failedResult?.changes ?? 0;
-          if (failedRows === 0) {
-            logger.warn("invoice.payment_failed: no user found for stripeCustomerId", { customer: invoice.customer });
-          } else {
-            logger.info("Invoice payment failed, reverted to free", { customer: invoice.customer });
+            }).where(eq(users.id, linked.id));
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          logger.info("Invoice payment failed, grace period kept", { customer: invoice.customer });
+          return res.json({ received: true });
+        }
+
+        case "charge.refunded":
+        case "charge.dispute.created": {
+          const charge = event.data.object;
+          const disputeCharge = event.type === "charge.dispute.created"
+            ? await chargeForDispute(charge)
+            : { customer: charge.customer, invoice: charge.invoice };
+          const customerId = disputeCharge.customer;
+          if (!customerId) {
+            await flagUnmatchedPayment(event, { reason: "charge_missing_customer", chargeId: charge.id });
+            break;
           }
-          break;
+          if (event.type === "charge.refunded" && charge.refunded !== true && !(charge.amount_refunded > 0)) {
+            break;
+          }
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, { customerId });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "charge_customer_not_found",
+                customerId,
+              });
+              throw new Error("Charge buyer not found");
+            }
+            if (event.type === "charge.dispute.created") {
+              if (wonDisputeId(linked.billingFlag) === charge.id || linked.billingFlag === "revoked") {
+                return;
+              }
+              const previous = linked.subscriptionStatus || "free";
+              const starterDispute = linked.starterOwned && (previous === "starter" || !disputeCharge.invoice);
+              await tx.update(users).set({
+                starterOwned: starterDispute ? false : linked.starterOwned,
+                subscriptionStatus: starterDispute ? "free" : (linked.starterOwned ? "starter" : "free"),
+                billingFlag: `disputed:${previous}:${linked.starterOwned ? "1" : "0"}:${charge.id}`,
+                updatedAt: new Date(),
+              }).where(eq(users.id, linked.id));
+              return;
+            }
+            const oneTimeStarter = !charge.invoice;
+            if (oneTimeStarter && linked.starterOwned) {
+              await revokeStarterEntitlement(tx, customerId, "refunded");
+            } else {
+              await tx.update(users).set({
+                billingFlag: "refunded",
+                updatedAt: new Date(),
+              }).where(eq(users.id, linked.id));
+            }
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          logger.info("Charge refund or dispute handled", { type: event.type, customer: customerId });
+          return res.json({ received: true });
+        }
+
+        case "charge.dispute.closed": {
+          const dispute = event.data.object;
+          const disputeCharge = await chargeForDispute(dispute);
+          const customerId = disputeCharge.customer;
+          if (!customerId) {
+            await flagUnmatchedPayment(event, { reason: "dispute_missing_customer", disputeId: dispute.id });
+            break;
+          }
+          const linkedBefore = await findUserByStripeLink(db, { customerId });
+          if (dispute.status === "lost" && linkedBefore?.stripeSubscriptionId) {
+            await cancelSubscriptionQuietly(linkedBefore.stripeSubscriptionId);
+          }
+          const outcome = await withProcessedEvent(event, async (tx) => {
+            const linked = await findUserByStripeLink(tx, { customerId });
+            if (!linked) {
+              await flagUnmatchedPayment(event, {
+                reason: "dispute_customer_not_found",
+                customerId,
+              });
+              throw new Error("Dispute buyer not found");
+            }
+            if (dispute.status === "won") {
+              const saved = parseDisputeFlag(linked.billingFlag);
+              const restoredPlan = saved?.plan || linked.subscriptionStatus || "free";
+              const restoredStarter = saved ? saved.starterOwned : linked.starterOwned;
+              await tx.update(users).set({
+                starterOwned: restoredStarter,
+                subscriptionStatus: restoredPlan,
+                billingFlag: `dispute_won:${dispute.id}`,
+                updatedAt: new Date(),
+              }).where(eq(users.id, linked.id));
+              return;
+            }
+            if (dispute.status !== "lost") {
+              return;
+            }
+            const saved = parseDisputeFlag(linked.billingFlag);
+            const starterDispute = saved
+              ? saved.starterOwned && (saved.plan === "starter" || !disputeCharge.invoice)
+              : linked.starterOwned && (linked.subscriptionStatus === "starter" || !disputeCharge.invoice);
+            const starterRemains = !starterDispute && (saved ? saved.starterOwned : linked.starterOwned);
+            await tx.update(users).set({
+              starterOwned: starterRemains,
+              subscriptionStatus: starterRemains ? "starter" : "free",
+              billingFlag: "revoked",
+              updatedAt: new Date(),
+            }).where(eq(users.id, linked.id));
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          logger.info("Dispute closed", { customer: customerId, status: dispute.status });
+          return res.json({ received: true });
         }
 
         default:
           logger.info("Unhandled Stripe event type", { type: event.type });
       }
 
-      // Mark as processed ONLY after successful handling
-      await markProcessed(event);
+      await db.insert(webhookEvents).values({
+        id: event.id,
+        eventType: event.type,
+        status: "processed",
+        processedAt: new Date(),
+      }).onConflictDoNothing();
       return res.json({ received: true });
     } catch (e) {
       logger.error("Webhook handler failed", { error: e.message, eventType: event.type });
-      // Do NOT mark processed on failure; Stripe will retry.
       return res.status(500).json({ error: "Webhook handler failed" });
     }
   }
 );
 
-
-// Health check endpoint for admin daily tools monitoring
 router.get("/", (req, res) => {
   res.json({ ok: true, module: "webhook", status: "operational", timestamp: new Date().toISOString() });
 });
