@@ -451,7 +451,7 @@ test("parity check advances a shared sequence past every column and adds a missi
   }
 });
 
-test("parity check does not move an existing sequence backward", async () => {
+test("parity check advances a lagging sequence and does not move an existing sequence backward", async () => {
   const sourceName = "mmhb_parity_seq_keep_source";
   const targetName = "mmhb_parity_seq_keep_target";
   await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
@@ -479,9 +479,14 @@ test("parity check does not move an existing sequence backward", async () => {
     };
     const applied = runParity(["--apply"], env);
     assert.equal(applied.status, 0, applied.stderr || applied.stdout);
-    assert.doesNotMatch(applied.stdout, /setval/);
     const current = await target.query(`SELECT last_value FROM ledger_id_seq`);
     assert.equal(Number(current.rows[0].last_value), 20);
+    await target.query(`SELECT setval('ledger_id_seq', 1, true)`);
+    await target.query(`INSERT INTO ledger (id) VALUES (9)`);
+    const advanced = runParity(["--apply"], env);
+    assert.equal(advanced.status, 0, advanced.stderr || advanced.stdout);
+    const nextId = await target.query(`SELECT nextval('ledger_id_seq') AS id`);
+    assert.equal(Number(nextId.rows[0].id), 10);
   } finally {
     await source.end();
     await target.end();

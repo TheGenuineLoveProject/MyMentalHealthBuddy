@@ -270,7 +270,9 @@ function sequenceStartSql(sequenceName, columns) {
   const seq = quoteQualified(sequenceName);
   const peaks = columns.map(({ table, column }) => `(SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)})`);
   const peak = peaks.length === 1 ? peaks[0] : `(SELECT MAX(value) FROM (VALUES ${peaks.map((item) => `(${item})`).join(", ")}) AS peak(value))`;
-  return `SELECT setval('${seq.replace(/'/g, "''")}', COALESCE(${peak}, 1), ${peak} IS NOT NULL);`;
+  const current = `(SELECT last_value FROM ${seq})`;
+  const called = `(SELECT is_called FROM ${seq})`;
+  return `SELECT setval('${seq.replace(/'/g, "''")}', GREATEST(COALESCE(${peak}, ${current}), ${current}), CASE WHEN ${peak} IS NULL THEN ${called} ELSE true END);`;
 }
 
 function asNameList(value) {
@@ -497,7 +499,7 @@ function compare(source, target) {
 
   for (const sequence of source.sequences || []) {
     if (sequence.ownership === "i") continue;
-    if (!createdSequences.has(sequence.name)) continue;
+    if (!targetSequences.has(sequence.name) && !createdSequences.has(sequence.name)) continue;
     const users = columnsUsingSequence(source.columns, sequence.name);
     if (sequence.owned_table && !users.some((column) => column.table === sequence.owned_table && column.column === sequence.owned_column)) {
       users.push({ table: sequence.owned_table, column: sequence.owned_column });
