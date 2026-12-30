@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
-import { CRISIS_SAVE_EVENT } from "@/lib/crisisSaveNotice";
+import { CRISIS_SAVE_EVENT, crisisSaveMessage } from "@/lib/crisisSaveNotice";
 
 export default function CrisisSaveCard() {
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(true);
 
   useEffect(() => {
-    const show = () => setOpen(true);
+    const show = (event) => {
+      setSaved(event?.detail?.saved !== false);
+      setOpen(true);
+    };
     window.addEventListener(CRISIS_SAVE_EVENT, show);
     return () => window.removeEventListener(CRISIS_SAVE_EVENT, show);
   }, []);
@@ -35,7 +39,7 @@ export default function CrisisSaveCard() {
         You are not alone.
       </h2>
       <p style={{ margin: "0 0 0.75rem", fontSize: "0.95rem" }}>
-        Your entry was saved. If you need support right now, these resources are free and confidential.
+        {crisisSaveMessage(saved)} If you need support right now, these resources are free and confidential.
       </p>
       <ul style={{ margin: "0 0 0.75rem", paddingLeft: "1.1rem" }}>
         <li><a href="tel:988">Call 988</a></li>

@@ -39,7 +39,7 @@ async function throwIfResNotOk(res) {
     error.status = res.status;
     try {
       const body = JSON.parse(text);
-      noteCrisisSave(body);
+      noteCrisisSave(body, { saved: false });
       if (typeof body.code === "string") error.code = body.code;
       if (typeof body.requestId === "string") error.requestId = body.requestId;
       if ((body.code === "HEALTH_CONSENT_REQUIRED" || body.code === "EDUCATIONAL_ACK_REQUIRED") && typeof body.error === "string" && body.error) {
@@ -137,7 +137,7 @@ export async function apiRequest(method, url, data, options) {
     headers,
     body: data ? JSON.stringify(data) : undefined,
   }, readJson, options).then((payload) => {
-    noteCrisisSave(payload);
+    noteCrisisSave(payload, { saved: true });
     return payload;
   });
 }
