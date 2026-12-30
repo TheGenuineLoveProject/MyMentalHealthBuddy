@@ -574,7 +574,7 @@ export default function Start() {
       track("first_response_success", { button: buttonId, toolId });
       void recordStreak(toolId);
     } catch {
-      setError("Connection problem. Please check your connection and try again.");
+      setError("I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
     } finally {
       setLoading(null);
     }

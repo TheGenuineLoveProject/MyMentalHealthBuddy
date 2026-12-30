@@ -113,10 +113,14 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
     return res.status(result.status || 200).json(result);
 
   } catch (err) {
-    console.error("AI route error:", err);
+    const redacted = String(err?.message || "chat route failed")
+      .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
+      .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+      .slice(0, 180);
+    console.error("AI route error:", redacted);
 
     if (reservedIdentity) reserveChat.release(reservedIdentity);
-    return res.status(500).json({
+    return res.status(503).json({
       ok: false,
       response: {
         reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. More resources: /crisis",

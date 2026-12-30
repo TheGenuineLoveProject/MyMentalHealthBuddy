@@ -52,5 +52,8 @@ test("chat failure copy includes 988, 741741, 911, and /crisis", () => {
   assert.match(route, /reserveChat\.release/);
   assert.match(route, /call 911/);
   assert.doesNotMatch(route, /Internal server error/);
+  assert.match(route, /status\(503\)/);
+  assert.match(orchestrator, /status: 503/);
+  assert.match(route, /\[redacted\]/);
   assert.match(readFileSync(new URL("../client/src/App.jsx", import.meta.url), "utf8"), /path="\/crisis"/);
 });

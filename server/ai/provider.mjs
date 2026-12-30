@@ -216,7 +216,14 @@ export async function callAIProvider({
                         } catch (err) {
                                 lastError = err;
 
-                                console.warn(`AI attempt failed (model=${model}, try=${attempt})`, err.message);
+                                const redacted = String(err?.message || "provider failed")
+                                        .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
+                                        .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+                                        .slice(0, 180);
+                                console.warn(`AI attempt failed (model=${model}, try=${attempt})`, redacted);
+                                const status = err?.status || err?.statusCode;
+                                const missingModel = status === 404 || /model_not_found|does not exist|permission|not have access/i.test(String(err?.message || ""));
+                                if (missingModel) break;
 
                                 // retry same model first
                                 if (attempt < MAX_RETRIES) continue;

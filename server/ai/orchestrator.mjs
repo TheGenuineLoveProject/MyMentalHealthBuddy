@@ -287,7 +287,7 @@ export async function orchestrateAIRequest({
         if (!aiResult.ok) {
                 return {
                         ok: false,
-                        status: 500,
+                        status: 503,
                         stage: "ai",
                         outcome: "failure",
                         response: {
