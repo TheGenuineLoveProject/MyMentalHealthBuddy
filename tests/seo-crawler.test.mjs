@@ -114,7 +114,10 @@ test("home and pricing include business facts in the initial HTML for every user
     assert.match(root[1], /Free costs \$0\./);
     assert.match(root[1], /\$12\.99\/month, or \$79\.99\/year/);
     assert.match(root[1], /7-day free trial/);
+    assert.match(root[1], /A card is required to start the free trial/);
+    assert.match(root[1], /If you cancel, paid access continues until the end of the current paid period/);
     assert.match(root[1], /cancel online anytime in Account &gt; Billing/);
+    assert.doesNotMatch(root[1], /<h1[\s>]/);
     assert.match(root[1], /Elite: \$29\.99\/month, coming soon/);
     assert.match(root[1], /30-day money-back guarantee/);
     assert.match(root[1], /href="\/terms"/);
@@ -130,6 +133,20 @@ test("home and pricing include business facts in the initial HTML for every user
   const other = injectCrawlerMeta(shell, "/glossary");
   assert.match(other, /<div id="root"><\/div>/);
   assert.doesNotMatch(other, /data-business-info/);
+
+  const pageHtml = readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
+  for (const path of ["/", "/pricing"]) {
+    const html = injectCrawlerMeta(pageHtml, path);
+    const h1s = html.match(/<h1[\s>]/g) || [];
+    assert.equal(h1s.length, 1, `${path} h1 count ${h1s.length}`);
+    assert.match(html, /class="crisis-fallback"/);
+    assert.match(html, /href="tel:988"/);
+    assert.match(html, /If you are in crisis right now/);
+    assert.doesNotMatch(html, /#root:not\(:empty\) ~ \.crisis-fallback/);
+    const rootOpen = html.indexOf('<div id="root">');
+    const fallbackAt = html.indexOf('class="crisis-fallback"');
+    assert.ok(rootOpen >= 0 && fallbackAt > rootOpen, "crisis fallback stays outside #root");
+  }
 });
 
 test("homepage, learn, and books share the www canonical host", () => {
