@@ -34,5 +34,50 @@ test("non-AI save routes flag crisis after the write and do not add a journal-su
     assert.match(card, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave/);
+  assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave\(body\)/);
   assert.match(read("client/src/App.jsx"), /CrisisSaveCard/);
+  assert.match(read("server/app.mjs"), /crisisRefusedSave/);
+  assert.match(read("server/middleware/crisisRefusedSave.mjs"), /res\.statusCode === 403/);
+});
+
+test("a refused save still returns the crisis resource block", async () => {
+  const { crisisRefusedSave } = await import("../server/middleware/crisisRefusedSave.mjs");
+  const req = {
+    method: "POST",
+    path: "/api/journal",
+    body: { title: "Tonight", content: "I don't want to be alive anymore" },
+  };
+  const sent = [];
+  const res = {
+    statusCode: 403,
+    json(body) { sent.push(body); return body; },
+  };
+  await new Promise((resolve) => crisisRefusedSave(req, res, resolve));
+  res.json({ ok: false, code: "EDUCATIONAL_ACK_REQUIRED", error: "Please acknowledge the educational notice before using this tool." });
+  assert.equal(sent[0].crisis, true);
+  assert.equal(sent[0].code, "EDUCATIONAL_ACK_REQUIRED");
+  assert.match(sent[0].reply, /tel:988/);
+  assert.match(sent[0].reply, /sms:988/);
+  assert.match(sent[0].reply, /sms:741741\?&body=HOME/);
+  assert.match(sent[0].reply, /tel:911/);
+  assert.match(sent[0].reply, /\/crisis/);
+
+  const consent = { statusCode: 403, json(body) { sent.push(body); return body; } };
+  await new Promise((resolve) => crisisRefusedSave({
+    method: "POST",
+    path: "/api/mood",
+    body: { rating: 2, content: "I don't want to be alive anymore" },
+  }, consent, resolve));
+  consent.json({ ok: false, code: "HEALTH_CONSENT_REQUIRED" });
+  assert.equal(sent[1].crisis, true);
+  assert.equal(sent[1].code, "HEALTH_CONSENT_REQUIRED");
+
+  const ordinary = { statusCode: 403, json(body) { sent.push(body); return body; } };
+  await new Promise((resolve) => crisisRefusedSave({
+    method: "POST",
+    path: "/api/journal",
+    body: { title: "Walk", content: "Today I walked outside." },
+  }, ordinary, resolve));
+  ordinary.json({ ok: false, code: "EDUCATIONAL_ACK_REQUIRED" });
+  assert.equal(sent[2].crisis, undefined);
 });
