@@ -595,8 +595,8 @@ export default function App() {
               <Route path="/tools/boundary-builder"><BoundaryBuilderTool /></Route>
               <Route path="/tools/sleep-quality-calculator"><SleepQualityCalculator /></Route>
               <Route path="/tools/nervous-system-check"><NervousSystemCheck /></Route>
-              <Route path="/tools/breath"><WellnessRoute><BreathTool /></WellnessRoute></Route>
-              <Route path="/tools/reframe"><WellnessRoute><ReframePage /></WellnessRoute></Route>
+              <Route path="/tools/breath"><BreathTool /></Route>
+              <Route path="/tools/reframe"><ReframePage /></Route>
               <ToolRoutes path="/tools/*" WellnessRoute={WellnessRoute} ConfigRoute={ConfigRoute} />
               <HubRoutes path={/^\/(?:hubs(?:\/.*)?|explore\/(?:topics|pathways|search))\/?$/} WellnessRoute={WellnessRoute} ProtectedRoute={ProtectedRoute} />
               <Route path="/twelve-practices">
@@ -1085,7 +1085,7 @@ export default function App() {
               <Route path="/regulation">{() => <Redirect to="/grounding" />}</Route>
               <Route path="/dysregulation">{() => <Redirect to="/grounding" />}</Route>
               <Route path="/skills">{() => <Redirect to="/practices" />}</Route>
-              <Route path="/shadow">{() => <Redirect to="/shadow-work" />}</Route>
+              <Route path="/shadow">{() => <Redirect to="/healing" />}</Route>
               <Route path="/wholeness">{() => <Redirect to="/healing" />}</Route>
               <Route path="/harmony">{() => <Redirect to="/balance" />}</Route>
               <Route path="/authentic-self">{() => <Redirect to="/authentic" />}</Route>
