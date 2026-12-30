@@ -99,12 +99,32 @@ function planAfterSubscriptionEnds(user) {
   return user?.starterOwned ? "starter" : "free";
 }
 
-async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId) {
+async function listCustomerSubscriptions(customerId) {
+  const subscriptions = [];
+  let startingAfter;
+  for (;;) {
+    const listed = await stripe.subscriptions.list({
+      customer: customerId,
+      status: "all",
+      limit: 100,
+      ...(startingAfter ? { starting_after: startingAfter } : {}),
+    });
+    const page = listed.data || [];
+    subscriptions.push(...page);
+    if (!listed.has_more || page.length === 0) break;
+    startingAfter = page[page.length - 1].id;
+  }
+  return subscriptions;
+}
+
+async function cancelOtherActiveSubscriptions(customerId, keepSubscriptionId, { createdBefore } = {}) {
   if (!customerId || !keepSubscriptionId || !stripe?.subscriptions?.list || !stripe?.subscriptions?.cancel) return;
-  const listed = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
-  for (const sub of listed.data || []) {
+  const listed = await listCustomerSubscriptions(customerId);
+  for (const sub of listed) {
     if (sub.id === keepSubscriptionId) continue;
     if (!["active", "trialing", "past_due"].includes(sub.status)) continue;
+    // A delayed refund must not cancel a repurchase created after the refund.
+    if (createdBefore && (!sub.created || sub.created >= createdBefore)) continue;
     await cancelSubscriptionQuietly(sub.id);
     logger.info("Canceled previous subscription after Elite became active", {
       customer: customerId,
@@ -137,8 +157,9 @@ function refundHoldSubscriptionId(flag) {
   return refundHold(flag)?.subscriptionId || null;
 }
 
-function refundHoldFlag(subscriptionId) {
-  return `refunded_hold:${subscriptionId}:${Math.floor(Date.now() / 1000)}`;
+function refundHoldFlag(subscriptionId, refundedAt) {
+  if (!refundedAt) throw new Error("Refund event time unavailable");
+  return `refunded_hold:${subscriptionId}:${refundedAt}`;
 }
 
 function subscriptionCanLiftRefundHold(flag, subscriptionId, createdUnix) {
@@ -802,10 +823,13 @@ router.post(
             if (!refundedSubscriptionId) {
               throw new Error("Refunded invoice subscription unavailable");
             }
+            if (!event.created) throw new Error("Refund event time unavailable");
             const linkedBefore = await findUserByStripeLink(db, { customerId });
             if (linkedBefore?.stripeSubscriptionId === refundedSubscriptionId) {
               await cancelSubscriptionQuietly(refundedSubscriptionId);
-              await cancelOtherActiveSubscriptions(customerId, refundedSubscriptionId);
+              await cancelOtherActiveSubscriptions(customerId, refundedSubscriptionId, {
+                createdBefore: event.created,
+              });
             }
           }
           const outcome = await withProcessedEvent(event, async (tx) => {
@@ -848,7 +872,7 @@ router.post(
               await tx.update(users).set({
                 subscriptionStatus: linked.starterOwned ? "starter" : "free",
                 subscriptionExpiresAt: linked.starterOwned ? null : new Date(),
-                billingFlag: refundHoldFlag(refundedSubscriptionId),
+                billingFlag: refundHoldFlag(refundedSubscriptionId, event.created),
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
             } else {

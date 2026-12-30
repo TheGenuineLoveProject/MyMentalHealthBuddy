@@ -25,7 +25,15 @@ let cancelFailures = 0;
 const fixture = {
   webhooks: Stripe.webhooks,
   subscriptions: {
-    list: async () => ({ data: globalThis.starterFixture?.subscriptions || [] }),
+    list: async (args = {}) => {
+      const all = globalThis.starterFixture?.subscriptions || [];
+      const limit = args.limit || 10;
+      const start = args.starting_after
+        ? Math.max(0, all.findIndex((sub) => sub.id === args.starting_after) + 1)
+        : 0;
+      const data = all.slice(start, start + limit);
+      return { data, has_more: start + data.length < all.length };
+    },
     retrieve: async (subscriptionId) => {
       const found = (globalThis.starterFixture?.subscriptions || []).find((sub) => sub.id === subscriptionId);
       if (found) return found;
@@ -222,7 +230,7 @@ test('Starter and subscription checkout', async t => {
       assert.equal(s.subscription_data.trial_period_days,7);
       assert.equal(s.payment_method_collection,'always');
     });
-    const signed = (type, object) => ({ id: randomUUID(), type, data: { object } });
+    const signed = (type, object, created = Math.floor(Date.now() / 1000)) => ({ id: randomUUID(), type, created, data: { object } });
     await t.test('trial_will_end sends one reminder and ignores a duplicate delivery',async()=>{
       await reset('pro');
       globalThis.starterFixture.reminders = [];
@@ -368,6 +376,41 @@ test('Starter and subscription checkout', async t => {
       assert.equal(held.subscription_status, 'free');
       assert.match(held.billing_flag, /^refunded_hold:sub_pro:\d+$/);
       assert.equal(held.stripe_subscription_id, 'sub_pro');
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('delayed refund uses Stripe time and leaves a newer repurchase alone', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      const refundedAt = Math.floor(Date.now() / 1000) - 120;
+      const repurchaseCreated = refundedAt + 30;
+      canceledSubscriptions.length = 0;
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_new', status: 'active', current_period_end: 2000000000, created: repurchaseCreated,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      await post(signed('charge.refunded', { id: 'ch_delayed_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }, refundedAt));
+      assert.equal(canceledSubscriptions.includes('sub_new'), false);
+      assert.match((await account()).billing_flag, new RegExp(`^refunded_hold:sub_pro:${refundedAt}$`));
+      await post(signed('invoice.paid', {
+        id: 'in_delayed_repurchase', customer: 'cus_test', subscription: 'sub_new',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      const restored = await account();
+      assert.equal(restored.subscription_status, 'pro');
+      assert.equal(restored.stripe_subscription_id, 'sub_new');
+      assert.equal(restored.billing_flag, null);
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('refund cancels an older live subscription beyond the first list page', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      canceledSubscriptions.length = 0;
+      globalThis.starterFixture.subscriptions = [
+        ...Array.from({ length: 100 }, (_, index) => ({ id: `sub_canceled_${index}`, status: 'canceled', created: 1600000000 })),
+        { id: 'sub_old_live', status: 'active', current_period_end: 2000000000, created: 1700000000 },
+      ];
+      await post(signed('charge.refunded', { id: 'ch_paged_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      assert.equal(canceledSubscriptions.includes('sub_old_live'), true);
       globalThis.starterFixture.subscriptions = [];
     });
     await t.test('full refund stays retryable when the invoice subscription cannot be read', async () => {
