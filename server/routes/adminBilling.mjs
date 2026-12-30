@@ -10,6 +10,9 @@ import { logger } from '../utils/logger.mjs';
 import { success, unauthorized, forbidden, serverError } from '../utils/responses.mjs';
 import { requireAdmin } from '../middleware/auth.mjs';
 import { boundedBillingRead, billingUnavailable } from '../utils/billingRead.mjs';
+import { pool } from '../db/client.mjs';
+import { sendPriceChangeNotice } from '../services/email.mjs';
+import { notifySubscribersBeforePriceChange } from '../billing/priceChangeNotice.mjs';
 
 const read = query => boundedBillingRead(db, query);
 
@@ -146,6 +149,24 @@ router.get('/plan-distribution', async (req, res) => {
   }
 });
 
+
+router.post("/price-change-notice", async (req, res) => {
+  try {
+    const { currentPrice, newPrice, effectiveDate, priceId } = req.body || {};
+    const result = await notifySubscribersBeforePriceChange({
+      pool,
+      sendNotice: sendPriceChangeNotice,
+      currentPrice,
+      newPrice,
+      effectiveDate,
+      priceId,
+    });
+    return success(res, { sent: result.sent.length, notice: result.notice });
+  } catch (err) {
+    logger.error("Price-change notice failed", { error: err.message });
+    return serverError(res, "Price-change notice failed");
+  }
+});
 
 // Health check endpoint for admin daily tools monitoring
 router.get("/", (req, res) => {

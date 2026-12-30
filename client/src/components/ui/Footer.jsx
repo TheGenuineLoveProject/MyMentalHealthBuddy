@@ -15,7 +15,7 @@ const SOCIALS = [
   { name: 'Instagram',   href: 'https://instagram.com/genuineloveproj',                 Icon: SiInstagram, testId: 'footer-social-instagram' },
   { name: 'LinkedIn',    href: 'https://www.linkedin.com/company/the-genuine-love-project', Icon: SiLinkedin, testId: 'footer-social-linkedin' },
   { name: 'YouTube',     href: 'https://www.youtube.com/@genuineloveproj',              Icon: SiYoutube,   testId: 'footer-social-youtube'   },
-  { name: 'Facebook',    href: 'https://www.facebook.com/genuineloveproj',              Icon: SiFacebook,  testId: 'footer-social-facebook'  },
+  { name: 'Facebook',    href: 'https://www.facebook.com/thegenuineloveproject',        Icon: SiFacebook,  testId: 'footer-social-facebook'  },
 ];
 
 export function Footer({ className = '' }) {

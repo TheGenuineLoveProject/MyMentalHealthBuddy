@@ -106,7 +106,18 @@ export default function SacredFooter() {
             </p>
             
             {/* Social Links */}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.facebook.com/thegenuineloveproject"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook (opens in a new tab)"
+                data-testid="footer-social-facebook"
+                className="inline-flex items-center rounded-full px-3 py-2 text-sm font-medium underline-offset-2 hover:underline"
+                style={{ color: "#2f5d5d", background: "rgba(143, 191, 159, 0.1)", border: "1px solid rgba(143, 191, 159, 0.2)" }}
+              >
+                Facebook
+              </a>
               {socialLinks.map((social, index) => (
                 <a
                   key={index}

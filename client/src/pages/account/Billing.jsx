@@ -70,6 +70,7 @@ export default function Billing() {
   const { subscriptionStatus, isPro, isLoading: authLoading } = useAuth();
   const [location] = useLocation();
   const [upgrading, setUpgrading] = useState(false);
+  const [renewalConsent, setRenewalConsent] = useState(false);
   // 0 unless the server offers the Pro free trial (PRO_TRIAL_DAYS, default 7).
   const proTrialDays = useProTrialDays();
 
@@ -101,6 +102,8 @@ export default function Billing() {
     mutationFn: ({ plan = "pro", interval = "monthly" } = {}) => apiRequest("POST", "/api/billing/checkout", {
       plan,
       interval,
+      autoRenewalConsent: renewalConsent,
+      termsVersion: "2026-12-30.1",
     }),
     onSuccess: (data) => {
       if (data.url) {
@@ -134,7 +137,7 @@ export default function Billing() {
   });
 
   const handleUpgrade = (plan = "pro", interval = "monthly") => {
-    if (checkoutMutation.isPending) return;
+    if (checkoutMutation.isPending || !renewalConsent) return;
     setUpgrading(true);
     checkoutMutation.mutate({ plan, interval });
   };
@@ -302,11 +305,23 @@ export default function Billing() {
                       className="mb-4"
                     />
                   )}
+                  {currentPlan === "free" && (
+                    <label className="mb-4 flex items-start gap-2 text-sm" data-testid="label-renewal-consent">
+                      <input
+                        type="checkbox"
+                        checked={renewalConsent}
+                        onChange={(event) => setRenewalConsent(event.target.checked)}
+                        data-testid="checkbox-renewal-consent"
+                      />
+                      <span>7-day free trial, then $12.99/mo or $79.99/yr, renews until cancelled, cancel online anytime in Account &gt; Billing.</span>
+                    </label>
+                  )}
                   {currentPlan === "free" ? (
                     <Button 
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
                       onClick={() => handleUpgrade("pro")}
+                      disabled={!renewalConsent || upgrading}
                       data-testid="button-upgrade-pro"
                     >
                       {upgrading ? (
@@ -321,6 +336,7 @@ export default function Billing() {
                       className="w-full mt-2"
                       variant="outline"
                       onClick={() => handleUpgrade("pro", "yearly")}
+                      disabled={!renewalConsent || upgrading}
                       data-testid="button-upgrade-pro-yearly"
                     >
                       {proTrialDays > 0 ? "7-day free trial, cancel anytime before it ends — then $79.99/year" : "Subscribe to Pro — $79.99/year"}

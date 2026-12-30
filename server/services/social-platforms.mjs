@@ -8,7 +8,7 @@
  * YouTube (Legacy):   @TheGenuineLoveProject - youtube.com/@thegenuineloveproject (merge/redirect)
  * TikTok:             @genuineloveproject - tiktok.com/@genuineloveproject
  * Instagram:          @thegenuineloveproject - instagram.com/thegenuineloveproject
- * Facebook:           facebook.com/profile.php?id=61583664864191
+ * Facebook:           facebook.com/thegenuineloveproject
  * X (Twitter):        @GenuineLoveProj
  */
 
@@ -19,7 +19,7 @@ export const VERIFIED_CHANNELS = {
   },
   tiktok: { handle: '@genuineloveproject', url: 'https://tiktok.com/@genuineloveproject', status: 'live' },
   instagram: { handle: '@thegenuineloveproject', url: 'https://instagram.com/thegenuineloveproject', status: 'active' },
-  facebook: { handle: 'The Genuine Love Project', url: 'https://facebook.com/profile.php?id=61583664864191', status: 'live' },
+  facebook: { handle: 'The Genuine Love Project', url: 'https://www.facebook.com/thegenuineloveproject', status: 'live' },
   x: { handle: '@GenuineLoveProj', url: 'https://x.com/GenuineLoveProj', status: 'active' },
 };
 
@@ -50,7 +50,7 @@ export const PLATFORMS = {
     icon: 'facebook',
     color: '#1877F2',
     handle: 'The Genuine Love Project',
-    profileUrl: 'https://facebook.com/profile.php?id=61583664864191',
+    profileUrl: 'https://www.facebook.com/thegenuineloveproject',
     maxCharacters: 63206,
     supportsImages: true,
     supportsVideos: true,

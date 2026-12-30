@@ -118,6 +118,7 @@ export default function Pricing() {
   const [, setLocation] = useLocation();
 
   const [checkingOut, setCheckingOut] = useState(false);
+  const [renewalConsent, setRenewalConsent] = useState(false);
   const [billingPeriod, setBillingPeriod] = useState("monthly");
   const [email, setEmail] = useState("");
   const [emailSubmitted, setEmailSubmitted] = useState(false);
@@ -198,7 +199,8 @@ export default function Pricing() {
         credentials: "include",
         body: JSON.stringify({
           plan: planId,
-          interval: planId === "starter" ? "one_time" : planId === "pro" ? interval : "monthly",
+          interval: planId === "starter" ? "one_time" : planId === "pro" ? billingPeriod : "monthly",
+          ...(planId === "pro" ? { autoRenewalConsent: renewalConsent, termsVersion: "2026-12-30.1" } : {}),
         }),
       });
 
@@ -405,6 +407,18 @@ export default function Pricing() {
                     />
                   )}
 
+                  {tier.planId === "pro" && (
+                    <label className="mb-4 flex items-start gap-2 text-sm text-left" data-testid="label-renewal-consent">
+                      <input
+                        type="checkbox"
+                        checked={renewalConsent}
+                        onChange={(event) => setRenewalConsent(event.target.checked)}
+                        data-testid="checkbox-renewal-consent"
+                      />
+                      <span>7-day free trial, then $12.99/mo or $79.99/yr, renews until cancelled, cancel online anytime in Account &gt; Billing.</span>
+                    </label>
+                  )}
+
                   {tier.comingSoon ? (
                     <button
                       type="button"
@@ -419,7 +433,7 @@ export default function Pricing() {
                   ) : tier.planId ? (
                     <button
                       onClick={() => startCheckout(tier.planId)}
-                      disabled={checkingOut}
+                      disabled={checkingOut || (tier.planId === "pro" && !renewalConsent)}
 className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut ? 'opacity-70 cursor-not-allowed' : ''}`}
                       style={{
                         background: tier.popular

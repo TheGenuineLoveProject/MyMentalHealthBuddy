@@ -6,7 +6,9 @@ import { users, webhookEvents } from "../../shared/schema.mjs";
 import { and, eq, isNull, notInArray, or } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
-import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendEliteOnboardingNotice } from "../services/email.mjs";
+import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendEliteOnboardingNotice, sendPriceChangeNotice } from "../services/email.mjs";
+import { notifySubscribersBeforePriceChange, priceChangeFromStripePrice } from "../billing/priceChangeNotice.mjs";
+import { notifyTrialWillEnd } from "../billing/trialReminder.mjs";
 import { alertWebhookSignatureFailure } from "../observability/safetyAlerts.mjs";
 import {
   mapSubscriptionToPlan,
@@ -483,17 +485,8 @@ router.post(
               logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
               return;
             }
-            if (typeof sendTrialEndingReminder !== "function") {
-              logger.info("trial_will_end reminder logged; no email sender", {
-                customer: subscription.customer,
-                trialEnd: subscription.trial_end || null,
-              });
-              return;
-            }
-            const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.name || "", {
-              trialEnd: subscription.trial_end || null,
-              cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
-            });
+            const reminderResult = await notifyTrialWillEnd(subscription, trialUser, sendTrialEndingReminder);
+            const reminder = reminderResult.reminder;
             if (reminder && reminder.success === false) {
               const missingSender = /not connected|not found|not set|unavailable/i.test(String(reminder.error || ""));
               if (missingSender) {
@@ -553,6 +546,12 @@ router.post(
               logger.warn("Failed to send cancellation email", { error: err.message });
             });
           }
+          return res.json({ received: true });
+        }
+
+        case "invoice.upcoming": {
+          // Yearly reminders are sent only by the daily job, which records each
+          // user and period in annual_renewal_reminders. This event does not send.
           return res.json({ received: true });
         }
 
@@ -740,6 +739,25 @@ router.post(
           });
           if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           logger.info("Dispute closed", { customer: customerId, status: dispute.status });
+          return res.json({ received: true });
+        }
+
+        case "price.updated": {
+          const price = event.data.object;
+          const change = priceChangeFromStripePrice(price, event.data.previous_attributes?.unit_amount);
+          if (!change) return res.json({ received: true });
+          const outcome = await withProcessedEvent(event, async () => {
+            const { pool } = await import("../db/client.mjs");
+            await notifySubscribersBeforePriceChange({
+              pool,
+              sendNotice: sendPriceChangeNotice,
+              currentPrice: change.currentPrice,
+              newPrice: change.newPrice,
+              effectiveDate: price.metadata?.effective_date || "your next renewal",
+              priceId: change.priceId,
+            });
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           return res.json({ received: true });
         }
 

@@ -442,7 +442,7 @@ client/src/components/ui/Footer.jsx:13:  { name: 'X / Twitter', href: 'https://t
 client/src/components/ui/Footer.jsx:14:  { name: 'Instagram',   href: 'https://instagram.com/genuineloveproj',                 Icon: SiInstagram, testId: 'footer-social-instagram' },
 client/src/components/ui/Footer.jsx:15:  { name: 'LinkedIn',    href: 'https://www.linkedin.com/company/the-genuine-love-project', Icon: SiLinkedin, testId: 'footer-social-linkedin' },
 client/src/components/ui/Footer.jsx:16:  { name: 'YouTube',     href: 'https://www.youtube.com/@genuineloveproj',              Icon: SiYoutube,   testId: 'footer-social-youtube'   },
-client/src/components/ui/Footer.jsx:17:  { name: 'Facebook',    href: 'https://www.facebook.com/genuineloveproj',              Icon: SiFacebook,  testId: 'footer-social-facebook'  },
+client/src/components/ui/Footer.jsx:17:  { name: 'Facebook',    href: 'https://www.facebook.com/thegenuineloveproject',        Icon: SiFacebook,  testId: 'footer-social-facebook'  },
 client/src/components/ui/Footer.jsx:24:    <footer
 client/src/components/ui/Footer.jsx:36:            <Link href="/about"   className="hover:text-[var(--glp-gold)] transition-colors" data-testid="footer-about">About</Link>
 client/src/components/ui/Footer.jsx:37:            <Link href="/blog"    className="hover:text-[var(--glp-gold)] transition-colors" data-testid="footer-blog">Blog</Link>

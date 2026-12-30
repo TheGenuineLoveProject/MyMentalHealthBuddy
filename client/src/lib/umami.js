@@ -10,9 +10,12 @@ const WEBSITE_ID = String(import.meta.env.VITE_UMAMI_WEBSITE_ID || "").trim();
 const SCRIPT_SRC = "https://cloud.umami.is/script.js";
 let loaded = false;
 
+const HEALTH_PATH = /^\/(chat|journal|checkin|check-in|wellness-tools|tools)(\/|$)/i;
+
 function loadUmami() {
   try {
     if (loaded || typeof document === "undefined") return;
+    if (HEALTH_PATH.test(window.location.pathname)) return;
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(WEBSITE_ID)) return;
     if (!isAnalyticsAllowed()) return;
     loaded = true;

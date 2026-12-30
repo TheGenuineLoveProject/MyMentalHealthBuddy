@@ -530,6 +530,45 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
   }
 }
 
+export async function sendAnnualRenewalReminder(toEmail, userName, { renewsAt = null } = {}) {
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const renewDate = renewsAt
+      ? new Date(renewsAt * 1000).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Los_Angeles" })
+      : "your yearly renewal date";
+    const result = await client.emails.send({
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
+      to: toEmail,
+      subject: "Reminder: your yearly Pro plan renews soon",
+      html: `<p>Hi ${escapeHtml(userName || "friend")},</p><p>Your yearly Pro plan renews on ${escapeHtml(renewDate)} at $79.99/year until you cancel. Cancel online anytime in Account &gt; Billing.</p>`,
+    });
+    if (result?.error != null) throw new Error("Billing email provider rejected the request");
+    return { success: true, id: result?.data?.id };
+  } catch (error) {
+    logger.error("[Email] Failed to send annual renewal reminder", { error: error?.message || error });
+    return { success: false, error: error.message };
+  }
+}
+
+export async function sendPriceChangeNotice(toEmail, userName, { notice } = {}) {
+  try {
+    const { client, fromEmail } = await getResendClient();
+    const result = await client.emails.send({
+      from: requireFromEmail(fromEmail),
+      replyTo: supportReplyTo(),
+      to: toEmail,
+      subject: "Your MyMentalHealthBuddy price is changing",
+      html: `<p>Hi ${escapeHtml(userName || "friend")},</p><p>${escapeHtml(notice || "")}</p>`,
+    });
+    if (result?.error != null) throw new Error("Billing email provider rejected the request");
+    return { success: true, id: result?.data?.id };
+  } catch (error) {
+    logger.error("[Email] Failed to send price-change notice", { error: error?.message || error });
+    return { success: false, error: error.message };
+  }
+}
+
 export async function sendEliteOnboardingNotice({ buyerEmail, buyerName = "" } = {}) {
   const ownerEmail = process.env.ELITE_OWNER_EMAIL || process.env.CONTACT_NOTIFY_EMAIL || supportReplyTo();
   try {
