@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import spaPaths from "../server/spaPaths.generated.mjs";
-import { isUmamiBlockedPath, isUmamiMarketingPath } from "../client/src/lib/umami.js";
+import { isUmamiBlockedPath, isUmamiMarketingPath, umamiPageViewUrl } from "../client/src/lib/umami.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -66,6 +66,20 @@ test("Umami loads only on the marketing allowlist across every app route", () =>
   for (const path of ["/mood", "/safety", "/start", "/mirror", "/register", "/signup", "/journal", "/crisis"]) {
     assert.equal(isUmamiMarketingPath(path), false, path);
   }
+});
+
+test("marketing page views keep UTM parameters and checkout start sends only the plan", () => {
+  assert.equal(
+    umamiPageViewUrl("/pricing", "?utm_source=newsletter&utm_medium=email&utm_campaign=spring&checkout=1"),
+    "/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=spring",
+  );
+  assert.equal(umamiPageViewUrl("/pricing", ""), "/pricing");
+  const source = read("client/src/lib/umami.js");
+  assert.match(source, /umamiPageViewUrl\(window\.location\.pathname, window\.location\.search\)/);
+  assert.doesNotMatch(source, /window\.location\.search \|\| window\.location\.hash/);
+  assert.match(source, /track\("checkout_start", \{ plan: interval \}\)/);
+  assert.match(read("client/src/pages/Pricing.jsx"), /trackUmamiCheckoutStart/);
+  assert.doesNotMatch(read("client/src/pages/Pricing.jsx"), /checkout_start[\s\S]{0,80}email/);
 });
 
 test("signup completion is an allowlisted Umami event", () => {

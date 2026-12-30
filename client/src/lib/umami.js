@@ -24,6 +24,23 @@ const MARKETING_PATHS = new Set([
 
 let loaded = false;
 let pendingPageView = false;
+let pendingCheckoutPlan = "";
+
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"];
+
+// Keep the marketing path and the three UTM parameters Umami uses for its
+// campaign report. Other query values stay out of the page-view URL.
+export function umamiPageViewUrl(pathname = "", search = "") {
+  const path = normalizePath(pathname);
+  const incoming = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const kept = new URLSearchParams();
+  for (const key of UTM_KEYS) {
+    const value = incoming.get(key);
+    if (value) kept.set(key, value.slice(0, 200));
+  }
+  const query = kept.toString();
+  return query ? `${path}?${query}` : path;
+}
 
 function normalizePath(pathname = "") {
   const path = String(pathname || "").split("?")[0].split("#")[0];
@@ -60,13 +77,14 @@ function canLoad() {
 function sendPageView() {
   try {
     if (!isUmamiMarketingPath(window.location.pathname)) return;
-    if (window.location.search || window.location.hash) return;
+    if (window.location.hash) return;
     if (!window.umami?.track) {
       pendingPageView = true;
       return;
     }
     pendingPageView = false;
-    const result = window.umami.track();
+    const url = umamiPageViewUrl(window.location.pathname, window.location.search);
+    const result = window.umami.track((props) => ({ ...props, url }));
     result?.catch?.(() => {});
   } catch {
     // Optional analytics must never break the app.
@@ -87,10 +105,28 @@ function loadUmami() {
     if (nonce) script.setAttribute("nonce", nonce);
     script.addEventListener("load", () => {
       if (pendingPageView) sendPageView();
+      if (pendingCheckoutPlan) trackUmamiCheckoutStart(pendingCheckoutPlan);
     });
     document.head.appendChild(script);
   } catch {
     loaded = false;
+  }
+}
+
+export function trackUmamiCheckoutStart(plan) {
+  try {
+    const interval = plan === "yearly" ? "yearly" : plan === "monthly" ? "monthly" : "";
+    if (!interval || !canLoad() || window.location.pathname !== "/pricing") return;
+    if (!window.umami?.track) {
+      pendingCheckoutPlan = interval;
+      loadUmami();
+      return;
+    }
+    pendingCheckoutPlan = "";
+    const result = window.umami.track("checkout_start", { plan: interval });
+    result?.catch?.(() => {});
+  } catch {
+    // Optional analytics must never break checkout.
   }
 }
 
