@@ -1,15 +1,13 @@
 import { GUIDES, ARTICLES } from "../../client/src/content/learn.js";
 import { TOPICS, BOOKS } from "../../client/src/content/library.js";
+import { publicOrigin } from "../../shared/publicOrigin.mjs";
+
+export { publicOrigin };
 
 function clip(text, max = 158) {
   const value = String(text || "").replace(/\*+/g, "").replace(/\s+/g, " ").trim();
   if (value.length <= max) return value;
   return `${value.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
-}
-
-export function publicOrigin() {
-  const configured = String(process.env.CANONICAL_HOST || "").trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
-  return `https://${configured || "www.mymentalhealthbuddy.com"}`;
 }
 
 function page(path, title, description) {

@@ -28,7 +28,8 @@ test("crawler meta covers glossary, signup, and library pages", () => {
     assert.match(html, new RegExp(`<title>${escapeRegExp(escapeHtml(meta.title))}</title>`));
     assert.match(html, /property="og:title"/);
     assert.match(html, /name="twitter:title"/);
-    const origin = path.startsWith("/learn") ? publicOrigin() : "https://mymentalhealthbuddy.com";
+    const origin = publicOrigin();
+    assert.equal(origin, "https://www.mymentalhealthbuddy.com");
     assert.match(html, new RegExp(`rel="canonical" href="${origin}${path}"`));
     assert.match(html, /"@type":"Organization"/);
     assert.match(html, /"name":"MyMentalHealthBuddy"/);
@@ -90,4 +91,20 @@ test("account, admin, and checkout stay out of the sitemap and robots allow list
   assert.equal(metaForPath("/disclaimer").description, "Learn what MyMentalHealthBuddy's AI wellness companion can and cannot do, when to seek professional care, and where to get urgent help in the US.");
   assert.equal(sitemap.includes("/glossary"), true);
   assert.equal(sitemap.includes("/wellness-glossary"), true);
+  assert.equal(sitemap.includes("https://www.mymentalhealthbuddy.com/"), true);
+  assert.equal(sitemap.includes("https://mymentalhealthbuddy.com/"), false);
+});
+
+test("homepage, learn, and books share the www canonical host", () => {
+  const origin = publicOrigin();
+  assert.equal(origin, "https://www.mymentalhealthbuddy.com");
+  for (const path of ["/", "/learn", "/books"]) {
+    const html = injectCrawlerMeta(shell, path);
+    const canonicalPath = path === "/" ? "/" : path;
+    assert.match(html, new RegExp(`rel="canonical" href="${origin}${canonicalPath}"`));
+    assert.match(html, new RegExp(`property="og:url" content="${origin}${canonicalPath}"`));
+    assert.match(html, /property="og:image" content="https:\/\/www\.mymentalhealthbuddy\.com\/brand\/og-image\.png"/);
+  }
+  const cbt = metaForPath("/learn/library/cbt");
+  assert.match(cbt.description, /Cognitive Behavioral Therapy \(CBT\)|CBT/);
 });
