@@ -8,7 +8,7 @@ Lupe runs this before every publish.
 
 ## Steps
 
-1. Set `SOURCE_DATABASE_URL` to the production database. Use a read-only login. The check verifies the database certificate. Do not add `sslmode=no-verify`. `DATABASE_SSL=false` is refused when `NODE_ENV=production`.
+1. Set `SOURCE_DATABASE_URL` to the production database. Use a read-only login. The check verifies the database certificate. Do not add `sslmode=no-verify`. `DATABASE_SSL=false` is allowed only when both hosts are local. A `host` or `port` query parameter is the host and port the check uses, matching node-postgres.
 2. Set `TARGET_DATABASE_URL` to the workspace development database.
 3. Run `npm run db:parity`.
 4. Read the report. The additive SQL only adds what development lacks. It never drops a table or column, never changes a column type, and never turns row security off.
@@ -19,4 +19,4 @@ Lupe runs this before every publish.
 
 ## What the check compares
 
-Public tables, columns, indexes, constraints, and whether row security is on. The check uses read-only queries. It writes only when `--apply` is passed, and only to the development database.
+Public tables, columns, indexes, constraints, and whether row security is on. Catalog reads run in a read-only transaction. It writes only when `--apply` is passed, and only to the development database.

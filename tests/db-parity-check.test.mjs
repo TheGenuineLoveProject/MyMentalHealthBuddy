@@ -68,6 +68,42 @@ test("parity check refuses --apply when the target host is the production databa
   assert.doesNotMatch(result.stdout, /APPLIED/);
 });
 
+test("parity check uses a host query parameter when refusing a production target", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=ep-flat-flower-ae4clcb7.neon.tech",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /production database/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check uses a port query parameter when refusing the same database", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_same",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:6543/mmhb_parity_same?port=5432",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /same database as SOURCE_DATABASE_URL/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check refuses DATABASE_SSL=false for a remote database", () => {
+  const result = runParity([], {
+    ...process.env,
+    NODE_ENV: "test",
+    DATABASE_SSL: "false",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@db.example.neon.tech/source",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /DATABASE_SSL=false cannot be used for a remote database/);
+});
+
 test("parity check refuses --apply when TARGET_IS_PRODUCTION=1 or NODE_ENV=production", () => {
   const env = {
     ...process.env,
@@ -199,6 +235,54 @@ test("parity check reports additive SQL and applies it only with --apply", async
     assert.equal(review.status, 0, review.stderr);
     assert.match(review.stdout, /MANUAL REVIEW: column users\.email differs/);
     assert.doesNotMatch(review.stdout, /ALTER COLUMN "email"/);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
+test("parity check creates sequences and numeric precision for missing objects", async () => {
+  const sourceName = "mmhb_parity_seq_source";
+  const targetName = "mmhb_parity_seq_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE TABLE ledger (
+        id serial PRIMARY KEY,
+        amount numeric(10,2) NOT NULL
+      );
+    `);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    assert.match(applied.stdout, /CREATE SEQUENCE IF NOT EXISTS "ledger_id_seq"/);
+    assert.match(applied.stdout, /"amount" numeric\(10,2\)/);
+    const sequence = await target.query(`SELECT to_regclass('public.ledger_id_seq') AS name`);
+    assert.equal(sequence.rows[0].name, "ledger_id_seq");
+    const amount = await target.query(`
+      SELECT numeric_precision, numeric_scale
+      FROM information_schema.columns
+      WHERE table_name = 'ledger' AND column_name = 'amount'
+    `);
+    assert.equal(amount.rows[0].numeric_precision, 10);
+    assert.equal(amount.rows[0].numeric_scale, 2);
   } finally {
     await source.end();
     await target.end();

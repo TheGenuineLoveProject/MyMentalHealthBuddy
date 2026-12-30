@@ -42,8 +42,9 @@ function databaseIdentity(connectionString) {
   } catch {
     return null;
   }
-  const host = normalizeHost(url.hostname || url.searchParams.get("host") || "");
-  const port = String(url.port || url.searchParams.get("port") || "5432");
+  // node-postgres lets host= and port= override the URL host and port.
+  const host = normalizeHost(url.searchParams.get("host") || url.hostname || "");
+  const port = String(url.searchParams.get("port") || url.port || "5432");
   let database = "";
   try {
     database = decodeURIComponent((url.pathname || "").replace(/^\//, ""));
@@ -104,6 +105,16 @@ if (APPLY) {
   if (refusal) fail(refusal);
 }
 
+function isLoopbackHost(host) {
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.startsWith("/");
+}
+
+if (String(process.env.DATABASE_SSL || "").trim().toLowerCase() === "false") {
+  if (!isLoopbackHost(sourceIdentity.host) || !isLoopbackHost(targetIdentity.host)) {
+    fail("Refusing: DATABASE_SSL=false cannot be used for a remote database. The check verifies the database certificate.");
+  }
+}
+
 function quoteIdent(name) {
   return `"${String(name).replace(/"/g, '""')}"`;
 }
@@ -118,7 +129,7 @@ async function readSchema(client) {
   `);
   const columns = await client.query(`
     SELECT table_name, column_name, data_type, udt_name, is_nullable, column_default,
-           character_maximum_length, numeric_precision, numeric_scale
+           character_maximum_length, numeric_precision, numeric_scale, datetime_precision
     FROM information_schema.columns
     WHERE table_schema = 'public'
     ORDER BY table_name, ordinal_position
@@ -132,7 +143,7 @@ async function readSchema(client) {
   const constraints = await client.query(`
     SELECT conrelid::regclass::text AS table_name, conname, contype, pg_get_constraintdef(oid) AS definition
     FROM pg_constraint
-    WHERE connamespace = 'public'::regnamespace
+    WHERE connamespace = 'public'::regnamespace AND contype <> 'n'
     ORDER BY 1, 2
   `);
   const constraintIndexes = await client.query(`
@@ -159,7 +170,26 @@ function columnType(column) {
     return `char(${column.character_maximum_length})`;
   }
   if (column.data_type === "USER-DEFINED") return column.udt_name;
+  if ((column.data_type === "numeric" || column.data_type === "decimal") && column.numeric_precision != null) {
+    return column.numeric_scale != null
+      ? `numeric(${column.numeric_precision},${column.numeric_scale})`
+      : `numeric(${column.numeric_precision})`;
+  }
+  if (column.datetime_precision != null && /^(timestamp|time)\b/.test(column.data_type)) {
+    const zone = /with time zone$/.test(column.data_type) ? " with time zone" : " without time zone";
+    const base = column.data_type.startsWith("timestamp") ? "timestamp" : "time";
+    return `${base}(${column.datetime_precision})${zone}`;
+  }
   return column.data_type;
+}
+
+function sequenceNameFromDefault(columnDefault) {
+  const match = String(columnDefault || "").match(/nextval\('([^']+)'(?:::regclass)?\)/i);
+  return match ? match[1].replace(/"/g, "") : "";
+}
+
+function quoteQualified(name) {
+  return String(name).split(".").map((part) => quoteIdent(part)).join(".");
 }
 
 function columnSql(column, { allowNotNull = true } = {}) {
@@ -181,8 +211,16 @@ function constraintSql(table, constraint) {
 
 function compare(source, target) {
   const report = [];
+  const sequences = [];
+  const seenSequences = new Set();
   const creates = [];
   const columnsToAdd = [];
+  const rememberSequence = (column) => {
+    const name = sequenceNameFromDefault(column.column_default);
+    if (!name || seenSequences.has(name)) return;
+    seenSequences.add(name);
+    sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(name)};`);
+  };
   const constraintsToAdd = [];
   const foreignKeys = [];
   const indexesToAdd = [];
@@ -196,6 +234,7 @@ function compare(source, target) {
     if (!targetTable) {
       missingTables.add(table.name);
       const cols = source.columns.filter((column) => column.table_name === table.name);
+      for (const column of cols) rememberSequence(column);
       report.push(`MISSING TABLE ${table.name}`);
       creates.push(`CREATE TABLE IF NOT EXISTS ${quoteIdent(table.name)} (\n  ${cols.map((column) => columnSql(column)).join(",\n  ")}\n);`);
       for (const constraint of source.constraints.filter((item) => item.table_name === table.name)) {
@@ -225,6 +264,7 @@ function compare(source, target) {
     const other = targetColumns.get(key);
     if (!other) {
       report.push(`MISSING COLUMN ${key}`);
+      rememberSequence(column);
       const needsBackfill = column.is_nullable === "NO" && !column.column_default;
       columnsToAdd.push(`ALTER TABLE ${quoteIdent(column.table_name)} ADD COLUMN IF NOT EXISTS ${columnSql(column, { allowNotNull: !needsBackfill })};`);
       if (needsBackfill) {
@@ -271,7 +311,7 @@ function compare(source, target) {
     }
   }
 
-  const sql = [...creates, ...columnsToAdd, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
+  const sql = [...sequences, ...creates, ...columnsToAdd, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
   return { report, sql, manual };
 }
 
@@ -289,9 +329,24 @@ const target = new pg.Client({ connectionString: getPostgresConnectionString(TAR
 await source.connect();
 await target.connect();
 try {
-  await source.query("SET default_transaction_read_only = on");
-  const sourceSchema = await readSchema(source);
-  const targetSchema = await readSchema(target);
+  await source.query("BEGIN READ ONLY");
+  let sourceSchema;
+  try {
+    sourceSchema = await readSchema(source);
+    await source.query("COMMIT");
+  } catch (error) {
+    await source.query("ROLLBACK");
+    throw error;
+  }
+  await target.query("BEGIN READ ONLY");
+  let targetSchema;
+  try {
+    targetSchema = await readSchema(target);
+    await target.query("COMMIT");
+  } catch (error) {
+    await target.query("ROLLBACK");
+    throw error;
+  }
   const result = compare(sourceSchema, targetSchema);
   assertSafe(result.sql);
   console.log("PARITY REPORT");
