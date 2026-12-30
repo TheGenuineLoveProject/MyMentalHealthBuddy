@@ -18,7 +18,10 @@ test("lead signup uses double opt-in, a honeypot, and an unsubscribe link", () =
   assert.match(leads, /confirm_sent_at/);
   assert.match(leads, /48 \* 60 \* 60 \* 1000/);
   assert.match(leads, /mailingConfigured/);
-  assert.match(readFileSync(new URL("../server/routes/newsletter.mjs", import.meta.url), "utf8"), /mailingConfigured/);
+  const newsletter = readFileSync(new URL("../server/routes/newsletter.mjs", import.meta.url), "utf8");
+  assert.match(newsletter, /mailingConfigured/);
+  assert.match(newsletter, /consent: z\.literal\(true\)/);
+  assert.match(newsletter, /CONSENT_REQUIRED/);
   assert.match(readFileSync(new URL("../client/src/pages/CanvaLanding.jsx", import.meta.url), "utf8"), /NewsletterSignup/);
   assert.match(readFileSync(new URL("../client/src/components/ui/ReflectionFooter.jsx", import.meta.url), "utf8"), /NewsletterSignup/);
 });

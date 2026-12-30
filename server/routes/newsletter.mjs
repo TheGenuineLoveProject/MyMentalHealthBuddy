@@ -46,7 +46,8 @@ setInterval(() => {
 }, RATE_LIMIT_WINDOW_MS * 5).unref();
 
 const subscribeSchema = z.object({
-  email: z.string().email('Invalid email address')
+  email: z.string().email('Invalid email address'),
+  consent: z.literal(true),
 });
 
 router.post('/subscribe', rateLimit, async (req, res) => {
@@ -55,7 +56,11 @@ router.post('/subscribe', rateLimit, async (req, res) => {
     if (!mailingConfigured()) {
       return res.status(503).json({ ok: false, error: { code: "UNAVAILABLE", message: "Email signup is not available." } });
     }
-    const { email } = subscribeSchema.parse(req.body);
+    const parsed = subscribeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ ok: false, error: { code: "CONSENT_REQUIRED", message: "Please agree to receive updates." } });
+    }
+    const { email } = parsed.data;
     
     logger.info("[Newsletter] Subscription request", { email: `${email.substring(0, 3)}***@***` });
 
