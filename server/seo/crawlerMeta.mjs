@@ -39,6 +39,21 @@ const PAGE_META = {
   "/signup": {
     title: "Create a free account | MyMentalHealthBuddy",
     description: "Create a free MyMentalHealthBuddy account for mood tracking, journaling, and guided reflections. No credit card required.",
+    robots: "noindex, nofollow",
+  },
+  "/login": {
+    title: "Sign in | MyMentalHealthBuddy",
+    description: "Sign in to MyMentalHealthBuddy.",
+    robots: "noindex, nofollow",
+  },
+  "/journal": {
+    title: "Journal | MyMentalHealthBuddy",
+    description: "Private journal.",
+    robots: "noindex, nofollow",
+  },
+  "/disclaimer": {
+    title: "Disclaimer and AI limitations | MyMentalHealthBuddy",
+    description: "Learn what MyMentalHealthBuddy's AI wellness companion can and cannot do, when to seek professional care, and where to get urgent help in the US.",
   },
   "/healing-library": {
     title: "Healing Library | MyMentalHealthBuddy",
@@ -76,7 +91,7 @@ export function metaForPath(pathname) {
     return {
       ...PAGE_META[path],
       canonical: `${SITE_ORIGIN}${path === "/" ? "/" : path}`,
-      robots: "index, follow",
+      robots: PAGE_META[path].robots || "index, follow",
     };
   }
   if (path.startsWith("/learn/library/")) {

@@ -7,5 +7,11 @@ Disallow: /billing
 Disallow: /dashboard
 Disallow: /settings
 Disallow: /api/
+Disallow: /journal
+Disallow: /login
+Disallow: /signup
+Disallow: /reset
+Disallow: /verify
+Disallow: /forgot-password
 
 Sitemap: https://mymentalhealthbuddy.com/sitemap.xml
