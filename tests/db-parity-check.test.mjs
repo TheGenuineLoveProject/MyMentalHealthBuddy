@@ -539,6 +539,67 @@ test("parity check leaves a non-integer sequence column for manual review", asyn
   }
 });
 
+test("parity check advances a descending sequence and leaves mixed or mismatched sequences unchanged", async () => {
+  const sourceName = "mmhb_parity_seq_opts_source";
+  const targetName = "mmhb_parity_seq_opts_target";
+  await admin(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('${sourceName}', '${targetName}') AND pid <> pg_backend_pid()`);
+  await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+  await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  await admin(`CREATE DATABASE ${sourceName}`);
+  await admin(`CREATE DATABASE ${targetName}`);
+  const source = new pg.Client({ connectionString: urlFor(sourceName) });
+  const target = new pg.Client({ connectionString: urlFor(targetName) });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query(`
+      CREATE SEQUENCE down_seq INCREMENT BY -1 MINVALUE -100 MAXVALUE -1 START WITH -1;
+      CREATE TABLE downs (id integer PRIMARY KEY DEFAULT nextval('down_seq'));
+      ALTER SEQUENCE down_seq OWNED BY downs.id;
+      INSERT INTO downs (id) VALUES (-1), (-2);
+      CREATE SEQUENCE mix_seq AS integer;
+      CREATE TABLE mixes (id integer DEFAULT nextval('mix_seq'), code text DEFAULT nextval('mix_seq')::text);
+      CREATE SEQUENCE step_seq INCREMENT BY 2;
+      CREATE TABLE steps (id integer DEFAULT nextval('step_seq'));
+    `);
+    await target.query(`
+      CREATE SEQUENCE down_seq INCREMENT BY -1 MINVALUE -100 MAXVALUE -1 START WITH -1;
+      CREATE TABLE downs (id integer PRIMARY KEY DEFAULT nextval('down_seq'));
+      ALTER SEQUENCE down_seq OWNED BY downs.id;
+      INSERT INTO downs (id) VALUES (-1), (-2);
+      SELECT setval('down_seq', -1, true);
+      CREATE SEQUENCE mix_seq AS integer;
+      CREATE TABLE mixes (id integer DEFAULT nextval('mix_seq'), code text DEFAULT nextval('mix_seq')::text);
+      INSERT INTO mixes (id, code) VALUES (4, '9');
+      SELECT setval('mix_seq', 1, true);
+      CREATE SEQUENCE step_seq INCREMENT BY 5;
+      CREATE TABLE steps (id integer DEFAULT nextval('step_seq'));
+    `);
+    const env = {
+      ...process.env,
+      NODE_ENV: "test",
+      TARGET_IS_PRODUCTION: "",
+      SOURCE_DATABASE_URL: urlFor(sourceName),
+      TARGET_DATABASE_URL: urlFor(targetName),
+    };
+    const applied = runParity(["--apply"], env);
+    assert.equal(applied.status, 0, applied.stderr || applied.stdout);
+    const nextDown = await target.query(`SELECT nextval('down_seq') AS id`);
+    assert.equal(Number(nextDown.rows[0].id), -3);
+    assert.match(applied.stdout, /MANUAL REVIEW: sequence mix_seq is used by a column that is not an integer type/);
+    const mix = await target.query(`SELECT last_value FROM mix_seq`);
+    assert.equal(Number(mix.rows[0].last_value), 1);
+    assert.match(applied.stdout, /MANUAL REVIEW: sequence step_seq/);
+    const step = await target.query(`SELECT seqincrement FROM pg_sequence WHERE seqrelid = 'step_seq'::regclass`);
+    assert.equal(Number(step.rows[0].seqincrement), 5);
+  } finally {
+    await source.end();
+    await target.end();
+    await admin(`DROP DATABASE IF EXISTS ${sourceName}`);
+    await admin(`DROP DATABASE IF EXISTS ${targetName}`);
+  }
+});
+
 test("parity check recreates an identity column without rewriting sequence ownership", async () => {
   const sourceName = "mmhb_parity_ident_source";
   const targetName = "mmhb_parity_ident_target";

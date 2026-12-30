@@ -189,6 +189,11 @@ async function readSchema(client) {
     SELECT seq.relname AS name,
            format_type(s.seqtypid, NULL) AS data_type,
            s.seqincrement,
+           s.seqmin,
+           s.seqmax,
+           s.seqstart,
+           s.seqcache,
+           s.seqcycle,
            tbl.relname AS owned_table,
            attr.attname AS owned_column,
            dep.deptype AS ownership
@@ -267,18 +272,35 @@ function columnSql(column, { allowNotNull = true } = {}) {
   return parts.join(" ");
 }
 
-function sequenceStartSql(sequenceName, columns, increment) {
+function sequenceOptionsSql(sequence) {
+  const increment = Number(sequence?.seqincrement ?? 1);
+  const min = sequence?.seqmin ?? (increment < 0 ? "-2147483648" : 1);
+  const max = sequence?.seqmax ?? (increment < 0 ? -1 : "2147483647");
+  const start = sequence?.seqstart ?? (increment < 0 ? max : min);
+  const cache = sequence?.seqcache ?? 1;
+  const cycle = sequence?.seqcycle ? "CYCLE" : "NO CYCLE";
+  return `INCREMENT BY ${increment} MINVALUE ${min} MAXVALUE ${max} START WITH ${start} CACHE ${cache} ${cycle}`;
+}
+
+function sequenceOptionsDiffer(source, target) {
+  return ["seqincrement", "seqmin", "seqmax", "seqstart", "seqcache", "seqcycle"].some((key) => String(source?.[key]) !== String(target?.[key]));
+}
+
+function sequenceStartSql(sequenceName, columns, sequence, lockIncrement) {
   const seq = quoteQualified(sequenceName);
   const locks = [...new Set(columns.map(({ table }) => `LOCK TABLE ${quoteIdent(table)} IN ACCESS EXCLUSIVE MODE;`))];
-  const peaks = columns.map(({ table, column }) => `(SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)})`);
-  const peak = peaks.length === 1 ? peaks[0] : `(SELECT MAX(value) FROM (VALUES ${peaks.map((item) => `(${item})`).join(", ")}) AS peak(value))`;
+  const descending = Number(sequence?.seqincrement ?? 1) < 0;
+  const aggregate = descending ? "MIN" : "MAX";
+  const pick = descending ? "LEAST" : "GREATEST";
+  const peaks = columns.map(({ table, column }) => `(SELECT ${aggregate}(${quoteIdent(column)}) FROM ${quoteIdent(table)})`);
+  const peak = peaks.length === 1 ? peaks[0] : `(SELECT ${aggregate}(value) FROM (VALUES ${peaks.map((item) => `(${item})`).join(", ")}) AS peak(value))`;
   const current = `(SELECT last_value FROM ${seq})`;
   const called = `(SELECT is_called FROM ${seq})`;
-  const step = Number.isFinite(Number(increment)) ? Number(increment) : 1;
+  const step = Number.isFinite(Number(lockIncrement)) ? Number(lockIncrement) : 1;
   return [
     ...locks,
     `ALTER SEQUENCE ${seq} INCREMENT BY ${step};`,
-    `SELECT setval('${seq.replace(/'/g, "''")}', GREATEST(COALESCE(${peak}, ${current}), ${current}), CASE WHEN ${peak} IS NULL THEN ${called} ELSE true END);`,
+    `SELECT setval('${seq.replace(/'/g, "''")}', ${pick}(COALESCE(${peak}, ${current}), ${current}), CASE WHEN ${peak} IS NULL THEN ${called} ELSE true END);`,
   ];
 }
 
@@ -332,9 +354,9 @@ function compare(source, target) {
     const sequenceType = sourceSequence?.data_type || (column.data_type === "bigint" || column.data_type === "smallint" ? column.data_type : "integer");
     const targetSequence = targetSequences.get(name);
     if (!targetSequence) {
-      sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(rawName)} AS ${sequenceType};`);
+      sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(rawName)} AS ${sequenceType} ${sequenceOptionsSql(sourceSequence)};`);
       createdSequences.add(name);
-    } else if (targetSequence.data_type !== sequenceType) {
+    } else if (targetSequence.data_type !== sequenceType || sequenceOptionsDiffer(sourceSequence, targetSequence)) {
       manual.push(`MANUAL REVIEW: sequence ${name} differs. source=${sequenceType} target=${targetSequence.data_type}`);
     }
     if (sourceSequence?.ownership === "i" || targetSequence?.ownership === "i") {
@@ -476,7 +498,7 @@ function compare(source, target) {
         manual.push(`MANUAL REVIEW: identity sequence ${sequence.name} is missing on ${sequence.owned_table}. This tool does not rewrite identity columns.`);
         continue;
       }
-      sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type};`);
+      sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type} ${sequenceOptionsSql(sequence)};`);
       createdSequences.add(sequence.name);
       if (sequence.owned_table && ownerReady) {
         sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
@@ -489,8 +511,8 @@ function compare(source, target) {
       }
       continue;
     }
-    if (other.data_type !== sequence.data_type) {
-      manual.push(`MANUAL REVIEW: sequence ${sequence.name} differs. source=${sequence.data_type} target=${other.data_type}`);
+    if (other.data_type !== sequence.data_type || sequenceOptionsDiffer(sequence, other)) {
+      manual.push(`MANUAL REVIEW: sequence ${sequence.name} differs. source=${sequence.data_type} increment=${sequence.seqincrement} target=${other.data_type} increment=${other.seqincrement}`);
     }
     const sourceOwner = `${sequence.owned_table || ""}.${sequence.owned_column || ""}`;
     const targetOwner = `${other.owned_table || ""}.${other.owned_column || ""}`;
@@ -527,8 +549,17 @@ function compare(source, target) {
     });
     if (compatible.length !== present.length) {
       manual.push(`MANUAL REVIEW: sequence ${sequence.name} is used by a column that is not an integer type. The sequence was not advanced.`);
+      continue;
     }
-    if (compatible.length) sequenceStarts.push(...sequenceStartSql(sequence.name, compatible, sequence.seqincrement));
+    const targetSequence = targetSequences.get(sequence.name);
+    if (targetSequence && sequenceOptionsDiffer(sequence, targetSequence)) {
+      manual.push(`MANUAL REVIEW: sequence ${sequence.name} options differ. The sequence was not advanced.`);
+      continue;
+    }
+    if (compatible.length) {
+      const lockIncrement = targetSequence?.seqincrement ?? sequence.seqincrement;
+      sequenceStarts.push(...sequenceStartSql(sequence.name, compatible, sequence, lockIncrement));
+    }
   }
 
   const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceStarts, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
