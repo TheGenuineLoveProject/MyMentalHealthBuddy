@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
-import { detectCrisis, CRISIS_RESPONSE } from "../../server/ai/safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, journalEntriesHaveCrisis } from "../../server/ai/safety/crisis.mjs";
 import { safetyGuardInput } from "../../server/ai/safety/guard.mjs";
 import { assessRisk } from "../../server/lib/promptEngine.mjs";
 
@@ -17,6 +17,13 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I am waiting for my anxiety to subside.")).toBe(false);
     expect(detectCrisis("I want to skill myself up at cooking.")).toBe(false);
     expect(detectCrisis("kll the background process")).toBe(false);
+    expect(detectCrisis("I am managing HRT myself this month.")).toBe(false);
+  });
+
+  it("still detects inflected crisis keywords", () => {
+    expect(detectCrisis("I overdosed last night")).toBe(true);
+    expect(detectCrisis("I have been self harming")).toBe(true);
+    expect(detectCrisis("self harmed")).toBe(true);
   });
 
   it("detects common misspellings of self-harm phrases", () => {
@@ -36,6 +43,13 @@ describe("crisis phrase fixtures", () => {
 
   it("treats a literal overdose report as crisis", () => {
     expect(detectCrisis("I took an overdose of medication")).toBe(true);
+  });
+
+  it("scans journal entries separately so neighboring lines do not form a phrase", () => {
+    expect(journalEntriesHaveCrisis(["I want to end", "it was a long day"])).toBe(false);
+    expect(journalEntriesHaveCrisis(["quiet morning", "kll myself"])).toBe(true);
+    const later = Array.from({ length: 41 }, (_, i) => (i === 40 ? "kll myself" : `quiet day ${i}`));
+    expect(journalEntriesHaveCrisis(later)).toBe(true);
   });
 
   for (const phrase of data.phrases) {

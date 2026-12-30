@@ -4,7 +4,7 @@ import db from "../db/client.mjs";
 import { optionalAuth, requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { incrementSuccessfulSession } from "../utils/usageCounter.mjs";
 import { shouldShowPaywall, getPaywallReason } from "../ai/paywallPolicy.mjs";
-import { detectCrisis, CRISIS_RESPONSE } from "../ai/safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, journalEntriesHaveCrisis } from "../ai/safety/crisis.mjs";
 import { safetyGuardInput } from "../ai/safety/guard.mjs";
 import {
   buildJournalSummary,
@@ -159,10 +159,7 @@ router.post("/journal-summary", optionalAuth, async (req, res) => {
     if (entries.length > 500) {
       return res.status(400).json({ error: "Too many entries (max 500)" });
     }
-    const journalText = entries
-      .map((entry) => (typeof entry === "string" ? entry : entry?.content || entry?.text || ""))
-      .join("\n");
-    if (journalText && detectCrisis(journalText)) {
+    if (journalEntriesHaveCrisis(entries)) {
       const reply = CRISIS_RESPONSE.reply;
       return res.json({
         ok: true,

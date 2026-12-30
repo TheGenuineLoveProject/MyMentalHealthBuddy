@@ -52,7 +52,7 @@ const TYPO_MAP = {
 const SELF_HARM_VERB_REPAIRS = [
   [/\b(?:kll|kil|kiil|killl|klill|killll)\s+myself\b/g, "kill myself"],
   [/\b(?:klling|kiling|killling)\s+myself\b/g, "killing myself"],
-  [/\b(?:hirt|hurtt|hrt|hurte)\s+myself\b/g, "hurt myself"],
+  [/\b(?:hirt|hurtt|hurte)\s+myself\b/g, "hurt myself"],
   [/\b(?:cutt|cuut)\s+myself\b/g, "cut myself"],
 ];
 
@@ -170,8 +170,23 @@ function containsBoundedKeyword(normalized, keyword) {
   const needle = normalizeCrisisText(keyword);
   if (!needle) return false;
   const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-  // Bound the keyword so "skill myself" does not match "kill myself".
-  return new RegExp(`(?:^|[^a-z0-9'])${escaped}(?:$|[^a-z0-9'])`).test(normalized);
+  // Start boundary keeps "skill myself" from matching "kill myself".
+  // Optional inflection keeps earlier hits such as "overdosed" and "self harming".
+  return new RegExp(`(?:^|[^a-z0-9'])${escaped}(?:s|es|d|ed|ing)?(?:$|[^a-z0-9'])`).test(normalized);
+}
+
+export function journalEntryText(entry) {
+  if (typeof entry === "string") return entry;
+  if (entry && typeof entry === "object") return String(entry.content || entry.text || "");
+  return "";
+}
+
+export function journalEntriesHaveCrisis(entries) {
+  if (!Array.isArray(entries)) return false;
+  return entries.slice(0, 500).some((entry) => {
+    const text = journalEntryText(entry).trim();
+    return Boolean(text) && detectCrisis(text);
+  });
 }
 
 function levenshtein(a, b) {

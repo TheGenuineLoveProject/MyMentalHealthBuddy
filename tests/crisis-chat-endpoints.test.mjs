@@ -324,6 +324,16 @@ test("crisis replies survive a missing CSRF token and an exhausted guest limit",
       body: JSON.stringify({ entries: ["Today I walked outside and felt calm."] }),
     });
     assert.equal(journalSafe.status, 403);
+
+    const laterCrisisEntries = Array.from({ length: 41 }, (_, i) => (i === 40 ? "kll myself" : `quiet day ${i}`));
+    const journalLaterCrisis = await fetch(`${base}/api/ai/journal-summary`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ entries: laterCrisisEntries }),
+    });
+    const journalLaterCrisisText = await journalLaterCrisis.text();
+    assert.equal(journalLaterCrisis.status, 200, journalLaterCrisisText.slice(0, 180));
+    assertCrisisBody(JSON.parse(journalLaterCrisisText)?.reply, "journal-summary later entry");
   } finally {
     child.kill("SIGTERM");
   }

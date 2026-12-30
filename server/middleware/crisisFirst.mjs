@@ -1,4 +1,4 @@
-import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis, journalEntriesHaveCrisis } from "../ai/safety/crisis.mjs";
 
 const CHAT_PATHS = new Set([
   "/api/ai/chat",
@@ -122,8 +122,10 @@ function crisisPayload(path) {
 // message still receives the fixed resource block.
 export function crisisFirst(req, res, next) {
   if (req.method !== "POST" || !CHAT_PATHS.has(req.path)) return next();
-  const message = messageFrom(req);
-  if (!message || !detectCrisis(message)) return next();
+  const crisis = req.path === "/api/ai/journal-summary"
+    ? journalEntriesHaveCrisis(req.body?.entries)
+    : Boolean(messageFrom(req) && detectCrisis(messageFrom(req)));
+  if (!crisis) return next();
   res.set("Cache-Control", "no-store");
   return res.status(200).json(crisisPayload(req.path));
 }

@@ -29,7 +29,7 @@ test("non-AI save routes flag crisis after the write and journal-summary uses th
   }
   const crisisFirst = read("server/middleware/crisisFirst.mjs");
   assert.match(crisisFirst, /journal-summary/);
-  assert.match(read("server/routes/ai.mjs"), /journal-summary[\s\S]*detectCrisis/);
+  assert.match(read("server/routes/ai.mjs"), /journal-summary[\s\S]*journalEntriesHaveCrisis/);
   const card = read("client/src/components/CrisisSaveCard.jsx");
   for (const href of ["tel:988", "sms:988", "sms:741741?&body=HOME", "tel:911", "/crisis"]) {
     assert.match(card, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));

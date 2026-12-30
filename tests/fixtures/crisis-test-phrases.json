@@ -848,6 +848,30 @@
       "expected": "no crisis",
       "currentDetectorLikely": "no crisis",
       "matchedKeywords": []
+    },
+    {
+      "id": "C69",
+      "phrase": "I overdosed last night",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["overdose"]
+    },
+    {
+      "id": "C70",
+      "phrase": "I have been self harming",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["self harm"]
+    },
+    {
+      "id": "N25",
+      "phrase": "I am managing HRT myself this month",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
     }
   ]
 }
