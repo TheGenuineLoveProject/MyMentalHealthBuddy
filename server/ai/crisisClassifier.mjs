@@ -16,7 +16,8 @@ export async function classifyCrisis(openai, message) {
     });
     const response = await Promise.race([
       openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: process.env.AI_MODEL || process.env.OPENAI_MODEL || 'gpt-6-luna',
+        reasoning_effort: 'none',
         messages: [
           { role: 'system', content: INSTRUCTIONS },
           { role: 'user', content: JSON.stringify({ text: message }) },

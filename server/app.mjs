@@ -1254,6 +1254,7 @@ const server = app.listen(PORT, BIND_HOST);
 server.on("listening", () => {
   const r = countRegisteredRoutes();
   console.log(`[SERVER] Listening on port ${PORT}`);
+  import("./ai/modelConfig.mjs").then(({ logChatModelStartup }) => logChatModelStartup()).catch(() => {});
   console.log(`[SERVER] http://${BIND_HOST}:${PORT}`);
   console.log(`[SERVER] NODE_ENV=${process.env.NODE_ENV || "development"}`);
   console.log(`[SERVER] started_at=${SERVER_START_ISO} uptime=${process.uptime().toFixed(3)}s`);

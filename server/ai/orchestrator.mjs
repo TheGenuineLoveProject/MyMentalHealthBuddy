@@ -290,7 +290,10 @@ export async function orchestrateAIRequest({
                         status: 500,
                         stage: "ai",
                         outcome: "failure",
-                        response: { error: aiResult.error || "AI provider failed" },
+                        response: {
+                                error: aiResult.error || "AI provider failed",
+                                reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. More resources: /crisis",
+                        },
                 };
         }
 

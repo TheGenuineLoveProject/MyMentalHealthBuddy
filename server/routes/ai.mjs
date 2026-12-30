@@ -62,6 +62,7 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
     const accountId = req.dbUserId || req.user?.id;
     const userId = normalizeConversationUserId(accountId);
     let metered = false;
+    let reservedIdentity = null;
     let snapshot;
     res.set("Cache-Control", "no-store");
     const result = await orchestrateAIRequest({
@@ -74,12 +75,16 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
         const plan = accountId ? await activeChatPlan(accountId) : "free";
         if (plan === "pro" || plan === "elite") return null;
         metered = plan !== "starter";
-        return reserveChat({ userId: accountId, plan, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") });
+        reservedIdentity = { userId: accountId, plan, ip: req.ip, sessionId: req.sessionID || req.get("x-guest-id") };
+        return reserveChat(reservedIdentity);
       },
       onConversationSnapshot: value => { snapshot = value; }
     });
 
     if (result.stage === "usage") return res.status(result.status).json(result.response);
+    if (result.stage === "ai" && result.outcome === "failure" && reservedIdentity) {
+      reserveChat.release(reservedIdentity);
+    }
 
     // Soft paywall hint: only on successful, non-crisis responses.
     try {

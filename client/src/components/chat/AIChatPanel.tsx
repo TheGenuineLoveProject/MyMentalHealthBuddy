@@ -53,7 +53,7 @@ export default function AIChatPanel() {
         data?.reply ||
         data?.message ||
         data?.error ||
-        "I'm here, but I couldn't form a reply just now. Please try again, or visit /crisis if you need immediate support.";
+        "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741.";
       const reply = crisis && !String(replyBase).includes("/crisis")
         ? `${replyBase}\n\nMore resources: /crisis`
         : replyBase;
@@ -64,7 +64,7 @@ export default function AIChatPanel() {
       ]);
     } catch (err: any) {
       setError(
-        "I'm having trouble connecting right now. Please try again in a moment. For immediate support, call 988 or visit /crisis."
+        "I'm having trouble connecting right now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis."
       );
     } finally {
       setLoading(false);
@@ -214,6 +214,11 @@ export default function AIChatPanel() {
                   {m.role === "user" ? "You" : "Companion"}
                 </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === "assistant" && String(m.content).includes("/crisis") ? (
+                  <a href="/crisis" className="mt-2 inline-block font-semibold text-rose-700 underline" data-testid="link-chat-failure-crisis">
+                    Open crisis resources
+                  </a>
+                ) : null}
               </div>
             </div>
           ))}
