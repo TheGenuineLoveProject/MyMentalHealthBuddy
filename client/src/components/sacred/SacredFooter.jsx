@@ -21,6 +21,7 @@ import SacredGeometryBg from "@/components/SacredGeometryBg";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import { LumiSceneRenderer } from "@/lumi-registry/components/LumiSceneRenderer";
 import "@/styles/healing-animations.css";
+import SafetyNote from "@/components/SafetyNote.jsx";
 
 export default function SacredFooter() {
   const currentYear = new Date().getFullYear();
@@ -222,6 +223,8 @@ export default function SacredFooter() {
             </ul>
           </div>
         </nav>
+
+        <SafetyNote short />
 
         {/* Bottom Section */}
         <div 

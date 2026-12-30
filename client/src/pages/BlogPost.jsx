@@ -9,6 +9,7 @@ import NewsletterSignup from "../components/NewsletterSignup";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
 import { trackEvent, trackPageView } from "../hooks/useAnalytics.mjs";
+import NextStep from "../components/blog/NextStep.jsx";
 
 const FIXTURE_AUTHORS = new Set(["test fixture user", "test user", "fixture user", "fixture"]);
 
@@ -343,6 +344,8 @@ export default function BlogPost() {
             })}
           </div>
         </article>
+
+        <NextStep slug={slug} />
 
         <section className="mt-10 pt-8 border-t border-[rgba(143,191,159,0.25)]" data-testid="section-post-newsletter">
           <div className="card-glass p-6 text-center">
