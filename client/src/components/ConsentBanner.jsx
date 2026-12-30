@@ -88,8 +88,8 @@ export default function ConsentBanner() {
           setShowSettings(false);
         }
       }}
-      className="fixed bottom-0 left-0 right-0 z-50 max-w-[100vw] overflow-x-hidden px-3 py-2 md:p-4 bg-background border-t shadow-lg"
-      style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+      className="fixed bottom-0 left-0 right-0 z-50 max-w-[100vw] overflow-x-hidden p-4 md:p-6 bg-background border-t shadow-lg"
+      style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       role="dialog"
       aria-label="Cookie consent"
     >
@@ -102,13 +102,14 @@ export default function ConsentBanner() {
           </p>
         )}
         {!showSettings ? (
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-2">
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
             <div className="flex items-start gap-3 flex-1">
-              <Cookie className="hidden sm:block w-6 h-6 text-primary mt-1 flex-shrink-0" />
+              <Cookie className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
               <div>
-                <p className="text-xs sm:text-sm text-foreground">
-                  Cookies keep the site working.{" "}
-                  <a href="/privacy" className="text-primary hover:underline" aria-label="Learn more about our privacy and cookie practices">Privacy</a>
+                <p className="text-sm text-foreground">
+                  We use cookies to improve your experience and analyze site usage. 
+                  Essential cookies are always active.{" "}
+                  <a href="/privacy" className="text-primary hover:underline" aria-label="Learn more about our privacy and cookie practices">Learn more about our privacy practices</a>
                 </p>
               </div>
             </div>
@@ -117,7 +118,7 @@ export default function ConsentBanner() {
                 variant="outline"
                 size="sm"
                 onClick={() => setShowSettings(true)}
-                className="min-h-[40px] px-3 rounded-lg text-sm"
+                className="min-h-[44px] px-4 rounded-lg"
                 data-testid="button-cookie-settings"
               >
                 <Settings className="w-4 h-4 mr-2" />
@@ -127,7 +128,7 @@ export default function ConsentBanner() {
                 variant="outline"
                 size="sm"
                 onClick={() => saveConsent("essential")}
-                className="min-h-[40px] px-3 rounded-lg text-sm"
+                className="min-h-[44px] px-4 rounded-lg"
                 data-testid="button-essential-only"
               >
                 Essential Only
@@ -135,7 +136,7 @@ export default function ConsentBanner() {
               <Button
                 size="sm"
                 onClick={() => saveConsent("all")}
-                className="min-h-[40px] px-3 rounded-lg text-sm"
+                className="min-h-[44px] px-4 rounded-lg"
                 data-testid="button-accept-all"
               >
                 <Check className="w-4 h-4 mr-2" />
