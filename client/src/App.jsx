@@ -21,8 +21,8 @@ import RouteGuard from "./components/RouteGuard.jsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { SafeBoundary } from "./components/SafeBoundary.jsx";
 import SkipToContent from "./components/SkipToContent.jsx";
-import FunnelBeacon from "./components/FunnelBeacon.jsx";
 import TglpNavbar from "./components/TglpNavbar.jsx";
+import FunnelBeacon from "./components/FunnelBeacon.jsx";
 import { MMHBAvatarRuntimeProvider } from "./avatar-life/components/MMHBAvatarRuntimeProvider.tsx";
 const AutopilotPage = lazy(() =>
   import("./pages/_autopilot.jsx").then((m) => ({

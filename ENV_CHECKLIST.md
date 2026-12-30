@@ -65,6 +65,11 @@
 | Variable | Location Used | Description |
 |----------|---------------|-------------|
 | `RESEND_API_KEY` | Email services | Resend API for email |
+| `RESEND_FROM_EMAIL` | Email services | Verified Resend sender. Required to send. Replies go to the support address |
+
+### Analytics (Optional)
+| Variable | Location Used | Description |
+|----------|---------------|-------------|
 | `ANALYTICS_ENABLED` | `server/routes/funnel.mjs` | Leave unset or not `true`. First-party funnel counts stay off by default |
 
 ### Canva Integration (Optional)
