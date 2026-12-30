@@ -82,6 +82,15 @@ jobs:
 
       - run: npm run verify:clinical-safety-taxonomy
 
+      - name: Stripe webhook tests
+        env:
+          TZ: UTC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          export PATH="$(ls -d /usr/lib/postgresql/*/bin | tail -n 1):$PATH"
+          npm run test:starter
+
       - name: Verify clean repository
         run: |
           git diff --exit-code

@@ -123,7 +123,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
       subject: 'Welcome to MyMentalHealthBuddy',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-          <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Welcome, ${userName || 'friend'}</h1>
+          <h1 style="color: #2d5a4a; font-size: 28px; margin-bottom: 20px;">Welcome, ${escapeHtml(userName || 'friend')}</h1>
           
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
             You've taken a brave step by joining us. This is a quiet corner of the internet 

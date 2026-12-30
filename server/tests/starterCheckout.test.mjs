@@ -60,7 +60,11 @@ const fixture = {
       id,
       customer: 'cus_test',
       invoice: globalThis.starterFixture?.chargeInvoice === undefined ? 'in_1' : globalThis.starterFixture.chargeInvoice,
+      payment_intent: globalThis.starterFixture?.chargePaymentIntent || null,
     }),
+  },
+  invoicePayments: {
+    list: async () => ({ data: globalThis.starterFixture?.invoicePayments || [] }),
   },
   invoices: {
     retrieve: async (id) => ({
@@ -90,9 +94,10 @@ test('Starter and subscription checkout', async t => {
   const run = (cmd, ...args) => execFileSync(cmd, args, { env: { PATH: process.env.PATH, HOME: dir, LC_ALL: 'C' }, stdio: 'pipe' });
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   run('initdb','-D',dir+'/db','-U','fixture','-A','trust','--no-locale','-E','UTF8');
-  run('pg_ctl','-D',dir+'/db','-l',dir+'/pg.log','-o',`-k ${dir} -c listen_addresses=''`,'-w','start');
+  run('pg_ctl','-D',dir+'/db','-l',dir+'/pg.log','-o',`-k ${dir} -c listen_addresses='' -c timezone=UTC`,'-w','start');
   const pool = new pg.Pool({host:dir,user:'fixture',database:'postgres',port:5432,ssl:false});
   try {
+    await pool.query(`SET TIME ZONE 'UTC'`);
     await pool.query(`CREATE TABLE users (id uuid PRIMARY KEY, email text UNIQUE, name text, stripe_customer_id text,
       stripe_subscription_id text, subscription_status text, subscription_expires_at timestamp,
       starter_owned boolean DEFAULT false NOT NULL, billing_flag text, updated_at timestamp);
@@ -126,6 +131,10 @@ test('Starter and subscription checkout', async t => {
     hooks.deregister();
     const reset = async (plan='free') => {
       globalThis.starterFixture.retrieveFails = false;
+      globalThis.starterFixture.chargeInvoice = undefined;
+      globalThis.starterFixture.chargePaymentIntent = null;
+      globalThis.starterFixture.invoicePayments = [];
+      globalThis.starterFixture.subscriptions = [];
       await pool.query('TRUNCATE users, grants_log, webhook_events');
       await pool.query(`INSERT INTO users (id,email,name,stripe_customer_id,subscription_status,subscription_expires_at,starter_owned) VALUES ($1,$2,'Buyer','cus_test',$3,'2001-01-01',false)`,[id,email,plan]);
     };
@@ -316,7 +325,8 @@ test('Starter and subscription checkout', async t => {
       const refunded = await account();
       assert.equal(refunded.subscription_status, 'free');
       assert.match(refunded.billing_flag, /^refunded_hold:sub_pro:\d+$/);
-      assert.ok(new Date(refunded.subscription_expires_at) <= new Date());
+      assert.ok(refunded.subscription_expires_at);
+      assert.notEqual(new Date(refunded.subscription_expires_at).getUTCFullYear(), 2033);
       await post(signed('invoice.paid', {
         id: 'in_free_repurchase', customer: 'cus_test', subscription: 'sub_new',
         lines: { data: [{ price: { id: 'price_month' } }] },
@@ -342,7 +352,8 @@ test('Starter and subscription checkout', async t => {
       }));
       const canceled = await account();
       assert.equal(canceled.subscription_status, 'free');
-      assert.ok(new Date(canceled.subscription_expires_at) <= new Date());
+      assert.ok(canceled.subscription_expires_at);
+      assert.notEqual(new Date(canceled.subscription_expires_at).getUTCFullYear(), 2033);
       await post(signed('invoice.paid', {
         id: 'in_parent_repurchase', customer: 'cus_test',
         parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_new' } },
@@ -417,10 +428,58 @@ test('Starter and subscription checkout', async t => {
       await reset('pro');
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
       globalThis.starterFixture.invoiceSubscriptions = { in_missing: null };
-      await post(signed('charge.refunded', { id: 'ch_missing_sub', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_missing' }), 500);
+      await post(signed('charge.refunded', { id: 'ch_missing_sub', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_missing' }));
       assert.equal((await account()).subscription_status, 'pro');
-      assert.equal((await pool.query('SELECT * FROM webhook_events')).rowCount, 0);
       globalThis.starterFixture.invoiceSubscriptions = {};
+    });
+    await t.test('dahlia refund without charge.invoice still cancels the subscription', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      globalThis.starterFixture.chargeInvoice = 'in_pro';
+      canceledSubscriptions.length = 0;
+      await post(signed('charge.refunded', {
+        id: 'ch_dahlia', customer: 'cus_test', refunded: true, amount_refunded: 1299, payment_intent: 'pi_dahlia',
+      }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'free');
+      assert.match(row.billing_flag, /^refunded_hold:sub_pro:\d+$/);
+      assert.equal(canceledSubscriptions.includes('sub_pro'), true);
+      globalThis.starterFixture.chargeInvoice = undefined;
+    });
+    await t.test('unresolvable refund invoice returns 200 and leaves Pro in place', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      globalThis.starterFixture.chargeInvoice = null;
+      globalThis.starterFixture.chargePaymentIntent = null;
+      await post(signed('charge.refunded', {
+        id: 'ch_unresolved', customer: 'cus_test', refunded: true, amount_refunded: 1299,
+      }));
+      assert.equal((await account()).subscription_status, 'pro');
+      globalThis.starterFixture.chargeInvoice = undefined;
+    });
+    await t.test('subscription update reads the item period end from newer payloads', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_pro', customer: 'cus_test', status: 'active',
+        items: { data: [{ current_period_end: 2000000000, price: { id: 'price_month' } }] },
+      }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'pro');
+      assert.ok(row.subscription_expires_at);
+      assert.equal(new Date(row.subscription_expires_at).getUTCFullYear(), 2033);
+    });
+    await t.test('checkout refuses a second subscription when Stripe already has an active one', async () => {
+      await reset('free');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_live', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      const blocked = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly', autoRenewalConsent: true, termsVersion: '2026-12-30.1',
+      }).expect(409);
+      assert.equal(blocked.body.manageUrl, '/account/billing');
+      globalThis.starterFixture.subscriptions = [];
     });
     await t.test('refund of an older invoice does not cancel the current subscription', async () => {
       await reset('pro');

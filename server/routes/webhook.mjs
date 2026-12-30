@@ -207,6 +207,49 @@ async function subscriptionIdForInvoice(invoiceRef) {
   return subscriptionIdFromInvoice(invoice);
 }
 
+function invoiceIdFromRef(value) {
+  if (typeof value === "string" && value) return value;
+  if (value && typeof value === "object" && typeof value.id === "string" && value.id) return value.id;
+  return null;
+}
+
+function paymentIntentIdFromRef(value) {
+  return invoiceIdFromRef(value);
+}
+
+async function invoiceIdFromPaymentIntent(paymentIntentId) {
+  if (!paymentIntentId || !stripe?.invoicePayments?.list) return null;
+  const listed = await stripe.invoicePayments.list({
+    payment: { type: "payment_intent", payment_intent: paymentIntentId },
+    limit: 1,
+  });
+  return invoiceIdFromRef(listed?.data?.[0]?.invoice);
+}
+
+// Dahlia webhook payloads omit charge.invoice. The pinned SDK retrieve still
+// returns it, and invoice payments cover a charge that only has a payment intent.
+async function invoiceRefForCharge(charge) {
+  const direct = invoiceIdFromRef(charge?.invoice);
+  if (direct) return direct;
+  // An explicit null invoice is a one-time charge. A missing field is the dahlia shape.
+  if (charge && Object.prototype.hasOwnProperty.call(charge, "invoice")) return null;
+  let live = charge;
+  if (charge?.id && stripe?.charges?.retrieve) {
+    live = await stripe.charges.retrieve(charge.id);
+    const retrieved = invoiceIdFromRef(live?.invoice);
+    if (retrieved) return retrieved;
+  }
+  const paymentIntentId = paymentIntentIdFromRef(live?.payment_intent)
+    || paymentIntentIdFromRef(charge?.payment_intent);
+  return invoiceIdFromPaymentIntent(paymentIntentId);
+}
+
+function subscriptionPeriodEnd(subscription) {
+  return subscription?.current_period_end
+    || subscription?.items?.data?.[0]?.current_period_end
+    || null;
+}
+
 function parseDisputeFlag(flag) {
   if (typeof flag !== "string" || !flag.startsWith("disputed:")) return null;
   const [, plan, starterBit, disputeId] = flag.split(":");
@@ -223,15 +266,18 @@ function wonDisputeId(flag) {
 }
 
 async function chargeForDispute(dispute) {
-  if (dispute?.customer && Object.prototype.hasOwnProperty.call(dispute, "invoice")) {
-    return { customer: dispute.customer, invoice: dispute.invoice };
-  }
   const chargeId = typeof dispute?.charge === "string" ? dispute.charge : dispute?.charge?.id;
-  if (!chargeId || !stripe?.charges?.retrieve) {
-    return { customer: dispute?.customer || null, invoice: dispute?.invoice ?? null };
+  let customer = dispute?.customer || null;
+  let invoice = invoiceIdFromRef(dispute?.invoice);
+  let paymentIntentId = paymentIntentIdFromRef(dispute?.payment_intent);
+  if ((!customer || !invoice) && chargeId && stripe?.charges?.retrieve) {
+    const charge = await stripe.charges.retrieve(chargeId);
+    customer = customer || charge?.customer || null;
+    invoice = invoice || await invoiceRefForCharge({ ...charge, id: charge?.id || chargeId });
+    paymentIntentId = paymentIntentId || paymentIntentIdFromRef(charge?.payment_intent);
   }
-  const charge = await stripe.charges.retrieve(chargeId);
-  return { customer: charge?.customer || dispute?.customer || null, invoice: charge?.invoice ?? null };
+  if (!invoice) invoice = await invoiceIdFromPaymentIntent(paymentIntentId);
+  return { customer, invoice };
 }
 
 async function cancelSubscriptionQuietly(subscriptionId) {
@@ -443,8 +489,9 @@ router.post(
             let trialEndIso = null;
             try {
               const liveSubscription = await stripe.subscriptions.retrieve(session.subscription);
-              if (liveSubscription?.current_period_end) {
-                expiresAt = new Date(liveSubscription.current_period_end * 1000);
+              const livePeriodEnd = subscriptionPeriodEnd(liveSubscription);
+              if (livePeriodEnd) {
+                expiresAt = new Date(livePeriodEnd * 1000);
               } else if (liveSubscription?.trial_end) {
                 expiresAt = new Date(liveSubscription.trial_end * 1000);
               }
@@ -589,8 +636,8 @@ router.post(
               subscriptionStatus: pendingElite ? linked.subscriptionStatus : canonicalStatus,
               stripeCustomerId: subscription.customer,
               stripeSubscriptionId: subscription.id,
-              subscriptionExpiresAt: subscription.current_period_end
-                ? new Date(subscription.current_period_end * 1000)
+              subscriptionExpiresAt: subscriptionPeriodEnd(subscription)
+                ? new Date(subscriptionPeriodEnd(subscription) * 1000)
                 : null,
               billingFlag: pendingElite
                 ? "elite_upgrade_pending"
@@ -687,7 +734,7 @@ router.post(
             sendCancellationAcknowledgment(
               outcome.linked.email,
               outcome.linked.name || "",
-              subscription.current_period_end
+              subscriptionPeriodEnd(subscription)
             ).catch(err => {
               logger.warn("Failed to send cancellation email", { error: err.message });
             });
@@ -715,8 +762,9 @@ router.post(
             const subscription = await stripe.subscriptions.retrieve(subscriptionId);
             invoicePlan = mapSubscriptionToPlan(subscription);
             invoiceSubscriptionCreated = subscription?.created || null;
-            if (subscription?.current_period_end) {
-              invoiceExpiresAt = new Date(subscription.current_period_end * 1000);
+            const invoicePeriodEnd = subscriptionPeriodEnd(subscription);
+            if (invoicePeriodEnd) {
+              invoiceExpiresAt = new Date(invoicePeriodEnd * 1000);
             } else if (subscription?.trial_end) {
               invoiceExpiresAt = new Date(subscription.trial_end * 1000);
             }
@@ -808,7 +856,7 @@ router.post(
           const charge = event.data.object;
           const disputeCharge = event.type === "charge.dispute.created"
             ? await chargeForDispute(charge)
-            : { customer: charge.customer, invoice: charge.invoice };
+            : { customer: charge.customer, invoice: await invoiceRefForCharge(charge) };
           const customerId = disputeCharge.customer;
           if (!customerId) {
             await flagUnmatchedPayment(event, { reason: "charge_missing_customer", chargeId: charge.id });
@@ -818,10 +866,16 @@ router.post(
             break;
           }
           let refundedSubscriptionId = null;
-          if (event.type === "charge.refunded" && charge.refunded === true && charge.invoice) {
-            refundedSubscriptionId = await subscriptionIdForInvoice(charge.invoice);
+          const refundedInvoiceId = event.type === "charge.refunded" ? disputeCharge.invoice : null;
+          if (event.type === "charge.refunded" && charge.refunded === true && refundedInvoiceId) {
+            refundedSubscriptionId = await subscriptionIdForInvoice(refundedInvoiceId);
             if (!refundedSubscriptionId) {
-              throw new Error("Refunded invoice subscription unavailable");
+              logger.error("Refunded invoice subscription unavailable", {
+                chargeId: charge.id,
+                invoiceId: refundedInvoiceId,
+                customer: customerId,
+              });
+              return res.json({ received: true });
             }
             if (!event.created) throw new Error("Refund event time unavailable");
             const linkedBefore = await findUserByStripeLink(db, { customerId });
@@ -830,6 +884,15 @@ router.post(
               await cancelOtherActiveSubscriptions(customerId, refundedSubscriptionId, {
                 createdBefore: event.created,
               });
+            }
+          } else if (event.type === "charge.refunded" && charge.refunded === true && !refundedInvoiceId) {
+            const linkedBefore = await findUserByStripeLink(db, { customerId });
+            if (!linkedBefore?.starterOwned) {
+              logger.error("Refunded charge invoice unavailable", {
+                chargeId: charge.id,
+                customer: customerId,
+              });
+              return res.json({ received: true });
             }
           }
           const outcome = await withProcessedEvent(event, async (tx) => {
@@ -855,13 +918,17 @@ router.post(
               }).where(eq(users.id, linked.id));
               return;
             }
-            const oneTimeStarter = !charge.invoice;
+            const oneTimeStarter = !refundedInvoiceId;
             if (oneTimeStarter && linked.starterOwned) {
               await revokeStarterEntitlement(tx, customerId, "refunded");
             } else if (charge.refunded === true) {
               // A full refund of an older invoice must not remove a newer paid plan.
               if (!refundedSubscriptionId) {
-                throw new Error("Refunded invoice subscription unavailable");
+                logger.error("Refunded invoice subscription unavailable", {
+                  chargeId: charge.id,
+                  customer: customerId,
+                });
+                return;
               }
               if (linked.stripeSubscriptionId && refundedSubscriptionId !== linked.stripeSubscriptionId) {
                 return;

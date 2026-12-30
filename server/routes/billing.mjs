@@ -222,6 +222,16 @@ router.post("/checkout", async (req, res) => {
         return badRequest(res, "Elite is already active on this account.");
       }
     }
+    if (checkoutMode === "subscription") {
+      const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 });
+      const live = (existing.data || []).find((sub) => ["active", "trialing"].includes(sub.status));
+      if (live) {
+        return res.status(409).json({
+          error: "You already have Pro. Manage billing to change or cancel your subscription.",
+          manageUrl: "/account/billing",
+        });
+      }
+    }
     let trialDays = 0;
     if (plan === "pro" && (interval === "monthly" || interval === "yearly") && checkoutMode === "subscription") {
       const offeredDays = getProTrialDays();
