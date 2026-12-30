@@ -253,6 +253,22 @@ function sequenceStartSql(sequenceName, columns) {
   return `SELECT setval('${seq.replace(/'/g, "''")}', COALESCE(${peak}, 1), ${peak} IS NOT NULL);`;
 }
 
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function mentionsIdent(sql, name) {
+  const quoted = escapeRegExp(quoteIdent(name));
+  const bare = escapeRegExp(name);
+  return new RegExp(`(^|[^A-Za-z0-9_])(?:${quoted}|${bare})(?![A-Za-z0-9_])`).test(String(sql || ""));
+}
+
+function referencesTable(definition, table) {
+  const quoted = escapeRegExp(quoteIdent(table));
+  const bare = escapeRegExp(table);
+  return new RegExp(`REFERENCES\\s+(?:public\\.)?(?:${quoted}|${bare})(?![A-Za-z0-9_])`, "i").test(String(definition || ""));
+}
+
 function columnsUsingSequence(columns, sequenceName) {
   return columns
     .filter((column) => sequenceNameFromDefault(column.column_default).split(".").pop() === sequenceName)
@@ -276,6 +292,7 @@ function compare(source, target) {
   const sequenceOwners = [];
   const skippedTables = new Set();
   const skippedColumns = new Set();
+  const createdSequences = new Set();
   const seenSequences = new Set();
   const creates = [];
   const columnsToAdd = [];
@@ -293,6 +310,7 @@ function compare(source, target) {
     const targetSequence = targetSequences.get(name);
     if (!targetSequence) {
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteQualified(rawName)} AS ${sequenceType};`);
+      createdSequences.add(name);
     } else if (targetSequence.data_type !== sequenceType) {
       manual.push(`MANUAL REVIEW: sequence ${name} differs. source=${sequenceType} target=${targetSequence.data_type}`);
     }
@@ -394,8 +412,8 @@ function compare(source, target) {
   const targetConstraints = new Map(target.constraints.map((item) => [`${item.table_name}.${item.conname}`, item]));
   for (const constraint of source.constraints) {
     if (!targetTables.has(constraint.table_name) || skippedTables.has(constraint.table_name)) continue;
-    if ([...skippedTables].some((table) => constraint.definition.includes(`REFERENCES ${table}`) || constraint.definition.includes(`REFERENCES ${quoteIdent(table)}`))) continue;
-    if ([...skippedColumns].some((key) => key.startsWith(`${constraint.table_name}.`) && constraint.definition.includes(quoteIdent(key.split(".")[1])))) continue;
+    if ([...skippedTables].some((table) => referencesTable(constraint.definition, table))) continue;
+    if ([...skippedColumns].some((key) => key.startsWith(`${constraint.table_name}.`) && mentionsIdent(constraint.definition, key.split(".")[1]))) continue;
     const key = `${constraint.table_name}.${constraint.conname}`;
     const other = targetConstraints.get(key);
     if (!other) {
@@ -414,7 +432,7 @@ function compare(source, target) {
     const other = targetIndexes.get(index.indexname);
     if (!other) {
       if (skippedTables.has(index.tablename)) continue;
-      if ([...skippedColumns].some((key) => key.startsWith(`${index.tablename}.`) && index.indexdef.includes(quoteIdent(key.split(".")[1])))) continue;
+      if ([...skippedColumns].some((key) => key.startsWith(`${index.tablename}.`) && mentionsIdent(index.indexdef, key.split(".")[1]))) continue;
       if (!targetTables.has(index.tablename) && !missingTables.has(index.tablename)) continue;
       report.push(`MISSING INDEX ${index.indexname}`);
       indexesToAdd.push(`${indexSql(index.indexdef)};`);
@@ -425,7 +443,9 @@ function compare(source, target) {
 
   for (const sequence of source.sequences || []) {
     if (seenSequences.has(sequence.name)) continue;
-    if (sequence.owned_table && (!targetTables.has(sequence.owned_table) || missingTables.has(sequence.owned_table))) continue;
+    const ownerReady = !sequence.owned_table || targetTables.has(sequence.owned_table) || missingTables.has(sequence.owned_table);
+    const usedByPresentColumn = columnsUsingSequence(source.columns, sequence.name).some((column) => targetTables.has(column.table) && !skippedTables.has(column.table));
+    if (!ownerReady && !usedByPresentColumn) continue;
     const other = targetSequences.get(sequence.name);
     if (!other) {
       report.push(`MISSING SEQUENCE ${sequence.name}`);
@@ -434,7 +454,8 @@ function compare(source, target) {
         continue;
       }
       sequences.push(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(sequence.name)} AS ${sequence.data_type};`);
-      if (sequence.owned_table) {
+      createdSequences.add(sequence.name);
+      if (sequence.owned_table && ownerReady) {
         sequenceOwners.push(`ALTER SEQUENCE ${quoteIdent(sequence.name)} OWNED BY ${quoteIdent(sequence.owned_table)}.${quoteIdent(sequence.owned_column)};`);
       }
       continue;
@@ -465,7 +486,8 @@ function compare(source, target) {
   }
 
   for (const sequence of source.sequences || []) {
-    if (targetSequences.has(sequence.name) || sequence.ownership === "i") continue;
+    if (sequence.ownership === "i") continue;
+    if (!targetSequences.has(sequence.name) && !createdSequences.has(sequence.name)) continue;
     const users = columnsUsingSequence(source.columns, sequence.name);
     if (sequence.owned_table && !users.some((column) => column.table === sequence.owned_table && column.column === sequence.owned_column)) {
       users.push({ table: sequence.owned_table, column: sequence.owned_column });
