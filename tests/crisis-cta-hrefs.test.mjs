@@ -43,6 +43,8 @@ test("crisis call and text actions use tel and sms links", () => {
       assert.match(read(path), /href="tel:988"/);
       assert.match(read(path), /href="sms:988"/);
       assert.match(read(path), /href="sms:741741\?&body=HOME"/);
+      assert.match(read(path), /underline/);
+      assert.match(read(path), /focus-visible:ring-2/);
       continue;
     }
     assert.match(read(path), /CrisisCtaLinks/, path);

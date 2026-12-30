@@ -372,7 +372,19 @@ router.post("/weekly-reflection", optionalAuth, async (req, res) => {
     // BHCE safeguard: the only free-text-ish field is dominantEmotion. Scan the
     // raw value for crisis signals before it is used anywhere. Err toward
     // resource provision — surface 988 / 741741 / /crisis in the insight itself.
-    if (summary.dominantEmotionRaw && detectCrisis(summary.dominantEmotionRaw)) {
+    const weeklyText = [
+      summary.dominantEmotionRaw,
+      summary.dominantEmotion,
+      req.body?.summary?.dominantEmotion,
+      req.body?.summary?.dominantEmotionRaw,
+      req.body?.summary?.notes,
+      req.body?.summary?.highlights,
+      req.body?.notes,
+      req.body?.highlights,
+      ...(Array.isArray(req.body?.summary?.entries) ? req.body.summary.entries : []),
+      ...(Array.isArray(req.body?.entries) ? req.body.entries : []),
+    ].map((value) => (typeof value === "string" ? value : value?.content || value?.text || "")).join("\n");
+    if (weeklyText && detectCrisis(weeklyText)) {
       return res.json({
         ok: true,
         source: "crisis",

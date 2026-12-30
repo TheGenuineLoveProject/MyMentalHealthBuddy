@@ -4,14 +4,39 @@ const CHAT_PATHS = new Set([
   "/api/ai/chat",
   "/api/buddy",
   "/api/ai/healing",
+  "/api/ai/business",
   "/api/ai/coping-plan",
   "/api/ai/weekly-reflection",
+  "/api/mirror",
+  "/api/reflection/prompt",
+  "/api/perplexity/ask",
+  "/api/perplexity/research",
 ]);
 
+function collectFreeText(value, out, depth = 0) {
+  if (out.join(" ").length > 8000 || depth > 4 || value == null) return;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed) out.push(trimmed);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value.slice(0, 40)) collectFreeText(item, out, depth + 1);
+    return;
+  }
+  if (typeof value === "object") {
+    for (const item of Object.values(value)) collectFreeText(item, out, depth + 1);
+  }
+}
+
+export function freeTextFromBody(body) {
+  const parts = [];
+  collectFreeText(body && typeof body === "object" ? body : {}, parts);
+  return parts.join("\n");
+}
+
 function messageFrom(req) {
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  const summary = body.summary && typeof body.summary === "object" ? body.summary : {};
-  return String(body.message || body.userText || body.text || summary.dominantEmotionRaw || "").trim();
+  return freeTextFromBody(req.body);
 }
 
 function crisisPayload(path) {
@@ -49,6 +74,26 @@ function crisisPayload(path) {
   }
   if (path === "/api/ai/weekly-reflection") {
     return { ok: true, source: "crisis", insight: reply };
+  }
+  if (path === "/api/mirror") {
+    return {
+      ok: true,
+      crisis: true,
+      isCrisis: true,
+      reflection: reply,
+      reply,
+      text: reply,
+      resources: CRISIS_RESPONSE.resources,
+    };
+  }
+  if (path === "/api/reflection/prompt") {
+    return { ok: true, source: "crisis", prompt: reply, reply, isCrisis: true };
+  }
+  if (path === "/api/perplexity/ask" || path === "/api/perplexity/research") {
+    return { answer: reply, reply, isCrisis: true, resources: CRISIS_RESPONSE.resources };
+  }
+  if (path === "/api/ai/business") {
+    return { engine: "business", isCrisis: true, reply, resources: CRISIS_RESPONSE.resources };
   }
   return {
     isCrisis: true,
