@@ -17,6 +17,7 @@ test("account deletion removes journal, mood, reflection, check-in, chat, newsle
   const url = `postgresql://fixture_admin@localhost/postgres?host=${encodeURIComponent(socket)}`;
   process.env.DATABASE_URL = url;
   process.env.DATABASE_SSL = "false";
+  process.env.NODE_ENV = "test";
   const pool = new pg.Pool({ connectionString: url });
   const userId = randomUUID();
   const email = `gone-${userId.slice(0, 8)}@example.invalid`;
