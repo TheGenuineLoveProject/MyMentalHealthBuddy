@@ -34,18 +34,20 @@ const SITE_MAP = [
   ]},
 ];
 
-function ownerEmails() {
-  return String(process.env.OWNER_EMAILS || "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-}
-
 export function isOwnerOrAdmin(user) {
   if (!user) return false;
-  if (user.role === "admin") return true;
-  const email = String(user.email || "").trim().toLowerCase();
-  return Boolean(email) && ownerEmails().includes(email);
+  // Registration does not prove mailbox ownership, so an OWNER_EMAILS match
+  // alone cannot open signup and subscription records.
+  return user.role === "admin";
+}
+
+async function requireOwnerSession(req, res, next) {
+  const adminSession = req.headers["x-admin-session"];
+  if (typeof adminSession === "string" && adminSession) {
+    const { requireVerifiedAdministrator } = await import("../middleware/adminAccess.mjs");
+    return requireVerifiedAdministrator(req, res, next);
+  }
+  return requireAuth(req, res, next);
 }
 
 async function queryDatabase(text, values) {
@@ -57,7 +59,7 @@ export function registerOwnerOverview(router, {
   query = queryDatabase,
   now = () => new Date(),
 } = {}) {
-  router.get("/owner-access", requireAuth, (req, res) => {
+  router.get("/owner-access", requireOwnerSession, (req, res) => {
     res.set("Cache-Control", "no-store");
     if (!isOwnerOrAdmin(req.user)) {
       return res.status(403).json({ ok: false, error: "Owner access required" });
@@ -65,7 +67,7 @@ export function registerOwnerOverview(router, {
     return res.json({ ok: true, allowed: true, role: req.user.role || "user" });
   });
 
-  router.get("/owner-overview", requireAuth, async (req, res) => {
+  router.get("/owner-overview", requireOwnerSession, async (req, res) => {
     res.set("Cache-Control", "no-store");
     if (!isOwnerOrAdmin(req.user)) {
       logger.info("[Owner] Command Center denied", { userId: req.user?.id || null });

@@ -555,7 +555,7 @@ router.post("/visit-count", isAuthenticated, async (req, res) => {
     }
   } catch (error) {
     logger.warn("Visit count save unavailable", { error: error?.message || error });
-    return res.json({ ok: true, count: 1, persisted: false });
+    return res.status(503).json({ ok: false, error: "Visit count unavailable", persisted: false });
   }
 });
 

@@ -170,8 +170,15 @@ export async function sendWelcomeEmail(toEmail, userName) {
       `
     });
     
+    if (result?.error != null) {
+      throw new Error("Welcome email provider rejected the request");
+    }
+    const messageId = result?.data?.id || result?.id;
+    if (typeof messageId !== "string" || !messageId.trim()) {
+      throw new Error("Welcome email provider returned no message ID");
+    }
     logger.info("[Email] Welcome email sent", { toEmail, source: "resolved" });
-    const outcome = { success: true, id: result.id };
+    const outcome = { success: true, id: messageId };
     await recordEmailSend("welcome", outcome);
     return outcome;
   } catch (error) {

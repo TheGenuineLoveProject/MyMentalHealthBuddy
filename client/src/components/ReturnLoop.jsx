@@ -145,8 +145,10 @@ export default function ReturnLoop() {
           const body = await apiRequest("POST", "/api/user/visit-count");
           if (!active) return;
           client.assertActive();
+          if (body?.ok === false || body?.persisted === false) return;
           const next = Number(body?.count);
-          count = Number.isSafeInteger(next) && next >= 0 ? next : Math.min(count + 1, Number.MAX_SAFE_INTEGER);
+          if (!Number.isSafeInteger(next) || next < 0) return;
+          count = next;
           writeSession(countedKey, "true");
           try { window.sessionStorage.setItem(VISIT_COUNT_CACHE_KEY, String(count)); } catch { /* optional */ }
         }

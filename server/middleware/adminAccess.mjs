@@ -43,7 +43,7 @@ export function administratorNamespaceGuard(req, res, next) {
   // These internal-only routes have earlier timing-safe credential guards in
   // app.mjs. Browser administrators use /browser-health instead.
   if (/^\/(health|diagnostics)(\/|$)/.test(req.path)) return next();
-  // Owner overview uses the signed-in account role or OWNER_EMAILS allowlist.
+  // Owner overview checks the signed-in administrator account or admin session.
   if (req.method === "GET" && /^\/owner-(access|overview)$/.test(req.path)) return next();
   return requireVerifiedAdministrator(req, res, next);
 }

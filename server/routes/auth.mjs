@@ -122,6 +122,7 @@ function toPublicUser(user) {
     role: user.role || "user",
     createdAt: user.created_at,
     subscriptionStatus: user.subscription_status || "free",
+    subscriptionExpiresAt: user.subscription_expires_at || null,
     profileImageUrl: user.profile_image_url || null,
     timezone: user.timezone || "UTC",
     termsAcceptedAt: user.terms_accepted_at || null,
@@ -137,6 +138,7 @@ async function findHydratedUserById(userId) {
       role,
       created_at,
       subscription_status,
+      subscription_expires_at,
       profile_image_url,
       timezone,
       terms_accepted_at
@@ -215,6 +217,7 @@ router.post("/register", authRateLimit, async (req, res) => {
         role,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone,
         terms_accepted_at
@@ -271,6 +274,7 @@ router.post("/login", loginRateLimit, loginAccountRateLimit, async (req, res) =>
         mfa_enabled,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone,
         terms_accepted_at
@@ -510,6 +514,7 @@ router.post("/accept-terms", requireAuth, async (req, res) => {
         role,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone,
         terms_accepted_at

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Pause, Play, ArrowLeft } from "lucide-react";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useSEO } from "../hooks/useSEO";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { pickBenefits } from "@/lib/benefits";
@@ -58,6 +59,7 @@ const scenes = [
 ];
 
 export default function CalmingScenesPage() {
+  const { user } = useAuth();
   const [activeId, setActiveId] = useState(null);
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -100,9 +102,9 @@ export default function CalmingScenesPage() {
       examples={[]}
     >
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <Link href="/dashboard" className="inline-flex items-center gap-2 mb-8" style={{ color: "var(--glp-sage)" }}>
+        <Link href={user ? "/dashboard" : "/"} className="inline-flex items-center gap-2 mb-8" style={{ color: "var(--glp-sage)" }}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to dashboard
+          {user ? "Back to dashboard" : "Back to home"}
         </Link>
 
         <header className="text-center mb-10">

@@ -353,16 +353,20 @@ router.post(
                 trialEndIso = new Date(liveSubscription.trial_end * 1000).toISOString();
               }
             } catch (retrieveErr) {
-              logger.warn("checkout.session.completed: subscription retrieve skipped", {
+              logger.warn("checkout.session.completed: subscription retrieve failed", {
                 error: retrieveErr.message,
                 sessionId: session.id,
               });
+              throw retrieveErr;
+            }
+            if (!expiresAt || Number.isNaN(expiresAt.getTime())) {
+              throw new Error("Checkout subscription period end unavailable");
             }
             await tx.update(users).set({
               stripeCustomerId: session.customer,
               stripeSubscriptionId: session.subscription,
               subscriptionStatus: checkoutPlan,
-              ...(expiresAt ? { subscriptionExpiresAt: expiresAt } : {}),
+              subscriptionExpiresAt: expiresAt,
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));
@@ -678,6 +682,12 @@ router.post(
           if (event.type === "charge.refunded" && charge.refunded !== true && !(charge.amount_refunded > 0)) {
             break;
           }
+          if (event.type === "charge.refunded" && charge.refunded === true && charge.invoice) {
+            const linkedBefore = await findUserByStripeLink(db, { customerId });
+            if (linkedBefore?.stripeSubscriptionId) {
+              await cancelSubscriptionQuietly(linkedBefore.stripeSubscriptionId);
+            }
+          }
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = await findUserByStripeLink(tx, { customerId });
             if (!linked) {
@@ -705,11 +715,13 @@ router.post(
             if (oneTimeStarter && linked.starterOwned) {
               await revokeStarterEntitlement(tx, customerId, "refunded");
             } else if (charge.refunded === true) {
-              // Full refund ends paid access. Partial refunds only flag the account.
+              // Full refund ends paid access. Hold the account so a later
+              // subscription update cannot restore Pro while Stripe is still active.
+              // Starter is a one-time unlock, so its fallback must not carry an expiry.
               await tx.update(users).set({
                 subscriptionStatus: linked.starterOwned ? "starter" : "free",
-                subscriptionExpiresAt: new Date(),
-                billingFlag: "refunded",
+                subscriptionExpiresAt: linked.starterOwned ? null : new Date(),
+                billingFlag: "revoked",
                 updatedAt: new Date(),
               }).where(eq(users.id, linked.id));
             } else {

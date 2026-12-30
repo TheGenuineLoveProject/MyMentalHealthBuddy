@@ -81,3 +81,5 @@ cluster; it does not use the workflow service database. Missing native tools
 fail the step rather than skip it or install dependencies. Each run retains a
 distinct ignored receipt. The original root npm test pipeline is unchanged.
 Release remains NO-GO pending remaining gates.
+
+The auth.mjs pin changed again so the signed-in user payload includes `subscriptionExpiresAt`. Pricing and feature access use that date to treat an expired Pro account as able to buy again. Login, registration, profile refresh, and terms acceptance now return the stored expiry. Session issuance, refresh, logout, and MFA checks are unchanged.

@@ -56,6 +56,7 @@ export async function consumeMfaRecoveryLogin({
         mfa_backup_codes,
         created_at,
         subscription_status,
+        subscription_expires_at,
         profile_image_url,
         timezone
       FROM users
@@ -148,6 +149,8 @@ export async function consumeMfaRecoveryLogin({
         created_at: user.created_at,
         subscription_status:
           user.subscription_status,
+        subscription_expires_at:
+          user.subscription_expires_at,
         profile_image_url:
           user.profile_image_url,
         timezone: user.timezone,

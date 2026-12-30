@@ -29,7 +29,10 @@ const fixture = {
     retrieve: async (subscriptionId) => {
       const found = (globalThis.starterFixture?.subscriptions || []).find((sub) => sub.id === subscriptionId);
       if (found) return found;
-      throw new Error(`synthetic subscription retrieve failure: ${subscriptionId}`);
+      if (globalThis.starterFixture?.retrieveFails) {
+        throw new Error(`synthetic subscription retrieve failure: ${subscriptionId}`);
+      }
+      return { id: subscriptionId, status: 'active', current_period_end: 2000000000 };
     },
     update: async (id, args) => {
       updatedSubscriptions.push({ id, args });
@@ -106,6 +109,7 @@ test('Starter and subscription checkout', async t => {
     app.use(express.json(), (await import('../routes/billing.mjs')).default);
     hooks.deregister();
     const reset = async (plan='free') => {
+      globalThis.starterFixture.retrieveFails = false;
       await pool.query('TRUNCATE users, grants_log, webhook_events');
       await pool.query(`INSERT INTO users (id,email,name,stripe_customer_id,subscription_status,subscription_expires_at,starter_owned) VALUES ($1,$2,'Buyer','cus_test',$3,'2001-01-01',false)`,[id,email,plan]);
     };
@@ -158,6 +162,15 @@ test('Starter and subscription checkout', async t => {
     await t.test('monthly Pro checkout still grants Pro',async()=>{
       await reset();await post(event({mode:'subscription',subscription:'sub_test',metadata:{plan:'pro'},customer_details:{email}},'price_month'));
       assert.equal((await account()).subscription_status,'pro');
+      assert.ok((await account()).subscription_expires_at);
+    });
+    await t.test('checkout stays retryable when the subscription period cannot be read',async()=>{
+      await reset();
+      globalThis.starterFixture.retrieveFails = true;
+      await post(event({mode:'subscription',subscription:'sub_test',metadata:{plan:'pro'},customer_details:{email}},'price_month'), 500);
+      assert.equal((await account()).subscription_status,'free');
+      assert.equal((await pool.query('SELECT * FROM webhook_events')).rowCount,0);
+      globalThis.starterFixture.retrieveFails = false;
     });
     await t.test('Starter checkout rejects tier=starter unless STARTER_CHECKOUT_ENABLED=true',async()=>{
       await reset();
@@ -242,6 +255,21 @@ test('Starter and subscription checkout', async t => {
       const row = await account();
       assert.equal(row.subscription_status, 'starter');
       assert.equal(row.starter_owned, true);
+    });
+    await t.test('full Pro refund holds access and keeps a Starter fallback active', async () => {
+      await reset();
+      await post(event());
+      await post(event({ mode: 'subscription', subscription: 'sub_pro', metadata: { plan: 'pro' } }, 'price_month'));
+      await post(signed('charge.refunded', { id: 'ch_pro_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      const row = await account();
+      assert.equal(row.subscription_status, 'starter');
+      assert.equal(row.billing_flag, 'revoked');
+      assert.equal(row.subscription_expires_at, null);
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'starter');
     });
     await t.test('Starter refund revokes the entitlement once', async () => {
       await reset();
@@ -396,8 +424,8 @@ test('Starter and subscription checkout', async t => {
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);
       canceledSubscriptions.length = 0;
       globalThis.starterFixture.subscriptions = [
-        { id: 'sub_pro', status: 'active' },
-        { id: 'sub_elite', status: 'active' },
+        { id: 'sub_pro', status: 'active', current_period_end: 2000000000 },
+        { id: 'sub_elite', status: 'active', current_period_end: 2000000000 },
       ];
       await post(event({ mode: 'subscription', subscription: 'sub_elite', metadata: { plan: 'elite' } }, 'price_elite'));
       assert.equal((await account()).subscription_status, 'elite');
@@ -409,8 +437,8 @@ test('Starter and subscription checkout', async t => {
       canceledSubscriptions.length = 0;
       cancelFailures = 1;
       globalThis.starterFixture.subscriptions = [
-        { id: 'sub_pro', status: 'active' },
-        { id: 'sub_elite', status: 'active' },
+        { id: 'sub_pro', status: 'active', current_period_end: 2000000000 },
+        { id: 'sub_elite', status: 'active', current_period_end: 2000000000 },
       ];
       const eliteCheckout = event({ mode: 'subscription', subscription: 'sub_elite', metadata: { plan: 'elite' } }, 'price_elite');
       await post(eliteCheckout, 500);
