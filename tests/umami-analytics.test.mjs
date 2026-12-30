@@ -41,6 +41,10 @@ test("Umami stays off unless a website id is configured, and blocked paths never
   assert.match(read("ENV_CHECKLIST.md"), /VITE_UMAMI_WEBSITE_ID/);
   assert.match(read("server/app.mjs"), /https:\/\/cloud\.umami\.is/);
   assert.match(read("server/app.mjs"), /nonce-\$\{res\.locals\.cspNonce\}/);
+  const appSource = read("server/app.mjs");
+  const productionCsp = appSource.slice(appSource.indexOf("cloud.umami.is: optional"));
+  assert.match(productionCsp, /"script-src": \[[^\]]*https:\/\/cloud\.umami\.is/);
+  assert.match(productionCsp, /"connect-src": \[[^\]]*https:\/\/gateway\.umami\.is/);
 
   for (const path of ["/chat", "/journal", "/checkin", "/tools/phq9", "/tools/gad7", "/crisis", "/account", "/account/billing", "/mood", "/safety", "/start", "/mirror"]) {
     assert.equal(isUmamiBlockedPath(path), true, path);
