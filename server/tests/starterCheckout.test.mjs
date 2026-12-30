@@ -326,6 +326,25 @@ test('Starter and subscription checkout', async t => {
       assert.equal(afterOldCancel.stripe_subscription_id, 'sub_new');
       assert.ok(new Date(afterOldCancel.subscription_expires_at) > new Date());
     });
+    await t.test('repurchase invoice reads the subscription from newer invoice payloads', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      await post(signed('customer.subscription.deleted', {
+        id: 'sub_pro', customer: 'cus_test', status: 'canceled', current_period_end: 2000000000,
+      }));
+      const canceled = await account();
+      assert.equal(canceled.subscription_status, 'free');
+      assert.ok(new Date(canceled.subscription_expires_at) <= new Date());
+      await post(signed('invoice.paid', {
+        id: 'in_parent_repurchase', customer: 'cus_test',
+        parent: { type: 'subscription_details', subscription_details: { subscription: 'sub_new' } },
+        lines: { data: [{ pricing: { price_details: { price: 'price_month' } } }] },
+      }));
+      const restored = await account();
+      assert.equal(restored.subscription_status, 'pro');
+      assert.equal(restored.stripe_subscription_id, 'sub_new');
+      assert.ok(new Date(restored.subscription_expires_at) > new Date());
+    });
     await t.test('full refund stays retryable when the invoice subscription cannot be read', async () => {
       await reset('pro');
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro' WHERE id = $1`, [id]);

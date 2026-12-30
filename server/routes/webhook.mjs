@@ -145,13 +145,23 @@ function eventTargetsCurrentSubscription(linked, subscriptionId) {
   return !accountHasCurrentPaidSubscription(linked);
 }
 
+function subscriptionIdFromRef(value) {
+  if (typeof value === "string" && value) return value;
+  if (value && typeof value === "object" && typeof value.id === "string" && value.id) return value.id;
+  return null;
+}
+
+function subscriptionIdFromInvoice(invoice) {
+  return subscriptionIdFromRef(invoice?.subscription)
+    || subscriptionIdFromRef(invoice?.parent?.subscription_details?.subscription)
+    || null;
+}
+
 async function subscriptionIdForInvoice(invoiceRef) {
   const invoiceId = typeof invoiceRef === "string" ? invoiceRef : invoiceRef?.id;
   if (!invoiceId || !stripe?.invoices?.retrieve) return null;
   const invoice = await stripe.invoices.retrieve(invoiceId);
-  return typeof invoice?.subscription === "string"
-    ? invoice.subscription
-    : invoice?.subscription?.id || null;
+  return subscriptionIdFromInvoice(invoice);
 }
 
 function parseDisputeFlag(flag) {
@@ -647,9 +657,7 @@ router.post(
             logger.warn("invoice.paid missing customer field", { invoiceId: invoice.id });
             break;
           }
-          const subscriptionId = typeof invoice.subscription === "string"
-            ? invoice.subscription
-            : invoice.subscription?.id;
+          const subscriptionId = subscriptionIdFromInvoice(invoice);
           let invoicePlan = null;
           let invoiceExpiresAt = null;
           if (subscriptionId) {
@@ -677,7 +685,7 @@ router.post(
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = await findUserByStripeLink(tx, {
               customerId: invoice.customer,
-              subscriptionId: invoice.subscription,
+              subscriptionId,
             });
             if (!linked) {
               await flagUnmatchedPayment(event, {
@@ -714,10 +722,11 @@ router.post(
             logger.warn("invoice.payment_failed missing customer field", { invoiceId: invoice.id });
             break;
           }
+          const failedSubscriptionId = subscriptionIdFromInvoice(invoice);
           const outcome = await withProcessedEvent(event, async (tx) => {
             const linked = await findUserByStripeLink(tx, {
               customerId: invoice.customer,
-              subscriptionId: invoice.subscription,
+              subscriptionId: failedSubscriptionId,
             });
             if (!linked) {
               await flagUnmatchedPayment(event, {
@@ -726,9 +735,6 @@ router.post(
               });
               throw new Error("Invoice buyer not found");
             }
-            const failedSubscriptionId = typeof invoice.subscription === "string"
-              ? invoice.subscription
-              : invoice.subscription?.id;
             if (!eventTargetsCurrentSubscription(linked, failedSubscriptionId)) return;
             if (accessHeld(linked.billingFlag)) return;
             // Keep the paid plan during Stripe dunning / past_due.
