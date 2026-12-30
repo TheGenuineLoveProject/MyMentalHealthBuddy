@@ -375,7 +375,10 @@ export async function orchestrateAIRequest({
         // response contract — saveMemory has its own internal try/catch as well.
         if (!isCrisis) {
                 try {
-                        await saveMemory(conversationUserId, cleanText, aiResult.reply, openai, conversationSnapshot);
+                        const { chatHistoryMayPersist } = await import("../healthConsent.mjs");
+                        if (await chatHistoryMayPersist(conversationUserId)) {
+                                await saveMemory(conversationUserId, cleanText, aiResult.reply, openai, conversationSnapshot);
+                        }
                 } catch (err) {
                         return { ok: false, status: err?.code === "CONVERSATION_CHANGED" ? 409 : 503, stage: "memory", outcome: "failure", response: { error: "Conversation save could not be confirmed. Please retry.", code: err?.code === "CONVERSATION_CHANGED" ? "CONVERSATION_CHANGED" : "CONVERSATION_SAVE_UNAVAILABLE" } };
                 }

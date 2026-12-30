@@ -16,6 +16,15 @@ export async function hasHealthDataConsent(userId) {
   return Boolean(rows.rows?.[0]?.health_data_consent_at);
 }
 
+export async function chatHistoryMayPersist(userId) {
+  if (!userId) return true;
+  try {
+    return await hasHealthDataConsent(userId);
+  } catch {
+    return false;
+  }
+}
+
 export async function requireHealthDataConsent(req, res, next) {
   try {
     const userId = req.dbUserId || req.user?.id;

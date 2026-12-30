@@ -31,7 +31,6 @@ test("crisis call and text actions use tel and sms links", () => {
 
   for (const path of [
     "client/src/pages/Start.tsx",
-    "client/src/components/ChatWidget.tsx",
     "client/src/components/chat/AIChatPanel.tsx",
     "client/src/components/AICompanion.jsx",
   ]) {

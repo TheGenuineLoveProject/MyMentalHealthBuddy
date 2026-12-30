@@ -47,8 +47,8 @@ test("chat notice repeats and screening phrases are gone from the check-in pages
   assert.match(notice, /THREE_HOURS/);
   assert.match(notice, /SEVEN_DAYS/);
   assert.match(notice, /setInterval/);
-  assert.match(readFileSync(new URL("../client/src/components/ChatWidget.tsx", import.meta.url), "utf8"), /ChatAiNotice/);
   assert.match(readFileSync(new URL("../client/src/components/AICompanion.jsx", import.meta.url), "utf8"), /ChatAiNotice/);
+  assert.equal(readFileSync(new URL("../client/src/App.jsx", import.meta.url), "utf8").includes("ChatWidget"), false);
   for (const path of [
     "client/src/pages/tools/PHQ9Assessment.jsx",
     "client/src/pages/tools/GAD7Assessment.jsx",
