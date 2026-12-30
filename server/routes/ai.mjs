@@ -58,11 +58,11 @@ router.get("/chat", (req, res) => {
 });
 
 router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", attach: "awareness" }), async (req, res) => {
+  let reservedIdentity = null;
   try {
     const accountId = req.dbUserId || req.user?.id;
     const userId = normalizeConversationUserId(accountId);
     let metered = false;
-    let reservedIdentity = null;
     let snapshot;
     res.set("Cache-Control", "no-store");
     const result = await orchestrateAIRequest({
@@ -115,8 +115,12 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
   } catch (err) {
     console.error("AI route error:", err);
 
+    if (reservedIdentity) reserveChat.release(reservedIdentity);
     return res.status(500).json({
-      error: "Internal server error"
+      ok: false,
+      response: {
+        reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. More resources: /crisis",
+      },
     });
   }
 });

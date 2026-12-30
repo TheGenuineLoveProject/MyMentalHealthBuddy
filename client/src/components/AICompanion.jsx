@@ -121,7 +121,7 @@ export default function AICompanion({ className = "" }) {
         return response?.response?.reply ? response.response : response;
       } catch {
         return {
-          reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis.",
+          reply: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.",
         };
       }
     },

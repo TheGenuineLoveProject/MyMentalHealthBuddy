@@ -26,7 +26,7 @@ const freeTier = {
   description: "Core wellness tools, free forever",
   features: [
     "Mood tracking & journaling",
-    "3 AI companion messages per day",
+    "3 free messages per day",
     "Daily reflection prompts",
     "Guided journaling paths",
     "Community affirmation wall",
@@ -53,7 +53,7 @@ const proMonthly = {
 // AI companion limit (server: activePro in server/routes/ai.mjs + chatQuota).
 const proFeatures = [
   "Everything in Free",
-  "Unlimited AI companion messages (Free includes 3 a day)",
+  "Unlimited AI companion messages (Free includes 3 free messages per day)",
   "Cancel anytime; Pro stays on until the end of the period you paid for"
 ];
 const starterTier = {
@@ -105,7 +105,7 @@ const eliteComingSoon = {
 };
 
 const VALUE_BRIDGE = [
-  { feature: "AI companion messages", free: "3 per day", paid: "Unlimited" },
+  { feature: "AI companion messages", free: "3 free messages per day", paid: "Unlimited" },
   { feature: "Mood tracking & journaling", free: true, paid: true },
   { feature: "Daily reflection & guided journaling", free: true, paid: true },
   { feature: "Community affirmation wall", free: true, paid: true },

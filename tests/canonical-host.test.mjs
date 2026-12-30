@@ -27,8 +27,8 @@ test("health checks and the Stripe webhook are not redirected", () => {
 test("free AI limit copy says 3 per day", () => {
   const pricing = readFileSync(new URL("../client/src/pages/Pricing.jsx", import.meta.url), "utf8");
   const faq = readFileSync(new URL("../client/src/sections/PricingFAQ.jsx", import.meta.url), "utf8");
-  assert.match(pricing, /3 per day/);
-  assert.match(faq, /3 per day/);
+  assert.match(pricing, /3 free messages per day/);
+  assert.match(faq, /3 free messages per day/);
   assert.doesNotMatch(pricing, /5 per day/);
   assert.doesNotMatch(faq, /5 per day/);
 });

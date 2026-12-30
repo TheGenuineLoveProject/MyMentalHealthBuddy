@@ -55,7 +55,7 @@ export default function AIChatPanel() {
         data?.reply ||
         data?.message ||
         data?.error ||
-        "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741.";
+        "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911.";
       const reply = crisis && !String(replyBase).includes("/crisis")
         ? `${replyBase}\n\nMore resources: /crisis`
         : replyBase;
@@ -66,7 +66,7 @@ export default function AIChatPanel() {
       ]);
     } catch (err: any) {
       setError(
-        "I'm having trouble connecting right now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis."
+        "I'm having trouble connecting right now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis."
       );
     } finally {
       setLoading(false);

@@ -5,7 +5,7 @@ export const DEFAULT_CHAT_MODEL = "gpt-6-luna";
 export const FALLBACK_CHAT_MODEL = "gpt-6.1-terra";
 
 export const CHAT_FAILURE_REPLY =
-  "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. More resources: /crisis";
+  "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. More resources: /crisis";
 
 export function resolveChatModel(env = process.env) {
   return env.AI_MODEL || env.OPENAI_MODEL || DEFAULT_CHAT_MODEL;

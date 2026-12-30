@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "What does Pro add to Free?",
-    a: "Pro is $12.99/month or $79.99/year and removes the daily limit: unlimited messages instead of 3 per day. Yearly Pro saves $75.89 compared with paying monthly for a year. Elite at $29.99/month is coming soon and is not available to buy yet. Mood tracking, journaling, guided journaling, daily reflections and crisis resources stay free.",
+    a: "Pro is $12.99/month or $79.99/year and removes the daily limit: unlimited messages instead of 3 free messages per day. Yearly Pro saves $75.89 compared with paying monthly for a year. Elite at $29.99/month is coming soon and is not available to buy yet. Mood tracking, journaling, guided journaling, daily reflections and crisis resources stay free.",
   },
   {
     q: "Do you offer refunds?",

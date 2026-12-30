@@ -566,7 +566,7 @@ export default function Start() {
         return;
       }
       if (!res.ok) {
-        setError(data.reply || data.response?.reply || "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. Open crisis resources at /crisis.");
+        setError(data.reply || data.response?.reply || "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
         return;
       }
       setResult(data);

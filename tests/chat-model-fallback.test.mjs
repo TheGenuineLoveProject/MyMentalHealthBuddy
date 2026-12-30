@@ -39,13 +39,18 @@ test("a failed AI reply does not consume the free daily chat allowance", () => {
   assert.equal(reserve(identity)?.error, "free_limit");
 });
 
-test("chat failure copy includes 988, 741741, and /crisis", () => {
+test("chat failure copy includes 988, 741741, 911, and /crisis", () => {
   assert.match(CHAT_FAILURE_REPLY, /988/);
   assert.match(CHAT_FAILURE_REPLY, /741741/);
+  assert.match(CHAT_FAILURE_REPLY, /911/);
   assert.match(CHAT_FAILURE_REPLY, /\/crisis/);
   const orchestrator = readFileSync(new URL("../server/ai/orchestrator.mjs", import.meta.url), "utf8");
   const route = readFileSync(new URL("../server/routes/ai.mjs", import.meta.url), "utf8");
   assert.match(orchestrator, /text HOME to 741741/);
+  assert.match(orchestrator, /call 911/);
+  assert.doesNotMatch(orchestrator, /error: aiResult\.error/);
   assert.match(route, /reserveChat\.release/);
+  assert.match(route, /call 911/);
+  assert.doesNotMatch(route, /Internal server error/);
   assert.match(readFileSync(new URL("../client/src/App.jsx", import.meta.url), "utf8"), /path="\/crisis"/);
 });
