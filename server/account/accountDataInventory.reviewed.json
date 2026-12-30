@@ -22,7 +22,7 @@
     },
     {
       "path": "migrations/manual/20261008_revocable_sessions.sql",
-      "sha256": "d66927c4463a55a25959f94d364b8286f2b21a3f4e1352cb7f4208689a7e013c"
+      "sha256": "af99601e1f4261333bb020d5e6cfeb282c55e123d05d48c4fe5f2b09ae6ab62d"
     },
     {
       "path": "server/db/migrations/private-history-additive.sql",
