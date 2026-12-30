@@ -15,9 +15,9 @@ export function analyticsEnabled(env = process.env) {
 const ALLOWED_PATHS = [/^\/$/, /^\/pricing$/, /^\/signup$/, /^\/login$/, /^\/about$/, /^\/faq$/, /^\/contact$/];
 
 export function privacySignalBlocks(req) {
-  const dnt = String(req?.headers?.dnt || req?.get?.("dnt") || "");
+  const dnt = String(req?.headers?.dnt || req?.get?.("dnt") || "").toLowerCase();
   const gpc = String(req?.headers?.["sec-gpc"] || req?.get?.("sec-gpc") || "");
-  return dnt === "1" || gpc === "1";
+  return dnt === "1" || dnt === "yes" || gpc === "1";
 }
 
 export function analyticsRequestAllowed(req, env = process.env) {
@@ -28,9 +28,16 @@ export function analyticsRequestAllowed(req, env = process.env) {
 }
 
 export function allowedAnalyticsPath(path) {
-  if (typeof path !== "string" || !path.startsWith("/") || path.includes("?")) return false;
-  if (/^\/(journal|crisis|chat|mood|dashboard|account|admin)(\/|$)/.test(path)) return false;
-  return ALLOWED_PATHS.some((pattern) => pattern.test(path));
+  if (typeof path !== "string" || path.includes("?")) return false;
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return false;
+  }
+  if (!decoded.startsWith("/") || decoded.includes("?") || decoded.includes("..")) return false;
+  if (/^\/(journal|crisis|chat|mood|dashboard|account|admin)(\/|$)/i.test(decoded)) return false;
+  return ALLOWED_PATHS.some((pattern) => pattern.test(decoded));
 }
 
 export function parseFunnelEvent(body) {

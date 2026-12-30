@@ -18,6 +18,18 @@ test("funnel events accept only the five named events and a path", () => {
   assert.equal(parseFunnelEvent({ event: "signup", path: "/signup?email=a" }).ok, false);
   assert.equal(allowedAnalyticsPath("/crisis"), false);
   assert.equal(allowedAnalyticsPath("/journal"), false);
+  assert.equal(allowedAnalyticsPath("/%6Aournal/secret"), false);
+  assert.equal(allowedAnalyticsPath("/pricing/private-note"), false);
+});
+
+test("funnel client sends a CSRF token and honors opt-out and Do Not Track", () => {
+  const funnel = readFileSync(new URL("../client/src/lib/funnel.ts", import.meta.url), "utf8");
+  const csrf = readFileSync(new URL("../server/security/csrf.mjs", import.meta.url), "utf8");
+  assert.match(funnel, /x-csrf-token|csrfHeaders/);
+  assert.match(funnel, /analytics_opt_out/);
+  assert.match(funnel, /yes/);
+  assert.doesNotMatch(csrf, /\/api\/analytics\/event"\) return next/);
+  assert.match(csrf, /\/api\/funnel\/event/);
 });
 
 test("analytics writes nothing when disabled, without consent, or with DNT or GPC", () => {

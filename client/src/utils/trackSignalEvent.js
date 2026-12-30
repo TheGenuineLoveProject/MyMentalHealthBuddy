@@ -1,4 +1,5 @@
 import { isAnalyticsAllowed } from "../lib/analyticsConsent.js";
+import { csrfHeaders } from "../lib/csrfToken";
 
 /**
  * client/src/utils/trackSignalEvent.js
@@ -35,16 +36,17 @@ export function trackSignalEvent(eventType, metadata = {}) {
   }
 
   try {
-    fetch('/api/analytics/event', {
+    csrfHeaders().then((csrf) => fetch('/api/analytics/event', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'x-analytics-consent': 'granted', ...csrf },
       body: JSON.stringify({
         event_name: eventType,
         event_category: categoryFor(eventType),
         path: window.location.pathname,
         meta: safeMetadata,
       }),
-    }).catch(() => {});
+    })).catch(() => {});
   } catch {
     // Silent failure — never block UI
   }
