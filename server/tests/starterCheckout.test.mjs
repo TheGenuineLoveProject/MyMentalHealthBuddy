@@ -481,6 +481,18 @@ test('Starter and subscription checkout', async t => {
       assert.equal(blocked.body.manageUrl, '/account/billing');
       globalThis.starterFixture.subscriptions = [];
     });
+    await t.test('checkout refuses a second subscription when Stripe already has a past due one', async () => {
+      await reset('free');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_past_due', status: 'past_due', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
+      }];
+      const blocked = await request(app).post('/checkout').send({
+        plan: 'pro', interval: 'monthly', autoRenewalConsent: true, termsVersion: '2026-12-30.1',
+      }).expect(409);
+      assert.equal(blocked.body.manageUrl, '/account/billing');
+      globalThis.starterFixture.subscriptions = [];
+    });
     await t.test('refund of an older invoice does not cancel the current subscription', async () => {
       await reset('pro');
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_new' WHERE id = $1`, [id]);

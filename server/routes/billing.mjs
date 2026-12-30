@@ -224,7 +224,7 @@ router.post("/checkout", async (req, res) => {
     }
     if (checkoutMode === "subscription") {
       const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 });
-      const live = (existing.data || []).find((sub) => ["active", "trialing"].includes(sub.status));
+      const live = (existing.data || []).find((sub) => ["active", "trialing", "past_due"].includes(sub.status));
       if (live) {
         return res.status(409).json({
           error: "You already have Pro. Manage billing to change or cancel your subscription.",
