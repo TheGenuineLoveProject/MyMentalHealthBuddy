@@ -544,11 +544,19 @@ router.post(
             logger.warn("invoice.paid missing customer field", { invoiceId: invoice.id });
             break;
           }
-          const invoicePlan = mapInvoiceToPlan(invoice);
+          const subscriptionId = typeof invoice.subscription === "string"
+            ? invoice.subscription
+            : invoice.subscription?.id;
+          let invoicePlan = null;
+          if (subscriptionId) {
+            const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+            invoicePlan = mapSubscriptionToPlan(subscription);
+          }
+          if (!invoicePlan) invoicePlan = mapInvoiceToPlan(invoice);
           if (!invoicePlan) {
             logger.error("invoice.paid: unknown price id — refusing to default to pro", {
               invoiceId: invoice.id,
-              priceId: invoice?.lines?.data?.[0]?.price?.id ?? null,
+              subscriptionId: subscriptionId || null,
               customer: invoice.customer,
             });
             increment("subscription_mapping_unknown", { source: "invoice_paid" });
@@ -567,8 +575,13 @@ router.post(
               throw new Error("Invoice buyer not found");
             }
             if (accessHeld(linked.billingFlag)) return;
+            // A paid Elite subscription must not be written back to Pro by a
+            // later invoice whose first line is an unused Pro credit.
+            const nextPlan = linked.subscriptionStatus === "elite" && invoicePlan === "pro"
+              ? "elite"
+              : invoicePlan;
             await tx.update(users).set({
-              subscriptionStatus: invoicePlan,
+              subscriptionStatus: nextPlan,
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));

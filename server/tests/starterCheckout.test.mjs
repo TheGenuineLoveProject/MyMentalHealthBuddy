@@ -26,6 +26,11 @@ const fixture = {
   webhooks: Stripe.webhooks,
   subscriptions: {
     list: async () => ({ data: globalThis.starterFixture?.subscriptions || [] }),
+    retrieve: async (subscriptionId) => {
+      const found = (globalThis.starterFixture?.subscriptions || []).find((sub) => sub.id === subscriptionId);
+      if (found) return found;
+      throw new Error(`synthetic subscription retrieve failure: ${subscriptionId}`);
+    },
     update: async (id, args) => {
       updatedSubscriptions.push({ id, args });
       return { id, status: 'active', items: { data: [{ id: 'si_elite', price: { id: args.items[0].price } }] } };
@@ -211,10 +216,14 @@ test('Starter and subscription checkout', async t => {
         id: 'sub_test', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_test', status: 'active', items: { data: [{ price: { id: 'price_month' } }] },
+      }];
       await post(signed('invoice.paid', {
         id: 'in_restore', customer: 'cus_test', subscription: 'sub_test',
         lines: { data: [{ price: { id: 'price_month' } }] },
       }));
+      globalThis.starterFixture.subscriptions = [];
       assert.equal((await account()).subscription_status, 'free');
       assert.match((await account()).billing_flag, /^disputed:/);
       await post(signed('charge.dispute.closed', { id: 'dp_1', customer: 'cus_test', charge: 'ch_1', status: 'won' }));
@@ -241,10 +250,14 @@ test('Starter and subscription checkout', async t => {
         id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_pro', status: 'active', items: { data: [{ price: { id: 'price_month' } }] },
+      }];
       await post(signed('invoice.paid', {
         id: 'in_after_loss', customer: 'cus_test', subscription: 'sub_pro',
         lines: { data: [{ price: { id: 'price_month' } }] },
       }));
+      globalThis.starterFixture.subscriptions = [];
       assert.equal((await account()).subscription_status, 'free');
       assert.equal((await account()).billing_flag, 'revoked');
     });
@@ -295,12 +308,41 @@ test('Starter and subscription checkout', async t => {
       assert.match(upgraded.body.url, /\/account\/billing\?elite=pending/);
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).billing_flag, 'elite_upgrade_pending');
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_pro', status: 'active', items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
+      }];
+      await post(signed('customer.subscription.updated', {
+        id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_elite' } }] },
+      }));
+      assert.equal((await account()).subscription_status, 'elite');
       await post(signed('invoice.paid', {
         id: 'in_elite_upgrade', customer: 'cus_test', subscription: 'sub_pro',
-        lines: { data: [{ price: { id: 'price_elite' } }] },
+        lines: { data: [
+          { amount: -400, proration: true, price: { id: 'price_month' } },
+          { amount: 900, proration: true, price: { id: 'price_elite' } },
+          { amount: 2999, proration: false, price: { id: 'price_elite' } },
+        ] },
       }));
       assert.equal((await account()).subscription_status, 'elite');
       process.env.ELITE_CHECKOUT_ENABLED = 'false';
+      globalThis.starterFixture.subscriptions = [];
+    });
+    await t.test('proration invoice with a Pro credit first does not downgrade paid Elite', async () => {
+      await reset('elite');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_elite' WHERE id = $1`, [id]);
+      globalThis.starterFixture.subscriptions = [{
+        id: 'sub_elite', status: 'active', items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
+      }];
+      await post(signed('invoice.paid', {
+        id: 'in_proration', customer: 'cus_test', subscription: 'sub_elite',
+        lines: { data: [
+          { amount: -650, proration: true, price: { id: 'price_month' } },
+          { amount: 1200, proration: true, price: { id: 'price_elite' } },
+          { amount: 2999, proration: false, price: { id: 'price_elite' } },
+        ] },
+      }));
+      assert.equal((await account()).subscription_status, 'elite');
       globalThis.starterFixture.subscriptions = [];
     });
     await t.test('Elite checkout webhook cancels a leftover Pro subscription', async () => {

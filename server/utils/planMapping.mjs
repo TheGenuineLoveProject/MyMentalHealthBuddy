@@ -29,14 +29,38 @@ export function mapPriceIdToPlan(priceId) {
   return priceMap().get(priceId) || null;
 }
 
-export function mapSubscriptionToPlan(subscription) {
-  const priceId = subscription?.items?.data?.[0]?.price?.id;
-  return mapPriceIdToPlan(priceId);
+const PLAN_RANK = { starter: 1, pro: 2, elite: 3 };
+
+function highestPlan(plans) {
+  return plans.reduce((best, plan) => (!best || PLAN_RANK[plan] > PLAN_RANK[best] ? plan : best), null);
 }
 
+export function mapSubscriptionToPlan(subscription) {
+  const plans = (subscription?.items?.data || [])
+    .map((item) => mapPriceIdToPlan(item?.price?.id))
+    .filter(Boolean);
+  return highestPlan(plans);
+}
+
+function invoiceLinePriceId(line) {
+  return line?.price?.id || line?.pricing?.price_details?.price || null;
+}
+
+function isIgnorableInvoiceLine(line) {
+  if (!line) return true;
+  if (line.proration === true) return true;
+  if (typeof line.amount === "number" && line.amount < 0) return true;
+  return false;
+}
+
+// Invoice lines are a fallback only. Proration credits and negative lines are
+// ignored so a Pro credit listed before an Elite charge cannot set the tier.
 export function mapInvoiceToPlan(invoice) {
-  const priceId = invoice?.lines?.data?.[0]?.price?.id;
-  return mapPriceIdToPlan(priceId);
+  const plans = (invoice?.lines?.data || [])
+    .filter((line) => !isIgnorableInvoiceLine(line))
+    .map((line) => mapPriceIdToPlan(invoiceLinePriceId(line)))
+    .filter(Boolean);
+  return highestPlan(plans);
 }
 
 // AUTHORITATIVE plan derivation for a Stripe Checkout Session.
