@@ -1003,6 +1003,11 @@ export default function Start() {
             <h2 className="text-lg font-semibold text-rose-900 dark:text-rose-100" style={{ marginBottom: "0.5rem" }}>You're not alone.</h2>
             <div className="text-sm text-rose-800 dark:text-rose-200" style={{ marginBottom: "1rem" }}>
               <CrisisNotice />
+              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                <a href="tel:988" className="underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded">Call 988</a>
+                <a href="sms:988" className="underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded">Text 988</a>
+                <a href="sms:741741?&body=HOME" className="underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded">Text HOME to 741741</a>
+              </p>
             </div>
             <Link
               href="/crisis"
