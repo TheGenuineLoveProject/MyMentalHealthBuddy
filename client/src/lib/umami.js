@@ -9,20 +9,38 @@ import { isAnalyticsAllowed, ANALYTICS_CONSENT_CHANGED_EVENT } from "./analytics
 
 const WEBSITE_ID = String(import.meta.env?.VITE_UMAMI_WEBSITE_ID || "").trim();
 const SCRIPT_SRC = "https://cloud.umami.is/script.js";
-const MARKETING_PATHS = new Set(["/", "/about", "/pricing", "/contact", "/landing", "/features", "/blog", "/faq", "/register", "/signup"]);
-const BLOCKED_PATH = /^\/(chat|ai-chat|wellness-chat|journal|checkin|check-in|wellness-tools|tools|crisis|account|settings|dashboard|onboarding)(\/|$)/i;
+const MARKETING_PATHS = new Set([
+  "/",
+  "/pricing",
+  "/about",
+  "/features",
+  "/landing",
+  "/blog",
+  "/learn",
+  "/books",
+  "/contact",
+  "/faq",
+]);
 
 let loaded = false;
 let pendingPageView = false;
 
-export function isUmamiBlockedPath(pathname = "") {
-  const path = String(pathname || "");
-  return BLOCKED_PATH.test(path) || path.startsWith("/tools/");
+function normalizePath(pathname = "") {
+  const path = String(pathname || "").split("?")[0].split("#")[0];
+  if (!path || path === "/") return "/";
+  return path.replace(/\/+$/, "") || "/";
 }
 
 export function isUmamiMarketingPath(pathname = "") {
-  const path = String(pathname || "");
-  return MARKETING_PATHS.has(path) && !isUmamiBlockedPath(path);
+  const path = normalizePath(pathname);
+  if (MARKETING_PATHS.has(path)) return true;
+  if (path.startsWith("/blog/") && path.length > "/blog/".length) return true;
+  if (path.startsWith("/learn/") && path.length > "/learn/".length) return true;
+  return false;
+}
+
+export function isUmamiBlockedPath(pathname = "") {
+  return !isUmamiMarketingPath(pathname);
 }
 
 function currentNonce() {
@@ -35,7 +53,7 @@ function canLoad() {
   if (!WEBSITE_ID) return false;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(WEBSITE_ID)) return false;
   if (!isAnalyticsAllowed()) return false;
-  if (isUmamiBlockedPath(window.location.pathname)) return false;
+  if (!isUmamiMarketingPath(window.location.pathname)) return false;
   return true;
 }
 

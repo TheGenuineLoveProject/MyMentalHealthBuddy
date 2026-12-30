@@ -1,9 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import spaPaths from "../server/spaPaths.generated.mjs";
 import { isUmamiBlockedPath, isUmamiMarketingPath } from "../client/src/lib/umami.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+const ALLOWED = new Set([
+  "/",
+  "/pricing",
+  "/about",
+  "/features",
+  "/landing",
+  "/blog",
+  "/learn",
+  "/books",
+  "/contact",
+  "/faq",
+]);
+
+function allowedByRule(pathname) {
+  const path = String(pathname || "");
+  if (ALLOWED.has(path)) return true;
+  if (path.startsWith("/blog/") && path.length > "/blog/".length) return true;
+  if (path.startsWith("/learn/") && path.length > "/learn/".length) return true;
+  return false;
+}
 
 test("Umami stays off unless a website id is configured, and blocked paths never load it", () => {
   const source = read("client/src/lib/umami.js");
@@ -13,19 +35,33 @@ test("Umami stays off unless a website id is configured, and blocked paths never
   assert.match(source, /data-auto-track", "false"/);
   assert.match(source, /data-do-not-track", "true"/);
   assert.match(source, /nonce/);
+  assert.match(source, /isUmamiMarketingPath\(window\.location\.pathname\)/);
   assert.match(read("client/src/lib/analyticsConsent.js"), /globalPrivacyControl/);
   assert.match(read("client/src/lib/analyticsConsent.js"), /doNotTrack/);
   assert.match(read("ENV_CHECKLIST.md"), /VITE_UMAMI_WEBSITE_ID/);
   assert.match(read("server/app.mjs"), /https:\/\/cloud\.umami\.is/);
   assert.match(read("server/app.mjs"), /nonce-\$\{res\.locals\.cspNonce\}/);
 
-  for (const path of ["/chat", "/journal", "/checkin", "/tools/phq9", "/tools/gad7", "/crisis", "/account", "/account/billing"]) {
+  for (const path of ["/chat", "/journal", "/checkin", "/tools/phq9", "/tools/gad7", "/crisis", "/account", "/account/billing", "/mood", "/safety", "/start", "/mirror"]) {
     assert.equal(isUmamiBlockedPath(path), true, path);
     assert.equal(isUmamiMarketingPath(path), false, path);
   }
-  assert.equal(isUmamiMarketingPath("/"), true);
-  assert.equal(isUmamiMarketingPath("/pricing"), true);
-  assert.equal(isUmamiMarketingPath("/about"), true);
+  for (const path of ["/", "/pricing", "/about", "/features", "/landing", "/blog", "/blog/gentle-daily-practice", "/learn", "/learn/articles", "/books", "/contact", "/faq"]) {
+    assert.equal(isUmamiMarketingPath(path), true, path);
+    assert.equal(isUmamiBlockedPath(path), false, path);
+  }
+});
+
+test("Umami loads only on the marketing allowlist across every app route", () => {
+  assert.ok(spaPaths.length > 100, "expected the generated route list");
+  for (const path of spaPaths) {
+    const allowed = allowedByRule(path);
+    assert.equal(isUmamiMarketingPath(path), allowed, path);
+    assert.equal(isUmamiBlockedPath(path), !allowed, path);
+  }
+  for (const path of ["/mood", "/safety", "/start", "/mirror", "/register", "/signup", "/journal", "/crisis"]) {
+    assert.equal(isUmamiMarketingPath(path), false, path);
+  }
 });
 
 test("signup completion is an allowlisted Umami event", () => {
