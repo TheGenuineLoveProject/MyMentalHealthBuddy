@@ -29,8 +29,14 @@ function storeUtmParams() {
 }
 
 export default function NewsletterSignup({ variant = "footer", source = "newsletter" }) {
+  const [signupEnabled, setSignupEnabled] = useState(false);
+  useEffect(() => {
+    if (window.location.pathname === "/crisis" || window.location.pathname.startsWith("/crisis/")) return;
+    fetch("/api/leads/config").then((res) => res.json()).then((data) => setSignupEnabled(data?.enabled === true)).catch(() => {});
+  }, []);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+  const [company, setCompany] = useState("");
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
 
@@ -60,6 +66,7 @@ export default function NewsletterSignup({ variant = "footer", source = "newslet
         body: JSON.stringify({
           email,
           consent,
+          company,
           source,
           utmSource: utm.utm_source,
           utmMedium: utm.utm_medium,
@@ -107,6 +114,8 @@ export default function NewsletterSignup({ variant = "footer", source = "newslet
     );
   }
 
+  if (!signupEnabled) return null;
+
   return (
     <form onSubmit={handleSubmit} className={variant === "footer" ? "max-w-md" : ""} data-testid="form-newsletter">
       <div className="mb-3">
@@ -122,6 +131,16 @@ export default function NewsletterSignup({ variant = "footer", source = "newslet
         </p>
       </div>
       
+      <input
+        type="text"
+        name="company"
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-10000px" }}
+      />
       <div className="flex gap-2 mb-3">
         <div className="relative flex-1">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-3)]" aria-hidden="true" />

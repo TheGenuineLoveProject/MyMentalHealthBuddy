@@ -4,12 +4,17 @@ import { trackSignalEvent } from "../../utils/trackSignalEvent";
 
 export default function NewsletterInvite({ variant = "default" }) {
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email || status === "loading") return;
+    if (!email || !consent || status === "loading") {
+      setStatus("error");
+      setMessage("Please enter your email and agree to receive updates.");
+      return;
+    }
 
     trackSignalEvent("newsletter_signup_submit", { surface: "blog" });
     setStatus("loading");
@@ -18,7 +23,7 @@ export default function NewsletterInvite({ variant = "default" }) {
       const res = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, consent: true }),
       });
       const data = await res.json();
 
@@ -69,6 +74,12 @@ export default function NewsletterInvite({ variant = "default" }) {
             </button>
           </form>
         )}
+        {status !== "success" && (
+          <label className="mt-2 flex items-start gap-2 text-xs text-gray-600 dark:text-gray-400">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-newsletter-consent" />
+            I agree to receive email updates.
+          </label>
+        )}
         {status === "error" && <p className="text-xs text-red-500 mt-1">{message}</p>}
       </div>
     );
@@ -114,6 +125,12 @@ export default function NewsletterInvite({ variant = "default" }) {
                 {status === "loading" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Subscribe"}
               </button>
             </form>
+          )}
+          {status !== "success" && (
+            <label className="mt-2 flex items-start gap-2 text-xs text-gray-600 dark:text-gray-400">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-newsletter-consent" />
+              I agree to receive email updates.
+            </label>
           )}
           {status === "error" && <p className="text-xs text-red-500 mt-2">{message}</p>}
         </div>
