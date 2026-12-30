@@ -464,7 +464,7 @@ app.use(helmet({
     ? {
       useDefaults: true,
       directives: {
-        "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cloud.umami.is"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         "connect-src": ["'self'", "ws:", "wss:", "http:", "https:"],
         "img-src": ["'self'", "data:", "blob:", "https:"],

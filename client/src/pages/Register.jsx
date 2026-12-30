@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { recordFunnelEvent } from "@/lib/funnel";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
 import { checkoutPath, readPendingPlan } from "@/lib/pendingPlan";
+import { trackProjectEvent } from "../lib/projectAnalytics.js";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -66,6 +67,7 @@ export default function Register() {
         return;
       }
       recordFunnelEvent("signup");
+      trackProjectEvent("signup_complete");
       login(data?.token, data?.user);
       toast({ title: "Welcome to MyMentalHealthBuddy", description: "Your account is ready. Let's begin." });
       try { sessionStorage.setItem("mmhb:just_signed_up", "true"); } catch { /* noop */ }
