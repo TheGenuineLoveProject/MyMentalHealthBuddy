@@ -862,6 +862,11 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"profile_image_url" text,
 	"timezone" varchar(100) DEFAULT 'UTC' NOT NULL,
 	"terms_accepted_at" timestamp,
+	"over_18" boolean,
+	"over_18_confirmed_at" timestamp,
+	"health_data_consent_at" timestamp,
+	"educational_ack_at" timestamp,
+	"educational_ack_version" text,
 	CONSTRAINT "users_email_unique" UNIQUE("email"),
 	CONSTRAINT "users_replit_id_unique" UNIQUE("replit_id")
 );
@@ -981,6 +986,11 @@ ALTER TABLE "user_preferences" ADD COLUMN IF NOT EXISTS "preferences" jsonb;
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "timezone" varchar(100) DEFAULT 'UTC' NOT NULL;
 --> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "terms_accepted_at" timestamp;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "over_18" boolean;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "over_18_confirmed_at" timestamp;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "health_data_consent_at" timestamp;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "educational_ack_at" timestamp;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "educational_ack_version" text;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "contact_messages" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

@@ -32,6 +32,13 @@ export const users = pgTable("users", {
   profileImageUrl: text("profile_image_url"),
   timezone: varchar("timezone", { length: 100 }).default("UTC").notNull(),
   termsAcceptedAt: timestamp("terms_accepted_at"),
+  // Age gate, health-data consent, and educational acknowledgement.
+  // Nullable, with no defaults, matching the production columns added at boot.
+  over18: boolean("over_18"),
+  over18ConfirmedAt: timestamp("over_18_confirmed_at"),
+  healthDataConsentAt: timestamp("health_data_consent_at"),
+  educationalAckAt: timestamp("educational_ack_at"),
+  educationalAckVersion: text("educational_ack_version"),
 });
 
 /* ================= JOURNALS ================= */
