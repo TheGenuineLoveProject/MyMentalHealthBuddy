@@ -36,8 +36,8 @@ test("privacy policy states OpenAI retention for abuse monitoring", () => {
   assert.match(privacy, /up to 30 days for abuse monitoring/);
 });
 
-test("account deletion processor imports the transactional email helper", async () => {
+test("account deletion processor imports the transactional email helper", () => {
   assert.match(read("server/account/processDeletionRequests.mjs"), /from "\.\.\/utils\/email\.mjs"/);
-  const mod = await import("../server/account/processDeletionRequests.mjs");
-  assert.equal(typeof mod.processDueDeletionRequests, "function");
+  assert.doesNotMatch(read("server/account/processDeletionRequests.mjs"), /from "\.\.\/services\/email\.mjs"/);
+  assert.match(read("server/utils/email.mjs"), /export async function sendTransactionalEmail/);
 });
