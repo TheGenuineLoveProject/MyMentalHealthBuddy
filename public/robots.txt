@@ -54,6 +54,8 @@ Disallow: /account
 Disallow: /billing
 Disallow: /checkout
 Disallow: /journal
+Disallow: /mood
+Disallow: /chat
 Disallow: /login
 Disallow: /signup
 Disallow: /reset

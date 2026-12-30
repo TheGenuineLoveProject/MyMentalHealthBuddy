@@ -8,6 +8,8 @@ Disallow: /dashboard
 Disallow: /settings
 Disallow: /api/
 Disallow: /journal
+Disallow: /mood
+Disallow: /chat
 Disallow: /login
 Disallow: /signup
 Disallow: /reset

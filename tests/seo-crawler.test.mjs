@@ -46,6 +46,10 @@ test("account, admin, and checkout stay out of the sitemap and robots allow list
   }
   assert.equal(sitemap.includes("/signup"), false);
   assert.match(robots, /Disallow: \/journal/);
+  assert.match(robots, /Disallow: \/mood/);
+  assert.match(robots, /Disallow: \/chat/);
+  assert.equal(metaForPath("/mood").robots, "noindex, nofollow");
+  assert.equal(metaForPath("/chat").robots, "noindex, nofollow");
   assert.match(robots, /Disallow: \/login/);
   assert.match(robots, /Disallow: \/signup/);
   assert.match(robots, /Disallow: \/reset/);

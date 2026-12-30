@@ -51,6 +51,16 @@ const PAGE_META = {
     description: "Private journal.",
     robots: "noindex, nofollow",
   },
+  "/mood": {
+    title: "Mood | MyMentalHealthBuddy",
+    description: "Private mood tracking.",
+    robots: "noindex, nofollow",
+  },
+  "/chat": {
+    title: "Chat | MyMentalHealthBuddy",
+    description: "Private chat.",
+    robots: "noindex, nofollow",
+  },
   "/disclaimer": {
     title: "Disclaimer and AI limitations | MyMentalHealthBuddy",
     description: "Learn what MyMentalHealthBuddy's AI wellness companion can and cannot do, when to seek professional care, and where to get urgent help in the US.",
