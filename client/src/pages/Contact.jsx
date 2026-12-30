@@ -9,6 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { SUPPORT_EMAIL } from "@/config/supportEmail";
 import "./Contact.css";
 import SacredFooter from "../components/sacred/SacredFooter.jsx";
+import SafetyNote from "../components/SafetyNote.jsx";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -170,6 +171,8 @@ export default function Contact() {
               )}
             </div>
           </div>
+
+          <SafetyNote />
 
         </div>
       </div>
