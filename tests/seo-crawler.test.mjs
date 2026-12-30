@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { injectCrawlerMeta, isPrivatePath, metaForPath } from "../server/seo/crawlerMeta.mjs";
+import { learnAndBookPaths, publicOrigin } from "../server/seo/learnMeta.mjs";
+
+const escapeHtml = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const shell = `<!doctype html><html><head>
 <title>Home</title>
@@ -21,15 +25,40 @@ test("crawler meta covers glossary, signup, and library pages", () => {
   for (const path of ["/glossary", "/wellness-glossary", "/healing-library", "/library", "/learn/library", "/learn/library/cbt"]) {
     const html = injectCrawlerMeta(shell, path);
     const meta = metaForPath(path);
-    assert.match(html, new RegExp(`<title>${meta.title.replace(/[|]/g, "\\|")}</title>`));
+    assert.match(html, new RegExp(`<title>${escapeRegExp(escapeHtml(meta.title))}</title>`));
     assert.match(html, /property="og:title"/);
     assert.match(html, /name="twitter:title"/);
-    assert.match(html, new RegExp(`rel="canonical" href="https://mymentalhealthbuddy.com${path}"`));
+    const origin = path.startsWith("/learn") ? publicOrigin() : "https://mymentalhealthbuddy.com";
+    assert.match(html, new RegExp(`rel="canonical" href="${origin}${path}"`));
     assert.match(html, /"@type":"Organization"/);
     assert.match(html, /"name":"MyMentalHealthBuddy"/);
     assert.doesNotMatch(html, /The Genuine Love Project/);
     assert.match(html, /"@type":"WebSite"/);
     assert.match(html, /data-crawler-summary/);
+  }
+});
+
+test("every learn slug and /books has a unique title and a self canonical", () => {
+  const paths = learnAndBookPaths();
+  assert.ok(paths.length >= 50, `expected the learn catalog, got ${paths.length}`);
+  assert.equal(paths.includes("/books"), true);
+  assert.equal(paths.includes("/learn/library"), true);
+  assert.equal(paths.includes("/learn/downloads"), true);
+  const titles = new Set();
+  const origin = publicOrigin();
+  for (const path of paths) {
+    const html = injectCrawlerMeta(shell, path);
+    const meta = metaForPath(path);
+    assert.equal(titles.has(meta.title), false, meta.title);
+    titles.add(meta.title);
+    assert.notEqual(meta.title, "MyMentalHealthBuddy | AI wellness companion");
+    assert.ok(meta.description && meta.description.length > 40, path);
+    assert.equal(meta.canonical, `${origin}${path}`);
+    assert.match(html, new RegExp(`<title>${escapeRegExp(escapeHtml(meta.title))}</title>`));
+    assert.match(html, new RegExp(`rel="canonical" href="${origin}${path}"`));
+    assert.match(html, /property="og:title"/);
+    assert.match(html, /property="og:description"/);
+    assert.match(html, new RegExp(`property="og:url" content="${origin}${path}"`));
   }
 });
 

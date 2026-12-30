@@ -1,3 +1,5 @@
+import { learnMetaForPath } from "./learnMeta.mjs";
+
 const SITE_ORIGIN = "https://mymentalhealthbuddy.com";
 const BRAND_FULL = "MyMentalHealthBuddy";
 const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
@@ -97,6 +99,8 @@ function humanize(segment) {
 
 export function metaForPath(pathname) {
   const path = pathname && pathname !== "" ? pathname : "/";
+  const learnMeta = learnMetaForPath(path);
+  if (learnMeta) return learnMeta;
   if (PAGE_META[path]) {
     return {
       ...PAGE_META[path],
