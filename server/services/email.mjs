@@ -29,7 +29,7 @@ export async function optionalEmailsAllowed(toEmail) {
     return !(found.rows || []).some((row) => row?.preferences?.marketingEmails === false);
   } catch (error) {
     logger.error("[Email] Optional email preference lookup failed", { error: error?.message || error });
-    return false;
+    throw error;
   }
 }
 

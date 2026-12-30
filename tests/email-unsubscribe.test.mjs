@@ -29,7 +29,7 @@ test("unsubscribe and digest settings do not require a login redirect", () => {
   assert.match(email, /marketingEmails === false/);
   assert.doesNotMatch(email, /digestEnabled === false/);
   assert.match(email, /lower\(u\.email\)/);
-  assert.match(email, /return false;/);
+  assert.match(email, /Optional email preference lookup failed[\s\S]*throw error/);
   assert.match(email, /skipped: true/);
   assert.match(email, /sendChallengeReminder[\s\S]*optionalEmailsAllowed/);
   assert.match(email, /sendMilestoneEmail[\s\S]*optionalEmailsAllowed/);
