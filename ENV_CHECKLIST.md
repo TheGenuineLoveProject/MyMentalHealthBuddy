@@ -49,7 +49,8 @@
 | `PRO_TRIAL_DAYS` | `server/routes/billing.mjs` | Pro free-trial length from 0 to 180. Defaults to `7` when unset. Set `0` to turn the trial off. `PRO_TRIAL_END_DATE` is ignored |
 | `SUPPORT_EMAIL` | `shared/supportEmail.mjs` | Public support address. Defaults to `positivetalkspace@gmail.com` when unset |
 | `VITE_SUPPORT_EMAIL` | `client/src/config/supportEmail.ts` | Client support address. Defaults to `positivetalkspace@gmail.com` when unset |
-| `ELITE_OWNER_EMAIL` | `server/services/email.mjs` | Optional. Inbox that receives Elite purchase notices. Defaults to the support address |
+| `ELITE_OWNER_EMAIL` | `server/services/email.mjs` | Optional. Inbox that receives Elite purchase notices. Falls back to `CONTACT_NOTIFY_EMAIL`, then `SUPPORT_EMAIL`, then `positivetalkspace@gmail.com` |
+| `RESEND_FROM_EMAIL` | Email services | Verified Resend sender. Required to send. Replies go to the support address |
 | `ENABLE_CRISIS_CLASSIFIER` | `server/ai/orchestrator.mjs` | Optional. Set `true` to enable the AI crisis classifier second layer |
 | `AI_GUEST_RATE_LIMIT_PER_MIN` | `server/app.mjs` | Signed-out AI chat limit (default 8) |
 | `AI_AUTH_RATE_LIMIT_PER_MIN` | `server/app.mjs` | Signed-in AI chat limit (default 30) |

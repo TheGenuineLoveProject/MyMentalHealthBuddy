@@ -4,7 +4,7 @@ import { logger } from "./logger.mjs";
 import { resolveSupportEmail } from "../../shared/supportEmail.mjs";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
-const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "positivetalkspace@gmail.com";
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "";
 
 let resend = null;
 
@@ -23,9 +23,13 @@ export async function sendTransactionalEmail({ to, subject, html }) {
     logger.info("Skipping email send (no RESEND_API_KEY)", { to, subject });
     return { ok: false, skipped: true };
   }
+  if (!RESEND_FROM_EMAIL.trim()) {
+    throw new Error("RESEND_FROM_EMAIL is not configured");
+  }
 
   const result = await resend.emails.send({
     from: RESEND_FROM_EMAIL,
+    replyTo: resolveSupportEmail(process.env.SUPPORT_EMAIL),
     to,
     subject,
     html
