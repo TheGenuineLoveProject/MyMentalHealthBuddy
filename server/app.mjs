@@ -8,7 +8,8 @@ import authRoutes from "./routes/auth.mjs";
 import { setupAuth } from "./replit_integrations/auth/index.mjs";
 import billingRoutes from "./routes/billing.mjs";
 import { injectCrawlerMeta } from "./seo/crawlerMeta.mjs";
-import { canonicalRedirect, rewritePublicHost, siteOrigin } from "./canonicalHost.mjs";
+import { canonicalRedirect, rewritePublicHost } from "./canonicalHost.mjs";
+import { publicOrigin } from "../shared/publicOrigin.mjs";
 import webhookRoutes from "./routes/webhook.mjs";
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT ERROR:', err);
@@ -897,7 +898,7 @@ app.use(express.static(CLIENT_DIST, {
 // tags into the initial HTML response so social crawlers and AI crawlers receive
 // the correct metadata without waiting for JavaScript execution.
 
-const SITE_ORIGIN = siteOrigin();
+const SITE_ORIGIN = publicOrigin();
 const BRAND_FULL = "MyMentalHealthBuddy";
 const BRAND_OG_IMAGE = `${SITE_ORIGIN}/brand/og-image.png`;
 

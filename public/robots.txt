@@ -63,7 +63,7 @@ Disallow: /verify
 Disallow: /forgot-password
 
 # Sitemap location
-Sitemap: https://mymentalhealthbuddy.com/sitemap.xml
+Sitemap: https://www.mymentalhealthbuddy.com/sitemap.xml
 
 # Crawl delay (be nice to the server)
 Crawl-delay: 1

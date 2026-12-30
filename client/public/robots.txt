@@ -16,4 +16,4 @@ Disallow: /reset
 Disallow: /verify
 Disallow: /forgot-password
 
-Sitemap: https://mymentalhealthbuddy.com/sitemap.xml
+Sitemap: https://www.mymentalhealthbuddy.com/sitemap.xml

@@ -1,6 +1,9 @@
-const SITE_ORIGIN = "https://mymentalhealthbuddy.com";
+import { learnMetaForPath } from "./learnMeta.mjs";
+import { publicOrigin } from "../../shared/publicOrigin.mjs";
+
+const SITE_ORIGIN = publicOrigin();
 const BRAND_FULL = "MyMentalHealthBuddy";
-const BRAND_OG_IMAGE = "https://mymentalhealthbuddy.com/brand/og-image.png";
+const BRAND_OG_IMAGE = `${SITE_ORIGIN}/brand/og-image.png`;
 
 const PRIVATE_PREFIXES = [
   "/account",
@@ -97,6 +100,8 @@ function humanize(segment) {
 
 export function metaForPath(pathname) {
   const path = pathname && pathname !== "" ? pathname : "/";
+  const learnMeta = learnMetaForPath(path);
+  if (learnMeta) return learnMeta;
   if (PAGE_META[path]) {
     return {
       ...PAGE_META[path],
