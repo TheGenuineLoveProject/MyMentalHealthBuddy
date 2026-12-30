@@ -712,8 +712,11 @@ a.btn-header-cta svg {
   transition: top var(--glp-motion-fast) var(--glp-ease);
 }
 
-.skip-to-content:focus {
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
   top: 1rem;
+  left: 1rem;
+  transform: none;
   outline: 2px solid var(--glp-ring);
   outline-offset: 2px;
 }

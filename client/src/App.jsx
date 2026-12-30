@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient.js";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { PrivateHistoryProvider } from "./context/PrivateHistoryContext.jsx";
-import PrivateHistoryPage from "./pages/PrivateHistoryPage.jsx";
+const PrivateHistoryPage = lazy(() => import("./pages/PrivateHistoryPage.jsx"));
 import { EmotionProvider } from "./context/EmotionContext.jsx";
 import ResponsiveWrapper from "./components/ResponsiveWrapper.jsx";
 import EmotionBackgroundProvider from "./components/EmotionBackgroundProvider.jsx";
@@ -39,7 +39,7 @@ const WelcomeBackBanner = lazy(() => import("./components/WelcomeBackBanner.jsx"
 const ReturnLoop = lazy(() => import("./components/ReturnLoop.jsx"));
 const MicroWinPrompt = lazy(() => import("./components/MicroWinPrompt.jsx"));
 import { FeatureFlagProvider } from "./contexts/FeatureFlagContext.jsx";
-import ComingSoon from "./pages/ComingSoon.jsx";
+const ComingSoon = lazy(() => import("./pages/ComingSoon.jsx"));
 // v5.8.35 perf: AnalyticsDashboard is admin-only — never needed eagerly.
 const AnalyticsDashboard = lazy(() => import("./pages/admin/AnalyticsDashboard.jsx"));
 import { usePageViewTracker } from "./hooks/useAnalytics.mjs";
@@ -332,8 +332,8 @@ import {
   Presence
 } from "./routes/lazyRoutes.jsx";
 
-import MMHBTermsPage from "./pages/Terms";
-import PageNotFound from "./pages/PageNotFound.jsx";
+const MMHBTermsPage = lazy(() => import("./pages/Terms"));
+const PageNotFound = lazy(() => import("./pages/PageNotFound.jsx"));
 
 function ConfigRoute({ route }) {
   const routeKey = routeKeyFromRoute(route);
@@ -438,7 +438,7 @@ export default function App() {
                 <MicroWinPrompt />
               </Suspense>
             </SafeBoundary>
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
             <SafeBoundary label="WelcomeBackBanner">
               <Suspense fallback={null}>
                 <WelcomeBackBanner />
