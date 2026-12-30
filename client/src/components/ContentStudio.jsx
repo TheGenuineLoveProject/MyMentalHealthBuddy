@@ -645,7 +645,7 @@ export default function ContentStudio() {
         </div>
 
         <div className={styles.crisisBanner}>
-          <strong>Crisis Resources:</strong> If you or someone you know is in crisis, please contact the 988 Suicide & Crisis Lifeline (call or text 988) or visit <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>
+          <strong>Crisis Resources:</strong> In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). You can also visit <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>
         </div>
       </div>
     </div>

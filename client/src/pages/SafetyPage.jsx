@@ -2,11 +2,12 @@ import { Link } from "wouter";
 import { ArrowLeft, Phone, Shield } from "lucide-react";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 const CRISIS_ROWS = [
   {
     who: "Anyone in the US who is struggling or in crisis",
-    how: "988 Suicide & Crisis Lifeline: call or text 988, or chat at 988lifeline.org",
+    how: "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Chat at 988lifeline.org.",
     when: "24/7",
   },
   {
@@ -16,7 +17,7 @@ const CRISIS_ROWS = [
   },
   {
     who: "People who prefer texting",
-    how: "Crisis Text Line: text HOME to 741741",
+    how: "Or text HOME to 741741 (Crisis Text Line).",
     when: "24/7",
   },
   {
@@ -68,6 +69,7 @@ export default function SafetyPage() {
             This page explains what MyMentalHealthBuddy can and can't do, where to get help right now,
             and how we handle messages that suggest you may be in crisis.
           </p>
+          <div className="mt-4"><CrisisNotice /></div>
         </header>
 
         <section className="rounded-2xl p-6 mb-8 border" data-testid="section-emergency">
@@ -144,7 +146,7 @@ export default function SafetyPage() {
             A crisis referral starts when a chat message matches known crisis language, or when a mood check-in answer indicates thoughts of self-harm. Lumi then stops the usual conversation, shows a supportive message, and points to referral resources. Lumi does not contact emergency services.
           </p>
           <p className="mb-3 leading-relaxed">
-            Referral resources are call or text 988, text HOME to 741741, call 911 for immediate danger, and the <Link href="/crisis" className="underline">crisis resources page</Link>.
+            In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). The <Link href="/crisis" className="underline">crisis resources page</Link> lists more options.
           </p>
           <h2 className="text-xl font-semibold mb-3">How the AI handles crisis messages</h2>
           <p className="mb-3">We want to be honest about how this works.</p>

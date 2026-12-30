@@ -28,6 +28,12 @@ export default function EmailDigest() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("token") || "";
+    const signedIn = Boolean(localStorage.getItem("mmhb_token"));
+    if (!signedIn) {
+      window.location.replace(token ? `/email-unsubscribe?token=${encodeURIComponent(token)}` : "/email-preferences");
+      return;
+    }
     const loadSettings = async () => {
       try {
         const res = await fetch("/api/user-settings", { credentials: "include" });

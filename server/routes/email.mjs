@@ -12,8 +12,38 @@ import {
   testEmailConnection 
 } from '../services/email.mjs';
 import { requireAuth, requireAdmin } from '../middleware/auth.mjs';
+import { eq } from 'drizzle-orm';
+import { db } from '../db/connection.mjs';
+import { userPreferences } from '../../shared/schema.mjs';
+import { readUnsubscribeToken } from '../services/emailUnsubscribe.mjs';
 
 const router = express.Router();
+
+async function unsubscribeOptionalEmail(req, res) {
+  const userId = readUnsubscribeToken(req.query?.token || req.body?.token);
+  if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
+  try {
+    const [existing] = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId)).limit(1);
+    const current = existing?.preferences && typeof existing.preferences === "object" ? existing.preferences : {};
+    const preferences = {
+      ...current,
+      marketingEmails: false,
+      emailDigest: { ...(current.emailDigest || {}), digestEnabled: false },
+    };
+    if (existing) {
+      await db.update(userPreferences).set({ preferences, updatedAt: new Date() }).where(eq(userPreferences.userId, userId));
+    } else {
+      await db.insert(userPreferences).values({ userId, preferences });
+    }
+    return res.json({ ok: true, unsubscribed: true });
+  } catch (error) {
+    logger.error("Email unsubscribe failed", { error: error?.message || error });
+    return res.status(500).json({ error: "Could not update email preferences." });
+  }
+}
+
+router.get("/unsubscribe", unsubscribeOptionalEmail);
+router.post("/unsubscribe", unsubscribeOptionalEmail);
 
 router.get('/health', async (req, res) => {
   try {

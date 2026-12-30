@@ -105,6 +105,7 @@ export function csrfProtection(req, res, next) {
   if (req.path === "/api/account/password-reset/confirm") return next();
   if (req.path === "/api/newsletter/subscribe") return next();
   if (req.path === "/api/newsletter/unsubscribe") return next();
+  if (req.path === "/api/email/unsubscribe") return next();
   if (req.path === "/api/leads") return next();
   if (req.path === "/api/contact") return next();
   if (req.path === "/api/feedback") return next();

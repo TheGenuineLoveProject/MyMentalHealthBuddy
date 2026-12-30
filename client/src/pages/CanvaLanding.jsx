@@ -42,7 +42,7 @@ export default function CanvaLanding() {
     </section>
     <section className="mp-wrap mp-section" aria-labelledby="home-boundaries">
       <h2 id="home-boundaries">Clear expectations. Your choice.</h2>
-      <p>This is a wellness and education platform. It is not a substitute for professional care. In crisis, call or text 988. AI responses can be mistaken.</p>
+      <p>This is a wellness and education platform. It is not a substitute for professional care. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). AI responses can be mistaken.</p>
       <div className="mp-actions">
         <Link href="/privacy" className="mp-text-link">Privacy</Link>
         <Link href="/washington-health-privacy" className="mp-text-link">Washington health data</Link>

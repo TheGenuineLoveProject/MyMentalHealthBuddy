@@ -1,8 +1,10 @@
 import { CALL_988_HREF, TEXT_988_HREF, TEXT_HOME_HREF } from "@/lib/crisisLinks";
+import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 
 export default function CrisisCtaLinks({ className = "" }) {
   return (
     <span className={`inline-flex flex-wrap gap-2 ${className}`} data-testid="crisis-cta-links">
+      <span className="sr-only">{CRISIS_COPY}</span>
       <a href={CALL_988_HREF} aria-label="Call 988, Suicide and Crisis Lifeline">
         Call 988
       </a>

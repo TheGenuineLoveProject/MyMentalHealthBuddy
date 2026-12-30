@@ -437,7 +437,7 @@ export default function BreathingTool() {
             not a substitute for medical or mental health care. If you're in
             crisis, please visit{" "}
             <Link href="/crisis" className="font-semibold text-rose-700 underline">our crisis page</Link>{" "}
-            or call 988.
+            In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).
           </p>
         </section>
 

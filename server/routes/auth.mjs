@@ -123,6 +123,7 @@ function toPublicUser(user) {
     createdAt: user.created_at,
     subscriptionStatus: user.subscription_status || "free",
     subscriptionExpiresAt: user.subscription_expires_at || null,
+    billingFlag: user.billing_flag || null,
     profileImageUrl: user.profile_image_url || null,
     timezone: user.timezone || "UTC",
     termsAcceptedAt: user.terms_accepted_at || null,
@@ -139,6 +140,7 @@ async function findHydratedUserById(userId) {
       created_at,
       subscription_status,
       subscription_expires_at,
+      billing_flag,
       profile_image_url,
       timezone,
       terms_accepted_at

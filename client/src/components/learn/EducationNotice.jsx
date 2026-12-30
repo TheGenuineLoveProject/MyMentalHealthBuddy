@@ -31,10 +31,7 @@ export default function EducationNotice() {
           <LifeBuoy className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 text-sm text-foreground/90 leading-relaxed">
             <p className="mb-2">
-              If you are in crisis or thinking about suicide, you do not have to wait. Call or text{" "}
-              <a href="tel:988" className="font-semibold underline">988</a> (Suicide &amp; Crisis Lifeline, free, 24/7).
-              Veterans: dial 988, then press 1. You can also text <strong>HOME</strong> to{" "}
-              <a href="sms:741741" className="font-semibold underline">741741</a>. If you are in immediate danger, call 911.
+              In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). Veterans: dial 988, then press 1.
             </p>
             <Link
               href="/crisis"

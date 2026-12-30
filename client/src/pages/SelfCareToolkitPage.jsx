@@ -384,7 +384,7 @@ export default function SelfCareToolkitPage() {
                   If you're in crisis or need immediate support
                 </p>
                 <p className="text-sm text-[var(--glp-ink)]/70 mt-1">
-                  Call or text <strong>988</strong> (Suicide & Crisis Lifeline) or text <strong>HOME</strong> to <strong>741741</strong> (Crisis Text Line).
+                  In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).
                 </p>
               </div>
             </div>

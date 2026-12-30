@@ -457,6 +457,7 @@ export function AuthProvider({ children }) {
         refreshToken,
         replitUser,
         subscriptionStatus,
+        billingFlag: user?.billingFlag || null,
         isPro,
       }}
     >

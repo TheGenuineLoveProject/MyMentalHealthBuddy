@@ -1,6 +1,7 @@
-export const BLOG_CRISIS_LINE =
-  "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.";
-export const BLOG_CRISIS_TEXT_LINE = "or text HOME to 741741";
+import { CRISIS_LINE, CRISIS_TEXT_LINE } from "./crisisCopy.mjs";
+
+export const BLOG_CRISIS_LINE = CRISIS_LINE;
+export const BLOG_CRISIS_TEXT_LINE = CRISIS_TEXT_LINE;
 export const BLOG_PRO_TRIAL_NOTE = "A card is required to start. Cancel anytime before the trial ends.";
 export const BLOG_PRO_TRIAL_LABEL = "Try MMHB Pro free for 7 days";
 
@@ -35,7 +36,7 @@ export function proTrialUrlForSlug(slug = "") {
 }
 
 export function blogCrisisHtml() {
-  return `<noscript data-blog-crisis><p>${BLOG_CRISIS_LINE} Or text HOME to 741741.</p></noscript>`;
+  return `<noscript data-blog-crisis><p>${BLOG_CRISIS_LINE} ${BLOG_CRISIS_TEXT_LINE}</p></noscript>`;
 }
 
 export function injectBlogCrisisHtml(html) {

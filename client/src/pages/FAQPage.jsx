@@ -115,7 +115,7 @@ const faqs = [
     questions: [
       {
         q: "What should I do in a mental health crisis?",
-        a: "If in immediate danger, call 911. For suicidal thoughts, call the 988 Suicide & Crisis Lifeline. Text HOME to 741741 for Crisis Text Line. Reach out to a trusted person and go to a safe place. Remember: crises are temporary, and help is available."
+        a: "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). Reach out to a trusted person and go to a safe place. Remember: crises are temporary, and help is available."
       },
       {
         q: "Is it normal to have bad days during recovery?",

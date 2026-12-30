@@ -13,6 +13,21 @@ import { Resend } from 'resend';
 import { logger } from '../utils/logger.mjs';
 import { resolveSupportEmail } from '../../shared/supportEmail.mjs';
 import { crisisEmailHtml } from '../../shared/crisisCopy.mjs';
+import { unsubscribeUrl } from './emailUnsubscribe.mjs';
+
+async function marketingUnsubscribeHtml(toEmail) {
+  try {
+    const { default: db } = await import('../db/client.mjs');
+    const { sql } = await import('drizzle-orm');
+    const found = await db.execute(sql`SELECT id FROM users WHERE email = ${toEmail} LIMIT 1`);
+    const userId = found.rows?.[0]?.id;
+    if (!userId) return "";
+    const href = unsubscribeUrl(userId);
+    return `<p style="color:#888;font-size:12px;margin-top:16px;"><a href="${href}" style="color:#2d5a4a;">Unsubscribe from optional emails</a></p>`;
+  } catch {
+    return "";
+  }
+}
 
 function maskEmail(email) {
   const value = String(email || "");
@@ -167,6 +182,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
             Manage optional emails anytime:
             <a href="https://www.mymentalhealthbuddy.com/email-preferences" style="color: #2d5a4a;">email preferences</a>.
           </p>
+          ${await marketingUnsubscribeHtml(toEmail)}
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With warmth,<br>
@@ -244,6 +260,7 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
             Educational support only—not therapy.<br>
             ${crisisEmailHtml()}
           </p>
+          ${await marketingUnsubscribeHtml(toEmail)}
         </div>
       `
     });
@@ -315,8 +332,9 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
           
           <p style="color: #999; font-size: 12px;">
             Educational support—not therapy or medical advice.<br>
-            Crisis: 988 | Text HOME to 741741
+            ${crisisEmailHtml()}
           </p>
+          ${await marketingUnsubscribeHtml(toEmail)}
         </div>
       `
     });

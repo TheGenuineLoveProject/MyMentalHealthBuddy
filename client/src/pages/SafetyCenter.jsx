@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 export default function SafetyCenter() {
   const resources = [
@@ -41,6 +42,7 @@ export default function SafetyCenter() {
       />
 
       <main className="container mx-auto px-4 py-16 max-w-4xl">
+        <CrisisNotice />
         <header className="text-center mb-16">
           <div className="flex justify-center mb-6">
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">

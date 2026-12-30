@@ -213,7 +213,7 @@ router.post("/password-reset/request", authRateLimit, async (req, res) => {
           <p style="font-size:13px;word-break:break-all;color:#2F5D5D;">${resetUrl}</p>
           <hr style="border:none;border-top:1px solid #eee;margin:24px 0;" />
           <p style="font-size:12px;color:#777;">
-            Educational wellness support only. If you are in crisis, call or text 988, or text HOME to 741741.
+            Educational wellness support only. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).
           </p>
         </div>
       `

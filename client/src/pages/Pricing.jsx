@@ -114,7 +114,8 @@ const VALUE_BRIDGE = [
 ];
 
 export default function Pricing() {
-  const { user, isPro } = useAuth();
+  const { user, isPro, billingFlag } = useAuth();
+  const pastDue = billingFlag === "past_due";
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
@@ -191,7 +192,7 @@ export default function Pricing() {
       return;
     }
 
-    if (planId === "pro" && isPro) {
+    if (planId === "pro" && (isPro || pastDue)) {
       setLocation("/account/billing");
       return;
     }
@@ -314,7 +315,7 @@ export default function Pricing() {
             <p className="md:hidden text-base max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', fontSize: '1rem' }} data-testid="text-pricing-subtitle-mobile">
               Free includes journaling and 3 AI messages a day. Pro is $12.99/month or $79.99/year, with a 7-day free trial. Cancel anytime in Account → Billing.
             </p>
-            {!isPro ? (
+            {!isPro && !pastDue ? (
               <div className="md:hidden mt-4">
                 <button
                   type="button"
@@ -434,7 +435,7 @@ export default function Pricing() {
                     ))}
                   </ul>
 
-                  {tier.planId && !(tier.planId === "pro" && isPro) && (
+                  {tier.planId && !(tier.planId === "pro" && (isPro || pastDue)) && (
                     <AutoRenewDisclosure
                       planName={tier.name}
                       price={tier.price}
@@ -444,7 +445,7 @@ export default function Pricing() {
                     />
                   )}
 
-                  {tier.planId === "pro" && !isPro && (
+                  {tier.planId === "pro" && !isPro && !pastDue && (
                     <label className="mb-4 flex items-start gap-2 text-sm text-left" data-testid="label-renewal-consent" id="pro-renewal-help">
                       <input
                         type="checkbox"
@@ -492,7 +493,7 @@ export default function Pricing() {
                         <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Redirecting…</span>
                       ) : (
                         <span className="flex flex-col items-center gap-0.5">
-                          <span>{isPro && tier.planId === "pro" ? "Manage billing" : tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "Start 7-day free trial" : `Start ${formatTrialLength(proTrialDays)} free trial`) : tier.cta}</span>
+                          <span>{(isPro || pastDue) && tier.planId === "pro" ? "Manage billing" : tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "Start 7-day free trial" : `Start ${formatTrialLength(proTrialDays)} free trial`) : tier.cta}</span>
                           <span className="text-xs font-medium text-white">
                             {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.period}`}
                           </span>

@@ -3,7 +3,7 @@ export const PLATFORM_DISCLAIMER = {
   notMedical:
     "MyMentalHealthBuddy provides educational wellness tools and self-reflection content. It is not medical advice, diagnosis, or treatment, and it is not a substitute for licensed professional care.",
   emergency:
-    "If you feel unsafe or may harm yourself or others, call your local emergency number immediately. If you are in the U.S., you can call or text 988 (Suicide & Crisis Lifeline).",
+    "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
   privacyNote:
     "Do not share personal identifiers or sensitive confidential information in public/community areas. Use your best judgment.",
   aiLimitations:

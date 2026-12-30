@@ -23,7 +23,7 @@ export const HEALING_CONCEPTS = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -46,7 +46,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "When you feel disconnected from someone, what do you most wish they understood?",
       "evidenceNote": "Attachment research describes patterns in relationships and suggests they can change over time. Evidence for self-guided attachment exercises is limited.",
       "sources": [],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -73,7 +73,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Webb TL, Miles E, Sheeran P. Dealing with feeling: a meta-analysis of the effectiveness of strategies derived from the process model of emotion regulation. Psychological Bulletin, 2012. PubMed 22582737. https://pubmed.ncbi.nlm.nih.gov/22582737/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -100,7 +100,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Grossman P, et al. Why the polyvagal theory is untenable: an international expert evaluation of the polyvagal theory. Clinical Neuropsychiatry, 2026. PubMed 41768017. https://pubmed.ncbi.nlm.nih.gov/41768017/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -130,7 +130,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Khoury B, Lecomte T, Fortin G, et al. Mindfulness-based therapy: a comprehensive meta-analysis. Clinical Psychology Review, 2013. PubMed 23796855. https://pubmed.ncbi.nlm.nih.gov/23796855/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -160,7 +160,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Mertens G, Lund M, Engelhard IM. The effectiveness of dual-task interventions for modulating emotional memories in the laboratory: a meta-analysis. Acta Psychologica, 2021. PubMed 34619553. https://pubmed.ncbi.nlm.nih.gov/34619553/"
         }
       ],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -190,7 +190,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Khoury B, Lecomte T, Fortin G, et al. Mindfulness-based therapy: a comprehensive meta-analysis. Clinical Psychology Review, 2013. PubMed 23796855. https://pubmed.ncbi.nlm.nih.gov/23796855/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -220,7 +220,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Cuijpers P, et al. Behavioral activation for depression: a comprehensive systematic review and meta-analysis. Clinical Psychology Review, 2026. PubMed 42492146. https://pubmed.ncbi.nlm.nih.gov/42492146/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -250,7 +250,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -280,7 +280,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behavior Therapy, 2017. PubMed 29029675. https://pubmed.ncbi.nlm.nih.gov/29029675/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -303,7 +303,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What would help you feel safe enough to set this down for a little while?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -333,7 +333,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -360,7 +360,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Masuda A, Twohig MP, Stormo AR, et al. The effects of cognitive defusion and thought distraction on emotional discomfort and believability of negative self-referential thoughts. Journal of Behavior Therapy and Experimental Psychiatry, 2010. PubMed 19716550. https://pubmed.ncbi.nlm.nih.gov/19716550/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -387,7 +387,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -414,7 +414,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -437,7 +437,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What helps you remember that you are here, in the present, right now?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -464,7 +464,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Lieberman MD, Eisenberger NI, Crockett MJ, et al. Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 2007. PubMed 17576282. https://pubmed.ncbi.nlm.nih.gov/17576282/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -494,7 +494,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -517,7 +517,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What might your body be asking for today?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -544,7 +544,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -571,7 +571,7 @@ export const HEALING_CONCEPTS = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -594,7 +594,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What might this behavior be trying to do for you?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -617,7 +617,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "If this whole situation had a feeling in your body, what would it be?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -644,7 +644,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Wade NG, Hoyt WT, Kidwell JEM, Worthington EL. Efficacy of psychotherapeutic interventions to promote forgiveness: a meta-analysis. Journal of Consulting and Clinical Psychology, 2014. PubMed 24364794. https://pubmed.ncbi.nlm.nih.gov/24364794/"
         }
       ],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -671,7 +671,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Davis DE, Choe E, Meyers J, et al. Thankful for the little things: a meta-analysis of gratitude interventions. Journal of Counseling Psychology, 2016. PubMed 26575348. https://pubmed.ncbi.nlm.nih.gov/26575348/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -694,7 +694,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What do you notice around you right now that feels steady or calming?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -717,7 +717,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What feels important to honor about what you've lost?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -740,7 +740,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What might you learn from this experience?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -763,7 +763,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What's the smallest version of this habit that you could do even on a hard day?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -786,7 +786,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What would help you feel safe enough to look at this?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -816,7 +816,7 @@ export const HEALING_CONCEPTS = [
           "citation": "White CA, Uttl B, Holder MD. Meta-analyses of positive psychology interventions: the effects are much smaller than previously reported. PLoS ONE, 2019. PubMed 31141537. https://pubmed.ncbi.nlm.nih.gov/31141537/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -839,7 +839,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What signs of safety can you notice around you right now?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -862,7 +862,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What quality would you like to bring to today?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -885,7 +885,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What does the younger you need to hear right now?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -912,7 +912,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -939,7 +939,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Pelzer M, et al. Efficacy of imagery rescripting in non-fear emotions: a meta-analytic and systematic review. Behaviour Research and Therapy, 2025. PubMed 40596786. https://pubmed.ncbi.nlm.nih.gov/40596786/"
         }
       ],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -969,7 +969,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychological Bulletin, 2006. PubMed 17073523. https://pubmed.ncbi.nlm.nih.gov/17073523/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -999,7 +999,7 @@ export const HEALING_CONCEPTS = [
           "citation": "White CA, Uttl B, Holder MD. Meta-analyses of positive psychology interventions: the effects are much smaller than previously reported. PLoS ONE, 2019. PubMed 31141537. https://pubmed.ncbi.nlm.nih.gov/31141537/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1029,7 +1029,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Khoury B, Lecomte T, Fortin G, et al. Mindfulness-based therapy: a comprehensive meta-analysis. Clinical Psychology Review, 2013. PubMed 23796855. https://pubmed.ncbi.nlm.nih.gov/23796855/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1059,7 +1059,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behavior Therapy, 2017. PubMed 29029675. https://pubmed.ncbi.nlm.nih.gov/29029675/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1082,7 +1082,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "Is there something you know in your head that you'd like to feel more deeply?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1105,7 +1105,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What would self-respect look like in this situation?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1135,7 +1135,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Feldman G, Greeson J, Senville J. Differential effects of mindful breathing, progressive muscle relaxation, and loving-kindness meditation on decentering and negative reactions to repetitive thoughts. Behaviour Research and Therapy, 2010. PubMed 20633873. https://pubmed.ncbi.nlm.nih.gov/20633873/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1162,7 +1162,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Normann N, Morina N. The efficacy of metacognitive therapy: a systematic review and meta-analysis. Frontiers in Psychology, 2018. PubMed 30487770. https://pubmed.ncbi.nlm.nih.gov/30487770/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1192,7 +1192,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychological Bulletin, 2006. PubMed 17073523. https://pubmed.ncbi.nlm.nih.gov/17073523/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1222,7 +1222,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Khoury B, Lecomte T, Fortin G, et al. Mindfulness-based therapy: a comprehensive meta-analysis. Clinical Psychology Review, 2013. PubMed 23796855. https://pubmed.ncbi.nlm.nih.gov/23796855/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1249,7 +1249,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Lundahl B, Burke BL. The effectiveness and applicability of motivational interviewing: a practice-friendly review of four meta-analyses. Journal of Clinical Psychology, 2009. PubMed 19739205. https://pubmed.ncbi.nlm.nih.gov/19739205/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1272,7 +1272,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What patterns do you notice in your mood lately?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1299,7 +1299,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Grossman P, et al. Why the polyvagal theory is untenable: an international expert evaluation of the polyvagal theory. Clinical Neuropsychiatry, 2026. PubMed 41768017. https://pubmed.ncbi.nlm.nih.gov/41768017/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1322,7 +1322,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What might you be needing underneath this feeling?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1352,7 +1352,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behavior Therapy, 2017. PubMed 29029675. https://pubmed.ncbi.nlm.nih.gov/29029675/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1379,7 +1379,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1402,7 +1402,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What do you notice around you when you slow down and look?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1429,7 +1429,7 @@ export const HEALING_CONCEPTS = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1452,7 +1452,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What part of you is speaking right now, and what does it care about?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1475,7 +1475,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What helps you feel calm or steady that you could return to?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1505,7 +1505,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1535,7 +1535,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Asnaani A, Vonk IJJ, Sawyer AT, Fang A. The efficacy of cognitive behavioral therapy: a review of meta-analyses. Cognitive Therapy and Research, 2012. PubMed 23459093. https://pubmed.ncbi.nlm.nih.gov/23459093/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1562,7 +1562,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What possible next step feels kindest and most doable for you right now?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1592,7 +1592,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1615,7 +1615,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What would help repair this relationship, if you want to?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1638,7 +1638,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What person, place, or memory helps you feel grounded?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1665,7 +1665,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1688,7 +1688,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What did you need earlier in life that you can offer yourself now?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1711,7 +1711,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What can you notice with your senses right now?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1734,7 +1734,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "Which part of you seems to be in charge right now?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1761,7 +1761,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1788,7 +1788,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Cebolla A, et al. Efficacy of cultivating human strengths and virtues on well-being: a one-stage meta-analytic structural equation modeling approach. Clinical Psychology Review, 2026. PubMed 41518693. https://pubmed.ncbi.nlm.nih.gov/41518693/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1811,7 +1811,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What place, real or imagined, helps you feel safe?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1841,7 +1841,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1864,7 +1864,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What helps you know when you've had enough for now?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1887,7 +1887,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "If you stay with this sensation gently, what do you notice?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1910,7 +1910,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What tends to trigger this reaction in you?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1937,7 +1937,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Bowen S, Marlatt A. Surfing the urge: brief mindfulness-based intervention for college student smokers. Psychology of Addictive Behaviors, 2009. PubMed 20025372. https://pubmed.ncbi.nlm.nih.gov/20025372/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1960,7 +1960,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What changes when you say \"a part of me feels this\" instead of \"I am this\"?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -1987,7 +1987,7 @@ export const HEALING_CONCEPTS = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2014,7 +2014,7 @@ export const HEALING_CONCEPTS = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2041,7 +2041,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Grossman P, et al. Why the polyvagal theory is untenable: an international expert evaluation of the polyvagal theory. Clinical Neuropsychiatry, 2026. PubMed 41768017. https://pubmed.ncbi.nlm.nih.gov/41768017/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2064,7 +2064,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What image comes to mind when you think of feeling calm or supported?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2091,7 +2091,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2121,7 +2121,7 @@ export const HEALING_CONCEPTS = [
           "citation": "White CA, Uttl B, Holder MD. Meta-analyses of positive psychology interventions: the effects are much smaller than previously reported. PLoS ONE, 2019. PubMed 31141537. https://pubmed.ncbi.nlm.nih.gov/31141537/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2144,7 +2144,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "Are you within your window right now, or outside it?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2171,7 +2171,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2194,7 +2194,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "Who could witness your experience without trying to fix it?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2221,7 +2221,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Normann N, Morina N. The efficacy of metacognitive therapy: a systematic review and meta-analysis. Frontiers in Psychology, 2018. PubMed 30487770. https://pubmed.ncbi.nlm.nih.gov/30487770/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2251,7 +2251,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2274,7 +2274,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What do you want to say yes to, and what do you want to say no to?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2301,7 +2301,7 @@ export const HEALING_CONCEPTS = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2324,7 +2324,7 @@ export const HEALING_CONCEPTS = [
       "reflectionQuestion": "What small reset could fit into your day without pressure?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2351,7 +2351,7 @@ export const HEALING_CONCEPTS = [
           "citation": "Grossman P, et al. Why the polyvagal theory is untenable: an international expert evaluation of the polyvagal theory. Clinical Neuropsychiatry, 2026. PubMed 41768017. https://pubmed.ncbi.nlm.nih.gov/41768017/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   }
 ];
@@ -2381,7 +2381,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Hofmann SG, Smits JAJ. Cognitive-behavioral therapy for adult anxiety disorders: a meta-analysis of randomized placebo-controlled trials. Journal of Clinical Psychiatry, 2008. PubMed 18363421. https://pubmed.ncbi.nlm.nih.gov/18363421/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2404,7 +2404,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Kliem S, Kröger C, Kosfelder J. Dialectical behavior therapy for borderline personality disorder: a meta-analysis using mixed-effects modeling. Journal of Consulting and Clinical Psychology, 2010. PubMed 21114345. https://pubmed.ncbi.nlm.nih.gov/21114345/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2427,7 +2427,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "A-Tjak JGL, Davis ML, Morina N, et al. A meta-analysis of the efficacy of acceptance and commitment therapy for clinically relevant mental and physical health problems. Psychotherapy and Psychosomatics, 2015. PubMed 25547522. https://pubmed.ncbi.nlm.nih.gov/25547522/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2446,7 +2446,7 @@ export const THERAPEUTIC_MODALITIES = [
       "reflectionQuestion": "What part of you is speaking right now, and what does it care about?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2472,7 +2472,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Mertens G, Lund M, Engelhard IM. The effectiveness of dual-task interventions for modulating emotional memories in the laboratory: a meta-analysis. Acta Psychologica, 2021. PubMed 34619553. https://pubmed.ncbi.nlm.nih.gov/34619553/"
         }
       ],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2491,7 +2491,7 @@ export const THERAPEUTIC_MODALITIES = [
       "reflectionQuestion": "What helps you know when you've had enough for now?",
       "evidenceNote": "Grounding and present-moment awareness are widely used as coping skills in trauma-informed care. Research on specific grounding techniques is limited. Trauma-focused therapies with a trained clinician have the strongest evidence for PTSD.",
       "sources": [],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2514,7 +2514,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Grossman P, et al. Why the polyvagal theory is untenable: an international expert evaluation of the polyvagal theory. Clinical Neuropsychiatry, 2026. PubMed 41768017. https://pubmed.ncbi.nlm.nih.gov/41768017/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2533,7 +2533,7 @@ export const THERAPEUTIC_MODALITIES = [
       "reflectionQuestion": "When you feel disconnected from someone, what do you most wish they understood?",
       "evidenceNote": "Attachment research describes patterns in relationships and suggests they can change over time. Evidence for self-guided attachment exercises is limited.",
       "sources": [],
-      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. If you are in crisis, call or text 988."
+      "seekHelp": "If relationship patterns, loneliness, or conflict feel heavy or keep repeating, a licensed therapist or counselor can help. If you are in an unsafe relationship, you can contact the National Domestic Violence Hotline at 1-800-799-7233. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2556,7 +2556,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Pelzer M, et al. Efficacy of imagery rescripting in non-fear emotions: a meta-analytic and systematic review. Behaviour Research and Therapy, 2025. PubMed 40596786. https://pubmed.ncbi.nlm.nih.gov/40596786/"
         }
       ],
-      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2582,7 +2582,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behavior Therapy, 2017. PubMed 29029675. https://pubmed.ncbi.nlm.nih.gov/29029675/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2608,7 +2608,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Khoury B, Lecomte T, Fortin G, et al. Mindfulness-based therapy: a comprehensive meta-analysis. Clinical Psychology Review, 2013. PubMed 23796855. https://pubmed.ncbi.nlm.nih.gov/23796855/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2634,7 +2634,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychological Bulletin, 2006. PubMed 17073523. https://pubmed.ncbi.nlm.nih.gov/17073523/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2660,7 +2660,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "White CA, Uttl B, Holder MD. Meta-analyses of positive psychology interventions: the effects are much smaller than previously reported. PLoS ONE, 2019. PubMed 31141537. https://pubmed.ncbi.nlm.nih.gov/31141537/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2683,7 +2683,7 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Lundahl B, Burke BL. The effectiveness and applicability of motivational interviewing: a practice-friendly review of four meta-analyses. Journal of Clinical Psychology, 2009. PubMed 19739205. https://pubmed.ncbi.nlm.nih.gov/19739205/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2702,7 +2702,7 @@ export const THERAPEUTIC_MODALITIES = [
       "reflectionQuestion": "What might you be needing underneath this feeling?",
       "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
       "sources": [],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   },
   {
@@ -2728,13 +2728,13 @@ export const THERAPEUTIC_MODALITIES = [
           "citation": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychological Bulletin, 2006. PubMed 17073523. https://pubmed.ncbi.nlm.nih.gov/17073523/"
         }
       ],
-      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
+      "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line)."
     }
   }
 ];
 
 export const SAFETY_FOOTER = 
-  "Educational support only—not a replacement for professional care. If this doesn't feel supportive, pause or stop anytime. You can switch to something gentler. If you're in crisis, call 988 or text HOME to 741741, or visit /crisis.";
+  "Educational support only—not a replacement for professional care. If this doesn't feel supportive, pause or stop anytime. You can switch to something gentler. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). Crisis resources: /crisis.";
 
 export const EDUCATIONAL_DISCLAIMER = 
   "These tools are for educational purposes only and do not constitute therapy, diagnosis, or treatment. They are informed by evidence-based approaches but should not replace professional mental health care.";

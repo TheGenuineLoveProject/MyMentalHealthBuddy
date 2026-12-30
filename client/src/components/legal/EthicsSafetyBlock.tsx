@@ -1,4 +1,5 @@
 import React from "react";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 type Props = {
   variant?: "card" | "inline";
@@ -46,9 +47,8 @@ export default function EthicsSafetyBlock({
         <div className="rounded-lg bg-muted p-3">
           <div className="text-sm font-medium">If you’re in immediate danger</div>
           <div className="mt-1 text-sm text-muted-foreground">
-            Call your local emergency number right now. In the U.S., you can also
-            call or text <span className="font-medium">988</span> (Suicide & Crisis
-            Lifeline).
+            Call your local emergency number right now.
+            <CrisisNotice />
           </div>
         </div>
       )}

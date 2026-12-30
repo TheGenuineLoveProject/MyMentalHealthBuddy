@@ -421,7 +421,7 @@ export default function Blog() {
               <footer className="mt-12 pt-8 border-t border-[var(--sage-200)] not-prose">
                 <div className="bg-[var(--sage-50)] rounded-xl p-6">
                   <p className="text-sm text-gray-600 mb-4">
-                    <strong>Disclaimer:</strong> This content is for educational purposes only and is not a substitute for professional mental health care. If you're in crisis, please contact the 988 Suicide & Crisis Lifeline or text HOME to 741741.
+                    <strong>Disclaimer:</strong> This content is for educational purposes only and is not a substitute for professional mental health care. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).
                   </p>
                   <Link 
                     href="/crisis" 

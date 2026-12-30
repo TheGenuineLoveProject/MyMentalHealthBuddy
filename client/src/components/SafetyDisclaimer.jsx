@@ -69,7 +69,7 @@ export function SafetyDisclaimer({
               data-testid="link-crisis-988"
             >
               <ExternalLink className={styles.linkIcon} aria-hidden="true" />
-              988 Lifeline
+              In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.
             </a>
           </div>
         )}

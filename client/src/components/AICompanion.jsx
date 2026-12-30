@@ -159,7 +159,7 @@ export default function AICompanion({ className = "" }) {
       const fallbackResponse = {
         id: `ai-${Date.now()}`,
         role: "assistant",
-        content: "I'm here, and I couldn't complete a reply just now. Please try again in a moment. Call or text 988 (tel:988, sms:988). Text HOME to 741741 (sms:741741?&body=HOME). If you are in immediate danger, call 911 (tel:911). Crisis resources: /crisis",
+        content: `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY} Crisis resources: /crisis`,
         timestamp: new Date()
       };
       setMessages(prev => [...prev, fallbackResponse]);

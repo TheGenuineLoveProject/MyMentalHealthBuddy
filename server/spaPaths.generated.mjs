@@ -274,6 +274,7 @@ export default [
   "/elite-tools",
   "/elite/onboarding",
   "/email-preferences",
+  "/email-unsubscribe",
   "/embark",
   "/embody",
   "/embrace",

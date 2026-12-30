@@ -47,7 +47,7 @@ export const trustRegistry = {
         id: "crisis-disclaimer",
         title: "Crisis Disclaimer",
         body:
-          "MyMentalHealthBuddy is not an emergency service. If you or someone you know is in immediate danger, call 988 (Suicide & Crisis Lifeline), text 741741 (Crisis Text Line), or 911.",
+          "MyMentalHealthBuddy is not an emergency service. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
       },
       {
         id: "transparency-commitment",

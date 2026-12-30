@@ -14,7 +14,7 @@ export const REQUIRED_LOCATIONS = [
   "email templates", "push notifications",
 ] as const;
 
-export const FULL_DISCLAIMER = `${REQUIRED_DISCLAIMER}\n\nIf you're in crisis, call or text 988 (Suicide & Crisis Lifeline) — 24/7.\nFor medical advice, consult a licensed healthcare professional.` as const;
+export const FULL_DISCLAIMER = `${REQUIRED_DISCLAIMER}\n\nIn crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.\nOr text HOME to 741741 (Crisis Text Line).\nFor medical advice, consult a licensed healthcare professional.` as const;
 export const SHORT_DISCLAIMER = REQUIRED_DISCLAIMER;
 export const INLINE_DISCLAIMER = "[Journaling support — not medical advice]" as const;
 export const API_DISCLAIMER = { disclaimer: REQUIRED_DISCLAIMER, type: "not_medical_advice" as const, required: true as const };

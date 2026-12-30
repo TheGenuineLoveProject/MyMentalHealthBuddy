@@ -45,7 +45,7 @@ export default function NextStep({ slug, showProTrial = blogProTrialEnabled(impo
         ) : null}
       </ol>
       <p className="mt-6 text-sm text-[var(--glp-ink)]" data-testid="blog-next-step-crisis">
-        {BLOG_CRISIS_LINE} Or text HOME to 741741.
+        {BLOG_CRISIS_LINE} {BLOG_CRISIS_TEXT_LINE}
       </p>
     </section>
   );

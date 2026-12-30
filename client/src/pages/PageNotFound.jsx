@@ -1,5 +1,6 @@
 // Friendly "Page not found" for unknown addresses. Tells search engines not to index it.
 import { Link } from "wouter";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { Helmet } from "react-helmet-async";
 import { Home, Leaf, LifeBuoy } from "lucide-react";
 
@@ -41,10 +42,7 @@ export default function PageNotFound() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-sm leading-relaxed" style={{ color: "var(--glp-ink, #2c3e50)" }}>
-          If you are in crisis in the U.S., call or text <a href="tel:988" className="underline font-semibold">988</a>,
-          or text HOME to <a href="sms:741741" className="underline font-semibold">741741</a>. In an emergency, call 911.
-        </p>
+        <div className="mt-8 text-sm leading-relaxed"><CrisisNotice /></div>
       </div>
     </main>
   );

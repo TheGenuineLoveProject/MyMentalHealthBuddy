@@ -310,7 +310,7 @@ export const marketingRoutes = [
           'A private journal for your thoughts',
           'Breathing and grounding exercises you can use any time',
           'Daily check-ins to notice your emotional patterns',
-          'Crisis resources always one tap away (call or text 988)'
+          'In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).'
         ]
       }
     ]

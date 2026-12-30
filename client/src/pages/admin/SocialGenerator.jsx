@@ -52,7 +52,7 @@ const LEVELS = [
 
 const DISCLAIMER_TEMPLATES = [
   "This content is for educational purposes only and not a substitute for professional mental health support.",
-  "If you're in crisis, please reach out to 988 (Suicide & Crisis Lifeline) or text HOME to 741741.",
+  "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
   "Everyone's healing journey is unique. Take what resonates and leave the rest.",
 ];
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CRISIS_SAVE_EVENT, crisisSaveMessage } from "@/lib/crisisSaveNotice";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 
 export default function CrisisSaveCard() {
   const [open, setOpen] = useState(false);
@@ -41,6 +42,7 @@ export default function CrisisSaveCard() {
       <p style={{ margin: "0 0 0.75rem", fontSize: "0.95rem" }}>
         {crisisSaveMessage(saved)} If you need support right now, these resources are free and confidential.
       </p>
+      <CrisisNotice />
       <ul style={{ margin: "0 0 0.75rem", paddingLeft: "1.1rem" }}>
         <li><a href="tel:988">Call 988</a></li>
         <li><a href="sms:988">Text 988</a></li>

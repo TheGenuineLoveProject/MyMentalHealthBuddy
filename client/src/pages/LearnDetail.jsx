@@ -120,7 +120,7 @@ function DetailPage({ kind, item }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2">Educational information, not medical advice. In a crisis, call or text 988.</p>
+            <p className="mt-2">Educational information, not medical advice. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).</p>
           </div>
         )}
 

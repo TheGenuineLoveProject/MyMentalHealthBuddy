@@ -333,5 +333,5 @@ export const safetyStatements = {
   general: "This content is designed to support your wellbeing but is not a replacement for professional mental health care. If you're in crisis, please reach out to a crisis line or mental health professional.",
   trauma: "Trauma work can bring up intense emotions. Move slowly, honor your window of tolerance, and consider working with a trauma-informed therapist for deeper processing. Your safety comes first.",
   innerChild: "Inner child work can surface powerful emotions. Be gentle with yourself. If you feel overwhelmed, pause and ground yourself. You can return when you feel ready.",
-  crisis: "If you're experiencing thoughts of self-harm or suicide, please reach out immediately: National Suicide Prevention Lifeline: 988 | Crisis Text Line: Text HOME to 741741 | International Association for Suicide Prevention: https://www.iasp.info/resources/Crisis_Centres/"
+  crisis: "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). International Association for Suicide Prevention: https://www.iasp.info/resources/Crisis_Centres/"
 };

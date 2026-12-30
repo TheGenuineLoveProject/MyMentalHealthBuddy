@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import SEO from "@/components/SEO";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
 import "../styles/meet-lumi-page.css";
 
 export default function Disclaimer() {
@@ -18,9 +19,8 @@ export default function Disclaimer() {
         <section className="mp-panel" aria-labelledby="urgent-help">
           <h2 id="urgent-help">Urgent help in the US</h2>
           <p>MyMentalHealthBuddy is not a crisis service. <strong>If you are in immediate danger, call <a href="tel:911">911</a>.</strong></p>
-          <p><strong>Suicide &amp; Crisis Lifeline:</strong> Call or text <a href="tel:988">988</a>.</p>
+          <CrisisNotice />
           <p><strong>Veterans Crisis Line:</strong> Dial <a href="tel:988">988</a> then press 1, or text <a href="sms:838255">838255</a>.</p>
-          <p><strong>Crisis Text Line:</strong> Text HOME to <a href="sms:741741">741741</a>.</p>
           <Link className="mp-text-link" href="/crisis">More crisis resources</Link>
         </section>
 

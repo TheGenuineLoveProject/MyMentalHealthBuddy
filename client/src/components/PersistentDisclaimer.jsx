@@ -11,6 +11,7 @@
 
 import { Link } from 'wouter';
 import { AlertCircle, Heart, Pause, Phone } from 'lucide-react';
+import CrisisCopyBlock from '@/components/CrisisNotice.jsx';
 
 export default function PersistentDisclaimer({ 
   variant = 'bar',
@@ -103,9 +104,9 @@ export function CrisisNotice({ className = "" }) {
           <p className="text-sm font-medium text-[var(--amber-800)]">
             Need immediate support?
           </p>
-          <p className="text-sm text-[var(--amber-700)] mt-1">
-            If you're experiencing a mental health crisis, please reach out:
-          </p>
+          <div className="text-sm text-[var(--amber-700)] mt-1">
+            <CrisisCopyBlock />
+          </div>
           <div className="mt-2 space-y-1 text-sm">
             <p>
               <strong>988 Suicide & Crisis Lifeline:</strong>{' '}

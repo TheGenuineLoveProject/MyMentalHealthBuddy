@@ -9,6 +9,8 @@ import { getAuthToken } from "@/lib/api";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 import { showsCrisisCtas } from "@/lib/crisisLinks";
 import ChatAiNotice from "@/components/ChatAiNotice.jsx";
+import CrisisNotice from "@/components/CrisisNotice.jsx";
+import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 
 type ToolPayload = {
   tool: { id: string; title: string; type: string; durationMin: number };
@@ -570,7 +572,7 @@ export default function Start() {
         return;
       }
       if (!res.ok) {
-        setError(data.reply || data.response?.reply || "I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
+        setError(data.reply || data.response?.reply || `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`);
         return;
       }
       setResult(data);
@@ -578,7 +580,7 @@ export default function Start() {
       track("first_response_success", { button: buttonId, toolId });
       void recordStreak(toolId);
     } catch {
-      setError("I'm here, and I couldn't complete a reply just now. Please try again in a moment. If you need immediate support, call or text 988, or text HOME to 741741. If you are in immediate danger, call 911. Open crisis resources at /crisis.");
+      setError(`I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`);
     } finally {
       setLoading(null);
     }
@@ -999,13 +1001,9 @@ export default function Start() {
             data-testid="alert-crisis"
           >
             <h2 className="text-lg font-semibold text-rose-900 dark:text-rose-100" style={{ marginBottom: "0.5rem" }}>You're not alone.</h2>
-            <p className="text-sm text-rose-800 dark:text-rose-200" style={{ marginBottom: "0.75rem" }}>
-              If you're in crisis, please reach out for immediate support.
-            </p>
-            <ul className="text-sm text-rose-800 dark:text-rose-200" style={{ display: "flex", flexDirection: "column", gap: "0.25rem", marginBottom: "1rem" }}>
-              <li><a href="tel:988" className="underline font-semibold text-rose-900 dark:text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"><strong>Call 988</strong></a> or <a href="sms:988" className="underline font-semibold text-rose-900 dark:text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"><strong>text 988</strong></a> — Suicide & Crisis Lifeline</li>
-              <li><a href="sms:741741?&body=HOME" className="underline font-semibold text-rose-900 dark:text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded"><strong>Text HOME to 741741</strong></a> — Crisis Text Line</li>
-            </ul>
+            <div className="text-sm text-rose-800 dark:text-rose-200" style={{ marginBottom: "1rem" }}>
+              <CrisisNotice />
+            </div>
             <Link
               href="/crisis"
               className="inline-flex items-center text-sm font-medium text-rose-900 dark:text-rose-100 underline"

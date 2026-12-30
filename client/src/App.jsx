@@ -32,6 +32,7 @@ const AutopilotPage = lazy(() =>
 );
 import AgeConsentGate from "./components/AgeConsentGate.jsx";
 import EmailPreferences from "./pages/EmailPreferences.jsx";
+import EmailUnsubscribe from "./pages/EmailUnsubscribe.jsx";
 import TermsAcceptanceGate from "./components/TermsAcceptanceGate.jsx";
 import AdminGuard from "./components/AdminGuard.jsx";
 import { routeKeyFromRoute } from "./utils/routeKey.js";
@@ -1367,6 +1368,7 @@ export default function App() {
               <Route path="/contact"><Contact /></Route>
               <Route path="/privacy"><Privacy /></Route>
               <Route path="/email-preferences"><EmailPreferences /></Route>
+              <Route path="/email-unsubscribe"><EmailUnsubscribe /></Route>
               <Route path="/washington-health-privacy"><WashingtonHealthPrivacy /></Route>
               <Route path="/invite"><ProtectedRoute><Invite /></ProtectedRoute></Route>
               <Route path="/help">{() => <ConfigRoute route="/help" />}</Route>
@@ -1574,7 +1576,7 @@ export default function App() {
               <Route path="/goals">{() => <ProtectedRoute><WellnessGoals /></ProtectedRoute>}</Route>
               
               <Route path="/tools/emotion-wheel">{() => <WellnessRoute><EducationalAckGate><EmotionWheel /></EducationalAckGate></WellnessRoute>}</Route>
-              <Route path="/settings/email-digest">{() => <ProtectedRoute><EmailDigest /></ProtectedRoute>}</Route>
+              <Route path="/settings/email-digest">{() => <EmailDigest />}</Route>
               <Route path="/settings/ai-personality">{() => <ProtectedRoute><AIPersonality /></ProtectedRoute>}</Route>
               <Route path="/tools/weekly-reflection">{() => <WellnessRoute><EducationalAckGate><WeeklyReflection /></EducationalAckGate></WellnessRoute>}</Route>
 

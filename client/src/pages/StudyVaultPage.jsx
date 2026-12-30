@@ -414,7 +414,7 @@ export default function StudyVaultPage() {
               <span className="font-medium text-sm" style={{ color: 'var(--glp-rose)' }}>Crisis Support</span>
             </div>
             <p className="text-sm" style={{ color: 'var(--glp-ink)' }}>
-              If you're in crisis, please reach out: <strong>988</strong> (Suicide & Crisis Lifeline) or text <strong>HOME</strong> to <strong>741741</strong>.
+              In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).
             </p>
           </div>
 

@@ -193,7 +193,7 @@ export default function SelfWorthReflectionPage() {
                   what you went through was real.
                 </p>
                 <p className="text-sm text-rose-700 dark:text-rose-300 mb-2">
-                  If you're in the U.S., you can call or text <strong>988</strong> for immediate, calm support. 
+                  In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). 
                   They are there for moments of emotional overload like this.
                 </p>
                 <p className="text-sm text-rose-800 dark:text-rose-200 font-medium">

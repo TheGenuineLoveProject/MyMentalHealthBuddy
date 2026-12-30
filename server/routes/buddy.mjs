@@ -113,7 +113,7 @@ const REPLY_LIBRARY = {
     "Beautiful. What helped this feeling arrive? Naming it helps it visit again.",
   ],
   crisis: [
-    "I'm really glad you told me. You matter, and you don't have to be alone in this moment.\n\nIf you're in immediate danger, please call or text 988 (US/Canada) or text HOME to 741741. If you're outside North America, please reach out to a local crisis line.\n\nI'll stay right here with you.",
+    "I'm really glad you told me. You matter, and you don't have to be alone in this moment.\n\nIn crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). If you're outside North America, please reach out to a local crisis line.\n\nI'll stay right here with you.",
   ],
   celebrate: [
     "Yes! Let yourself feel this. You earned every part of it.",
@@ -208,7 +208,7 @@ router.post("/buddy", async (req, res) => {
       ok: true,
       state: "crisis",
       text: appendCrisisBlock(ensureCrisisLineInText(
-        "I hear you, and I’m genuinely concerned. Call or text 988, text HOME to 741741, or call 911 if you are in immediate danger.",
+        "I hear you, and I’m genuinely concerned. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
       )),
       buddy: buildBuddyBlock("crisis"),
       crisis: true,

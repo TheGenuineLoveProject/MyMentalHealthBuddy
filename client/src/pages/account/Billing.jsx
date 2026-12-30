@@ -67,7 +67,8 @@ export default function Billing() {
   });
   
   const { toast } = useToast();
-  const { subscriptionStatus, isPro, isLoading: authLoading } = useAuth();
+  const { subscriptionStatus, isPro, billingFlag, isLoading: authLoading } = useAuth();
+  const pastDue = billingFlag === "past_due";
   const [location] = useLocation();
   const [upgrading, setUpgrading] = useState(false);
   const [renewalConsent, setRenewalConsent] = useState(false);
@@ -137,7 +138,7 @@ export default function Billing() {
   });
 
   const handleUpgrade = (plan = "pro", interval = "monthly") => {
-    if (checkoutMutation.isPending || !renewalConsent) return;
+    if (checkoutMutation.isPending || (!renewalConsent && !pastDue)) return;
     setUpgrading(true);
     checkoutMutation.mutate({ plan, interval });
   };
@@ -324,7 +325,7 @@ export default function Billing() {
                       className="w-full btn-premium"
                       aria-busy={upgrading ? "true" : "false"}
                       onClick={() => handleUpgrade("pro")}
-                      disabled={!renewalConsent || upgrading}
+                      disabled={(!renewalConsent && !pastDue) || upgrading}
                       data-testid="button-upgrade-pro"
                     >
                       {upgrading ? (
@@ -339,7 +340,7 @@ export default function Billing() {
                       className="w-full mt-2"
                       variant="outline"
                       onClick={() => handleUpgrade("pro", "yearly")}
-                      disabled={!renewalConsent || upgrading}
+                      disabled={(!renewalConsent && !pastDue) || upgrading}
                       data-testid="button-upgrade-pro-yearly"
                     >
                       {proTrialDays > 0 ? "7-day free trial, cancel anytime before it ends — then $79.99/year" : "Subscribe to Pro — $79.99/year"}

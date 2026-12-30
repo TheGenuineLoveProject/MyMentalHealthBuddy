@@ -43,7 +43,7 @@ test("blog posts render the next-step block and hide the Pro trial when the flag
   assert.match(hidden, /data-testid="blog-next-step"/);
   assert.match(hidden, /The Cognitive Triangle/);
   assert.match(hidden, /In crisis or thinking about suicide\? Call or text 988 \(Suicide &amp; Crisis Lifeline, US\)\. In an emergency, call 911\./);
-  assert.match(hidden, /Or text HOME to 741741/);
+  assert.match(hidden, /Or text HOME to 741741 \(Crisis Text Line\)\./);
   assert.doesNotMatch(hidden, /Try MMHB Pro free for 7 days/);
   assert.doesNotMatch(hidden, /blog-next-step-pro/);
 
@@ -57,7 +57,7 @@ test("blog post server HTML includes the crisis line for readers without JavaScr
   const html = injectBlogCrisisHtml("<html><body><div id=\"root\"></div></body></html>");
   assert.match(html, /<noscript data-blog-crisis>/);
   assert.match(html, new RegExp(BLOG_CRISIS_LINE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  assert.match(html, /Or text HOME to 741741/);
+  assert.match(html, /Or text HOME to 741741 \(Crisis Text Line\)\./);
   const app = readFileSync(new URL("../server/app.mjs", import.meta.url), "utf8");
   assert.match(app, /injectBlogCrisisHtml/);
   for (const path of ["client/src/pages/Start.tsx", "client/src/pages/Journal.jsx", "client/src/pages/Mood.jsx"]) {

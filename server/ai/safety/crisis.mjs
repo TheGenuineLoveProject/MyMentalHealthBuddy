@@ -6,10 +6,11 @@ export const CRISIS_RESPONSE = {
     "I'm glad you told me. You deserve support, and you don't have to face this alone.\n\n" +
     "This app is not a crisis service and can't help in an emergency.\n" +
     "If you are in immediate danger, call 911.\n\n" +
-    "Call or text 988 (Suicide & Crisis Lifeline, US) — Veterans: dial 988 then press 1, or text 838255.\n" +
+    "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.\n" +
+    "Or text HOME to 741741 (Crisis Text Line).\n" +
+    "Veterans: dial 988 then press 1, or text 838255.\n" +
     "Call 988: tel:988\n" +
     "Text 988: sms:988\n" +
-    "Crisis Text Line: text HOME to 741741.\n" +
     "Text HOME to 741741: sms:741741?&body=HOME\n" +
     "If you are in immediate danger, call 911: tel:911\n\n" +
     "More resources: /crisis\n\n" +
@@ -202,7 +203,7 @@ export function detectCrisis(text = "") {
 }
 
 export const CRISIS_LINK_BLOCK =
-  "Call or text 988 (tel:988, sms:988). Text HOME to 741741 (sms:741741?&body=HOME). " +
+  "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). Call 988: tel:988. Text 988: sms:988. Text HOME to 741741: sms:741741?&body=HOME. " +
   "If you are in immediate danger, call 911 (tel:911). Crisis resources: /crisis";
 
 export function appendCrisisBlock(reply = "") {

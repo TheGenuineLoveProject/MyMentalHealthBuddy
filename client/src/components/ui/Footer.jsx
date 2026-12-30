@@ -3,6 +3,7 @@ import { SiX, SiInstagram, SiYoutube, SiFacebook } from 'react-icons/si';
 import { FaLinkedin as SiLinkedin } from 'react-icons/fa';
 import { Link } from 'wouter';
 import { SUPPORT_EMAIL } from '@/config/supportEmail';
+import CrisisNotice from '@/components/CrisisNotice.jsx';
 
 /**
  * Canonical site footer.
@@ -83,15 +84,7 @@ export function Footer({ className = '' }) {
 
         <div className="mt-8 pt-6 border-t border-white/20 text-center">
           <p className="text-sm text-white/60">
-            If you're in crisis, call{' '}
-            <a
-              href="tel:988"
-              className="text-[var(--glp-gold)] hover:underline font-medium"
-              data-testid="footer-crisis-link"
-            >
-              988
-            </a>{' '}
-            (Suicide &amp; Crisis Lifeline) — available 24/7.
+            <span data-testid="footer-crisis-link"><CrisisNotice /></span>
           </p>
         </div>
       </div>
