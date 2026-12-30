@@ -508,6 +508,9 @@ export default function Start() {
         body: JSON.stringify({ toolId }),
       });
       const data = await res.json();
+      if (data?.crisis === true) {
+        window.dispatchEvent(new CustomEvent("mmhb:crisis-save"));
+      }
       if (res.ok) {
         setStreak(data);
         if (data?.incremented) track("streak_incremented", { day: data?.currentStreak });

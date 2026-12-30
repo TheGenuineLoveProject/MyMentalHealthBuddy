@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { isExtendedAdministratorOperation } from "../../../shared/administratorPaths.mjs";
 import { readSessionItem, sessionGeneration, advanceSessionGeneration } from "./browserSession";
 import { csrfHeaders } from "./csrf";
+import { noteCrisisSave } from "./crisisSaveNotice";
 
 const TOKEN_KEY = "mmhb_token";
 const CONSENT_STORAGE_KEY = "glp_age_confirmed";
@@ -134,7 +135,10 @@ export async function apiRequest(method, url, data, options) {
     method,
     headers,
     body: data ? JSON.stringify(data) : undefined,
-  }, readJson, options);
+  }, readJson, options).then((payload) => {
+    noteCrisisSave(payload);
+    return payload;
+  });
 }
 
 export async function apiDownload(url, options) {

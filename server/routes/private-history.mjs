@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createHash } from "node:crypto";
 import { pool } from "../db/connection.mjs";
 import { requireHistoryOwner as requireAuth } from "../middleware/historyAuth.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 
 const router = Router();
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -103,7 +104,7 @@ async function mutate(req, res) {
        VALUES($1,$2,$3,$4,$5,$6)`,
       [req.dbUserId, operationId, fingerprint, receipt.item.id, deleting ? "delete" : "save", JSON.stringify(receipt)]);
     await client.query("COMMIT");
-    res.json(receipt);
+    res.json(deleting ? receipt : withCrisisFlag(receipt, payload));
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     failure(res, error);

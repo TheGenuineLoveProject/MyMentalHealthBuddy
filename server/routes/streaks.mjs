@@ -7,6 +7,7 @@ import { db } from "../db/connection.mjs";
 import { userProgress } from "../../shared/schema.mjs";
 import { eq, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 import {
   computeUtcDaysAway,
   isPreviousUtcDay,
@@ -142,7 +143,7 @@ router.post("/checkin", async (req, res) => {
       },
     );
 
-    return res.json(result);
+    return res.json(withCrisisFlag(result, req.body));
   } catch (err) {
     logger.error("streak.checkin failed", {
       error: err.message,

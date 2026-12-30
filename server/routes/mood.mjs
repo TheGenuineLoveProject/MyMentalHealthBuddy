@@ -10,6 +10,7 @@ import { requireAuth } from "../middleware/auth.mjs";
 import { createMoodSchema, updateMoodSchema, validateBody } from "../validation/schemas.mjs";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
+import { withCrisisFlag } from "../safety/crisisSave.mjs";
 import { requireHealthDataConsent } from "../healthConsent.mjs";
 
 const router = express.Router();
@@ -86,7 +87,7 @@ router.post("/", requireHealthDataConsent, validateBody(createMoodSchema), async
       .returning();
 
     increment("mood_log_created", { plan: "unknown" });
-    return success(res, row, "Mood entry created.");
+    return res.status(200).json(withCrisisFlag({ ok: true, data: row, message: "Mood entry created." }, emotion, content, activities, triggers));
   } catch (err) {
     logger.error("Failed to create mood entry", { error: err.message, requestId: req.requestId });
     return res.status(500).json({

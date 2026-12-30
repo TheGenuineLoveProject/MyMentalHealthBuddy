@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient.js";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { PrivateHistoryProvider } from "./context/PrivateHistoryContext.jsx";
+import CrisisSaveCard from "./components/CrisisSaveCard.jsx";
 const PrivateHistoryPage = lazy(() => import("./pages/PrivateHistoryPage.jsx"));
 import { EmotionProvider } from "./context/EmotionContext.jsx";
 import ResponsiveWrapper from "./components/ResponsiveWrapper.jsx";
@@ -1643,6 +1644,7 @@ export default function App() {
               <GratitudePrompt frequency="weekly" />
             </Suspense>
           </SafeBoundary>
+          <CrisisSaveCard />
           <ToastContainer />
           </ErrorBoundary>
           </MMHBAvatarRuntimeProvider>

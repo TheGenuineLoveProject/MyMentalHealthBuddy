@@ -1,4 +1,5 @@
 import { PrivateHistoryError } from "./privateHistoryClient.js";
+import { noteCrisisSave } from "./crisisSaveNotice.js";
 
 export async function privateHistoryRequest(method, url, body, {
   headers = {}, signal, assertActive = () => {}, fetcher = fetch,
@@ -21,6 +22,7 @@ export async function privateHistoryRequest(method, url, body, {
     headers: requestHeaders, body: body ? JSON.stringify(body) : undefined,
   });
   const result = await response.json();
+  noteCrisisSave(result);
   assertActive();
   if (!response.ok) throw new PrivateHistoryError(
     result.message || "Account save is not confirmed. Keep your text and retry.",
