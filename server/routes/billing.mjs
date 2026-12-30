@@ -111,6 +111,12 @@ router.post("/checkout", async (req, res) => {
     if (!req.dbUserId) return unauthorized(res);
     const body = req.body ?? {};
     const plan = body.plan ?? body.tier ?? "pro";
+    if (plan === "pro" && body.autoRenewalConsent !== true) {
+      return badRequest(res, "Confirm the automatic renewal terms before checkout.");
+    }
+    if (plan === "pro" && body.termsVersion && body.termsVersion !== "2026-12-30.1") {
+      return badRequest(res, "The automatic renewal terms changed. Please review them and confirm again.");
+    }
     const interval = body.interval ?? (plan === "starter" ? "one_time" : "monthly");
     const priceId = body.priceId;
     const isStarter = plan === "starter" || body.tier === "starter";
@@ -226,6 +232,17 @@ router.post("/checkout", async (req, res) => {
     const baseUrl = /^https?:\/\//.test(candidateBaseUrl)
       ? candidateBaseUrl.replace(/\/$/, "")
       : "http://localhost:5000";
+    if (plan === "pro") {
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_renewal_consent_at timestamp`);
+      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_renewal_terms_version text`);
+      await db.execute(sql`
+        UPDATE users
+        SET auto_renewal_consent_at = NOW(),
+            auto_renewal_terms_version = '2026-12-30.1',
+            updated_at = NOW()
+        WHERE id = ${dbUserId}
+      `);
+    }
     const session = await stripe.checkout.sessions.create({
       mode: checkoutMode,
       customer: customerId,

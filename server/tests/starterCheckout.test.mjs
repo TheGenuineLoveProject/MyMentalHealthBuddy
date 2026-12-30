@@ -185,7 +185,7 @@ test('Starter and subscription checkout', async t => {
     });
     await t.test('yearly Pro checkout uses the yearly price and the 7-day trial',async()=>{
       await reset();
-      await request(app).post('/checkout').send({plan:'pro',interval:'yearly'}).expect(200);
+      await request(app).post('/checkout').send({plan:'pro',interval:'yearly',autoRenewalConsent:true,termsVersion:'2026-12-30.1'}).expect(200);
       const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_year');assert.equal(s.subscription_data.trial_period_days,7);
     });
     await t.test('a 7-day trial reaches Stripe checkout and still requires a card',async()=>{
@@ -193,7 +193,7 @@ test('Starter and subscription checkout', async t => {
       const previousDays = process.env.PRO_TRIAL_DAYS;
       delete process.env.PRO_TRIAL_DAYS;
       process.env.PRO_TRIAL_END_DATE = '2000-01-01';
-      await request(app).post('/checkout').send({plan:'pro',interval:'monthly'}).expect(200);
+      await request(app).post('/checkout').send({plan:'pro',interval:'monthly',autoRenewalConsent:true,termsVersion:'2026-12-30.1'}).expect(200);
       process.env.PRO_TRIAL_DAYS = previousDays;
       const s=created.at(-1);
       assert.equal(s.mode,'subscription');

@@ -6,7 +6,8 @@ import { users, webhookEvents } from "../../shared/schema.mjs";
 import { and, eq, isNull, notInArray, or } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
-import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendEliteOnboardingNotice } from "../services/email.mjs";
+import { sendUpgradeConfirmation, sendCancellationAcknowledgment, sendTrialEndingReminder, sendAnnualRenewalReminder, sendEliteOnboardingNotice } from "../services/email.mjs";
+import { notifyTrialWillEnd, annualRenewalIsDue } from "../billing/trialReminder.mjs";
 import { alertWebhookSignatureFailure } from "../observability/safetyAlerts.mjs";
 import {
   mapSubscriptionToPlan,
@@ -483,17 +484,8 @@ router.post(
               logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
               return;
             }
-            if (typeof sendTrialEndingReminder !== "function") {
-              logger.info("trial_will_end reminder logged; no email sender", {
-                customer: subscription.customer,
-                trialEnd: subscription.trial_end || null,
-              });
-              return;
-            }
-            const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.name || "", {
-              trialEnd: subscription.trial_end || null,
-              cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
-            });
+            const reminderResult = await notifyTrialWillEnd(subscription, trialUser, sendTrialEndingReminder);
+            const reminder = reminderResult.reminder;
             if (reminder && reminder.success === false) {
               const missingSender = /not connected|not found|not set|unavailable/i.test(String(reminder.error || ""));
               if (missingSender) {
@@ -553,6 +545,26 @@ router.post(
               logger.warn("Failed to send cancellation email", { error: err.message });
             });
           }
+          return res.json({ received: true });
+        }
+
+        case "invoice.upcoming": {
+          const invoice = event.data.object;
+          const outcome = await withProcessedEvent(event, async () => {
+            const interval = invoice?.lines?.data?.[0]?.price?.recurring?.interval || invoice?.lines?.data?.[0]?.plan?.interval;
+            if (interval !== "year") return;
+            if (!annualRenewalIsDue(invoice.period_end || invoice.next_payment_attempt)) return;
+            if (!invoice.customer) return;
+            const renewalUsers = await db.select({ email: users.email, name: users.name })
+              .from(users)
+              .where(eq(users.stripeCustomerId, invoice.customer));
+            const renewalUser = renewalUsers?.[0];
+            if (!renewalUser?.email) return;
+            await sendAnnualRenewalReminder(renewalUser.email, renewalUser.name || "", {
+              renewsAt: invoice.period_end || invoice.next_payment_attempt || null,
+            });
+          });
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
           return res.json({ received: true });
         }
 

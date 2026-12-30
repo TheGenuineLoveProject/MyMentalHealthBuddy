@@ -21,6 +21,7 @@ function privacySignalOn() {
 
 export async function recordFunnelEvent(event: string) {
   if (!ALLOWED.has(event) || typeof window === "undefined") return;
+  if (/^\/(chat|journal|checkin|check-in|wellness-tools|tools)(\/|$)/i.test(window.location.pathname)) return;
   if (!analyticsConsentGranted() || privacySignalOn()) return;
   try {
     const config = await fetch("/api/funnel/config", { credentials: "include" });

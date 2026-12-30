@@ -36,7 +36,7 @@ export function allowedAnalyticsPath(path) {
     return false;
   }
   if (!decoded.startsWith("/") || decoded.includes("?") || decoded.includes("..")) return false;
-  if (/^\/(journal|crisis|chat|mood|dashboard|account|admin)(\/|$)/i.test(decoded)) return false;
+  if (/^\/(journal|crisis|chat|mood|dashboard|account|admin|checkin|check-in|wellness-tools|tools)(\/|$)/i.test(decoded)) return false;
   return ALLOWED_PATHS.some((pattern) => pattern.test(decoded));
 }
 
