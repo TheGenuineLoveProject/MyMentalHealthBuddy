@@ -13,7 +13,7 @@ import { Resend } from 'resend';
 import { logger } from '../utils/logger.mjs';
 import { resolveSupportEmail } from '../../shared/supportEmail.mjs';
 import { crisisEmailHtml } from '../../shared/crisisCopy.mjs';
-import { unsubscribeUrl } from './emailUnsubscribe.mjs';
+import { unsubscribeHeaders, unsubscribeUrl } from './emailUnsubscribe.mjs';
 
 export async function optionalEmailsAllowed(toEmail) {
   try {
@@ -33,18 +33,23 @@ export async function optionalEmailsAllowed(toEmail) {
   }
 }
 
-async function marketingUnsubscribeHtml(toEmail) {
+async function marketingUnsubscribe(toEmail) {
   try {
     const { default: db } = await import('../db/client.mjs');
     const { sql } = await import('drizzle-orm');
     const email = String(toEmail || "").trim().toLowerCase();
     const found = await db.execute(sql`SELECT id FROM users WHERE lower(email) = ${email} LIMIT 1`);
     const userId = found.rows?.[0]?.id;
-    if (!userId) return "";
+    if (!userId) return null;
     const href = unsubscribeUrl(userId);
-    return `<p style="color:#888;font-size:12px;margin-top:16px;"><a href="${href}" style="color:#2d5a4a;">Unsubscribe from optional emails</a></p>`;
-  } catch {
-    return "";
+    if (!href.includes("token=")) return null;
+    return {
+      html: `<p style="color:#888;font-size:12px;margin-top:16px;"><a href="${href}" style="color:#2d5a4a;">Unsubscribe from optional emails</a></p>`,
+      headers: unsubscribeHeaders(userId),
+    };
+  } catch (error) {
+    logger.error("[Email] Unsubscribe link could not be created", { error: error?.message || error });
+    return null;
   }
 }
 
@@ -156,12 +161,18 @@ async function recordEmailSend(kind, result) {
 
 export async function sendWelcomeEmail(toEmail, userName) {
   try {
+    const unsubscribe = await marketingUnsubscribe(toEmail);
+    if (!unsubscribe) {
+      logger.error("[Email] Welcome email skipped because the unsubscribe link could not be created", { toEmail: maskEmail(toEmail) });
+      return { success: false, skipped: true, error: "Unsubscribe link unavailable" };
+    }
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
       from: requireFromEmail(fromEmail),
       replyTo: supportReplyTo(),
       to: toEmail,
+      headers: unsubscribe.headers,
       subject: 'Welcome to MyMentalHealthBuddy',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
@@ -201,7 +212,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
             Manage optional emails anytime:
             <a href="https://www.mymentalhealthbuddy.com/email-preferences" style="color: #2d5a4a;">email preferences</a>.
           </p>
-          ${await marketingUnsubscribeHtml(toEmail)}
+          ${unsubscribe.html}
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
             With warmth,<br>
@@ -243,12 +254,18 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
     if (!(await optionalEmailsAllowed(toEmail))) {
       return { success: true, skipped: true };
     }
+    const unsubscribe = await marketingUnsubscribe(toEmail);
+    if (!unsubscribe) {
+      logger.error("[Email] Challenge reminder skipped because the unsubscribe link could not be created", { toEmail: maskEmail(toEmail) });
+      return { success: false, skipped: true, error: "Unsubscribe link unavailable" };
+    }
     const { client, fromEmail } = await getResendClient();
     
     const result = await client.emails.send({
       from: requireFromEmail(fromEmail),
       replyTo: supportReplyTo(),
       to: toEmail,
+      headers: unsubscribe.headers,
       subject: `Day ${dayNumber}: Your Gentle Challenge Awaits`,
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
@@ -282,7 +299,7 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
             Educational support only—not therapy.<br>
             ${crisisEmailHtml()}
           </p>
-          ${await marketingUnsubscribeHtml(toEmail)}
+          ${unsubscribe.html}
         </div>
       `
     });
@@ -299,6 +316,11 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
   try {
     if (!(await optionalEmailsAllowed(toEmail))) {
       return { success: true, skipped: true };
+    }
+    const unsubscribe = await marketingUnsubscribe(toEmail);
+    if (!unsubscribe) {
+      logger.error("[Email] Milestone email skipped because the unsubscribe link could not be created", { toEmail: maskEmail(toEmail) });
+      return { success: false, skipped: true, error: "Unsubscribe link unavailable" };
     }
     const { client, fromEmail } = await getResendClient();
     
@@ -326,6 +348,7 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
       from: requireFromEmail(fromEmail),
       replyTo: supportReplyTo(),
       to: toEmail,
+      headers: unsubscribe.headers,
       subject: content.title,
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
@@ -359,7 +382,7 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
             Educational support—not therapy or medical advice.<br>
             ${crisisEmailHtml()}
           </p>
-          ${await marketingUnsubscribeHtml(toEmail)}
+          ${unsubscribe.html}
         </div>
       `
     });

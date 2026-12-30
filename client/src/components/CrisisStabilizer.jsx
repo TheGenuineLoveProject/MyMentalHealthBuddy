@@ -218,8 +218,8 @@ export default function CrisisStabilizer({ onComplete, onXpEarned }) {
             data-testid="link-crisis-hotline"
           >
             <Phone className="w-4 h-4" />
-            <span className="hidden sm:inline">Crisis Line: 988</span>
-            <span className="sm:hidden">988</span>
+            <span className="hidden sm:inline">Call 988</span>
+            <span className="sm:hidden">Call 988</span>
           </a>
         </div>
         

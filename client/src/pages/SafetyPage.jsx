@@ -3,6 +3,7 @@ import { ArrowLeft, Phone, Shield } from "lucide-react";
 import SEO from "../components/SEO";
 import SafetyFooter from "../components/ui/ReflectionFooter";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
+import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 
 const CRISIS_ROWS = [
   {
@@ -152,7 +153,7 @@ export default function SafetyPage() {
           <p className="mb-3">We want to be honest about how this works.</p>
           <ul className="list-disc pl-6 space-y-2">
             <li>When you write to Lumi, your message is checked for words and phrases that may suggest a crisis, such as thoughts of suicide or self-harm.</li>
-            <li>If a message matches, Lumi stops the usual conversation and shows a caring message with crisis resources, including 988 and Crisis Text Line (text HOME to 741741). It does not try to handle the crisis itself.</li>
+            <li>If a message matches, Lumi stops the usual conversation and shows a caring message with crisis resources. {CRISIS_COPY} It does not try to handle the crisis itself.</li>
             <li>This check is not perfect. It looks for known words and phrases, so it can miss messages that describe distress in indirect ways, with misspellings, in slang, or in another language such as Spanish. It can also sometimes show crisis resources when you didn't need them.</li>
             <li>Because of this, please don't rely on the app to notice when you're in crisis. If you are struggling, please use the resources above, even if Lumi doesn't suggest them.</li>
           </ul>

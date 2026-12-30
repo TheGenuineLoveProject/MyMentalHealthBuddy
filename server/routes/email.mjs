@@ -19,10 +19,25 @@ import { readUnsubscribeToken } from '../services/emailUnsubscribe.mjs';
 
 const router = express.Router();
 
-async function unsubscribeOptionalEmail(req, res) {
-  const userId = readUnsubscribeToken(req.query?.token || req.body?.token);
-  if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
+function unsubscribeUnavailable(res) {
+  return res.status(503).json({ error: "Unsubscribe is temporarily unavailable. Please try again later." });
+}
+
+async function previewUnsubscribe(req, res) {
   try {
+    const userId = readUnsubscribeToken(req.query?.token || req.body?.token);
+    if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
+    return res.json({ ok: true, confirm: true });
+  } catch (error) {
+    logger.error("Email unsubscribe preview failed", { error: error?.message || error });
+    return unsubscribeUnavailable(res);
+  }
+}
+
+async function unsubscribeOptionalEmail(req, res) {
+  try {
+    const userId = readUnsubscribeToken(req.query?.token || req.body?.token);
+    if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
     const rows = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId));
     const current = rows.find((row) => row?.preferences && typeof row.preferences === "object")?.preferences || {};
     const preferences = {
@@ -39,11 +54,12 @@ async function unsubscribeOptionalEmail(req, res) {
     return res.json({ ok: true, unsubscribed: true });
   } catch (error) {
     logger.error("Email unsubscribe failed", { error: error?.message || error });
+    if (/signing secret is not configured/i.test(error?.message || "")) return unsubscribeUnavailable(res);
     return res.status(500).json({ error: "Could not update email preferences." });
   }
 }
 
-router.get("/unsubscribe", unsubscribeOptionalEmail);
+router.get("/unsubscribe", previewUnsubscribe);
 router.post("/unsubscribe", unsubscribeOptionalEmail);
 
 router.get('/health', async (req, res) => {

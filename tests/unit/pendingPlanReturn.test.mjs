@@ -13,7 +13,7 @@ describe("Pro purchase path", () => {
     expect(pricing).not.toContain('params.get("checkout") !== "1"');
     expect(pricing).not.toContain("startCheckout(pending.plan, pending.interval, true)");
     expect(pricing).toContain("interval: planId === \"starter\" ? \"one_time\" : planId === \"pro\" ? interval : \"monthly\"");
-    expect(pricing).toContain("if (planId === \"pro\" && isPro)");
+    expect(pricing).toContain("if (planId === \"pro\" && (isPro || pastDue))");
     expect(pricing).toContain("setLocation(\"/account/billing\")");
   });
 

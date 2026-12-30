@@ -5,6 +5,7 @@ import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { authGuard } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { detectCrisis as detectCanonicalCrisis, appendCrisisBlock, CRISIS_RESPONSE as CANONICAL_CRISIS } from "../ai/safety/crisis.mjs";
+import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 
 const router = express.Router();
 
@@ -18,13 +19,9 @@ const CRISIS_RESPONSE = {
   isCrisis: true,
   message: `I hear you, and I'm genuinely concerned about what you're sharing. Your safety matters more than anything else right now.
 
-Please reach out to someone who can help immediately:
+${CRISIS_COPY}
 
-**National Suicide Prevention Lifeline**: 988 (call or text)
-**Crisis Text Line**: Text HOME to 741741
-**International Association for Suicide Prevention**: https://www.iasp.info/resources/Crisis_Centres/
-
-If you're in immediate danger, please call emergency services (911 in the US) or go to your nearest emergency room.
+International Association for Suicide Prevention: https://www.iasp.info/resources/Crisis_Centres/
 
 You are not alone. You matter. Help is available right now.`,
   resources: [

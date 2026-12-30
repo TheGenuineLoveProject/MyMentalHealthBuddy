@@ -1,4 +1,5 @@
 import express from "express";
+import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 
 const router = express.Router();
 
@@ -7,7 +8,7 @@ router.get("/", (_req, res) => {
     ok: true,
     type: "crisis_support",
     message:
-      "If you are in immediate danger or may hurt yourself or someone else, call 911 or local emergency services now. In the U.S. and Canada, call or text 988 for the Suicide & Crisis Lifeline.",
+      `If you are in immediate danger or may hurt yourself or someone else, call 911 or local emergency services now. ${CRISIS_COPY}`,
     lifeline: "988",
     disclaimer:
       "This platform is not a replacement for emergency care, therapy, medical care, legal advice, or a licensed professional."

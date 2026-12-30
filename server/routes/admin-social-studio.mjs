@@ -352,7 +352,7 @@ const PRESET_TEMPLATES = [
   {
     type: "disclaimer",
     name: "Standard Safety",
-    structure: "This content is for educational purposes only and not a substitute for professional mental health support. If you're in crisis, please reach out to 988 (Suicide & Crisis Lifeline) or text HOME to 741741.",
+    structure: "This content is for educational purposes only and not a substitute for professional mental health support. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
     voiceRules: "Clear, compassionate, accessible crisis information.",
     level: "beginner"
   },

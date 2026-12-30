@@ -6,6 +6,7 @@ import { aiRateLimit } from "../middleware/rateLimit.mjs";
 import { promptShield } from "../middleware/promptshield.mjs";
 import { requireEngineAccess } from "../middleware/rbac.mjs";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
+import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 import {
   assessRisk,
   routePrompt,
@@ -159,9 +160,8 @@ router.post(
     const t0 = Date.now();
     const crisisResources =
       "If you are in immediate distress, you are not alone. " +
-      "Call or text 988 (Suicide & Crisis Lifeline, US, 24/7), " +
-      "or text HOME to 741741 (Crisis Text Line). " +
-      "Internationally: https://findahelpline.com";
+      CRISIS_COPY +
+      " Internationally: https://findahelpline.com";
 
     if (!isConfigured()) {
       return res.json({
