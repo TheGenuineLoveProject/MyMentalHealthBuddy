@@ -651,9 +651,18 @@ router.post(
             ? invoice.subscription
             : invoice.subscription?.id;
           let invoicePlan = null;
+          let invoiceExpiresAt = null;
           if (subscriptionId) {
             const subscription = await stripe.subscriptions.retrieve(subscriptionId);
             invoicePlan = mapSubscriptionToPlan(subscription);
+            if (subscription?.current_period_end) {
+              invoiceExpiresAt = new Date(subscription.current_period_end * 1000);
+            } else if (subscription?.trial_end) {
+              invoiceExpiresAt = new Date(subscription.trial_end * 1000);
+            }
+            if (!invoiceExpiresAt || Number.isNaN(invoiceExpiresAt.getTime())) {
+              throw new Error("Invoice subscription period end unavailable");
+            }
           }
           if (!invoicePlan) invoicePlan = mapInvoiceToPlan(invoice);
           if (!invoicePlan) {
@@ -690,6 +699,7 @@ router.post(
               subscriptionStatus: nextPlan,
               stripeCustomerId: invoice.customer,
               stripeSubscriptionId: subscriptionId || linked.stripeSubscriptionId,
+              subscriptionExpiresAt: invoiceExpiresAt || linked.subscriptionExpiresAt,
               billingFlag: null,
               updatedAt: new Date(),
             }).where(eq(users.id, linked.id));

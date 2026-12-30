@@ -285,6 +285,7 @@ test('Starter and subscription checkout', async t => {
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).stripe_subscription_id, 'sub_new');
       assert.equal((await account()).billing_flag, null);
+      assert.ok(new Date((await account()).subscription_expires_at) > new Date());
       await post(signed('customer.subscription.updated', {
         id: 'sub_new', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
         items: { data: [{ price: { id: 'price_month' } }] },
@@ -299,6 +300,31 @@ test('Starter and subscription checkout', async t => {
       }));
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).stripe_subscription_id, 'sub_new');
+    });
+    await t.test('repurchase invoice restores a current Pro expiry before checkout', async () => {
+      await reset('pro');
+      await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_pro', subscription_expires_at = '2033-05-18' WHERE id = $1`, [id]);
+      await post(signed('charge.refunded', { id: 'ch_free_refund', customer: 'cus_test', refunded: true, amount_refunded: 1299, invoice: 'in_pro' }));
+      const refunded = await account();
+      assert.equal(refunded.subscription_status, 'free');
+      assert.equal(refunded.billing_flag, 'refunded_hold:sub_pro');
+      assert.ok(new Date(refunded.subscription_expires_at) <= new Date());
+      await post(signed('invoice.paid', {
+        id: 'in_free_repurchase', customer: 'cus_test', subscription: 'sub_new',
+        lines: { data: [{ price: { id: 'price_month' } }] },
+      }));
+      const restored = await account();
+      assert.equal(restored.subscription_status, 'pro');
+      assert.equal(restored.stripe_subscription_id, 'sub_new');
+      assert.equal(restored.billing_flag, null);
+      assert.ok(new Date(restored.subscription_expires_at) > new Date());
+      await post(signed('customer.subscription.deleted', {
+        id: 'sub_pro', customer: 'cus_test', status: 'canceled', current_period_end: 2000000000,
+      }));
+      const afterOldCancel = await account();
+      assert.equal(afterOldCancel.subscription_status, 'pro');
+      assert.equal(afterOldCancel.stripe_subscription_id, 'sub_new');
+      assert.ok(new Date(afterOldCancel.subscription_expires_at) > new Date());
     });
     await t.test('full refund stays retryable when the invoice subscription cannot be read', async () => {
       await reset('pro');
@@ -341,7 +367,8 @@ test('Starter and subscription checkout', async t => {
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_test', status: 'active', items: { data: [{ price: { id: 'price_month' } }] },
+        id: 'sub_test', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
       }];
       await post(signed('invoice.paid', {
         id: 'in_restore', customer: 'cus_test', subscription: 'sub_test',
@@ -375,7 +402,8 @@ test('Starter and subscription checkout', async t => {
         items: { data: [{ price: { id: 'price_month' } }] },
       }));
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_pro', status: 'active', items: { data: [{ price: { id: 'price_month' } }] },
+        id: 'sub_pro', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ price: { id: 'price_month' } }] },
       }];
       await post(signed('invoice.paid', {
         id: 'in_after_loss', customer: 'cus_test', subscription: 'sub_pro',
@@ -433,7 +461,8 @@ test('Starter and subscription checkout', async t => {
       assert.equal((await account()).subscription_status, 'pro');
       assert.equal((await account()).billing_flag, 'elite_upgrade_pending');
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_pro', status: 'active', items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
+        id: 'sub_pro', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
       }];
       await post(signed('customer.subscription.updated', {
         id: 'sub_pro', customer: 'cus_test', status: 'active', current_period_end: 2000000000,
@@ -456,7 +485,8 @@ test('Starter and subscription checkout', async t => {
       await reset('elite');
       await pool.query(`UPDATE users SET stripe_subscription_id = 'sub_elite' WHERE id = $1`, [id]);
       globalThis.starterFixture.subscriptions = [{
-        id: 'sub_elite', status: 'active', items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
+        id: 'sub_elite', status: 'active', current_period_end: 2000000000,
+        items: { data: [{ id: 'si_elite', price: { id: 'price_elite' } }] },
       }];
       await post(signed('invoice.paid', {
         id: 'in_proration', customer: 'cus_test', subscription: 'sub_elite',
