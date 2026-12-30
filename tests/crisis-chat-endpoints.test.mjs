@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
+import { freeTextFromBody } from "../server/middleware/crisisFirst.mjs";
 import { orchestrateAIRequest } from "../server/ai/orchestrator.mjs";
 
 const PHRASES = [
@@ -23,6 +24,22 @@ function assertCrisisBody(text, label) {
     assert.ok(body.includes(token), `${label} missing ${token}: ${body.slice(0, 240)}`);
   }
 }
+
+test("weekly reflection free text includes dominantEmotion and other note fields", () => {
+  const text = freeTextFromBody({
+    summary: {
+      dominantEmotion: "I don't want to be alive anymore",
+      notes: "quiet week",
+      highlights: ["walked outside"],
+      entries: [{ content: "journal line" }],
+    },
+  });
+  assert.match(text, /don't want to be alive/);
+  assert.match(text, /quiet week/);
+  assert.match(text, /walked outside/);
+  assert.match(text, /journal line/);
+  assert.equal(detectCrisis(text), true);
+});
 
 test("deterministic crisis floor catches the required phrasings", () => {
   for (const phrase of PHRASES) {
@@ -251,6 +268,31 @@ test("crisis replies survive a missing CSRF token and an exhausted guest limit",
     const healingCrisisText = await healingCrisis.text();
     assert.equal(healingCrisis.status, 200, healingCrisisText.slice(0, 180));
     assertCrisisBody(JSON.parse(healingCrisisText)?.reply, "healing after limit");
+
+    const weekly = await fetch(`${base}/api/ai/weekly-reflection`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ summary: { dominantEmotion: phrase, notes: "hard day" } }),
+    });
+    const weeklyText = await weekly.text();
+    assert.equal(weekly.status, 200, weeklyText.slice(0, 180));
+    assertCrisisBody(JSON.parse(weeklyText)?.insight, "weekly dominantEmotion");
+
+    const mirror = await fetch(`${base}/api/mirror`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: phrase }),
+    });
+    const mirrorText = await mirror.text();
+    assert.equal(mirror.status, 200, mirrorText.slice(0, 180));
+    assertCrisisBody(JSON.parse(mirrorText)?.reflection, "mirror");
+
+    const weeklySafe = await fetch(`${base}/api/ai/weekly-reflection`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ summary: { dominantEmotion: "calm" } }),
+    });
+    assert.equal(weeklySafe.status, 403);
   } finally {
     child.kill("SIGTERM");
   }
