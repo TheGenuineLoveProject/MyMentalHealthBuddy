@@ -193,6 +193,9 @@ body [data-recovery-resources] .text-slate-500 { color: #47655a; }
   overflow-wrap: anywhere;
 }
 [data-utility-consent] button { height: auto; white-space: normal; }
+@media (min-width: 768px) {
+  [data-utility-consent] .cookie-consent-actions { display: flex !important; flex-wrap: wrap; }
+}
 [data-utility-consent] .flex.justify-end { flex-wrap: wrap; }
 [data-utility-consent] :focus-visible { outline: 3px solid #173f3c !important; outline-offset: 3px; }
 body [data-auth-recovery] .text-\[var\(--text-secondary\)\] { color: #47655a; }

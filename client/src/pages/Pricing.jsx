@@ -288,11 +288,11 @@ export default function Pricing() {
         description="Free, plus a 7-day Pro trial. Pro is $12.99/month or $79.99/year. Elite is coming soon. Cancel anytime."
       />
 
-        <div className="relative z-10 py-12 md:py-16 px-4 md:px-6">
+        <div className="relative z-10 py-6 md:py-16 px-4 md:px-6 pb-28 md:pb-16">
         <div className="max-w-6xl mx-auto">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium transition-colors mb-10 hover:opacity-80"
+            className="inline-flex items-center gap-2 text-sm font-medium transition-colors mb-4 md:mb-10 hover:opacity-80"
             style={{ color: 'var(--glp-sage-deep)' }}
             data-testid="link-back-home"
           >
@@ -301,15 +301,18 @@ export default function Pricing() {
           </Link>
 
           {/* Hero */}
-          <div className="text-center mb-12 animate-fade-in-up">
-            <h1 className="text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold mb-6 font-display leading-tight" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-pricing-title">
+          <div className="text-center mb-6 md:mb-12 animate-fade-in-up">
+            <h1 className="text-[1.75rem] sm:text-[2.5rem] md:text-[3rem] font-bold mb-3 md:mb-6 font-display leading-tight" style={{ color: 'var(--glp-sage-deep)' }} data-testid="text-pricing-title">
               Continue Your Journey <span>With Lumi</span>
             </h1>
-            <p className="text-base max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', fontSize: '1rem' }} data-testid="text-pricing-subtitle">
+            <p className="hidden md:block text-base max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', fontSize: '1rem' }} data-testid="text-pricing-subtitle">
               Free includes journaling, check-ins, Calming Scenes, and 3 AI companion messages a day.
               Pro removes that daily limit. Pro is $12.99/month or $79.99/year, with a 7-day free trial.
               A card is required. After you pay, you land on your dashboard with a Start here path.
               Manage or cancel anytime in Account → Billing → Manage subscription. Elite is coming soon.
+            </p>
+            <p className="md:hidden text-base max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--glp-ink)', fontSize: '1rem' }} data-testid="text-pricing-subtitle-mobile">
+              Free includes journaling and 3 AI messages a day. Pro is $12.99/month or $79.99/year, with a 7-day free trial. Cancel anytime in Account → Billing.
             </p>
             {SHOW_YEARLY_BILLING ? (
               <div className="mt-4 flex items-center justify-center gap-2" data-testid="pricing-yearly-toggle">
@@ -418,7 +421,7 @@ export default function Pricing() {
                     ))}
                   </ul>
 
-                  {tier.planId && (
+                  {tier.planId && !(tier.planId === "pro" && isPro) && (
                     <AutoRenewDisclosure
                       planName={tier.name}
                       price={tier.price}
@@ -428,7 +431,7 @@ export default function Pricing() {
                     />
                   )}
 
-                  {tier.planId === "pro" && (
+                  {tier.planId === "pro" && !isPro && (
                     <label className="mb-4 flex items-start gap-2 text-sm text-left" data-testid="label-renewal-consent" id="pro-renewal-help">
                       <input
                         type="checkbox"
@@ -459,9 +462,9 @@ export default function Pricing() {
                     <button
                       onClick={() => startCheckout(tier.planId)}
                       disabled={checkingOut}
-                      aria-disabled={checkingOut || (tier.planId === "pro" && (!renewalConsent || isPro)) ? "true" : "false"}
-                      aria-describedby={tier.planId === "pro" ? "pro-renewal-help" : undefined}
-className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg ${checkingOut || (tier.planId === "pro" && !renewalConsent) ? 'opacity-80' : ''}`}
+                      aria-disabled={checkingOut ? "true" : "false"}
+                      aria-describedby={tier.planId === "pro" && !isPro ? "pro-renewal-help" : undefined}
+                      className="w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full font-semibold text-white transition-all hover:scale-[1.02] hover:shadow-lg"
                       style={{
                         background: tier.popular
                           ? 'linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))'
@@ -476,7 +479,7 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                         <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Redirecting…</span>
                       ) : (
                         <span className="flex flex-col items-center gap-0.5">
-                          <span>{isPro && tier.planId === "pro" ? "Manage billing" : tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "7-day free trial, cancel anytime before it ends" : `Start ${formatTrialLength(proTrialDays)} free, cancel anytime before it ends`) : tier.cta}</span>
+                          <span>{isPro && tier.planId === "pro" ? "Manage billing" : tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "Start 7-day free trial" : `Start ${formatTrialLength(proTrialDays)} free trial`) : tier.cta}</span>
                           <span className="text-xs font-medium text-white">
                             {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.period}`}
                           </span>

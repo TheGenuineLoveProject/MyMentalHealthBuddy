@@ -8706,7 +8706,7 @@ button:disabled,
   .text-heading-xl,
   .font-sacred.text-3xl,
   .font-display.text-3xl,
-  [data-testid*="title"] {
+  [data-testid*="title"]:not([data-testid*="subtitle"]) {
     font-size: var(--glp-mobile-title-max) !important;
     line-height: 1.08 !important;
     letter-spacing: -0.025em;
@@ -8785,7 +8785,7 @@ button:disabled,
   .text-display-xl,
   .text-display-lg,
   .text-heading-xl,
-  [data-testid*="title"] {
+  [data-testid*="title"]:not([data-testid*="subtitle"]) {
     font-size: clamp(1.55rem, 8.5vw, 2.25rem) !important;
   }
 

@@ -19,7 +19,7 @@ export function RelatedLinksBlock({
 
   return (
     <section 
-      className="mt-10 mb-8 rounded-2xl border p-5"
+      className="mt-10 mb-24 rounded-2xl border p-5"
       style={{ borderColor: "rgba(47,93,93,0.16)", background: "#fff" }}
       data-testid="section-related-links"
     >
