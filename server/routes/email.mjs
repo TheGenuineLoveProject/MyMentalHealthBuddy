@@ -96,7 +96,9 @@ router.post('/challenge-reminder', requireAuth, requireAdmin, async (req, res) =
     
     const result = await sendChallengeReminder(email, name, day);
     
-    if (result.success) {
+    if (result.skipped) {
+      res.json({ message: 'Optional emails are off', skipped: true });
+    } else if (result.success) {
       res.json({ message: 'Challenge reminder sent', id: result.id });
     } else {
       res.status(500).json({ error: result.error });
@@ -117,7 +119,9 @@ router.post('/milestone', requireAuth, requireAdmin, async (req, res) => {
     
     const result = await sendMilestoneEmail(email, name, milestone);
     
-    if (result.success) {
+    if (result.skipped) {
+      res.json({ message: 'Optional emails are off', skipped: true });
+    } else if (result.success) {
       res.json({ message: 'Milestone email sent', id: result.id });
     } else {
       res.status(500).json({ error: result.error });

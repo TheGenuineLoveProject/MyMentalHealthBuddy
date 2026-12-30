@@ -26,7 +26,13 @@ test("unsubscribe and digest settings do not require a login redirect", () => {
   assert.match(csrf, /\/api\/email\/unsubscribe/);
   const email = readFileSync(new URL("../server/services/email.mjs", import.meta.url), "utf8");
   assert.match(email, /optionalEmailsAllowed/);
+  assert.match(email, /marketingEmails === false/);
+  assert.doesNotMatch(email, /digestEnabled === false/);
+  assert.match(email, /lower\(u\.email\)/);
+  assert.match(email, /return false;/);
+  assert.match(email, /skipped: true/);
   assert.match(email, /sendChallengeReminder[\s\S]*optionalEmailsAllowed/);
   assert.match(email, /sendMilestoneEmail[\s\S]*optionalEmailsAllowed/);
+  assert.match(routes, /result\.skipped/);
   assert.match(routes, /where\(eq\(userPreferences\.userId, userId\)\)/);
 });

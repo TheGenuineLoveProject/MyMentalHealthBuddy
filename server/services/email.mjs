@@ -19,18 +19,17 @@ export async function optionalEmailsAllowed(toEmail) {
   try {
     const { default: db } = await import('../db/client.mjs');
     const { sql } = await import('drizzle-orm');
+    const email = String(toEmail || "").trim().toLowerCase();
     const found = await db.execute(sql`
       SELECT p.preferences
       FROM users u
       LEFT JOIN user_preferences p ON p.user_id = u.id
-      WHERE u.email = ${toEmail}
+      WHERE lower(u.email) = ${email}
     `);
-    return !(found.rows || []).some((row) => {
-      const prefs = row?.preferences;
-      return prefs && (prefs.marketingEmails === false || prefs.emailDigest?.digestEnabled === false);
-    });
-  } catch {
-    return true;
+    return !(found.rows || []).some((row) => row?.preferences?.marketingEmails === false);
+  } catch (error) {
+    logger.error("[Email] Optional email preference lookup failed", { error: error?.message || error });
+    return false;
   }
 }
 
@@ -38,7 +37,8 @@ async function marketingUnsubscribeHtml(toEmail) {
   try {
     const { default: db } = await import('../db/client.mjs');
     const { sql } = await import('drizzle-orm');
-    const found = await db.execute(sql`SELECT id FROM users WHERE email = ${toEmail} LIMIT 1`);
+    const email = String(toEmail || "").trim().toLowerCase();
+    const found = await db.execute(sql`SELECT id FROM users WHERE lower(email) = ${email} LIMIT 1`);
     const userId = found.rows?.[0]?.id;
     if (!userId) return "";
     const href = unsubscribeUrl(userId);
@@ -241,7 +241,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
 export async function sendChallengeReminder(toEmail, userName, dayNumber) {
   try {
     if (!(await optionalEmailsAllowed(toEmail))) {
-      return { success: false, skipped: true, error: "Optional emails are off" };
+      return { success: true, skipped: true };
     }
     const { client, fromEmail } = await getResendClient();
     
@@ -298,7 +298,7 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
 export async function sendMilestoneEmail(toEmail, userName, milestone) {
   try {
     if (!(await optionalEmailsAllowed(toEmail))) {
-      return { success: false, skipped: true, error: "Optional emails are off" };
+      return { success: true, skipped: true };
     }
     const { client, fromEmail } = await getResendClient();
     
