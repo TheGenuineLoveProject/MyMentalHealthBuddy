@@ -80,6 +80,8 @@ jobs:
 
       - run: npm run verify:foundation
 
+      - run: node --test tests/db-parity-check.test.mjs
+
       - run: npm run verify:clinical-safety-taxonomy
 
       - name: Verify clean repository
