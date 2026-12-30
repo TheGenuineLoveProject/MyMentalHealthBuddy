@@ -188,6 +188,7 @@ async function readSchema(client) {
   const sequences = await client.query(`
     SELECT seq.relname AS name,
            format_type(s.seqtypid, NULL) AS data_type,
+           s.seqincrement,
            tbl.relname AS owned_table,
            attr.attname AS owned_column,
            dep.deptype AS ownership
@@ -266,13 +267,23 @@ function columnSql(column, { allowNotNull = true } = {}) {
   return parts.join(" ");
 }
 
-function sequenceStartSql(sequenceName, columns) {
+function sequenceStartSql(sequenceName, columns, increment) {
   const seq = quoteQualified(sequenceName);
+  const locks = [...new Set(columns.map(({ table }) => `LOCK TABLE ${quoteIdent(table)} IN ACCESS EXCLUSIVE MODE;`))];
   const peaks = columns.map(({ table, column }) => `(SELECT MAX(${quoteIdent(column)}) FROM ${quoteIdent(table)})`);
   const peak = peaks.length === 1 ? peaks[0] : `(SELECT MAX(value) FROM (VALUES ${peaks.map((item) => `(${item})`).join(", ")}) AS peak(value))`;
   const current = `(SELECT last_value FROM ${seq})`;
   const called = `(SELECT is_called FROM ${seq})`;
-  return `SELECT setval('${seq.replace(/'/g, "''")}', GREATEST(COALESCE(${peak}, ${current}), ${current}), CASE WHEN ${peak} IS NULL THEN ${called} ELSE true END);`;
+  const step = Number.isFinite(Number(increment)) ? Number(increment) : 1;
+  return [
+    ...locks,
+    `ALTER SEQUENCE ${seq} INCREMENT BY ${step};`,
+    `SELECT setval('${seq.replace(/'/g, "''")}', GREATEST(COALESCE(${peak}, ${current}), ${current}), CASE WHEN ${peak} IS NULL THEN ${called} ELSE true END);`,
+  ];
+}
+
+function sequenceCompatible(column) {
+  return ["smallint", "integer", "bigint"].includes(column?.data_type);
 }
 
 function asNameList(value) {
@@ -509,7 +520,15 @@ function compare(source, target) {
       if (targetColumns.has(`${column.table}.${column.column}`)) return true;
       return columnsToAdd.some((statement) => statement.startsWith(`ALTER TABLE ${quoteIdent(column.table)} ADD COLUMN IF NOT EXISTS ${quoteIdent(column.column)} `));
     });
-    if (present.length) sequenceStarts.push(sequenceStartSql(sequence.name, present));
+    const compatible = present.filter((column) => {
+      const targetColumn = targetColumns.get(`${column.table}.${column.column}`);
+      const sourceColumn = sourceColumns.get(`${column.table}.${column.column}`);
+      return sequenceCompatible(targetColumn || sourceColumn);
+    });
+    if (compatible.length !== present.length) {
+      manual.push(`MANUAL REVIEW: sequence ${sequence.name} is used by a column that is not an integer type. The sequence was not advanced.`);
+    }
+    if (compatible.length) sequenceStarts.push(...sequenceStartSql(sequence.name, compatible, sequence.seqincrement));
   }
 
   const sql = [...sequences, ...creates, ...columnsToAdd, ...sequenceStarts, ...sequenceOwners, ...constraintsToAdd, ...indexesToAdd, ...foreignKeys];
