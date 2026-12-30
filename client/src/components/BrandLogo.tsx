@@ -10,6 +10,10 @@ export default function BrandHero() {
           <img
             src={getOfficialAsset("LUMI_CALM_FLOAT").src}
             alt={brand.name}
+            width={56}
+            height={56}
+            loading="lazy"
+            decoding="async"
             style={{ width: 56, height: 56, borderRadius: 12 }}
           />
           <div style={{ flex: 1, minWidth: 220 }}>

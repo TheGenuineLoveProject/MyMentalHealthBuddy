@@ -100,6 +100,11 @@ body.dyslexia-font h6 {
   font-family: 'OpenDyslexic', Arial, sans-serif !important;
 }
 
+:focus-visible {
+  outline: 3px solid #173f3c;
+  outline-offset: 2px;
+}
+
 body.focus-indicators *:focus-visible {
   outline: 3px solid #173f3c !important;
   outline-offset: 2px !important;
@@ -113,6 +118,24 @@ body.focus-indicators textarea:focus-visible {
   outline: 3px solid #173f3c !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 6px rgba(143, 191, 159, 0.3) !important;
+}
+
+.skip-to-content {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: #173f3c;
+  color: #ffffff;
+  border-radius: 0.5rem;
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  left: 1rem;
+  top: 1rem;
+  transform: none;
 }
 
 .sr-only {

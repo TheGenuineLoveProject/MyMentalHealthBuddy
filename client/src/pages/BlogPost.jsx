@@ -262,6 +262,10 @@ export default function BlogPost() {
               src={post.featuredImage}
               alt={post.title}
               className="w-full h-64 object-cover rounded-2xl mb-8"
+              width="960"
+              height="256"
+              loading="lazy"
+              decoding="async"
               data-testid="img-featured"
             />
           )}
