@@ -420,7 +420,7 @@ className={`w-full md:w-auto md:min-w-[220px] mx-auto py-3.5 px-6 rounded-full f
                         <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Redirecting…</span>
                       ) : (
                         <span className="flex flex-col items-center gap-0.5">
-                          <span>{tier.planId === "pro" && proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free` : tier.cta}</span>
+                          <span>{tier.planId === "pro" && proTrialDays > 0 ? (proTrialDays === 7 ? "7-day free trial, cancel anytime before it ends" : `Start ${formatTrialLength(proTrialDays)} free, cancel anytime before it ends`) : tier.cta}</span>
                           <span className="text-xs font-medium text-white">
                             {tier.planId === "pro" && proTrialDays > 0 ? `then ${tier.price}${tier.period}` : `${tier.price}${tier.period}`}
                           </span>

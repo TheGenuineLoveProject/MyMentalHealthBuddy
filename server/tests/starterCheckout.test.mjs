@@ -86,13 +86,13 @@ test('Starter and subscription checkout', async t => {
       STRIPE_PRICE_STARTER:'price_once', STRIPE_PRICE_PRO_MONTHLY:'price_month',
       STRIPE_PRICE_PRO_YEARLY:'price_year',
       STRIPE_PRICE_ELITE_MONTHLY:'price_elite',
-      ELITE_CHECKOUT_ENABLED:'false', STARTER_CHECKOUT_ENABLED:'false', PRO_TRIAL_DAYS:'7', PRO_TRIAL_END_DATE:'2099-01-01', APP_BASE_URL:'https://example.invalid' });
-    globalThis.starterFixture = { db, fixture, id, subscriptions: [], chargeInvoice: 'in_1' };
+      ELITE_CHECKOUT_ENABLED:'false', STARTER_CHECKOUT_ENABLED:'false', PRO_TRIAL_DAYS:'7', PRO_TRIAL_END_DATE:'2000-01-01', APP_BASE_URL:'https://example.invalid' });
+    globalThis.starterFixture = { db, fixture, id, subscriptions: [], chargeInvoice: 'in_1', reminders: [] };
     const mocks = {
       'stripe': 'export default class { constructor(){return globalThis.starterFixture.fixture} }',
       '../db/client.mjs': 'export const db=globalThis.starterFixture.db; export default db',
       '../middleware/auth.mjs': 'export function requireAuth(req,res,next){ req.dbUserId=globalThis.starterFixture.id; next() }',
-      '../services/email.mjs': 'export async function sendUpgradeConfirmation(){} export async function sendCancellationAcknowledgment(){} export async function sendTrialEndingReminder(){} export async function sendEliteOnboardingNotice(){}',
+      '../services/email.mjs': 'export async function sendUpgradeConfirmation(){} export async function sendCancellationAcknowledgment(){} export async function sendTrialEndingReminder(to,name,opts){ globalThis.starterFixture.reminders.push({to,name,opts}); return {success:true}; } export async function sendEliteOnboardingNotice(){}',
       '../utils/metrics.mjs':'export function increment(){}',
       '../observability/safetyAlerts.mjs':'export function alertWebhookSignatureFailure(){}',
       '../utils/logger.mjs':'export const logger={info(){},warn(){},error(){}}',
@@ -159,22 +159,63 @@ test('Starter and subscription checkout', async t => {
       await reset();await post(event({mode:'subscription',subscription:'sub_test',metadata:{plan:'pro'},customer_details:{email}},'price_month'));
       assert.equal((await account()).subscription_status,'pro');
     });
-    await t.test('Starter and Elite checkout stay off by default',async()=>{
+    await t.test('Starter checkout rejects tier=starter unless STARTER_CHECKOUT_ENABLED=true',async()=>{
       await reset();
+      process.env.STARTER_CHECKOUT_ENABLED = 'false';
+      const before = created.length;
+      await request(app).post('/checkout').send({tier:'starter'}).expect(400);
       await request(app).post('/checkout').send({plan:'starter'}).expect(400);
-      await request(app).post('/checkout').send({plan:'elite'}).expect(400);
-      assert.equal(created.length,0);
+      assert.equal(created.length, before);
+      process.env.STARTER_CHECKOUT_ENABLED = 'true';
+      await request(app).post('/checkout').send({tier:'starter'}).expect(200);
+      assert.equal(created.at(-1).line_items[0].price,'price_once');
+      process.env.STARTER_CHECKOUT_ENABLED = 'false';
+    });
+    await t.test('Elite checkout rejects unless ELITE_CHECKOUT_ENABLED=true',async()=>{
+      await reset();
+      process.env.ELITE_CHECKOUT_ENABLED = 'false';
+      const before = created.length;
+      await request(app).post('/checkout').send({plan:'elite',interval:'monthly'}).expect(400);
+      await request(app).post('/checkout').send({tier:'elite',interval:'monthly'}).expect(400);
+      assert.equal(created.length, before);
+      process.env.ELITE_CHECKOUT_ENABLED = 'true';
+      await request(app).post('/checkout').send({tier:'elite',interval:'monthly'}).expect(200);
+      assert.equal(created.at(-1).line_items[0].price,'price_elite');
+      process.env.ELITE_CHECKOUT_ENABLED = 'false';
     });
     await t.test('yearly Pro checkout uses the yearly price and the 7-day trial',async()=>{
       await reset();
       await request(app).post('/checkout').send({plan:'pro',interval:'yearly'}).expect(200);
       const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_year');assert.equal(s.subscription_data.trial_period_days,7);
     });
-    await t.test('monthly Pro checkout retains its 7-day trial',async()=>{
+    await t.test('a 7-day trial reaches Stripe checkout and still requires a card',async()=>{
+      await reset();
+      const previousDays = process.env.PRO_TRIAL_DAYS;
+      delete process.env.PRO_TRIAL_DAYS;
+      process.env.PRO_TRIAL_END_DATE = '2000-01-01';
       await request(app).post('/checkout').send({plan:'pro',interval:'monthly'}).expect(200);
-      const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_month');assert.equal(s.subscription_data.trial_period_days,7);
+      process.env.PRO_TRIAL_DAYS = previousDays;
+      const s=created.at(-1);
+      assert.equal(s.mode,'subscription');
+      assert.equal(s.line_items[0].price,'price_month');
+      assert.equal(s.subscription_data.trial_period_days,7);
+      assert.equal(s.payment_method_collection,'always');
     });
     const signed = (type, object) => ({ id: randomUUID(), type, data: { object } });
+    await t.test('trial_will_end sends one reminder and ignores a duplicate delivery',async()=>{
+      await reset('pro');
+      globalThis.starterFixture.reminders = [];
+      const trialEnd = Math.floor(Date.now()/1000) + 3*86400;
+      const evt = signed('customer.subscription.trial_will_end', {
+        id: 'sub_trial', customer: 'cus_test', status: 'trialing', trial_end: trialEnd, cancel_at_period_end: false,
+      });
+      await post(evt);
+      assert.equal(globalThis.starterFixture.reminders.length, 1);
+      assert.equal(globalThis.starterFixture.reminders[0].to, email);
+      assert.equal(globalThis.starterFixture.reminders[0].opts.trialEnd, trialEnd);
+      assert.equal((await post(evt)).body.duplicate, true);
+      assert.equal(globalThis.starterFixture.reminders.length, 1);
+    });
     await t.test('failed invoice keeps Pro during past_due grace', async () => {
       await reset();
       await post(event({ mode: 'subscription', subscription: 'sub_test', metadata: { plan: 'pro' } }, 'price_month'));

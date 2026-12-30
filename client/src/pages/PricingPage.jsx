@@ -63,7 +63,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial?",
-    a: "New Pro members get a 7-day free trial. The free plan itself stays free. After the trial, Pro is $12.99/month or $79.99/year until you cancel."
+    a: "New Pro members get a 7-day free trial, cancel anytime before it ends. The free plan itself stays free. After the trial, Pro is $12.99/month or $79.99/year until you cancel."
   },
   {
     q: "What payment methods do you accept?",
@@ -83,6 +83,11 @@ export default function PricingPage() {
     return true;
   });
   const period = SHOW_YEARLY_BILLING ? billingPeriod : "monthly";
+  const displayPlans = visiblePlans.map((plan) => (
+    plan.id === "pro" && period === "yearly"
+      ? { ...plan, price: 79.99, period: "/year" }
+      : plan
+  ));
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background">
@@ -106,7 +111,14 @@ export default function PricingPage() {
         </header>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto mb-20">
-          {visiblePlans.map(plan => (
+          {SHOW_YEARLY_BILLING ? (
+            <div className="flex justify-center gap-2 mb-8" data-testid="pricing-yearly-toggle">
+              <Button type="button" variant={billingPeriod === "monthly" ? "default" : "outline"} onClick={() => setBillingPeriod("monthly")}>Monthly</Button>
+              <Button type="button" variant={billingPeriod === "yearly" ? "default" : "outline"} onClick={() => setBillingPeriod("yearly")}>Yearly</Button>
+              <span className="self-center text-sm text-muted-foreground">Save $75.89 a year with Pro yearly</span>
+            </div>
+          ) : null}
+          {displayPlans.map(plan => (
             <Card 
               key={plan.id}
               className={`relative ${plan.popular ? "border-primary shadow-lg" : ""}`}

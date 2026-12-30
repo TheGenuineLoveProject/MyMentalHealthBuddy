@@ -80,7 +80,7 @@ export const TERMS: LegalDoc = {
         "Free costs $0. You can also subscribe to Pro. See the [Pricing page](/pricing) and checkout for current pricing."
       ],
       "bullets": [
-        "**Pro:** $12.99/month, or $79.99/year. New Pro members get a 7-day free trial.",
+        "**Pro:** $12.99/month, or $79.99/year. New Pro members get a 7-day free trial, cancel anytime before it ends.",
         "**Elite:** $29.99/month, coming soon and not available to buy yet."
       ],
       "after": [

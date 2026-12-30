@@ -11,7 +11,7 @@
  *   - prefers-reduced-motion: chevron rotation collapses to instant
  */
 import { useState } from "react";
-import { useProTrialDays, formatTrialLength } from "@/config/promo";
+import { useProTrialDays } from "@/config/promo";
 import { ChevronDown } from "lucide-react";
 
 const FAQ_ITEMS = [
@@ -44,8 +44,8 @@ export default function PricingFAQ({ className = "" }) {
     ? [
         ...FAQ_ITEMS,
         {
-          q: "Is there a free period for Pro?",
-          a: `Yes, for new Pro members: ${formatTrialLength(proTrialDays)} free, then $12.99/month or $79.99/year (plus any tax) until you cancel. A card is required, but you won't be charged until the free trial ends. Cancel anytime before the trial ends in Account → Billing → Manage Subscription and you won't be charged. One free trial per person.`,
+          q: "Is there a free trial for Pro?",
+          a: `Yes, for new Pro members: 7-day free trial, cancel anytime before it ends. After that, Pro is $12.99/month or $79.99/year (plus any tax) until you cancel. A card is required, but you won't be charged until the free trial ends. One free trial per person.`,
         },
       ]
     : FAQ_ITEMS;

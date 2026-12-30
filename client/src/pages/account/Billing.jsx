@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/context/AuthContext";
 import { getProFeatures, getFreeFeatures } from "@/config/featureAccess";
 import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
-import { useProTrialDays, formatTrialLength } from "@/config/promo";
+import { useProTrialDays } from "@/config/promo";
 
 const PRO_PLAN = {
   id: "pro",
@@ -310,7 +310,7 @@ export default function Billing() {
                       {upgrading ? (
                         <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Redirecting to checkout...</>
                       ) : (
-                        <><Sparkles className="w-4 h-4 mr-2" />{proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free, then ${PRO_PLAN.price}/month` : `Subscribe to Pro — ${PRO_PLAN.price}${PRO_PLAN.period}`}</>
+                        <><Sparkles className="w-4 h-4 mr-2" />{proTrialDays > 0 ? `7-day free trial, cancel anytime before it ends — then ${PRO_PLAN.price}/month` : `Subscribe to Pro — ${PRO_PLAN.price}${PRO_PLAN.period}`}</>
                       )}
                     </Button>
                   ) : null}
@@ -321,7 +321,7 @@ export default function Billing() {
                       onClick={() => handleUpgrade("pro", "yearly")}
                       data-testid="button-upgrade-pro-yearly"
                     >
-                      {proTrialDays > 0 ? `Start ${formatTrialLength(proTrialDays)} free, then $79.99/year` : "Subscribe to Pro — $79.99/year"}
+                      {proTrialDays > 0 ? "7-day free trial, cancel anytime before it ends — then $79.99/year" : "Subscribe to Pro — $79.99/year"}
                     </Button>
                   )}
                   {currentPlan === "free" ? null : isActive ? (

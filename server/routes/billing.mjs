@@ -37,24 +37,17 @@ const ELITE_PRICE_IDS = new Set(
 
 // New Pro subscribers get a free trial before the first charge.
 // PRO_TRIAL_DAYS: unset defaults to 7. 0 turns the trial off.
-//   1-30 = that many free days.
-//   > 30 = clamped to 30.
-// PRO_TRIAL_END_DATE: last day a new free period can start, YYYY-MM-DD (default 2027-06-30,
-// end of that day, Pacific time). After it, checkout charges right away as before.
-// One free period per Stripe customer; card required (Checkout collects it).
-// Before turning it on, the Stripe webhook must also send
-// customer.subscription.trial_will_end so the reminder email can go out.
-function getProTrialDays(now = new Date()) {
+//   1-180 = that many free days.
+//   > 180 = clamped to 180.
+// PRO_TRIAL_END_DATE is ignored. A leftover end date must not cancel a short trial.
+// One free trial per Stripe customer; card required (Checkout collects it).
+function getProTrialDays() {
   const raw = process.env.PRO_TRIAL_DAYS?.trim() || "7";
   if (!/^\d+$/.test(raw)) return 0;
   let days = Number(raw);
   if (!Number.isSafeInteger(days) || days <= 0) return 0;
-  if (days > 30) days = 30;
-  const endRaw = (process.env.PRO_TRIAL_END_DATE || "2027-06-30").trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(endRaw)) return 0;
-  const end = new Date(`${endRaw}T23:59:59-08:00`);
-  if (Number.isNaN(end.getTime()) || now > end) return 0;
-  return Math.min(days, 730);
+  if (days > 180) days = 180;
+  return days;
 }
 
 // True if this Stripe customer ever had a real subscription (any status except
@@ -116,10 +109,13 @@ router.use(requireAuth);
 router.post("/checkout", async (req, res) => {
   try {
     if (!req.dbUserId) return unauthorized(res);
-    const { plan = "pro", interval = plan === "starter" ? "one_time" : "monthly", priceId } = req.body ?? {};
-    const isStarter = plan === "starter";
+    const body = req.body ?? {};
+    const plan = body.plan ?? body.tier ?? "pro";
+    const interval = body.interval ?? (plan === "starter" ? "one_time" : "monthly");
+    const priceId = body.priceId;
+    const isStarter = plan === "starter" || body.tier === "starter";
     const hasClientPrice = priceId != null && priceId !== "";
-    const isEliteRequest = plan === "elite" || (hasClientPrice && ELITE_PRICE_IDS.has(priceId));
+    const isEliteRequest = plan === "elite" || body.tier === "elite" || (hasClientPrice && ELITE_PRICE_IDS.has(priceId));
     if (isEliteRequest && !eliteCheckoutEnabled()) {
       logger.info("Elite checkout refused by ELITE_CHECKOUT_ENABLED kill switch", { userId: req.dbUserId });
       return badRequest(res, "Elite checkout is not enabled");

@@ -466,30 +466,48 @@ router.post(
 
         case "customer.subscription.trial_will_end": {
           const subscription = event.data.object;
-          if (!subscription.customer) {
-            logger.warn("customer.subscription.trial_will_end missing customer field", { subscriptionId: subscription.id });
-            break;
-          }
-          if (subscription.status !== "trialing") {
-            logger.info("trial_will_end ignored: subscription is not trialing", { stripeStatus: subscription.status });
-            break;
-          }
-          const trialUsers = await db.select({ email: users.email, name: users.name })
-            .from(users)
-            .where(eq(users.stripeCustomerId, subscription.customer));
-          const trialUser = trialUsers?.[0];
-          if (!trialUser?.email) {
-            logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
-            break;
-          }
-          const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.name || "", {
-            trialEnd: subscription.trial_end || null,
-            cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+          const outcome = await withProcessedEvent(event, async () => {
+            if (!subscription.customer) {
+              logger.warn("customer.subscription.trial_will_end missing customer field", { subscriptionId: subscription.id });
+              return;
+            }
+            if (subscription.status !== "trialing") {
+              logger.info("trial_will_end ignored: subscription is not trialing", { stripeStatus: subscription.status });
+              return;
+            }
+            const trialUsers = await db.select({ email: users.email, name: users.name })
+              .from(users)
+              .where(eq(users.stripeCustomerId, subscription.customer));
+            const trialUser = trialUsers?.[0];
+            if (!trialUser?.email) {
+              logger.warn("trial_will_end: no user email for stripeCustomerId", { customer: subscription.customer });
+              return;
+            }
+            if (typeof sendTrialEndingReminder !== "function") {
+              logger.info("trial_will_end reminder logged; no email sender", {
+                customer: subscription.customer,
+                trialEnd: subscription.trial_end || null,
+              });
+              return;
+            }
+            const reminder = await sendTrialEndingReminder(trialUser.email, trialUser.name || "", {
+              trialEnd: subscription.trial_end || null,
+              cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+            });
+            if (reminder && reminder.success === false) {
+              const missingSender = /not connected|not found|not set|unavailable/i.test(String(reminder.error || ""));
+              if (missingSender) {
+                logger.warn("trial_will_end reminder logged; email sender unavailable", {
+                  customer: subscription.customer,
+                  error: reminder.error,
+                });
+                return;
+              }
+              throw new Error(reminder.error || "Trial ending reminder failed");
+            }
           });
-          if (!reminder?.success) {
-            logger.warn("Trial ending reminder was not sent", { error: reminder?.error });
-          }
-          break;
+          if (outcome.duplicate) return res.json({ received: true, duplicate: true });
+          return res.json({ received: true });
         }
 
         case "customer.subscription.deleted": {

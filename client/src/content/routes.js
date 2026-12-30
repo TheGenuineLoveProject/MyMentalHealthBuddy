@@ -1278,7 +1278,7 @@ const rawRoutes = [
         subtitle: 'A clear breakdown so you can decide what\'s right for you.',
         bulletPoints: [
           'Free: Journaling, mood tracking, breathing exercises, grounding tools',
-          'Pro ($12.99/month or $79.99/year): unlimited AI companion messages, with a 7-day free trial for new members',
+          'Pro ($12.99/month or $79.99/year): unlimited AI companion messages, with a 7-day free trial, cancel anytime before it ends',
           'Your one next step: Start with free and see how it feels'
         ]
       },
@@ -1303,7 +1303,7 @@ const rawRoutes = [
     },
     modules: [
       { icon: 'Heart', title: 'Begin with free tools', description: 'Journaling, mood tracking, and grounding—yours to keep.' },
-      { icon: 'Star', title: 'Pro · $12.99/month or $79.99/year', description: 'Unlimited AI companion messages. New members get a 7-day free trial. Cancel anytime.' }
+      { icon: 'Star', title: 'Pro · $12.99/month or $79.99/year', description: 'Unlimited AI companion messages. 7-day free trial, cancel anytime before it ends.' }
     ],
     sections: [
       {

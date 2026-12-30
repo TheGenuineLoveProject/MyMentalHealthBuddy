@@ -407,7 +407,7 @@ export default function DashboardOverview() {
                     Want more? Pro adds unlimited AI sessions and deeper insights.
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--glp-ink-50, #7a8a7a)" }}>
-                    $12.99/month — cancel anytime in Account → Billing.
+                    7-day free trial, cancel anytime before it ends. Then $12.99/month or $79.99/year.
                   </p>
                 </div>
               </div>

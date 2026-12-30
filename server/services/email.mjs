@@ -89,7 +89,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
           </p>
 
           <p style="color: #555; font-size: 16px; line-height: 1.7;">
-            Your account starts on Free. If you want unlimited AI companion messages, new Pro members can try Pro free for 7 days. Pro is $12.99/month or $79.99/year after the trial. Elite is coming soon.
+            Your account starts on Free. If you want unlimited AI companion messages, new Pro members get a 7-day free trial, cancel anytime before it ends. Pro is $12.99/month or $79.99/year after the trial. Elite is coming soon.
           </p>
           
           <p style="color: #888; font-size: 14px; margin-top: 40px;">
@@ -320,7 +320,7 @@ export async function sendAccountDeletionEmail(toEmail, userName, scheduledDate)
 export async function sendUpgradeConfirmation(toEmail, userName, { trialDays = 0, interval = "monthly" } = {}) {
   const renewal = interval === "yearly" ? "$79.99/year" : "$12.99/month";
   const trialNote = trialDays > 0
-    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">Your free trial lasts ${trialDays} days. You will not be charged until it ends. After that, Pro is ${renewal} (plus any tax) until you cancel. To avoid any charge, cancel before day ${trialDays} in Account → Billing → Manage Subscription.</p>`
+    ? `<p style="color: #2C3E50; line-height: 1.6; font-weight: bold;">${trialDays === 7 ? "7-day free trial, cancel anytime before it ends." : `Your free trial lasts ${trialDays} days. Cancel anytime before it ends.`} You will not be charged until the trial ends. After that, Pro is ${renewal} (plus any tax) until you cancel. To avoid any charge, cancel before day ${trialDays} in Account → Billing → Manage Subscription.</p>`
     : "";
   try {
     const { client, fromEmail } = await getResendClient();
@@ -485,7 +485,7 @@ export async function sendTrialEndingReminder(toEmail, userName, { trialEnd = nu
     const result = await client.emails.send({
       from: fromEmail || 'The Genuine Love Project <hello@genuineloveproject.com>',
       to: toEmail,
-      subject: cancelAtPeriodEnd ? 'Your Pro free period is ending' : 'Reminder: your Pro free period ends soon',
+      subject: cancelAtPeriodEnd ? 'Your Pro free trial is ending' : 'Reminder: your Pro free trial ends soon',
       html: `
         <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <h1 style="color: #2d5a4a; font-size: 24px; margin-bottom: 20px;">Hi ${escapeHtml(userName || 'friend')},</h1>
