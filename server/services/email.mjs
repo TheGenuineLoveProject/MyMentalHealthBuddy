@@ -164,7 +164,7 @@ export async function sendWelcomeEmail(toEmail, userName) {
     const unsubscribe = await marketingUnsubscribe(toEmail);
     if (!unsubscribe) {
       logger.error("[Email] Welcome email skipped because the unsubscribe link could not be created", { toEmail: maskEmail(toEmail) });
-      return { success: false, skipped: true, error: "Unsubscribe link unavailable" };
+      return { success: false, error: "Unsubscribe link unavailable" };
     }
     const { client, fromEmail } = await getResendClient();
     
@@ -257,7 +257,7 @@ export async function sendChallengeReminder(toEmail, userName, dayNumber) {
     const unsubscribe = await marketingUnsubscribe(toEmail);
     if (!unsubscribe) {
       logger.error("[Email] Challenge reminder skipped because the unsubscribe link could not be created", { toEmail: maskEmail(toEmail) });
-      return { success: false, skipped: true, error: "Unsubscribe link unavailable" };
+      return { success: false, error: "Unsubscribe link unavailable" };
     }
     const { client, fromEmail } = await getResendClient();
     
@@ -320,7 +320,7 @@ export async function sendMilestoneEmail(toEmail, userName, milestone) {
     const unsubscribe = await marketingUnsubscribe(toEmail);
     if (!unsubscribe) {
       logger.error("[Email] Milestone email skipped because the unsubscribe link could not be created", { toEmail: maskEmail(toEmail) });
-      return { success: false, skipped: true, error: "Unsubscribe link unavailable" };
+      return { success: false, error: "Unsubscribe link unavailable" };
     }
     const { client, fromEmail } = await getResendClient();
     

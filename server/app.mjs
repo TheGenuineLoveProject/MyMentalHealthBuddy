@@ -373,7 +373,6 @@ app.use(express.json({
   // (HealthKit). Other handlers continue using req.body unchanged.
   verify: (req, _res, buf) => { if (buf?.length) req.rawBody = buf; },
 }));
-app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 app.use((err, _req, res, next) => {
   if (err instanceof SyntaxError && "body" in err) {
     return res.status(400).json({ ok: false, error: "Malformed JSON" });

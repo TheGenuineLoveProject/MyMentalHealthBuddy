@@ -25,9 +25,10 @@ function unsubscribeUnavailable(res) {
 
 async function previewUnsubscribe(req, res) {
   try {
-    const userId = readUnsubscribeToken(req.query?.token || req.body?.token);
+    const token = typeof req.query?.token === "string" ? req.query.token : "";
+    const userId = readUnsubscribeToken(token);
     if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
-    return res.json({ ok: true, confirm: true });
+    return res.redirect(302, `/email-unsubscribe?token=${encodeURIComponent(token)}`);
   } catch (error) {
     logger.error("Email unsubscribe preview failed", { error: error?.message || error });
     return unsubscribeUnavailable(res);
@@ -60,7 +61,7 @@ async function unsubscribeOptionalEmail(req, res) {
 }
 
 router.get("/unsubscribe", previewUnsubscribe);
-router.post("/unsubscribe", unsubscribeOptionalEmail);
+router.post("/unsubscribe", express.urlencoded({ extended: false, limit: "16kb" }), unsubscribeOptionalEmail);
 
 router.get('/health', async (req, res) => {
   try {
@@ -112,7 +113,7 @@ router.post('/challenge-reminder', requireAuth, requireAdmin, async (req, res) =
     
     const result = await sendChallengeReminder(email, name, day);
     
-    if (result.skipped) {
+    if (result.skipped && result.success) {
       res.json({ message: 'Optional emails are off', skipped: true });
     } else if (result.success) {
       res.json({ message: 'Challenge reminder sent', id: result.id });
@@ -135,7 +136,7 @@ router.post('/milestone', requireAuth, requireAdmin, async (req, res) => {
     
     const result = await sendMilestoneEmail(email, name, milestone);
     
-    if (result.skipped) {
+    if (result.skipped && result.success) {
       res.json({ message: 'Optional emails are off', skipped: true });
     } else if (result.success) {
       res.json({ message: 'Milestone email sent', id: result.id });

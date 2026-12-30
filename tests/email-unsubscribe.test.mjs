@@ -40,7 +40,11 @@ test("unsubscribe GET confirms without changing state, and digest settings stay 
   assert.match(digest, /\/email-unsubscribe\?token=/);
   const routes = readFileSync(new URL("../server/routes/email.mjs", import.meta.url), "utf8");
   assert.match(routes, /router\.get\("\/unsubscribe", previewUnsubscribe\)/);
-  assert.match(routes, /router\.post\("\/unsubscribe", unsubscribeOptionalEmail\)/);
+  assert.match(routes, /res\.redirect\(302/);
+  assert.match(routes, /express\.urlencoded/);
+  assert.doesNotMatch(readFileSync(new URL("../server/app.mjs", import.meta.url), "utf8"), /express\.urlencoded/);
+  assert.match(routes, /result\.skipped && result\.success/);
+  assert.match(routes, /router\.post\("\/unsubscribe", express\.urlencoded/);
   assert.match(routes, /readUnsubscribeToken/);
   assert.match(routes, /status\(503\)/);
   const csrf = readFileSync(new URL("../server/security/csrf.mjs", import.meta.url), "utf8");
@@ -54,6 +58,9 @@ test("unsubscribe GET confirms without changing state, and digest settings stay 
   assert.match(email, /skipped: true/);
   assert.match(email, /List-Unsubscribe|unsubscribe\.headers/);
   assert.match(email, /Welcome email skipped because the unsubscribe link could not be created/);
+  assert.doesNotMatch(email, /success: false, skipped: true/);
+  const auth = readFileSync(new URL("../server/routes/auth.mjs", import.meta.url), "utf8");
+  assert.match(auth, /if \(!result\?\.success\)/);
   assert.match(email, /sendChallengeReminder[\s\S]*optionalEmailsAllowed/);
   assert.match(email, /sendMilestoneEmail[\s\S]*optionalEmailsAllowed/);
   assert.match(routes, /result\.skipped/);

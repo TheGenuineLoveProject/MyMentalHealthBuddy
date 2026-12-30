@@ -234,7 +234,11 @@ router.post("/register", authRateLimit, async (req, res) => {
     // No cookie or access credential is exposed before COMMIT succeeds.
     res.cookie("refresh_token", refreshToken, getRefreshCookieOptions());
 
-    sendWelcomeEmail(user.email, user.name).catch((err) => {
+    sendWelcomeEmail(user.email, user.name).then((result) => {
+      if (!result?.success) {
+        logger.error("[Auth] Failed to send welcome email", { errorCode: result?.error || "EMAIL_SEND_FAILED" });
+      }
+    }).catch((err) => {
       logger.error("[Auth] Failed to send welcome email", { errorCode: err?.code || "EMAIL_SEND_FAILED" });
     });
 
