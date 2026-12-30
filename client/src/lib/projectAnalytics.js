@@ -1,5 +1,5 @@
 import { isAnalyticsAllowed } from "./analyticsConsent.js";
-import { isUmamiBlockedPath } from "./umami.js";
+import { isUmamiBlockedPath, sanitizeUmamiPayload } from "./umami.js";
 
 const EVENTS = new Set([
   "feedback_form_opened", "feedback_submitted", "feedback_submission_failed",
@@ -21,7 +21,10 @@ export function trackProjectEvent(name) {
       if (referrer.origin !== location.origin || !PUBLIC_PATHS.has(referrer.pathname) ||
           referrer.search || referrer.hash) return;
     }
-    const result = window.umami?.track(name);
+    const result = window.umami?.track((props) => ({
+      ...sanitizeUmamiPayload(props, window.location, document.referrer),
+      name,
+    }));
     result?.catch?.(() => {});
   } catch {
     // Optional analytics must never interrupt the user flow.

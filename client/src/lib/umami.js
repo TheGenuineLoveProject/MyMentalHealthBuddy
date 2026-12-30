@@ -42,6 +42,30 @@ export function umamiPageViewUrl(pathname = "", search = "") {
   return query ? `${path}?${query}` : path;
 }
 
+export function umamiSafeReferrer(referrer = "", origin = "") {
+  const raw = String(referrer || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, origin || "https://www.mymentalhealthbuddy.com");
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return "";
+  }
+}
+
+export function sanitizeUmamiPayload(payload = {}, location = {}, referrer = "") {
+  const next = payload && typeof payload === "object" ? { ...payload } : {};
+  next.url = umamiPageViewUrl(location.pathname || "/", location.search || "");
+  next.referrer = umamiSafeReferrer(referrer || next.referrer || "", location.origin || "");
+  return next;
+}
+
+function currentSanitizedPayload(payload = {}) {
+  const location = typeof window !== "undefined" ? window.location : {};
+  const referrer = typeof document !== "undefined" ? document.referrer : "";
+  return sanitizeUmamiPayload(payload, location, referrer);
+}
+
 function normalizePath(pathname = "") {
   const path = String(pathname || "").split("?")[0].split("#")[0];
   if (!path || path === "/") return "/";
@@ -83,8 +107,7 @@ function sendPageView() {
       return;
     }
     pendingPageView = false;
-    const url = umamiPageViewUrl(window.location.pathname, window.location.search);
-    const result = window.umami.track((props) => ({ ...props, url }));
+    const result = window.umami.track((props) => currentSanitizedPayload(props));
     result?.catch?.(() => {});
   } catch {
     // Optional analytics must never break the app.
@@ -101,6 +124,8 @@ function loadUmami() {
     script.setAttribute("data-website-id", WEBSITE_ID);
     script.setAttribute("data-auto-track", "false");
     script.setAttribute("data-do-not-track", "true");
+    window.mmhbUmamiBeforeSend = (_type, payload) => currentSanitizedPayload(payload);
+    script.setAttribute("data-before-send", "mmhbUmamiBeforeSend");
     const nonce = currentNonce();
     if (nonce) script.setAttribute("nonce", nonce);
     script.addEventListener("load", () => {
@@ -123,7 +148,11 @@ export function trackUmamiCheckoutStart(plan) {
       return;
     }
     pendingCheckoutPlan = "";
-    const result = window.umami.track("checkout_start", { plan: interval });
+    const result = window.umami.track((props) => ({
+      ...currentSanitizedPayload(props),
+      name: "checkout_start",
+      data: { plan: interval },
+    }));
     result?.catch?.(() => {});
   } catch {
     // Optional analytics must never break checkout.
