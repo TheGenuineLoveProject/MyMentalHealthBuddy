@@ -4,6 +4,7 @@
 // The script never writes unless --apply is passed, and --apply writes only to TARGET.
 
 import pg from "pg";
+import { getPostgresConnectionString, getPostgresSslConfig } from "../server/db/sslConfig.mjs";
 
 const APPLY = process.argv.includes("--apply");
 const SOURCE_URL = process.env.SOURCE_DATABASE_URL || "";
@@ -195,8 +196,9 @@ function assertSafe(sql) {
   }
 }
 
-const source = new pg.Client({ connectionString: SOURCE_URL });
-const target = new pg.Client({ connectionString: TARGET_URL });
+const ssl = getPostgresSslConfig();
+const source = new pg.Client({ connectionString: getPostgresConnectionString(SOURCE_URL), ssl });
+const target = new pg.Client({ connectionString: getPostgresConnectionString(TARGET_URL), ssl });
 await source.connect();
 await target.connect();
 try {
