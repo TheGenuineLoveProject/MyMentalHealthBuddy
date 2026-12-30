@@ -2,12 +2,17 @@ import { Router } from "express";
 import { db } from "../db.mjs";
 import { analyticsEvents } from "../../shared/schema.mjs";
 import { sql, desc, count, eq, gte, and } from "drizzle-orm";
+import { analyticsRequestAllowed, allowedAnalyticsPath, FUNNEL_EVENTS } from "../funnelEvents.mjs";
 
 const router = Router();
 
 router.post("/event", async (req, res) => {
+  if (!analyticsRequestAllowed(req)) return res.status(204).end();
   try {
     const { event_name, event_category, path, meta } = req.body;
+    if (meta != null) return res.status(400).json({ error: "Meta is not accepted" });
+    if (!FUNNEL_EVENTS.has(event_name)) return res.status(400).json({ error: "Unknown event" });
+    if (path && !allowedAnalyticsPath(path)) return res.status(204).end();
 
     if (!event_name || typeof event_name !== "string" || event_name.length > 100) {
       return res.status(400).json({ error: "Invalid event_name" });

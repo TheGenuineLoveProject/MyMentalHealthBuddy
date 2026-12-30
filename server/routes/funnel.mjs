@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "../db/client.mjs";
-import { analyticsEnabled, parseFunnelEvent, FUNNEL_EVENTS } from "../funnelEvents.mjs";
+import { analyticsEnabled, analyticsRequestAllowed, parseFunnelEvent, FUNNEL_EVENTS } from "../funnelEvents.mjs";
 import { administratorNamespaceGuard } from "../middleware/adminAccess.mjs";
 
 const router = Router();
@@ -11,7 +11,7 @@ router.get("/config", (_req, res) => {
 });
 
 router.post("/event", async (req, res) => {
-  if (!analyticsEnabled()) return res.status(204).end();
+  if (!analyticsRequestAllowed(req)) return res.status(204).end();
   const parsed = parseFunnelEvent(req.body);
   if (!parsed.ok) return res.status(400).json({ error: parsed.error });
   try {

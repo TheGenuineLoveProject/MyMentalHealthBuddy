@@ -12,6 +12,27 @@ export function analyticsEnabled(env = process.env) {
   return env.ANALYTICS_ENABLED === "true";
 }
 
+const ALLOWED_PATHS = [/^\/$/, /^\/pricing$/, /^\/signup$/, /^\/login$/, /^\/about$/, /^\/faq$/, /^\/contact$/];
+
+export function privacySignalBlocks(req) {
+  const dnt = String(req?.headers?.dnt || req?.get?.("dnt") || "");
+  const gpc = String(req?.headers?.["sec-gpc"] || req?.get?.("sec-gpc") || "");
+  return dnt === "1" || gpc === "1";
+}
+
+export function analyticsRequestAllowed(req, env = process.env) {
+  if (!analyticsEnabled(env)) return false;
+  if (privacySignalBlocks(req)) return false;
+  const consent = req?.headers?.["x-analytics-consent"] || req?.get?.("x-analytics-consent");
+  return consent === "granted";
+}
+
+export function allowedAnalyticsPath(path) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.includes("?")) return false;
+  if (/^\/(journal|crisis|chat|mood|dashboard|account|admin)(\/|$)/.test(path)) return false;
+  return ALLOWED_PATHS.some((pattern) => pattern.test(path));
+}
+
 export function parseFunnelEvent(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { ok: false, error: "Invalid event" };
@@ -27,7 +48,7 @@ export function parseFunnelEvent(body) {
     return { ok: false, error: "Unknown funnel event" };
   }
   const path = typeof body.path === "string" ? body.path.slice(0, 200) : null;
-  if (path && (!path.startsWith("/") || path.includes("?") || /journal|mood|chat/i.test(path))) {
+  if (!path || !allowedAnalyticsPath(path)) {
     return { ok: false, error: "Invalid path" };
   }
   return { ok: true, event: body.event, path };
