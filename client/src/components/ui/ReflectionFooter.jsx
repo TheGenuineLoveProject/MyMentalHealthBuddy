@@ -97,6 +97,17 @@ export default function SafetyFooter({
         <Link href="/contact" className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded" data-testid="link-footer-contact">
           Contact
         </Link>
+        <span className="safety-footer__secondary-sep" aria-hidden="true">·</span>
+        <a
+          href="https://www.facebook.com/thegenuineloveproject"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook (opens in a new tab)"
+          data-testid="footer-social-facebook"
+          className="safety-footer__secondary-link hover:underline focus-visible:outline-none focus-visible:ring-2 rounded"
+        >
+          Facebook
+        </a>
         <a href="mailto:positivetalkspace@gmail.com" className="safety-footer__secondary-link hover:underline">positivetalkspace@gmail.com</a>
       </div>
       <p className="mt-2 text-xs">MyMentalHealthBuddy is operated by Aaliyah Draws Art LLC. Not a substitute for professional care. In crisis, call or text 988.</p>

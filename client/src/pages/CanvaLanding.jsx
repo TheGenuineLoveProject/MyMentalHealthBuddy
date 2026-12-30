@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "wouter";
 import "../styles/meet-lumi-page.css";
 import NewsletterSignup from "../components/NewsletterSignup";
+import SacredFooter from "../components/sacred/SacredFooter.jsx";
 
 const PATHS = [
   ["01", "Find a starting point", "Not sure what you need? Explore a guided introduction.", "/start", "Start here"],
@@ -57,5 +58,6 @@ export default function CanvaLanding() {
       <p>Confirm your email and we will send a short guide drawn from the library.</p>
       <NewsletterSignup variant="inline" source="home" />
     </section>
+    <SacredFooter />
   </div>;
 }

@@ -8,6 +8,7 @@ import { pickBenefits } from "@/lib/benefits";
 import { apiRequest } from "@/lib/queryClient";
 import { SUPPORT_EMAIL } from "@/config/supportEmail";
 import "./Contact.css";
+import SacredFooter from "../components/sacred/SacredFooter.jsx";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -40,6 +41,7 @@ export default function Contact() {
   };
 
   return (
+    <>
     <WellnessPageShell
       title="Contact Us"
       subtitle="We're here to support you on your wellness journey."
@@ -172,5 +174,7 @@ export default function Contact() {
         </div>
       </div>
     </WellnessPageShell>
+    <SacredFooter />
+  </>
   );
 }
