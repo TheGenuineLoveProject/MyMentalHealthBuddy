@@ -59,6 +59,8 @@ import userRoutes from "./routes/user.mjs";
 
 // ✅ OPTIONAL AUTH (FIXES authMiddleware error)
 import { optionalAuth, requireAuth, requireAdmin } from "./middleware/auth.mjs";
+import { apiRateLimit } from "./middleware/rateLimit.mjs";
+import { processDueDeletionRequests } from "./account/processDeletionRequests.mjs";
 import adminRoutes from "./routes/admin.mjs";
 import adminBillingRoutes from "./routes/adminBilling.mjs";
 import platformEvolutionRoutes from "./routes/platform-evolution.mjs";
@@ -365,6 +367,12 @@ app.use(express.json({
   // (HealthKit). Other handlers continue using req.body unchanged.
   verify: (req, _res, buf) => { if (buf?.length) req.rawBody = buf; },
 }));
+app.use((err, _req, res, next) => {
+  if (err instanceof SyntaxError && "body" in err) {
+    return res.status(400).json({ ok: false, error: "Malformed JSON" });
+  }
+  return next(err);
+});
 
 // ===== SECURITY LAYER =====
 import helmet from "helmet";
@@ -437,6 +445,10 @@ import disclaimerRouter from "./routes/disclaimer.mjs";
 // PHASE115E3_EXISTSSYNC_IMPORT_FIX
 
 const IS_DEV = process.env.NODE_ENV !== "production";
+app.use((_req, res, next) => {
+  res.locals.cspNonce = crypto.randomBytes(16).toString("base64");
+  next();
+});
 console.log(`[boot] mode=${IS_DEV ? "development" : "production"} (NODE_ENV=${process.env.NODE_ENV || "<unset>"})`);
 app.use(helmet({
   // The Replit workspace preview (and canvas webview) embed this app in an
@@ -446,7 +458,7 @@ app.use(helmet({
   // frame-ancestors directives below (which modern browsers prefer over XFO);
   // the legacy X-Frame-Options header can't express an allow-list, so it is
   // disabled rather than emitting a conflicting SAMEORIGIN.
-  frameguard: false,
+  frameguard: { action: "sameorigin" },
   contentSecurityPolicy: IS_DEV
     ? {
       useDefaults: true,
@@ -467,18 +479,25 @@ app.use(helmet({
         // (prevents FOUC / dark-mode flicker on a mental-wellness surface). External JS
         // is still locked to 'self' + Stripe.
         // cloud.umami.is: optional, consent-gated Umami analytics (client/src/lib/umami.js).
-        "script-src": ["'self'", "'unsafe-inline'", "https://js.stripe.com", "https://cloud.umami.is"],
+        "script-src": ["'self'", (_req, res) => `'nonce-${res.locals.cspNonce}'`, "https://js.stripe.com", "https://cloud.umami.is"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         "connect-src": ["'self'", "https://api.stripe.com", "https://api.openai.com", "https://r.stripe.com", "https://cloud.umami.is", "https://api-gateway.umami.dev"],
         "img-src": ["'self'", "data:", "blob:", "https:"],
         "font-src": ["'self'", "data:", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
         "frame-src": ["'self'", "https://js.stripe.com", "https://hooks.stripe.com", "https://m.stripe.network"],
         // Prod stays locked down except the Replit workspace webview.
-        "frame-ancestors": ["'self'", "https://replit.com", "https://*.replit.com"],
+        "frame-ancestors": ["'self'"],
       },
     },
 }));
 app.use(cookieParser());
+app.use((_req, res, next) => {
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
+app.get("/.well-known/security.txt", (_req, res) => {
+  res.type("text/plain").send("Contact: mailto:positivetalkspace@gmail.com\nPreferred-Languages: en\n");
+});
 
 // Canonical authentication/session owner.
 // Must run after cookie parsing and before routes
@@ -630,8 +649,21 @@ app.use("/api/admin", administratorNamespaceGuard);
 app.use(extendedAdministratorGuard);
 app.use("/api/admin", adminLimiter);
 app.get("/api/admin/contact-messages", listContactMessages);
+app.post("/api/admin/deletion-requests/process", requireAuth, requireAdmin, async (_req, res) => {
+  try {
+    const { pool } = await import("./db/client.mjs");
+    const results = await processDueDeletionRequests(pool);
+    res.json({ ok: true, processed: results.length, results });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: "Deletion processing failed" });
+  }
+});
 
 app.use("/api/auth/refresh", ordinaryRefreshOnly);
+app.use("/api", (req, res, next) => {
+  if (req.path === "/health" || req.path.startsWith("/health/") || req.path.startsWith("/webhooks")) return next();
+  return apiRateLimit(req, res, next);
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/ai/healing", aiHealingRoutes);
@@ -871,8 +903,8 @@ app.get("/sitemap.xml", (_req, res, next) => {
   if (!fs.existsSync(file)) return next();
   res.type("application/xml").send(rewritePublicHost(fs.readFileSync(file, "utf8")));
 });
-app.use(express.static(CLIENT_DIST, {
-  index: "index.html",
+const serveClientDist = express.static(CLIENT_DIST, {
+  index: false,
   etag: true,
   lastModified: true,
   setHeaders: (res, filePath) => {
@@ -891,7 +923,13 @@ app.use(express.static(CLIENT_DIST, {
     // redeploy is reflected immediately; the SW is network-first for these too.
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   }
-}));
+});
+app.use((req, res, next) => {
+  // The homepage shell must pass through the SPA handler so the CSP nonce is
+  // written onto the inline theme script. Static index.html has no nonce.
+  if (req.method === "GET" && (req.path === "/" || req.path === "/index.html")) return next();
+  return serveClientDist(req, res, next);
+});
 
 // ===== SERVER-SIDE META INJECTION =====
 // Injects route-specific title, description, canonical, and Open Graph/Twitter
@@ -1066,6 +1104,11 @@ function getIndexHtml() {
   }
 }
 
+function withCspNonce(html, nonce) {
+  if (!html || !nonce) return html;
+  return html.replace(/<script(?![^>]*nonce=)/g, `<script nonce="${nonce}"`);
+}
+
 const BLOG_SLUG_RE = /^\/blog\/([^/]+)$/;
 
 async function eliteMemberFromRequest(req) {
@@ -1136,13 +1179,14 @@ app.get("*", async (req, res, next) => {
   if (!baseHtml) {
     const indexFile = path.join(CLIENT_DIST, "index.html");
     // cacheControl:false so sendFile doesn't overwrite the no-store header above.
-    return res.status(unknownPath ? 404 : 200).sendFile(path.resolve(indexFile), { cacheControl: false });
+    const rawHtml = fs.readFileSync(indexFile, "utf8");
+    return res.status(unknownPath ? 404 : 200).type("html").send(withCspNonce(rawHtml, res.locals.cspNonce));
   }
 
   const staticMeta = ROUTE_META[req.path] || null;
 
   if (staticMeta) {
-    return res.type("html").send(rewritePublicHost(injectCrawlerMeta(injectMeta(baseHtml, staticMeta), req.path)));
+    return res.type("html").send(withCspNonce(rewritePublicHost(injectCrawlerMeta(injectMeta(baseHtml, staticMeta), req.path)), res.locals.cspNonce));
   }
 
   const blogSlugMatch = req.path.match(BLOG_SLUG_RE);
@@ -1204,7 +1248,7 @@ app.get("*", async (req, res, next) => {
           },
         };
 
-        return res.type("html").send(rewritePublicHost(
+        return res.type("html").send(withCspNonce(rewritePublicHost(
           injectMeta(baseHtml, {
             title: `${post.title} | MyMentalHealthBuddy Blog`,
             description: post.excerpt || `Read "${post.title}" — insights from MyMentalHealthBuddy.`,
@@ -1213,14 +1257,14 @@ app.get("*", async (req, res, next) => {
             ogImage: postImage,
             articleJsonLd,
           }),
-        ));
+        ), res.locals.cspNonce));
       }
     } catch (err) {
       console.warn("[SPA META] Blog meta lookup failed:", err.message);
     }
   }
 
-  return res.status(unknownPath ? 404 : 200).type("html").send(rewritePublicHost(injectCrawlerMeta(baseHtml, req.path)));
+  return res.status(unknownPath ? 404 : 200).type("html").send(withCspNonce(rewritePublicHost(injectCrawlerMeta(baseHtml, req.path)), res.locals.cspNonce));
 });
 
 /* =========================================================
@@ -1313,6 +1357,15 @@ server.on("listening", () => {
       console.warn("[SERVER] ensureSchema bootstrap skipped:", err?.message || err);
     });
   });
+  if (process.env.NODE_ENV !== "test") {
+    const runDeletionSweep = () => {
+      import("./db/client.mjs").then(({ pool }) => processDueDeletionRequests(pool)).catch((err) => {
+        console.warn("[SERVER] deletion sweep skipped:", err?.message || err);
+      });
+    };
+    setTimeout(runDeletionSweep, 30_000).unref();
+    setInterval(runDeletionSweep, 60 * 60 * 1000).unref();
+  }
   setTimeout(() => {
     import("./account/retentionJobs.mjs")
       .then(({ startRetentionJobs }) => startRetentionJobs())

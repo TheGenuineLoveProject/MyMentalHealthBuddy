@@ -167,47 +167,8 @@ router.post("/webhook", async (req, res) => {
 });
 
 // Asset proxy for Canva (fetch external assets securely)
-router.get("/asset-proxy", async (req, res) => {
-  try {
-    const { url } = req.query;
-    
-    if (!url) {
-      return badRequest(res, "URL parameter required.");
-    }
-
-    // Validate URL is from allowed domains
-    const allowedDomains = [
-      "canva.com",
-      "canva-apps.com",
-      "media.canva.com",
-      "static.canva.com"
-    ];
-
-    const parsedUrl = new URL(url);
-    const isAllowed = allowedDomains.some(domain => 
-      parsedUrl.hostname.endsWith(domain)
-    );
-
-    if (!isAllowed) {
-      return badRequest(res, "URL domain not allowed.");
-    }
-
-    const response = await fetch(url, { signal: AbortSignal.timeout(CANVA_FETCH_TIMEOUT_MS) });
-    
-    if (!response.ok) {
-      return serverError(res, new Error(`Failed to fetch asset: ${response.status}`));
-    }
-
-    const contentType = response.headers.get("content-type");
-    res.setHeader("Content-Type", contentType || "application/octet-stream");
-    res.setHeader("Cache-Control", "public, max-age=86400");
-
-    const buffer = await response.arrayBuffer();
-    res.send(Buffer.from(buffer));
-  } catch (err) {
-    logger.error("Canva asset proxy error", { error: err.message });
-    return serverError(res, err);
-  }
+router.get("/asset-proxy", (_req, res) => {
+  return res.status(404).json({ ok: false, error: "Not found" });
 });
 
 // Status endpoint showing all Canva integration capabilities

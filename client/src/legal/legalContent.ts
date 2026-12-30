@@ -389,7 +389,7 @@ export const PRIVACY: LegalDoc = {
       ],
       "bullets": [
         "**Stripe:** payment processing, subscriptions, and the billing portal.",
-        "**OpenAI:** generating AI companion replies. Your messages and relevant context are sent to OpenAI to create a response. OpenAI states that it does not use data sent through its business API to train its models by default.",
+        "**OpenAI:** generating AI companion replies. Your messages and relevant context are sent to OpenAI to create a response. OpenAI states that it does not use data sent through its business API to train its models by default. OpenAI may retain API data for up to 30 days for abuse monitoring, unless a zero-retention arrangement is approved.",
         "**Resend:** sending account, receipt, and other service emails.",
         "**Replit:** hosting the Service, including its database (provided through Neon) and file storage.",
         "**Error-monitoring and backup providers:** to find and fix technical problems and to keep secure backups of the Service."
