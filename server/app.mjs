@@ -45,10 +45,12 @@ process.on('unhandledRejection', (err) => {
   }, 1000).unref();
 });
 import express from "express";
+import compression from "compression";
 import cors from "cors";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { advertiseHeadCompression, shouldCompressHttpResponse } from "./middleware/httpCompression.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -522,6 +524,14 @@ await setupAuth(app); // ✅ MUST COME BEFORE CSRF
   app.use(observabilityContext);
   app.use(requestLogger);
 }
+
+// Compress HTML, CSS, JS, JSON, and SVG after request IDs and security headers.
+// Skip SSE, webhook raw-body routes, and explicit x-no-compression requests.
+app.use(advertiseHeadCompression);
+app.use(compression({
+  threshold: 1024,
+  filter: shouldCompressHttpResponse,
+}));
 
 // ===== SESSION BOUNDARY FIRST (NO CSRF) =====
 app.use('/api/session-boundary', sessionBoundaryRoutes);
