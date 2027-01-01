@@ -1,5 +1,4 @@
 import express from "express";
-import Stripe from "stripe";
 import crypto from "crypto";
 import { sql } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth.mjs";
@@ -7,13 +6,10 @@ import db from "../db/client.mjs";
 import { ok, badRequest, serverError, unauthorized } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
+import { getStripe } from "../lib/stripeClient.mjs";
 
 const router = express.Router();
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || "";
-let stripe = null;
-if (STRIPE_SECRET_KEY) {
-  stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
-}
+const stripe = getStripe();
 
 // Retain legacy plan metadata for existing subscribers, not new purchases.
 const PLANS = {

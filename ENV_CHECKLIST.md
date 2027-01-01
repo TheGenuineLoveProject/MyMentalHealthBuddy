@@ -37,7 +37,7 @@
 ### Stripe (Required for payments)
 | Variable | Location Used | Description |
 |----------|---------------|-------------|
-| `STRIPE_SECRET_KEY` | `server/utils/stripe.mjs` | Stripe secret key |
+| `STRIPE_SECRET_KEY` | `server/lib/stripeClient.mjs` | Stripe secret key |
 | `VITE_STRIPE_PUBLIC_KEY` | Frontend | Stripe publishable key |
 | `STRIPE_WEBHOOK_SECRET` | `server/routes/webhook.mjs` | Stripe webhook secret |
 | `STRIPE_PRICE_STARTER` | Billing routes / webhook | Starter one-time $9.99 price ID |

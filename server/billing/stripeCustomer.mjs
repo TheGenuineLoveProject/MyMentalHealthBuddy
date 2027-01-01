@@ -1,11 +1,8 @@
-import Stripe from "stripe";
 import db from "../db/client.mjs";
-
-const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY)
-  : null;
+import { getStripe } from "../lib/stripeClient.mjs";
 
 export async function ensureStripeCustomer(user) {
+  const stripe = getStripe();
   if (!stripe) throw new Error("Stripe is not configured");
   if (user.stripe_customer_id) return user.stripe_customer_id;
 

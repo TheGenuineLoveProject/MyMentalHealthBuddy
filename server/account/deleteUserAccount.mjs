@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import Stripe from "stripe";
 import { db, pool } from "../db/connection.mjs";
 import { logger } from "../utils/logger.mjs";
 import {
@@ -15,6 +14,7 @@ import {
   blogComments,
   communityAffirmations,
 } from "../../shared/schema.mjs";
+import { getStripe } from "../lib/stripeClient.mjs";
 
 function safeUserFileId(userId) {
   return String(userId || "anonymous")
@@ -41,7 +41,8 @@ function deleteUserMemoryFiles(userId) {
 
 async function cancelStripeSubscriptions(stripeCustomerId) {
   if (!stripeCustomerId || !process.env.STRIPE_SECRET_KEY) return;
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+  const stripe = getStripe();
+  if (!stripe) return;
   const subscriptions = await stripe.subscriptions.list({
     customer: stripeCustomerId,
     status: "all",

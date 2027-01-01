@@ -1417,11 +1417,11 @@ server.on("listening", () => {
       import("./billing/annualRenewalJob.mjs"),
       import("./db/client.mjs"),
       import("./services/email.mjs"),
-      import("stripe"),
-    ]).then(([{ startAnnualRenewalReminderJob }, { pool }, { sendAnnualRenewalReminder }, stripeModule]) => {
+      import("./lib/stripeClient.mjs"),
+    ]).then(([{ startAnnualRenewalReminderJob }, { pool }, { sendAnnualRenewalReminder }, { getStripe }]) => {
       if (!process.env.STRIPE_SECRET_KEY || !pool) return;
-      const Stripe = stripeModule.default;
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+      const stripe = getStripe();
+      if (!stripe) return;
       startAnnualRenewalReminderJob({
         pool,
         sendReminder: sendAnnualRenewalReminder,
