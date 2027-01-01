@@ -64,11 +64,8 @@ npm run build
 ### 2. Database Migrations
 
 ```bash
-# Push schema changes
-npm run db:push
-
-# If data loss warning, review carefully
-npm run db:push --force  # Only if safe
+# Do not run db:push or drizzle-kit push.
+# Take a backup, then apply reviewed migrations only after owner approval.
 ```
 
 ### 3. Environment Variable Sync

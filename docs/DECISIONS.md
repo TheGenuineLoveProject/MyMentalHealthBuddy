@@ -78,7 +78,7 @@
 **Status**: ACCEPTED
 **Context**: Need type-safe ORM for serverless
 **Decision**: Use Drizzle ORM with Neon PostgreSQL
-**Consequences**: Schema in `shared/schema.mjs`, push migrations with `npm run db:push`
+**Consequences**: Schema in `shared/schema.mjs`. Apply reviewed migrations after a backup and owner approval. Do not run `npm run db:push`.
 
 ### DEC-010: WCAG AA Accessibility
 **Date**: 2026-01

@@ -21,8 +21,8 @@ Verify all required secrets are set in Replit Secrets:
 ### 2. Database Preparation
 
 ```bash
-# Push any pending schema changes
-npm run db:push
+# Do not run db:push or drizzle-kit push.
+# Take a backup, then apply reviewed migrations only after owner approval.
 
 # Verify database connectivity
 curl https://YOUR_DOMAIN/api/health/detailed

@@ -36,19 +36,12 @@ See `.env.example` for required variables.
 
 ## Database Operations
 
-### Push Schema Changes
-```bash
-npm run db:push
-```
-
-### Force Push (data-loss warning)
-```bash
-npm run db:push --force
-```
+### Schema Changes
+Do not run `npm run db:push` or `drizzle-kit push`. Take a backup and apply a reviewed migration only after owner approval.
 
 ### Studio (Development)
 ```bash
-npm run db:studio
+npx drizzle-kit studio
 ```
 
 ## Backups

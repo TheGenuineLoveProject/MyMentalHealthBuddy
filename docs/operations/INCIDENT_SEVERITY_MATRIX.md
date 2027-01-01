@@ -163,7 +163,7 @@ If `/api/health.database.connected: false`:
 - Check Replit database panel.
 - If app cannot connect despite DB healthy, restart the `Start application` workflow.
 - If still failing, escalate per disaster recovery runbook §6.
-- Schema migrations are **never** an emergency response action. `npm run db:push --force` during an incident is forbidden.
+- Schema migrations are **never** an emergency response action. `npm run db:push`, `drizzle-kit push`, and unreviewed schema changes during an incident are forbidden.
 
 ### 4.6 Exit criteria (S1 closed)
 

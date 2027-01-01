@@ -183,7 +183,7 @@ These have caused or could cause real outages. Memorize them.
 | Disable rate limiting, helmet, CSP, HSTS to "unblock" a failing call | introduces security regressions; the call probably isn't the actual problem | inspect logs (`refresh_all_logs`) — root-cause first |
 | Manually edit production database to "fix" a bad write | no audit trail; reconciliation impossible | open a phase, write a SQL migration, get user approval |
 | Skip §4.1 because "the crisis page is unrelated to this incident" | bad deploys correlate; the rollback you're about to do might silently strip it | always run §4.1 before AND after every change |
-| Run `npm run db:push --force` against production | irreversible schema change; risk of data loss | use `npm run db:push` (no `--force`); if it warns, **stop and escalate** |
+| Run `npm run db:push` or `drizzle-kit push` against production | irreversible schema change; risk of data loss | **stop**. Take a backup and apply a reviewed migration only after owner approval |
 | Touch source code in main agent during a P0 if the user is not online to approve | scope creep; you might paper over a regression | rollback first, source-fix in a follow-up phase |
 | Restart the `Start application` workflow without first reading the logs | you lose evidence of why it failed | `refresh_all_logs` → screenshot the error → then restart |
 | Trust "it works on my machine" — i.e. the Replit dev domain — as proof production is fixed | dev and production are different runtimes (different `startedAt`) | curl `https://mymentalhealthbuddy.com` directly, every time |
@@ -203,7 +203,7 @@ This section is intentionally narrow — DB rollback is not in the agent's scope
   4. If the DB is healthy but the app cannot connect, restart the `Start application` workflow.
   5. If still failing, escalate — DB rollback uses Replit's checkpoint system, which the user must initiate from the Replit UI (see `diagnostics` skill).
 - **Never** run destructive SQL against production. The `database` skill's `environment: "production"` mode is **read-only** by contract.
-- Schema migrations are governed by `npm run db:push` (or `--force` on data-loss warnings) — both require explicit user approval and a dedicated phase. They are **never** an emergency-response action.
+- Schema migrations use reviewed SQL after a backup and owner approval. Do not run `npm run db:push` or `drizzle-kit push`. Schema changes are **never** an emergency-response action.
 
 ## 7. Recovery success criteria
 

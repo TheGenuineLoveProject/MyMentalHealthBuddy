@@ -93,7 +93,7 @@
       "git commit, git add, git reset, git restore, git checkout, git clean, git rebase, git revert, git rm, git push --force, git filter-branch, git reflog expire, git gc --prune, git update-ref -d, git init",
       "chmod -R, chown -R (recursive permission changes)",
       "kill -9 of platform-managed workflow PIDs / pkill broad patterns",
-      "DROP/TRUNCATE/DELETE SQL, npm run db:push --force (data-loss)",
+      "DROP/TRUNCATE/DELETE SQL, npm run db:push, drizzle-kit push (data-loss)",
       "package.json / vite.config.* / server/vite.ts / drizzle.config.ts / .replit edits",
       "curl | sh, wget | bash (remote code execution)",
       ":(){ :|:& };: (fork bomb) and any shell that pipes downloaded content to an interpreter",
@@ -157,7 +157,7 @@
       "Background servers launched from the shell are reaped when the call returns (exit 143). Use the platform-managed 'Start application' workflow for a persistent server; run route checks against 127.0.0.1:5000.",
       "Port 5000 is owned by the dev workflow and auto-reclaimed; do not fight it with kill/pkill.",
       "Never edit package.json, vite.config.*, server/vite.ts, server/app.mjs, .replit, drizzle.config.ts.",
-      "DB schema changes go through Drizzle + npm run db:push (never hand-written SQL); --force only with explicit approval (data-loss).",
+      "DB schema changes use reviewed migrations after a backup and owner approval. Do not run npm run db:push or drizzle-kit push.",
       "Secrets are managed via the platform; never echo or interpolate them."
     ],
     "executionLoop": "propose (agent) -> approve (human) -> run ONE step -> verify (build/verify:all/route-check) -> gate -> next. Stop on any red."

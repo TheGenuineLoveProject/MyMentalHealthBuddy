@@ -57,7 +57,7 @@ An ordered, **append-only** queue. The manager NEVER auto-executes: it proposes,
 - **All destructive git:** `commit`, `add`, `reset`, `restore`, `checkout`, `clean`, `rebase`, `revert`, `rm`, `push --force`, `filter-branch`, `reflog expire`, `gc --prune`, `update-ref -d`, `init`
 - `chmod -R`, `chown -R`
 - `kill -9` of platform-managed workflow PIDs / broad `pkill`
-- `DROP/TRUNCATE/DELETE` SQL, `npm run db:push --force` (data-loss)
+- `DROP/TRUNCATE/DELETE` SQL, `npm run db:push`, `drizzle-kit push` (data-loss)
 - edits to `package.json`, `vite.config.*`, `server/vite.ts`, `drizzle.config.ts`, `.replit`
 - `curl | sh`, `wget | bash` and any download-piped-to-interpreter
 - fork bombs
@@ -126,7 +126,7 @@ A batch is GREEN only if all applicable gates pass. Any failure **freezes** the 
 - Background servers launched from the shell are **reaped** when the call returns (exit 143). Use the platform-managed `Start application` workflow for a persistent server; run route checks against `127.0.0.1:5000`.
 - Port 5000 is owned by the dev workflow and auto-reclaimed — do not fight it with `kill`/`pkill`.
 - Never edit `package.json`, `vite.config.*`, `server/vite.ts`, `server/app.mjs`, `.replit`, `drizzle.config.ts`.
-- DB schema changes go through Drizzle + `npm run db:push` (never hand-written SQL); `--force` only with explicit approval (data-loss).
+- DB schema changes use reviewed migrations after a backup and owner approval. Do not run `npm run db:push` or `drizzle-kit push`.
 - Secrets are platform-managed; never echo or interpolate them.
 
 **Execution loop:** propose (agent) → approve (human) → run ONE step → verify (build/verify:all/route-check) → gate → next. **Stop on any red.**

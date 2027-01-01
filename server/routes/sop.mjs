@@ -150,7 +150,7 @@ const CHECKS = [
     domain: "content",
     type: "static",
     staticCheck: blogCommentsSchemaCheck,
-    remediation: "Run `npm run db:push --force` to sync shared/schema.mjs to the live database. server/db/ensureSchema.mjs also creates the table at boot as a safety net.",
+    remediation: "Do not run db:push or drizzle-kit push. Take a backup, compare the live schema with shared/schema.mjs, and apply a reviewed migration only after owner approval. server/db/ensureSchema.mjs also creates the table at boot as a safety net.",
   },
 ];
 

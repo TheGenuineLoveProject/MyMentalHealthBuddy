@@ -74,8 +74,8 @@
 ### Database
 | Command | Description |
 |---------|-------------|
-| `npm run db:push` | Push schema changes |
-| `npm run db:studio` | Open Drizzle Studio |
+| Reviewed migrations | Apply after a backup and owner approval. Do not run `db:push` or `drizzle-kit push`. |
+| `npx drizzle-kit studio` | Open Drizzle Studio in development |
 
 ---
 

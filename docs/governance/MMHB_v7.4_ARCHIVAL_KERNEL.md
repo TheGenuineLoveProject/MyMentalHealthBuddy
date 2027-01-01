@@ -179,7 +179,7 @@ Every response must include:
 - Do not rebuild the platform from scratch when a patch suffices
 - Do not bypass `/crisis` routing on wellness content
 - Do not modify locked files: `vite.config.ts`, `server/vite.ts`, `drizzle.config.ts`, `package.json`
-- Do not write SQL migrations manually — use `npm run db:push`
+- Do not run `npm run db:push` or `drizzle-kit push`. Use reviewed migrations after a backup and owner approval.
 - Do not log secrets or PII (use `logRedaction.mjs`)
 - Do not silent-fail; surface explicit errors
 

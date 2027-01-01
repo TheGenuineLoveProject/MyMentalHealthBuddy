@@ -147,8 +147,8 @@ Documents all significant design decisions for The Genuine Love Project platform
 - Schema in `shared/schema.ts`
 
 **Follow-ups:**
-- `npm run db:push` for migrations
-- No manual SQL migrations
+- Reviewed migrations after a backup and owner approval
+- Do not run `npm run db:push` or `drizzle-kit push`
 
 ---
 

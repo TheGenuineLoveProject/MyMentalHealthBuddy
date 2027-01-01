@@ -109,7 +109,7 @@
   - [x] Drizzle connected to Neon Postgres
   - [x] Connection pooling configured
 - **Touch points**: `server/db.mjs`, `drizzle.config.ts`
-- **Verify**: `npm run db:push`
+- **Verify**: read-only schema check; do not run `db:push`
 - **Status**: ✅
 
 ### Integration-012: Drizzle schema alignment + migrations workflow
@@ -118,7 +118,7 @@
   - [x] Schema in `shared/schema.ts`
   - [x] Push workflow documented
 - **Touch points**: `shared/schema.ts`, `docs/migrations.md`
-- **Verify**: `npm run db:push`
+- **Verify**: reviewed migration after backup and owner approval; do not run `db:push`
 - **Status**: ✅
 
 ### Integration-013: User model + profile preferences (tier)

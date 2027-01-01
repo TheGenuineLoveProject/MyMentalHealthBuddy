@@ -104,7 +104,7 @@ MMHB uses **three** state management systems concurrently. This is observable in
 | Tier | Tool | Source of truth |
 |---|---|---|
 | Schema | Drizzle (`shared/schema.ts` + `drizzle.config.ts`) | code |
-| Migration | `npm run db:push` only (per replit.md) | Drizzle CLI |
+| Migration | Reviewed migrations after a backup and owner approval; do not run `db:push` | SQL review |
 | Connection | `DATABASE_URL` (PG) | environment |
 | ORM hook | server-side only | `server/storage.ts`-class layer |
 

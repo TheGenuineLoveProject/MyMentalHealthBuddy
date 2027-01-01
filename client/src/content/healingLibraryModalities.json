@@ -21,7 +21,7 @@
   {
     "id": "nervous-system",
     "name": "Nervous System Regulation",
-    "description": "Learn to shift from fight-flight-freeze states to calm, connected presence through polyvagal-informed practices.",
+    "description": "Learn about fight-flight-freeze responses and calming practices. Polyvagal theory is a popular map of these states, and parts of it are debated.",
     "expanded": {
       "explanation": "Nervous system literacy means learning how your body responds to stress and safety. Understanding these responses can help you be kinder to yourself and choose helpful practices. Some popular explanations, such as polyvagal theory, are debated by scientists.",
       "metaphor": "It's like learning how your home's heating and alarm systems work, so you understand why they turn on.",
@@ -70,7 +70,7 @@
   {
     "id": "cognitive-reframing",
     "name": "Cognitive Reframing",
-    "description": "Challenge and transform unhelpful thought patterns through evidence-based cognitive behavioral techniques.",
+    "description": "Practice noticing unhelpful thought patterns with cognitive behavioral skills. Self-guided exercises are not the same as therapy.",
     "expanded": {
       "explanation": "Cognitive reframing, a core CBT skill, means noticing thoughts and asking whether they are accurate or helpful. Thoughts can feel like facts, but they are often one possible view. Looking for a more balanced view can ease distress.",
       "metaphor": "A thought is like a pair of glasses. It colors what you see. Sometimes changing the lens helps you see more clearly.",
@@ -185,15 +185,19 @@
         "Reflect on how it felt."
       ],
       "reflectionQuestion": "What helps you feel connected to something larger than yourself?",
-      "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
-      "sources": [],
+      "evidenceNote": "Some studies find spiritual or religious practices are associated with better coping and wellbeing for some people. Results vary, and these studies show associations, not proof.",
+      "sources": [
+        {
+          "citation": "Koenig HG. Religion, spirituality, and health: the research and clinical implications. ISRN Psychiatry, 2012. PubMed 23762764. https://pubmed.ncbi.nlm.nih.gov/23762764/"
+        }
+      ],
       "seekHelp": "Consider reaching out to a licensed mental health professional if these feelings are intense, last a long time, or get in the way of daily life, relationships, work, or sleep. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
     }
   },
   {
     "id": "inner-parts",
     "name": "Inner Parts Work",
-    "description": "Understand and integrate different parts of yourself. Honor protective strategies while healing wounded aspects.",
+    "description": "Notice different parts of yourself, such as a critic, a worrier, or a protector. This reflective practice draws on Internal Family Systems ideas.",
     "expanded": {
       "explanation": "Parts mapping means noticing different inner parts of yourself, such as a critic, a worrier, or a protector. This idea comes from Internal Family Systems (IFS). Each part often has a protective purpose.",
       "metaphor": "It's like an inner team. Each member has a role, and understanding them helps the team work together.",
@@ -204,8 +208,15 @@
         "Thank it for trying to help, even if its approach isn't working now."
       ],
       "reflectionQuestion": "What part of you is speaking right now, and what does it care about?",
-      "evidenceNote": "This is a reflective or skills-based practice. I did not find strong direct research on this specific exercise, so treat it as a gentle option to try, not a proven treatment.",
-      "sources": [],
+      "evidenceNote": "Internal Family Systems (IFS) is a therapy approach with early research, but the studies so far are small. Parts work is best explored with a trained therapist.",
+      "sources": [
+        {
+          "citation": "Haddock SA, Weiler LM, Trump LJ, Henry KL. The efficacy of Internal Family Systems therapy in the treatment of depression among female college students: a pilot study. Journal of Marital and Family Therapy, 2017. PubMed 27500908. https://pubmed.ncbi.nlm.nih.gov/27500908/"
+        },
+        {
+          "citation": "Shadick NA, et al. A randomized controlled trial of an Internal Family Systems-based psychotherapeutic intervention on outcomes in rheumatoid arthritis: a proof-of-concept study. Journal of Rheumatology, 2013. PubMed 23950186. https://pubmed.ncbi.nlm.nih.gov/23950186/"
+        }
+      ],
       "seekHelp": "If memories, flashbacks, or strong reactions to past experiences feel overwhelming, a trauma-informed licensed therapist can help you work through them safely. If you are in crisis or thinking about suicide, call or text 988, or text HOME to 741741. In an emergency, call 911."
     }
   },

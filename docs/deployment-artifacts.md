@@ -174,8 +174,8 @@ ORM: Drizzle ORM
 Database: PostgreSQL (Neon)
 Status: PROVISIONED AND READY
 
-Push Command: npm run db:push
-Force Sync: npm run db:push --force
+Schema changes: reviewed migrations after a backup and owner approval
+Do not run: npm run db:push or drizzle-kit push
 
 Key Tables:
 - users (id, email, password_hash, role, created_at)

@@ -13,7 +13,7 @@
 
 ### Database
 - [ ] Production database created and accessible
-- [ ] Schema migrations applied (`npm run db:push`)
+- [ ] Reviewed migrations applied after a backup and owner approval (do not run `npm run db:push` or `drizzle-kit push`)
 - [ ] Database backups configured
 - [ ] Connection pooling appropriate for expected load
 

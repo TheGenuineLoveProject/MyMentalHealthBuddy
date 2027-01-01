@@ -32,7 +32,7 @@
 - [ ] Changelog entry added
 
 ### 5. Database
-- [ ] Schema changes pushed (`npm run db:push`)
+- [ ] Reviewed migrations applied after a backup and owner approval (do not run `npm run db:push`)
 - [ ] No destructive migrations
 - [ ] Backup taken (if major change)
 

@@ -107,7 +107,7 @@ No deploy-blocking issues identified.
 - Each phase is **auto-checkpointed** by the platform; this audit added **only docs** (no runtime change), so rollback risk is nil.
 - If a future deploy regresses, **roll back to the last green checkpoint** (most recent `<checkpoint_created>` commit id).
 - Re-run the gate trio to confirm recovery: `npm run verify:all` → `npm run build` → route checks (all 10 paths → 200).
-- **Never** use destructive git to revert — use platform rollback. **Never** `db:push --force` without explicit approval.
+- **Never** use destructive git to revert — use platform rollback. **Never** run `db:push` or `drizzle-kit push`. Use reviewed migrations after a backup and owner approval.
 
 **Last known green:** `verify:all` 121 pass / 0 fail · build ✓ 50.68s · 10/10 routes 200 · git clean (this phase).
 
