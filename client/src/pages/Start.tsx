@@ -12,7 +12,7 @@ import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
-import { aiRateLimitFromStatus, readAiChatLimit } from "@/lib/aiRateLimit";
+import { aiRateLimitFromStatus, readAiChatLimit, readAiChatQuotaNotice } from "@/lib/aiRateLimit";
 
 type ToolPayload = {
   tool: { id: string; title: string; type: string; durationMin: number };
@@ -578,6 +578,11 @@ export default function Start() {
       const limited = readAiChatLimit(res.status, data) || aiRateLimitFromStatus(res.status, data);
       if (limited) {
         setRateLimit(limited);
+        return;
+      }
+      const quota = readAiChatQuotaNotice(data);
+      if (quota) {
+        setRateLimit(quota);
         return;
       }
       if (!res.ok) {

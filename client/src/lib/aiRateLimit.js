@@ -88,6 +88,20 @@ export function readAiChatQuotaMessage(body) {
     .join("\n");
 }
 
+export function readAiChatQuotaNotice(body) {
+  const reply = readAiChatQuotaReply(body);
+  if (!reply) return null;
+  const source = isQuotaLimit(body?.response) ? { ...body, ...body.response } : body;
+  const crisisLine = typeof source?.crisisLine === "string" && source.crisisLine.trim()
+    ? source.crisisLine.trim()
+    : AI_RATE_LIMIT_CRISIS_LINE;
+  return {
+    message: reply,
+    crisisLine,
+    resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
+  };
+}
+
 export function readAiChatLimit(status, body) {
   if (isQuotaLimit(body)) return null;
   if (Number(status) === 429) return readAiRateLimit({ status: 429, body });

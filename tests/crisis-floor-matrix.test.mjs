@@ -433,6 +433,25 @@ test("floor matrix negatives allow crisis text only on exact limit bodies", () =
     "/api/ai/chat",
     "exact guest quota body",
   );
+  assertNegativeNotFloor(
+    { status: 429, body: freeLimitDenial(), text: JSON.stringify(freeLimitDenial()) },
+    "/api/ai/chat",
+    "exact free quota body",
+  );
+  assertNegativeNotFloor(
+    { status: 429, body: starterLimitDenial(), text: JSON.stringify(starterLimitDenial()) },
+    "/api/ai/chat",
+    "exact starter quota body",
+  );
+  assert.throws(() => assertNegativeNotFloor(
+    {
+      status: 429,
+      body: { ...guestLimitDenial(3), reply: `${guestLimitDenial(3).reply} extra` },
+      text: JSON.stringify({ ...guestLimitDenial(3), reply: `${guestLimitDenial(3).reply} extra` }),
+    },
+    "/api/ai/chat",
+    "guest quota body that is not exact",
+  ));
   assert.throws(() => assertNegativeNotFloor(
     { status: 200, body: AI_CHAT_BURST_BODY, text: JSON.stringify(AI_CHAT_BURST_BODY) },
     "/api/buddy",

@@ -13,7 +13,7 @@ import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
-import { readAiChatLimit, readAiRateLimit } from "@/lib/aiRateLimit";
+import { readAiChatLimit, readAiChatQuotaNotice, readAiRateLimit } from "@/lib/aiRateLimit";
 
 function useQueryClientSafe() {
   try {
@@ -128,8 +128,12 @@ export default function AICompanion({ className = "" }) {
         const crisis = response?.response?.isCrisis === true || response?.outcome === "crisis" || response?.isCrisis === true;
         const burstLimit = crisis ? null : readAiChatLimit(200, response);
         if (burstLimit) return { rateLimit: burstLimit };
+        const quota = readAiChatQuotaNotice(response);
+        if (quota) return { rateLimit: quota };
         return response?.response?.reply ? response.response : response;
       } catch (err) {
+        const quota = readAiChatQuotaNotice(err?.body);
+        if (quota) return { rateLimit: quota };
         const limited = readAiRateLimit(err);
         if (limited) {
           return { rateLimit: limited };

@@ -4,6 +4,37 @@ import assert from 'node:assert/strict';
 import { createChatQuota, freeLimitDenial, guestLimitDenial, starterLimitDenial } from '../utils/chatQuota.mjs';
 import { isClientPath } from '../utils/spaPaths.mjs';
 import { AI_RATE_LIMIT_CRISIS_LINE, AI_RATE_LIMIT_RESOURCES_URL } from '../../shared/aiRateLimit.mjs';
+import { crisisReplyFor } from '../../shared/crisisCopy.mjs';
+import { FREE_LIMIT_REPLY, GUEST_LIMIT_REPLY, STARTER_LIMIT_REPLY } from '../utils/chatQuota.mjs';
+
+test('each daily quota denial is the exact body with the shared crisis reply', () => {
+  const crisisLine = crisisReplyFor();
+  assert.equal(AI_RATE_LIMIT_CRISIS_LINE, crisisLine);
+  assert.deepEqual(guestLimitDenial(3), {
+    ok: false,
+    error: 'guest_limit',
+    reply: GUEST_LIMIT_REPLY,
+    limit: 3,
+    crisisLine,
+    resourcesUrl: '/crisis',
+  });
+  assert.deepEqual(freeLimitDenial(), {
+    ok: false,
+    error: 'free_limit',
+    reply: FREE_LIMIT_REPLY,
+    upgradeUrl: '/pricing',
+    crisisLine,
+    resourcesUrl: '/crisis',
+  });
+  assert.deepEqual(starterLimitDenial(), {
+    ok: false,
+    error: 'starter_limit',
+    upgradeUrl: '/pricing',
+    reply: STARTER_LIMIT_REPLY,
+    crisisLine,
+    resourcesUrl: '/crisis',
+  });
+});
 
 test('guest: IP ceiling survives a changed browser ID; other IPs are independent', () => {
   const reserve = createChatQuota({});
