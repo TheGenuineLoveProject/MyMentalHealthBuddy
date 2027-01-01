@@ -169,12 +169,21 @@ export function alertSchemaFailure({ stage, error }) {
  */
 export function formatAlertError(error) {
   if (error == null) return "unknown";
-  if (typeof error === "string") return redactString(error);
-  if (error.message) return redactString(String(error.message));
+  if (typeof error === "string") return "Error";
   const name = typeof error.name === "string" ? error.name : "";
   const code = error.code == null ? "" : String(error.code);
   if (name || code) return redactString([name, code].filter(Boolean).join(" "));
   return "Error";
+}
+
+function alertStackFrames(error) {
+  if (typeof error?.stack !== "string") return undefined;
+  const frames = error.stack
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => /^\s*at\s/.test(line))
+    .slice(0, 8);
+  return frames.length ? frames.join("\n") : undefined;
 }
 
 export function alertUncaught({ kind, error }) {
@@ -190,7 +199,7 @@ export function alertUncaught({ kind, error }) {
     custom_details: {
       kind,
       error: formatted,
-      stack: error?.stack?.split("\n").slice(0, 8).join("\n"),
+      stack: alertStackFrames(error),
     },
   });
 }

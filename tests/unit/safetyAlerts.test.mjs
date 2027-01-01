@@ -28,12 +28,22 @@ describe("uncaught alert formatting", () => {
     expect(payload.custom_details.error).toBe("Error UNHANDLED_ERROR");
   });
 
-  it("still uses an Error message when one is present", async () => {
+  it("does not put an Error message in the alert summary or details", async () => {
+    const secret = "sk-" + "livejournalkey999";
+    const error = new Error(`unhandled journal text: my private journal line from pii@example.com ${secret}`);
     await alertUncaught({
       kind: "uncaughtException",
-      error: new Error("database unavailable"),
+      error,
     });
-    expect(sendAlert.mock.calls[0][0].custom_details.error).toBe("database unavailable");
+    const payload = sendAlert.mock.calls[0][0];
+    const serialized = JSON.stringify(payload);
+    expect(payload.summary).toBe("Uncaught uncaughtException: Error");
+    expect(payload.custom_details.error).toBe("Error");
+    expect(serialized).not.toContain("my private journal line");
+    expect(serialized).not.toContain("pii@example.com");
+    expect(serialized).not.toContain(secret);
+    expect(payload.custom_details.stack).toMatch(/^\s*at\s/m);
+    expect(payload.custom_details.stack).not.toContain("unhandled journal text");
   });
 
   it("does not print a raw error field from a rejection object", async () => {

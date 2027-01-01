@@ -106,6 +106,25 @@ describe("Log Redaction Utilities", () => {
         expect(result).not.toContain(secret);
         expect(result).toContain("[REDACTED]");
       }
+      expect(redactString('{"sessionId":"abc\'def"}')).toBe('{"sessionId":"[REDACTED]"}');
+    });
+
+    it("should redact session keys for every quote combination", () => {
+      const keys = ["sessionId", "session_id", "sid", "connect.sid", "tglp.sid"];
+      const secret = "abcSECRET";
+      for (const key of keys) {
+        const samples = [
+          `{"${key}":"${secret}"}`,
+          `{"${key}":'${secret}'}`,
+          `{'${key}':"${secret}"}`,
+          `{'${key}':'${secret}'}`,
+        ];
+        for (const input of samples) {
+          const result = redactString(input);
+          expect(result, input).not.toContain(secret);
+          expect(result, input).toContain("[REDACTED]");
+        }
+      }
     });
 
     it("should redact Set-Cookie JSON, connect.sid=, and header objects", () => {
