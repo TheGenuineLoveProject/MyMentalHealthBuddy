@@ -30,6 +30,23 @@ const PUBLIC_PLANS = { free: PLANS.free, starter: PLANS.starter, pro: PLANS.pro,
 function eliteCheckoutEnabled() {
   return process.env.ELITE_CHECKOUT_ENABLED === "true";
 }
+
+// Abandoned-checkout recovery stays off unless CHECKOUT_RECOVERY_ENABLED is exactly "true".
+// Step 1 only: Stripe recovery URL + promo-consent collection. No recovery emails.
+function checkoutRecoveryEnabled() {
+  return process.env.CHECKOUT_RECOVERY_ENABLED === "true";
+}
+
+function proCheckoutRecoveryParams(plan, interval) {
+  if (!checkoutRecoveryEnabled()) return {};
+  if (plan !== "pro") return {};
+  if (interval !== "monthly" && interval !== "yearly") return {};
+  return {
+    after_expiration: { recovery: { enabled: true } },
+    consent_collection: { promotions: "auto" },
+  };
+}
+
 const ELITE_MONTHLY_PRICE_ID = process.env.STRIPE_PRICE_ELITE_MONTHLY || process.env.STRIPE_PRICE_ELITE || null;
 const ELITE_PRICE_IDS = new Set(
   [process.env.STRIPE_PRICE_ELITE, process.env.STRIPE_PRICE_ELITE_MONTHLY, process.env.STRIPE_PRICE_ELITE_YEARLY].filter(Boolean)
@@ -361,6 +378,7 @@ router.post("/checkout", async (req, res) => {
             subscription_data: { trial_period_days: trialDays },
           }
         : {}),
+      ...proCheckoutRecoveryParams(plan, interval),
     }, {
       idempotencyKey,
     });
