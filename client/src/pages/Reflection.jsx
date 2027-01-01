@@ -111,6 +111,7 @@ export default function Reflection() {
   const [saveError, setSaveError] = useState("");
   const [aiPrompt, setAiPrompt] = useState(null);
   const [aiPromptLoading, setAiPromptLoading] = useState(false);
+  const [aiPromptLimitMessage, setAiPromptLimitMessage] = useState("");
   const steps = useRef(restored?.completed ? {} : restored?.steps || {});
   const workflow = useRef(restored?.completed ? null : restored?.workflow || null);
   const draftSaveRef = useRef(draft.save);
@@ -231,8 +232,22 @@ export default function Reflection() {
     }
   }
 
+  function friendlyAiLimitMessage(err) {
+    const raw = String(err?.message || "");
+    const body = raw.replace(/^429:\s*/, "").trim();
+    try {
+      const parsed = JSON.parse(body);
+      if (typeof parsed?.message === "string" && parsed.message.trim()) return parsed.message.trim();
+      if (typeof parsed?.error === "string" && parsed.error.trim()) return parsed.error.trim();
+    } catch {
+      // Plain-text 429 bodies from the AI limiter stay as-is.
+    }
+    return body || "Too many requests, please try again later.";
+  }
+
   async function fetchAiPrompt() {
     setAiPromptLoading(true);
+    setAiPromptLimitMessage("");
     try {
       const recentTexts = allEntries.slice(0, 3).map((e) => e.text);
       const res = await apiRequest("POST", "/api/reflection/prompt", {
@@ -245,8 +260,13 @@ export default function Reflection() {
       if (res?.prompt) {
         setAiPrompt(res.prompt);
       }
-    } catch {
-      setAiPrompt(pickPrompt());
+    } catch (err) {
+      if (err?.status === 429) {
+        setAiPrompt(null);
+        setAiPromptLimitMessage(friendlyAiLimitMessage(err));
+      } else {
+        setAiPrompt(pickPrompt());
+      }
     } finally {
       setAiPromptLoading(false);
     }
@@ -345,6 +365,12 @@ export default function Reflection() {
             {aiPromptLoading ? "Thinking..." : "Suggest a prompt"}
           </button>
         </div>
+
+        {aiPromptLimitMessage && (
+          <p role="alert" className="mb-3 text-sm" style={{ color: "var(--glp-ink)" }} data-testid="text-ai-prompt-limit">
+            {aiPromptLimitMessage}
+          </p>
+        )}
 
         <textarea
           ref={textareaRef}
