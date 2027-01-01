@@ -62,7 +62,7 @@ jobs:
       - run: npm run build
 
       - run: npm run verify:safety-guardrails
-      - run: npx vitest run tests/unit/crisisPhrases.test.mjs tests/unit/crisisReplyText.test.jsx tests/unit/featureAccessExpiry.test.mjs tests/unit/billingSuccessState.test.mjs tests/unit/pendingPlanReturn.test.mjs tests/unit/checkoutSpeedCta.test.mjs tests/unit/checkoutFriction.test.mjs tests/unit/pastDueNotice.test.jsx tests/unit/memorySaveGuards.behavior.test.jsx
+      - run: npx vitest run tests/unit/crisisPhrases.test.mjs tests/unit/crisisReplyText.test.jsx tests/unit/featureAccessExpiry.test.mjs tests/unit/billingSuccessState.test.mjs tests/unit/pendingPlanReturn.test.mjs tests/unit/checkoutSpeedCta.test.mjs tests/unit/checkoutFriction.test.mjs tests/unit/pastDueNotice.test.jsx tests/unit/memorySaveGuards.behavior.test.jsx tests/unit/httpCompression.test.mjs
       - run: node --test tests/crisis-copy-surfaces.test.mjs tests/crisis-cta-hrefs.test.mjs tests/crisis-ayuda-link.test.mjs tests/crisis-reply-link-guards.test.mjs tests/email-unsubscribe.test.mjs tests/blog-next-step.test.mjs tests/launch-crisis.test.mjs
       - name: Crisis floor regression suite
         run: node --test tests/crisis-floor-matrix.test.mjs

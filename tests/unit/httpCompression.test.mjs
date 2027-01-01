@@ -5,7 +5,7 @@ import request from "supertest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { advertiseHeadCompression, shouldCompressHttpResponse } from "../../server/middleware/httpCompression.mjs";
+import { acceptedEncoding, advertiseHeadCompression, shouldCompressHttpResponse } from "../../server/middleware/httpCompression.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CLIENT_DIST = path.join(ROOT, "client", "dist");
@@ -127,6 +127,38 @@ describe("HTTP compression", () => {
     expect(Buffer.isBuffer(res.body)).toBe(true);
     expect(res.body.length).toBe(2048);
     expect(res.body.subarray(0, 2).equals(Buffer.from([0x1f, 0x8b]))).toBe(false);
+    const uncompressed = fs.readFileSync(path.join(CLIENT_DIST, "assets", assetName));
+    expect(res.body.equals(uncompressed.subarray(0, 2048))).toBe(true);
+  });
+
+  it("honors Accept-Encoding q-values and treats gzip;q=0 as no gzip", async () => {
+    expect(acceptedEncoding({ headers: { "accept-encoding": "gzip;q=0" } })).toBe(null);
+    expect(acceptedEncoding({ headers: { "accept-encoding": "gzip;q=0.2, br;q=0.8" } })).toBe("br");
+    expect(acceptedEncoding({ headers: { "accept-encoding": "br;q=0.1, gzip;q=0.9" } })).toBe("gzip");
+    expect(acceptedEncoding({ headers: { "accept-encoding": "gzip" } })).toBe("gzip");
+
+    const app = createCompressionApp();
+    app.get("/plain", (_req, res) => {
+      res.type("text/plain").send("n".repeat(2048));
+    });
+
+    const denied = await request(app)
+      .get("/plain")
+      .set("Accept-Encoding", "gzip;q=0");
+    expect(denied.status).toBe(200);
+    expect(denied.headers["content-encoding"]).toBeUndefined();
+    expect(denied.text).toHaveLength(2048);
+
+    const headDenied = await request(app)
+      .head("/plain")
+      .set("Accept-Encoding", "gzip;q=0");
+    expect(headDenied.status).toBe(200);
+    expect(headDenied.headers["content-encoding"]).toBeUndefined();
+
+    const preferGzip = await request(app)
+      .head("/plain")
+      .set("Accept-Encoding", "br;q=0.1, gzip;q=0.9");
+    expect(preferGzip.headers["content-encoding"]).toBe("gzip");
   });
 
   it("does not compress when x-no-compression is set", async () => {
