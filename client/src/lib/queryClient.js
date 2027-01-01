@@ -39,6 +39,7 @@ async function throwIfResNotOk(res) {
     error.status = res.status;
     try {
       const body = JSON.parse(text);
+      error.body = body;
       noteCrisisSave(body, { saved: false });
       if (typeof body.code === "string") error.code = body.code;
       if (typeof body.requestId === "string") error.requestId = body.requestId;
@@ -103,7 +104,12 @@ async function requestWithDeadline(url, init, consume, { timeoutMs = 30000 } = {
         if (!chatLimit) await throwIfResNotOk(res);
         const result = await consume(res);
         if (chatLimit && typeof result?.reply !== "string" && typeof result?.response?.reply !== "string") {
-          throw new Error("Chat unavailable. Please try again.");
+          const error = new Error(res.status === 429
+            ? `429: ${JSON.stringify(result || {})}`
+            : "Chat unavailable. Please try again.");
+          error.status = res.status;
+          error.body = result;
+          throw error;
         }
         if (generation !== sessionGeneration()) throw new Error("The account session changed. Reload your saved history before continuing.");
         return result;

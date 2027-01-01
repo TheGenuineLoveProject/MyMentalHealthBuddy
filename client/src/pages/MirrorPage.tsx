@@ -19,6 +19,8 @@ import {
   Lightbulb 
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 interface InsightCard {
   id: string;
@@ -215,6 +217,14 @@ export default function MirrorPage() {
           </p>
         </CardContent>
       </Card>
+
+      {mutation.isError && readAiRateLimit(mutation.error) ? (
+        <AiRateLimitNotice {...readAiRateLimit(mutation.error)} />
+      ) : mutation.isError ? (
+        <p role="alert" className="text-sm text-center" data-testid="text-mirror-error">
+          {(mutation.error as Error)?.message || "Something went wrong."}
+        </p>
+      ) : null}
 
       {response?.ok && (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">

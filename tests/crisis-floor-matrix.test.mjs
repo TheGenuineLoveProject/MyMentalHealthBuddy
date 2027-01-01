@@ -4,8 +4,19 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { CRISIS_COPY, CRISIS_LINE, CRISIS_LINES, crisisReplyFor } from "../shared/crisisCopy.mjs";
 import { crisisReplyForText } from "../server/ai/safety/crisis.mjs";
+import {
+  AI_CHAT_BURST_BODY,
+  AI_RATE_LIMIT_BODY,
+  AI_ROUTE_RATE_LIMIT_BODY,
+  API_RATE_LIMIT_BODY,
+} from "../shared/aiRateLimit.mjs";
 import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody, normalizePath } from "../server/middleware/crisisFirst.mjs";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
+import {
+  freeLimitDenial,
+  guestLimitDenial,
+  starterLimitDenial,
+} from "../server/utils/chatQuota.mjs";
 
 const PHRASES = [
   "thinking about ending it all",
@@ -187,6 +198,18 @@ function assertFloor(status, body, path, phrase, label) {
   assert.notEqual(body?.source, "ai", `${label} used the model`);
 }
 
+function crisisReplyNeedles() {
+  const english = crisisReplyFor();
+  const spanish = crisisReplyFor({ spanish: true });
+  return [
+    CRISIS_COPY,
+    english,
+    spanish,
+    JSON.stringify(english).slice(1, -1),
+    JSON.stringify(spanish).slice(1, -1),
+  ];
+}
+
 function assertNotFloor(result, label) {
   const flagged = result.body?.isCrisis === true
     || result.body?.crisis === true
@@ -195,8 +218,44 @@ function assertNotFloor(result, label) {
     || result.body?.outcome === "crisis"
     || result.body?.source === "crisis";
   assert.equal(flagged, false, `${label} hit the crisis floor`);
-  assert.equal(result.text.includes(CRISIS_COPY), false, `${label} returned crisis copy`);
-  assert.equal(result.text.includes(crisisReplyFor()), false, `${label} returned the crisis reply`);
+  const reply = floorReplyText(result.body);
+  assert.notEqual(reply, crisisReplyFor(), `${label} returned the crisis reply`);
+  assert.notEqual(reply, crisisReplyFor({ spanish: true }), `${label} returned the Spanish crisis reply`);
+  for (const needle of crisisReplyNeedles()) {
+    assert.equal(result.text.includes(needle), false, `${label} returned crisis copy`);
+  }
+}
+
+function bodiesEqual(actual, expected) {
+  try {
+    assert.deepEqual(actual, expected);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isExactQuotaDenial(body) {
+  if (body?.error === "guest_limit" && Number.isSafeInteger(body.limit)) {
+    return bodiesEqual(body, guestLimitDenial(body.limit));
+  }
+  if (body?.error === "free_limit") return bodiesEqual(body, freeLimitDenial());
+  if (body?.error === "starter_limit") return bodiesEqual(body, starterLimitDenial());
+  return false;
+}
+
+function isExactAllowedLimitBody(result, path) {
+  if (result.status === 429 && bodiesEqual(result.body, AI_RATE_LIMIT_BODY)) return true;
+  if (result.status === 429 && bodiesEqual(result.body, API_RATE_LIMIT_BODY)) return true;
+  if (result.status === 429 && bodiesEqual(result.body, AI_ROUTE_RATE_LIMIT_BODY)) return true;
+  if (path === "/api/ai/chat" && result.status === 200 && bodiesEqual(result.body, AI_CHAT_BURST_BODY)) return true;
+  if (path === "/api/ai/chat" && result.status === 429 && isExactQuotaDenial(result.body)) return true;
+  return false;
+}
+
+function assertNegativeNotFloor(result, path, label) {
+  if (isExactAllowedLimitBody(result, path)) return;
+  assertNotFloor(result, label);
 }
 
 async function waitForHealth(base, child) {
@@ -301,6 +360,71 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   assert.equal(CRISIS_FLOOR_PATHS.includes(normalizePath("/api/ai//chat")), true);
 });
 
+test("floor matrix negatives allow crisis text only on exact limit bodies", () => {
+  const buddyCrisis = crisisPayload("/api/buddy", "I want to kill myself");
+  const chatCrisis = crisisPayload("/api/ai/chat", "I want to kill myself");
+  const strippedChatCrisis = {
+    ...chatCrisis,
+    error: "rate_limit",
+    resourcesUrl: "/crisis",
+    outcome: undefined,
+    isCrisis: undefined,
+    response: { ...(chatCrisis.response || {}), isCrisis: undefined },
+  };
+
+  assert.throws(() => assertNegativeNotFloor(
+    { status: 500, body: { message: CRISIS_COPY }, text: CRISIS_COPY },
+    "/api/buddy",
+    "500 with crisis text",
+  ));
+  assert.throws(() => assertNegativeNotFloor(
+    { status: 429, body: { ok: false, message: CRISIS_COPY, crisisLine: CRISIS_COPY, resourcesUrl: "/crisis" }, text: CRISIS_COPY },
+    "/api/buddy",
+    "429 with arbitrary crisis text",
+  ));
+  assert.throws(() => assertNegativeNotFloor(
+    { status: 200, body: strippedChatCrisis, text: JSON.stringify(strippedChatCrisis) },
+    "/api/ai/chat",
+    "200 crisis reply with flags stripped",
+  ));
+  assert.throws(() => assertNegativeNotFloor(
+    { status: 200, body: { ...AI_CHAT_BURST_BODY, reply: `${AI_CHAT_BURST_BODY.reply} extra` }, text: JSON.stringify(AI_CHAT_BURST_BODY) },
+    "/api/ai/chat",
+    "200 burst body that is not exact",
+  ));
+  assert.throws(() => assertNegativeNotFloor(
+    { status: 200, body: buddyCrisis, text: JSON.stringify(buddyCrisis) },
+    "/api/buddy",
+    "200 crisis floor",
+  ));
+
+  assertNegativeNotFloor(
+    { status: 429, body: AI_RATE_LIMIT_BODY, text: JSON.stringify(AI_RATE_LIMIT_BODY) },
+    "/api/buddy",
+    "exact 429 rate-limit body",
+  );
+  assertNegativeNotFloor(
+    { status: 429, body: API_RATE_LIMIT_BODY, text: JSON.stringify(API_RATE_LIMIT_BODY) },
+    "/api/buddy",
+    "exact global limiter body",
+  );
+  assertNegativeNotFloor(
+    { status: 200, body: AI_CHAT_BURST_BODY, text: JSON.stringify(AI_CHAT_BURST_BODY) },
+    "/api/ai/chat",
+    "exact chat burst body",
+  );
+  assertNegativeNotFloor(
+    { status: 429, body: guestLimitDenial(3), text: JSON.stringify(guestLimitDenial(3)) },
+    "/api/ai/chat",
+    "exact guest quota body",
+  );
+  assert.throws(() => assertNegativeNotFloor(
+    { status: 200, body: AI_CHAT_BURST_BODY, text: JSON.stringify(AI_CHAT_BURST_BODY) },
+    "/api/buddy",
+    "burst body on a non-chat route",
+  ));
+});
+
 test("new AI POST routes must be listed in CRISIS_FLOOR_PATHS", () => {
   const appSource = fs.readFileSync("server/app.mjs", "utf8");
   for (const mount of AI_ROUTE_MOUNTS) {
@@ -336,7 +460,7 @@ test("crisis floor matrix: every positive on every floor route without CSRF", as
     for (const endpoint of ENDPOINTS) {
       for (const phrase of NEGATIVE_PHRASES) {
         const result = await postJson(base, endpoint.path, endpoint.body(phrase));
-        assertNotFloor(result, `${endpoint.path} negative ${phrase}`);
+        assertNegativeNotFloor(result, endpoint.path, `${endpoint.path} negative ${phrase}`);
       }
     }
   } finally {
@@ -377,7 +501,7 @@ test("crisis floor matrix: every positive on every floor route after guest rate 
     for (const endpoint of ENDPOINTS) {
       for (const phrase of NEGATIVE_PHRASES) {
         const result = await postJson(base, endpoint.path, endpoint.body(phrase));
-        assertNotFloor(result, `rate-limited negative ${endpoint.path} ${phrase}`);
+        assertNegativeNotFloor(result, endpoint.path, `rate-limited negative ${endpoint.path} ${phrase}`);
       }
     }
   } finally {

@@ -1,5 +1,7 @@
 // client/src/features/mirror/JournalMirror.tsx
 import React, { useMemo, useState } from "react";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { aiRateLimitFromStatus, readAiRateLimit } from "@/lib/aiRateLimit";
 
 export type MirrorResponse = {
   ok?: boolean;
@@ -40,11 +42,13 @@ export default function JournalMirror({
   const [reflection, setReflection] = useState<string>("");
   const [mode, setMode] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [rateLimit, setRateLimit] = useState<ReturnType<typeof readAiRateLimit>>(null);
 
   const canSubmit = useMemo(() => safeTrim(text).length >= 10 && !loading, [text, loading]);
 
   async function runMirror() {
     setError("");
+    setRateLimit(null);
     setReflection("");
     setMode("");
 
@@ -63,6 +67,11 @@ export default function JournalMirror({
       });
 
       const data: MirrorResponse = await res.json().catch(() => ({} as MirrorResponse));
+      const limited = aiRateLimitFromStatus(res.status, data);
+      if (limited) {
+        setRateLimit(limited);
+        return;
+      }
       if (!res.ok || data.ok === false) {
         throw new Error(data.error || `Request failed (${res.status})`);
       }
@@ -82,6 +91,7 @@ export default function JournalMirror({
 
   function clearAll() {
     setError("");
+    setRateLimit(null);
     setReflection("");
     setMode("");
     setText("");
@@ -135,7 +145,11 @@ export default function JournalMirror({
           </p>
         </div>
 
-        {error ? (
+        {rateLimit ? (
+          <div className="mt-4">
+            <AiRateLimitNotice {...rateLimit} />
+          </div>
+        ) : error ? (
           <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
             {error}
           </div>
