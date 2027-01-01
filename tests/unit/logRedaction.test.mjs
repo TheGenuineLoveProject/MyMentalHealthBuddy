@@ -83,47 +83,35 @@ describe("Log Redaction Utilities", () => {
       expect(result).toContain("tglp.sid");
     });
 
-    it("should redact sessionId= and sid= strings", () => {
-      const sessionId = redactString("sessionId=sess_live_abc123");
-      expect(sessionId).not.toContain("sess_live_abc123");
-      expect(sessionId).toContain("sessionId=");
-      const sid = redactString("sid=rawsidvalue999");
-      expect(sid).not.toContain("rawsidvalue999");
-      expect(sid).toContain("sid=");
-    });
-
-    it("should redact quoted JSON session keys", () => {
-      const samples = [
-        ['{"sessionId":"sess_live_abc123"}', "sess_live_abc123"],
-        ['{"session_id":"sess_underscore_abc"}', "sess_underscore_abc"],
-        ['{"sid":"rawsidvalue999"}', "rawsidvalue999"],
-        ['{"connect.sid":"s%3Aconnectsidvalue"}', "connectsidvalue"],
-        ['{"sessionId":"abc\'def"}', "abc'def"],
-        ['{"tglp.sid":"s%3Aabc\'session"}', "abc'session"],
-      ];
-      for (const [input, secret] of samples) {
-        const result = redactString(input);
-        expect(result).not.toContain(secret);
-        expect(result).toContain("[REDACTED]");
-      }
-      expect(redactString('{"sessionId":"abc\'def"}')).toBe('{"sessionId":"[REDACTED]"}');
-    });
-
-    it("should redact session keys for every quote combination", () => {
+    it("should redact session identifiers with one exact input-to-output table", () => {
       const keys = ["sessionId", "session_id", "sid", "connect.sid", "tglp.sid"];
-      const secret = "abcSECRET";
+      const separators = ["=", " = ", ":", ": ", " : "];
+      const keyQuotes = ["", "\"", "'"];
+      const valueQuotes = ["", "\"", "'"];
+      const value = "sessLiveValue999";
       for (const key of keys) {
-        const samples = [
-          `{"${key}":"${secret}"}`,
-          `{"${key}":'${secret}'}`,
-          `{'${key}':"${secret}"}`,
-          `{'${key}':'${secret}'}`,
-        ];
-        for (const input of samples) {
-          const result = redactString(input);
-          expect(result, input).not.toContain(secret);
-          expect(result, input).toContain("[REDACTED]");
+        for (const separator of separators) {
+          for (const keyQuote of keyQuotes) {
+            for (const valueQuote of valueQuotes) {
+              const input = `${keyQuote}${key}${keyQuote}${separator}${valueQuote}${value}${valueQuote}`;
+              const expected = `${keyQuote}${key}${keyQuote}${separator}${valueQuote}[REDACTED]${valueQuote}`;
+              expect(redactString(input), input).toBe(expected);
+            }
+          }
         }
+      }
+
+      const mixed = [
+        ["sessionId=\"abc'defSUFFIX\"", "sessionId=\"[REDACTED]\""],
+        ["sid=\"abc'defSUFFIX\"", "sid=\"[REDACTED]\""],
+        ["session_id='abc\"defSUFFIX'", "session_id='[REDACTED]'"],
+        ["{\"sessionId\":\"abc'def\"}", "{\"sessionId\":\"[REDACTED]\"}"],
+        ["{'session_id':\"abc'def\"}", "{'session_id':\"[REDACTED]\"}"],
+        ["{\"connect.sid\":'abc\"def'}", "{\"connect.sid\":'[REDACTED]'}"],
+        ["{'tglp.sid':'abc\"def'}", "{'tglp.sid':'[REDACTED]'}"],
+      ];
+      for (const [input, expected] of mixed) {
+        expect(redactString(input), input).toBe(expected);
       }
     });
 

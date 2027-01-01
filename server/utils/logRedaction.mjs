@@ -13,10 +13,16 @@ const REDACTION_PATTERNS = [
   { pattern: /\bsk-[A-Za-z0-9_-]+/g, replacement: "[redacted]" },
   { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
   { pattern: /["']?(?:set-)?cookie["']?\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
-  { pattern: /(?:connect|tglp)\.sid=[^;\s"']+/gi, replacement: "sid=[REDACTED]" },
-  { pattern: /(["']?)(sessionId|session_id|connect\.sid|tglp\.sid|sid)\1\s*:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/gi, replacement: '$1$2$1:"[REDACTED]"' },
-  { pattern: /\bsessionId\s*[:=]\s*["']?[^;\s"',}]+/gi, replacement: "sessionId=[REDACTED]" },
-  { pattern: /\bsid\s*[:=]\s*["']?[^;\s"',}]+/gi, replacement: "sid=[REDACTED]" },
+  {
+    pattern: /(^|[^A-Za-z0-9_.])(["']?)(sessionId|session_id|connect\.sid|tglp\.sid|sid)\2(\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}]+)/gi,
+    replacement: (match, prefix, quote, key, sep) => {
+      const value = match.slice(prefix.length + quote.length + key.length + quote.length + sep.length);
+      const redacted = value.startsWith("\"") || value.startsWith("'")
+        ? `${value[0]}[REDACTED]${value[0]}`
+        : "[REDACTED]";
+      return `${prefix}${quote}${key}${quote}${sep}${redacted}`;
+    },
+  },
   { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },
   { pattern: /password['":\s]*['"]?[^'",\s}]+/gi, replacement: "password:[REDACTED]" },
   { pattern: /token['":\s]*['"]?[^'",\s}]+/gi, replacement: "token:[REDACTED]" },

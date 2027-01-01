@@ -42,8 +42,25 @@ describe("uncaught alert formatting", () => {
     expect(serialized).not.toContain("my private journal line");
     expect(serialized).not.toContain("pii@example.com");
     expect(serialized).not.toContain(secret);
-    expect(payload.custom_details.stack).toMatch(/^\s*at\s/m);
-    expect(payload.custom_details.stack).not.toContain("unhandled journal text");
+    expect(payload.custom_details.stack).toBeUndefined();
+    expect(serialized).not.toContain("\"stack\"");
+  });
+
+  it("omits message text and stack lines from a multiline uncaught alert", async () => {
+    const secret = "sk-" + "livemultiline999";
+    const error = new Error(`journal start\nat my private journal line from pii@example.com ${secret}`);
+    await alertUncaught({
+      kind: "uncaughtException",
+      error,
+    });
+    const payload = sendAlert.mock.calls[0][0];
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain("my private journal line");
+    expect(serialized).not.toContain("pii@example.com");
+    expect(serialized).not.toContain(secret);
+    expect(serialized).not.toContain("journal start");
+    expect(payload.custom_details.stack).toBeUndefined();
+    expect(serialized).not.toMatch(/\bat\s/);
   });
 
   it("does not print a raw error field from a rejection object", async () => {

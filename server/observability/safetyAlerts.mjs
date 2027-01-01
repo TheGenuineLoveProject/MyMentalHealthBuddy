@@ -176,16 +176,6 @@ export function formatAlertError(error) {
   return "Error";
 }
 
-function alertStackFrames(error) {
-  if (typeof error?.stack !== "string") return undefined;
-  const frames = error.stack
-    .split("\n")
-    .map((line) => line.trimEnd())
-    .filter((line) => /^\s*at\s/.test(line))
-    .slice(0, 8);
-  return frames.length ? frames.join("\n") : undefined;
-}
-
 export function alertUncaught({ kind, error }) {
   const formatted = formatAlertError(error);
   return sendAlert({
@@ -199,7 +189,6 @@ export function alertUncaught({ kind, error }) {
     custom_details: {
       kind,
       error: formatted,
-      stack: alertStackFrames(error),
     },
   });
 }
