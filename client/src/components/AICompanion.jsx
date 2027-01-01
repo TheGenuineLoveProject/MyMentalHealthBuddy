@@ -12,6 +12,8 @@ import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiChatLimit, readAiRateLimit } from "@/lib/aiRateLimit";
 
 function useQueryClientSafe() {
   try {
@@ -51,6 +53,7 @@ export default function AICompanion({ className = "" }) {
   const [showAffirmation, setShowAffirmation] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [rateLimit, setRateLimit] = useState(null);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const triggerRef = useRef(null);
@@ -122,8 +125,15 @@ export default function AICompanion({ className = "" }) {
           message,
           context: "emotional_support"
         });
+        const crisis = response?.response?.isCrisis === true || response?.outcome === "crisis" || response?.isCrisis === true;
+        const burstLimit = crisis ? null : readAiChatLimit(200, response);
+        if (burstLimit) return { rateLimit: burstLimit };
         return response?.response?.reply ? response.response : response;
-      } catch {
+      } catch (err) {
+        const limited = readAiRateLimit(err);
+        if (limited) {
+          return { rateLimit: limited };
+        }
         return {
           reply: `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`,
         };
@@ -131,10 +141,15 @@ export default function AICompanion({ className = "" }) {
     },
     onMutate: () => {
       setIsTyping(true);
+      setRateLimit(null);
     },
     onSuccess: (data) => {
       setTimeout(() => {
         setIsTyping(false);
+        if (data?.rateLimit) {
+          setRateLimit(data.rateLimit);
+          return;
+        }
         const responseContent = data?.reply || data?.response || data?.message || SUPPORTIVE_RESPONSES[Math.floor(Math.random() * SUPPORTIVE_RESPONSES.length)];
         const aiResponse = {
           id: `ai-${Date.now()}`,
@@ -359,6 +374,7 @@ export default function AICompanion({ className = "" }) {
             </div>
 
             <div className="p-4 border-t border-gray-100 dark:border-gray-800">
+              {rateLimit ? <AiRateLimitNotice {...rateLimit} /> : null}
               <div className="flex items-end gap-2">
                 <textarea
                   ref={inputRef}

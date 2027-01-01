@@ -50,7 +50,17 @@ export async function sendAIMessage(message: string) {
     body: JSON.stringify({ message }),
   });
 
-  return res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(`${res.status}: ${JSON.stringify(data)}`) as Error & {
+      status?: number;
+      body?: unknown;
+    };
+    error.status = res.status;
+    error.body = data;
+    throw error;
+  }
+  return data;
 }
 
 export async function getAIHistory() {

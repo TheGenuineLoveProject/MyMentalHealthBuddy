@@ -5,7 +5,7 @@
 // because AIRepairCenter references them; no other resolution preserves
 // the 'exact props' contract.
 
-import { MessageSquare, Headphones, Heart, BookOpen, Sun, Moon, Leaf, Eye, FileQuestion, Gauge, Lightbulb, Landmark, GraduationCap, Brain, Sparkles, Mountain, Compass, Trophy, Layers, Puzzle, Milestone, HeartHandshake, Flame, Target, Flower2, TreePine, Feather, CircleDot, Shield, Gem, Award, Zap, TrendingUp, Star, Rocket, Orbit, Footprints, Workflow, Globe, Network, Users, FileText, Palette, Mail, Share2, Megaphone, PenTool, Search, Rss, UserCheck, LayoutDashboard, Inbox, Wand2, ShieldCheck, ClipboardList, CreditCard, BarChart3, Activity, PackageCheck, HardDrive, Terminal, DollarSign, Webhook, Contact, Key, Handshake, LogIn, UserCog, Upload, ListOrdered, Radio, Fingerprint, FolderKanban } from 'lucide-react';
+import { MessageSquare, Heart, BookOpen, Sun, Moon, Leaf, Eye, FileQuestion, Gauge, Lightbulb, Landmark, GraduationCap, Brain, Sparkles, Mountain, Compass, Trophy, Layers, Puzzle, Milestone, HeartHandshake, Flame, Target, Flower2, TreePine, Feather, CircleDot, Shield, Gem, Award, Zap, TrendingUp, Star, Rocket, Orbit, Footprints, Workflow, Globe, Network, Users, FileText, Palette, Mail, Share2, Megaphone, PenTool, Search, Rss, UserCheck, LayoutDashboard, Inbox, Wand2, ShieldCheck, ClipboardList, CreditCard, BarChart3, Activity, PackageCheck, HardDrive, Terminal, DollarSign, Webhook, Contact, Key, Handshake, LogIn, UserCog, Upload, ListOrdered, Radio, Fingerprint, FolderKanban } from 'lucide-react';
 
 export const TOOL_ADMIN_LINKS = {
   "ai-chat": "/chat", "therapy": "/admin/tools", "mood-tracker": "/admin/health", "journal": "/admin/health",
@@ -291,7 +291,6 @@ export const toolCategories = [
     title: "AI & Core Wellness Tools",
     tools: [
       { id: "ai-chat", label: "AI wellness companion", endpoint: "/api/ai/history", icon: MessageSquare, desc: "AI conversation engine" },
-      { id: "therapy", label: "wellness support engine", endpoint: "/api/therapy/crisis-resources", icon: Headphones, desc: "Guided wellness sessions" },
       { id: "mood-tracker", label: "Mood Tracker", endpoint: "/api/mood", icon: Heart, desc: "User mood tracking" },
       { id: "journal", label: "Journal System", endpoint: "/api/journal", icon: BookOpen, desc: "Journaling engine" },
       { id: "gratitude", label: "Gratitude Prompts", endpoint: "/api/gratitude", icon: Sun, desc: "Daily gratitude system" },

@@ -6,6 +6,8 @@ import { useEmotion } from "../context/EmotionContext";
 import VoiceAffirmation from "./VoiceAffirmation";
 import CrisisReplyText from "./CrisisReplyText.jsx";
 import CrisisCtaLinks from "./CrisisCtaLinks.jsx";
+import AiRateLimitNotice from "./AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 const MOOD_KEYWORDS = {
   joy: ["happy", "joyful", "excited", "wonderful", "amazing", "great", "blessed", "grateful"],
@@ -71,13 +73,15 @@ export default function JournalAI({
   const { setEmotion } = useEmotion();
   const [analysis, setAnalysis] = useState(null);
   const [showAffirmation, setShowAffirmation] = useState(false);
+  const [rateLimit, setRateLimit] = useState(null);
 
   const analysisMutation = useMutation({
     mutationFn: async (text) => {
       try {
         const response = await apiRequest("POST", "/api/ai/analyze-journal", { text });
         return response;
-      } catch {
+      } catch (err) {
+        if (readAiRateLimit(err)) throw err;
         const detectedMood = analyzeMood(text);
         return {
           mood: detectedMood,
@@ -88,15 +92,20 @@ export default function JournalAI({
       }
     },
     onSuccess: (data) => {
+      setRateLimit(null);
       setAnalysis(data);
       setEmotion(data.mood, 0.8);
       setShowAffirmation(true);
       onAnalysisComplete?.(data);
+    },
+    onError: (err) => {
+      setRateLimit(readAiRateLimit(err));
     }
   });
 
   const analyze = useCallback(() => {
     if (journalText && journalText.length > 10) {
+      setRateLimit(null);
       analysisMutation.mutate(journalText);
     }
   }, [journalText, analysisMutation]);
@@ -104,9 +113,28 @@ export default function JournalAI({
   const recommendation = analysis?.recommendation || TOOL_RECOMMENDATIONS.neutral;
   const RecommendIcon = recommendation.icon || Sparkles;
 
+  if (rateLimit) {
+    return (
+      <div className={`space-y-3 ${className}`}>
+        <AiRateLimitNotice {...rateLimit} />
+        <button
+          type="button"
+          onClick={analyze}
+          disabled={!journalText || journalText.length < 10 || analysisMutation.isPending}
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[var(--glp-sage)] to-[var(--glp-teal)] text-white font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+          data-testid="button-analyze-journal"
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Get Insights</span>
+        </button>
+      </div>
+    );
+  }
+
   if (!analysis && !analysisMutation.isPending) {
     return (
       <button
+        type="button"
         onClick={analyze}
         disabled={!journalText || journalText.length < 10}
         className={`flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[var(--glp-sage)] to-[var(--glp-teal)] text-white font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}

@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Sparkles, Heart, TrendingUp, Download, Volume2, VolumeX, Loader2, BookOpen, Smile, RefreshCw } from 'lucide-react';
 import { apiRequest } from "@/lib/queryClient";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 const POETIC_TEMPLATES = {
   joy: {
@@ -68,6 +70,7 @@ export default function ReflectionInsights({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [aiInsight, setAiInsight] = useState(null);
+  const [rateLimit, setRateLimit] = useState(null);
 
   const { data: summary, isLoading, refetch } = useQuery({
     queryKey: ["/api/gratitude/weekly-summary"],
@@ -87,17 +90,20 @@ export default function ReflectionInsights({
           summary
         });
         return response;
-      } catch {
+      } catch (err) {
+        if (readAiRateLimit(err)) throw err;
         return null;
       }
     },
     onSuccess: (data) => {
+      setRateLimit(null);
       if (data?.insight) {
         setAiInsight(data.insight);
       }
       setIsGeneratingAI(false);
     },
-    onError: () => {
+    onError: (err) => {
+      setRateLimit(readAiRateLimit(err));
       setIsGeneratingAI(false);
     }
   });
@@ -288,6 +294,8 @@ Remember: You are worthy of healing and happiness.
             content={poeticInsight.suggestion}
           />
         </div>
+
+        {rateLimit && <AiRateLimitNotice {...rateLimit} />}
 
         {aiInsight && (
           <div className="p-4 rounded-xl bg-white/60 dark:bg-black/20 backdrop-blur-sm border border-white/50 mb-4">

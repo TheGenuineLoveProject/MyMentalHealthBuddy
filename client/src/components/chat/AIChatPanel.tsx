@@ -10,6 +10,8 @@ import { showsCrisisCtas } from "@/lib/crisisLinks";
 import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiChatLimit, readAiChatQuotaMessage, readAiRateLimit } from "@/lib/aiRateLimit";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -26,6 +28,7 @@ export default function AIChatPanel() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [rateLimit, setRateLimit] = useState<ReturnType<typeof readAiRateLimit>>(null);
 
   useEffect(() => {
     (async () => {
@@ -45,14 +48,20 @@ export default function AIChatPanel() {
 
     const text = input.trim();
     setError("");
+    setRateLimit(null);
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     setInput("");
     setLoading(true);
 
     try {
       const data = await sendAIMessage(text);
+      const crisis = data?.response?.isCrisis === true || data?.outcome === "crisis";
+      const burstLimit = crisis ? null : readAiChatLimit(200, data);
+      if (burstLimit) {
+        setRateLimit(burstLimit);
+        return;
+      }
 
-      const crisis = data?.response?.isCrisis === true;
       const replyBase =
         data?.response?.reply ||
         data?.reply ||
@@ -66,9 +75,17 @@ export default function AIChatPanel() {
         { role: "assistant", content: reply }
       ]);
     } catch (err: any) {
-      setError(
-        `I'm having trouble connecting right now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`
-      );
+      const limited = readAiRateLimit(err);
+      const quotaReply = readAiChatQuotaMessage(err?.body);
+      if (limited) {
+        setRateLimit(limited);
+      } else if (quotaReply) {
+        setMessages((prev) => [...prev, { role: "assistant", content: quotaReply }]);
+      } else {
+        setError(
+          `I'm having trouble connecting right now. Please try again in a moment. ${CRISIS_COPY} Open crisis resources at /crisis.`
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -246,7 +263,9 @@ export default function AIChatPanel() {
         </div>
       </div>
 
-      {error ? (
+      {rateLimit ? (
+        <AiRateLimitNotice {...rateLimit} />
+      ) : error ? (
         <div className="mb-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error}
           {showsCrisisCtas(error) ? <CrisisCtaLinks className="mt-2" /> : null}

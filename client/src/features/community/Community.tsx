@@ -7,6 +7,8 @@ import { Loader2, Users, Send, Quote } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 interface Reflection {
   id: string;
@@ -53,6 +55,7 @@ export function Community() {
       queryClient.invalidateQueries({ queryKey: ["/api/community/reflections"] });
     },
   });
+  const submitLimit = submitMutation.isError ? readAiRateLimit(submitMutation.error) : null;
 
   const question = questionQuery.data?.question;
   const reflections = reflectionsQuery.data?.reflections || [];
@@ -92,6 +95,7 @@ export function Community() {
             </div>
           ) : null}
 
+          {submitLimit ? <AiRateLimitNotice {...submitLimit} /> : null}
           {crisisReply ? (
             <div className="space-y-3" data-testid="community-crisis-reply">
               <CrisisReplyText text={crisisReply} />

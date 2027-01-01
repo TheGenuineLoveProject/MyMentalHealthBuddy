@@ -5,6 +5,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "../lib/queryClient.js";
 import { Flame, Sparkles, Wand2 } from "lucide-react";
 import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 const PROMPTS = [
   "What's on your mind today?",
@@ -98,7 +100,7 @@ function getStreakMessage(streak, reflectedToday) {
 }
 
 export default function Reflection() {
-  const useState = usePrivateFormState("Reflection", ["text",null,"addToJournal",null,null,null,"saveId",null,"aiPrompt",null]);
+  const useState = usePrivateFormState("Reflection", ["text",null,"addToJournal",null,null,null,"saveId",null,"aiPrompt",null,null]);
   const draft = usePrivateHistory("draft:reflection");
   const restored = draft.pending?.body?.payload || draft.value;
   const [text, setText] = useState(restored && !restored.completed ? restored.text || "" : "");
@@ -111,6 +113,7 @@ export default function Reflection() {
   const [saveError, setSaveError] = useState("");
   const [aiPrompt, setAiPrompt] = useState(null);
   const [aiPromptLoading, setAiPromptLoading] = useState(false);
+  const [aiPromptLimitMessage, setAiPromptLimitMessage] = useState(null);
   const steps = useRef(restored?.completed ? {} : restored?.steps || {});
   const workflow = useRef(restored?.completed ? null : restored?.workflow || null);
   const draftSaveRef = useRef(draft.save);
@@ -233,6 +236,7 @@ export default function Reflection() {
 
   async function fetchAiPrompt() {
     setAiPromptLoading(true);
+    setAiPromptLimitMessage(null);
     try {
       const recentTexts = allEntries.slice(0, 3).map((e) => e.text);
       const res = await apiRequest("POST", "/api/reflection/prompt", {
@@ -245,8 +249,13 @@ export default function Reflection() {
       if (res?.prompt) {
         setAiPrompt(res.prompt);
       }
-    } catch {
-      setAiPrompt(pickPrompt());
+    } catch (err) {
+      if (err?.status === 429) {
+        setAiPrompt(null);
+        setAiPromptLimitMessage(readAiRateLimit(err));
+      } else {
+        setAiPrompt(pickPrompt());
+      }
     } finally {
       setAiPromptLoading(false);
     }
@@ -345,6 +354,14 @@ export default function Reflection() {
             {aiPromptLoading ? "Thinking..." : "Suggest a prompt"}
           </button>
         </div>
+
+        {aiPromptLimitMessage && (
+          <AiRateLimitNotice
+            message={aiPromptLimitMessage.message}
+            crisisLine={aiPromptLimitMessage.crisisLine}
+            resourcesUrl={aiPromptLimitMessage.resourcesUrl}
+          />
+        )}
 
         <textarea
           ref={textareaRef}
