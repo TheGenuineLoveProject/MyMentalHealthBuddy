@@ -26,6 +26,7 @@ const fixture = {
   webhooks: Stripe.webhooks,
   subscriptions: {
     list: async (args = {}) => {
+      globalThis.starterFixture.subscriptionListCalls = (globalThis.starterFixture.subscriptionListCalls || 0) + 1;
       const all = globalThis.starterFixture?.subscriptions || [];
       const limit = args.limit || 10;
       const start = args.starting_after
@@ -116,7 +117,7 @@ test('Starter and subscription checkout', async t => {
       STRIPE_PRICE_PRO_YEARLY:'price_year',
       STRIPE_PRICE_ELITE_MONTHLY:'price_elite',
       ELITE_CHECKOUT_ENABLED:'false', STARTER_CHECKOUT_ENABLED:'false', PRO_TRIAL_DAYS:'7', PRO_TRIAL_END_DATE:'2000-01-01', APP_BASE_URL:'https://example.invalid' });
-    globalThis.starterFixture = { db, fixture, id, subscriptions: [], chargeInvoice: 'in_1', reminders: [] };
+    globalThis.starterFixture = { db, fixture, id, subscriptions: [], chargeInvoice: 'in_1', reminders: [], subscriptionListCalls: 0 };
     const mocks = {
       'stripe': 'export default class { constructor(){return globalThis.starterFixture.fixture} }',
       '../db/client.mjs': 'export const db=globalThis.starterFixture.db; export default db',
@@ -140,6 +141,7 @@ test('Starter and subscription checkout', async t => {
       globalThis.starterFixture.chargePaymentIntent = null;
       globalThis.starterFixture.invoicePayments = [];
       globalThis.starterFixture.subscriptions = [];
+      globalThis.starterFixture.subscriptionListCalls = 0;
       await pool.query('TRUNCATE users, grants_log, webhook_events');
       await pool.query(`INSERT INTO users (id,email,name,stripe_customer_id,subscription_status,subscription_expires_at,starter_owned) VALUES ($1,$2,'Buyer','cus_test',$3,'2001-01-01',false)`,[id,email,plan]);
     };
@@ -230,6 +232,17 @@ test('Starter and subscription checkout', async t => {
       await reset();
       await request(app).post('/checkout').send({plan:'pro',interval:'yearly',autoRenewalConsent:true,termsVersion:'2026-12-30.1'}).expect(200);
       const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_year');assert.equal(s.subscription_data.trial_period_days,7);
+      assert.equal(s.payment_method_collection,'always');
+      assert.equal(globalThis.starterFixture.subscriptionListCalls, 1);
+    });
+    await t.test('Pro checkout still requires renewal consent and records it',async()=>{
+      await reset();
+      await request(app).post('/checkout').send({plan:'pro',interval:'yearly'}).expect(400);
+      assert.equal(globalThis.starterFixture.subscriptionListCalls, 0);
+      await request(app).post('/checkout').send({plan:'pro',interval:'yearly',autoRenewalConsent:true,termsVersion:'2026-12-30.1'}).expect(200);
+      const row = await account();
+      assert.ok(row.auto_renewal_consent_at);
+      assert.equal(row.auto_renewal_terms_version, '2026-12-30.1');
     });
     await t.test('a 7-day trial reaches Stripe checkout and still requires a card',async()=>{
       await reset();

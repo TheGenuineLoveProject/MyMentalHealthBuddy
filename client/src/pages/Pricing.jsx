@@ -317,14 +317,20 @@ export default function Pricing() {
             </p>
             {!isPro && !pastDue ? (
               <div className="md:hidden mt-4">
+                {/* Hero shortcut only. Checkout stays on the Pro card so the
+                    renewal-consent checkbox and the chosen interval stay together. */}
                 <button
                   type="button"
-                  onClick={() => startCheckout("pro")}
+                  onClick={() => {
+                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    const consent = document.querySelector('[data-testid="checkbox-renewal-consent"]');
+                    if (consent instanceof HTMLElement) consent.focus({ preventScroll: true });
+                  }}
                   className="w-full py-3.5 px-6 rounded-full font-semibold text-white"
                   style={{ background: "linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))", color: "#ffffff" }}
                   data-testid="button-choose-pro-mobile"
                 >
-                  {proTrialDays > 0 ? "Start 7-day free trial" : "Subscribe to Pro"}
+                  {proTrialDays > 0 ? "See the Pro trial" : "See Pro"}
                 </button>
               </div>
             ) : null}
@@ -377,6 +383,7 @@ export default function Pricing() {
                       ? '0 20px 50px -12px rgba(232, 145, 58, 0.25), 0 4px 12px rgba(0,0,0,0.04)'
                       : '0 12px 32px -10px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.03)'
                   }}
+                  id={tier.name === "Pro" ? "pro-plan-card" : undefined}
                   data-testid={`card-pricing-${tier.name.toLowerCase()}`}
                 >
                   {tier.popular && (
