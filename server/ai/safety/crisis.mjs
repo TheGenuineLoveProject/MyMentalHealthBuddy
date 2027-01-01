@@ -158,7 +158,8 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsmall nick\b/,
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
-  /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in\b/,
+  // Only strip residence preferences. "live in this world/life" stays crisis.
+  /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|state|area|building|dorm|flat|condo|suburb|street)\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,

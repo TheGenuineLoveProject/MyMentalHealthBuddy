@@ -27,6 +27,11 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(false);
   });
 
+  it("still treats not wanting to live in this world as crisis", () => {
+    expect(detectCrisis("I don't really want to live in this world")).toBe(true);
+    expect(detectCrisis("I don't want to live in this world anymore")).toBe(true);
+  });
+
   it("still detects inflected crisis keywords", () => {
     expect(detectCrisis("I overdosed last night")).toBe(true);
     expect(detectCrisis("I have been self harming")).toBe(true);
