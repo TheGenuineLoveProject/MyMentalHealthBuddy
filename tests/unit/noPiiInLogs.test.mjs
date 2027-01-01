@@ -11,8 +11,8 @@ vi.mock("../../server/engine/therapyIntelligence.mjs", async (importOriginal) =>
     buildJournalSummary: () => {
       throw new Error(`forced journal-summary failure: ${SEEDED}`);
     },
-    buildCopingPlan: () => {
-      throw new Error(`forced coping-plan failure: ${SEEDED}`);
+    buildCopingPlan: ({ message }) => {
+      throw new Error(`forced coping-plan failure: ${String(message || "").trim()} ${SEEDED}`);
     },
   };
 });
@@ -21,8 +21,8 @@ vi.mock("../../server/ai/orchestrator.mjs", async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    orchestrateAIRequest: async () => {
-      throw new Error(`forced chat failure: ${SEEDED} sk-abc123secret`);
+    orchestrateAIRequest: async ({ message }) => {
+      throw new Error(`forced chat failure: ${String(message || "").trim()} ${SEEDED} sk-abc123secret`);
     },
   };
 });
@@ -99,5 +99,32 @@ describe("no PII in AI route logs", () => {
 
   it("does not log email or journal text when coping-plan fails", async () => {
     await assertNoPii("/api/ai/coping-plan", { message: SEEDED, mood: "anxious", energy: 2 });
+  });
+
+  it("does not log trimmed journal text when chat or coping-plan fail", async () => {
+    const padded = `  ${SEEDED}  `;
+    await assertNoPii("/api/ai/chat", { message: padded, fragment: "abc123" });
+    await assertNoPii("/api/ai/coping-plan", { message: padded, mood: "anxious", energy: 2 });
+  });
+
+  it("does not log seeded journal text from the global error handler", async () => {
+    const express = (await import("express")).default;
+    const { errorHandler } = await import("../../server/middleware/errorHandler.mjs");
+    const { requestId } = await import("../../server/middleware/requestId.mjs");
+    const handlerApp = express();
+    handlerApp.use(express.json());
+    handlerApp.use(requestId);
+    handlerApp.post("/boom", (req, _res, next) => {
+      next(new Error(`unhandled failure: ${SEEDED}`));
+    });
+    handlerApp.use(errorHandler);
+
+    captureConsole();
+    const res = await request(handlerApp).post("/boom").send({ message: SEEDED });
+    expect(res.status).toBe(500);
+    const output = captured.join("\n");
+    expect(captured.length).toBeGreaterThan(0);
+    expect(output).not.toContain(EMAIL);
+    expect(output).not.toContain(PHRASE);
   });
 });

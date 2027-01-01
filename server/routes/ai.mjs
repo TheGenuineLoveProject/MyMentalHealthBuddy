@@ -24,52 +24,13 @@ import { alertCrisisPipelineFailure } from "../observability/safetyAlerts.mjs";
 
 import { createChatQuota } from "../utils/chatQuota.mjs";
 import { logger } from "../utils/logger.mjs";
-import { redactString } from "../utils/logRedaction.mjs";
+import { sanitizeErrorForLog } from "../utils/logRedaction.mjs";
 
 const router = express.Router();
 const reserveChat = createChatQuota();
 
-function collectRequestStrings(value, out = [], depth = 0) {
-  if (depth > 6 || value == null) return out;
-  if (typeof value === "string") {
-    if (value.trim()) out.push(value);
-    return out;
-  }
-  if (Array.isArray(value)) {
-    for (const item of value) collectRequestStrings(item, out, depth + 1);
-    return out;
-  }
-  if (typeof value === "object") {
-    for (const item of Object.values(value)) collectRequestStrings(item, out, depth + 1);
-  }
-  return out;
-}
-
-function redactSecrets(message) {
-  return redactString(String(message ?? ""))
-    .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
-    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]");
-}
-
 function safeRouteError(err, req) {
-  // Redact intact secrets first. Scrubbing request-body fragments before
-  // these patterns run can split an email, token, or key so the later
-  // matchers miss the remainder.
-  let message = redactSecrets(err?.message || "request failed");
-  const needles = collectRequestStrings(req?.body);
-  if (req?.user?.email) needles.push(String(req.user.email));
-  const expanded = [];
-  for (const needle of needles) {
-    expanded.push(needle);
-    const redactedNeedle = redactSecrets(needle);
-    if (redactedNeedle !== needle) expanded.push(redactedNeedle);
-  }
-  expanded.sort((a, b) => b.length - a.length);
-  for (const needle of expanded) {
-    if (needle.length < 3) continue;
-    if (message.includes(needle)) message = message.split(needle).join("[REDACTED]");
-  }
-  return redactSecrets(message).slice(0, 180);
+  return sanitizeErrorForLog(err, req);
 }
 
 async function activeChatPlan(id) {
