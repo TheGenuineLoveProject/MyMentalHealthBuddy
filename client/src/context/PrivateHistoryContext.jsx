@@ -62,6 +62,22 @@ export function PrivateHistoryProvider({ children }) {
         clearTimeout(timer);
         throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
       }
+      // Another tab can replace the OIDC cookie without a storage event.
+      // Recheck the live cookie owner before a cookie-only history request.
+      if (!headers.Authorization) {
+        try {
+          const response = await fetch("/api/auth/user", { credentials: "include", cache: "no-store" });
+          const data = response.ok ? await response.json().catch(() => null) : null;
+          if (data?.id !== user.id) {
+            clearTimeout(timer);
+            throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+          }
+        } catch (err) {
+          if (err?.code === "SESSION_CHANGED") throw err;
+          clearTimeout(timer);
+          throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+        }
+      }
       try {
         return await privateHistoryRequest(method, url, body, {
           signal: controller.signal,

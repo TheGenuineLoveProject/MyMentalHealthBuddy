@@ -91,6 +91,9 @@ function createFakeApi() {
     if (url === "/api/educational-ack") {
       return jsonResponse(200, { acknowledged, noticeVersion: EDUCATIONAL_NOTICE_VERSION });
     }
+    if (url === "/api/auth/user") {
+      return cookieOwner ? jsonResponse(200, { id: cookieOwner }) : jsonResponse(401, { ok: false });
+    }
     if (url === "/api/session-boundary/csrf-token") {
       return jsonResponse(200, { ok: true, csrfToken: "c".repeat(32) });
     }
@@ -429,6 +432,21 @@ describe("Lumi memory-save behavioral guards", () => {
     const receipt = await clientRef.current.write("reflections:saved", { note: "cookie-session" });
     expect(receipt.payload.note).toBe("cookie-session");
     expect(api.writesFor(OWNER_A).some((call) => call.cookieOnly && call.body?.payload?.note === "cookie-session")).toBe(true);
+  });
+
+  it("refuses a cookie-only save after another tab switches the OIDC owner", async () => {
+    auth.user = { id: OWNER_A };
+    auth.isLoading = false;
+    api.setCookieOwner(OWNER_A);
+    renderHistory((client) => { clientRef.current = client; });
+    await waitUntilReady();
+    await waitFor(() => expect(clientRef.current?.ready).toBe(true));
+
+    api.setCookieOwner(OWNER_B);
+    await expect(clientRef.current.write("reflections:saved", { note: "cross-tab-cookie" }))
+      .rejects.toMatchObject({ code: "SESSION_CHANGED" });
+    expect(api.writesFor(OWNER_B)).toHaveLength(0);
+    expect(api.documents.get(`${OWNER_B}:reflections:saved`)).toBeUndefined();
   });
 
   it("loads private history from a bearer token when mmhb_user is missing", async () => {
