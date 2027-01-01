@@ -4,6 +4,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { Sparkles, Heart, Wind, Music, BookOpen, Loader2 } from "lucide-react";
 import { useEmotion } from "../context/EmotionContext";
 import VoiceAffirmation from "./VoiceAffirmation";
+import CrisisReplyText from "./CrisisReplyText.jsx";
+import CrisisCtaLinks from "./CrisisCtaLinks.jsx";
 
 const MOOD_KEYWORDS = {
   joy: ["happy", "joyful", "excited", "wonderful", "amazing", "great", "blessed", "grateful"],
@@ -121,6 +123,16 @@ export default function JournalAI({
       <div className={`flex items-center gap-2 text-[var(--glp-sage)] ${className}`}>
         <Loader2 className="w-5 h-5 animate-spin" />
         <span className="text-sm">Analyzing your words...</span>
+      </div>
+    );
+  }
+
+  if (analysis?.isCrisis || analysis?.crisis) {
+    const crisisText = analysis.reply || analysis.affirmation || analysis.analysis || "";
+    return (
+      <div className={`space-y-3 ${className}`} data-testid="journal-ai-crisis">
+        <CrisisReplyText text={crisisText} />
+        <CrisisCtaLinks />
       </div>
     );
   }

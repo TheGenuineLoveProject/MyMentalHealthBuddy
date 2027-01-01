@@ -18,6 +18,7 @@ import { clearPendingPlan, readPendingPlan, rememberPlan } from "@/lib/pendingPl
 import { allowIntentionalLeave } from "@/lib/intentionalLeave";
 import { shouldBlockProCheckout, signedOutProLoginPath } from "@/lib/proCheckoutCopy";
 import { pricingHeroScrollBehavior } from "@/lib/pricingHeroScroll";
+import PastDueNotice from "@/components/billing/PastDueNotice";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
 import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
@@ -304,6 +305,8 @@ export default function Pricing() {
             <ArrowLeft className="w-4 h-4" />
             Back to Home
           </Link>
+
+          {pastDue ? <PastDueNotice /> : null}
 
           {/* Hero */}
           <div className="text-center mb-6 md:mb-12 animate-fade-in-up">

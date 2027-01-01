@@ -7,6 +7,7 @@ import { db } from "../db/client.mjs";
 import { reflections } from "../../shared/schema.mjs";
 import { eq, desc, and } from "drizzle-orm";
 import { withCrisisFlag } from "../safety/crisisSave.mjs";
+import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
 
 const router = Router();
 
@@ -104,6 +105,21 @@ router.post("/entries", authGuard, requireHealthDataConsent, async (req, res) =>
 router.post("/prompt", authGuard, async (req, res) => {
   try {
     const { recentEntries = [] } = req.body || {};
+    const recentParts = (Array.isArray(recentEntries) ? recentEntries : [])
+      .map((entry) => (typeof entry === "string" ? entry : entry?.text || entry?.content || ""))
+      .filter((text) => typeof text === "string" && text.trim());
+    if (recentParts.some((text) => detectCrisis(text))) {
+      const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+      return res.json({
+        ok: true,
+        source: "crisis",
+        prompt: reply,
+        reply,
+        isCrisis: true,
+        resourcesUrl: "/crisis",
+        resources: CRISIS_RESPONSE.resources,
+      });
+    }
 
     if (!isConfigured()) {
       return res.json({ ok: true, prompt: pickFallback(), source: "fallback" });

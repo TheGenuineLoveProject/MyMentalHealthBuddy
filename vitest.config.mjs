@@ -1,9 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve, dirname } from "path";
+import { fileURLToPath } from "url";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
@@ -25,8 +25,8 @@ export default defineConfig({
     alias: {
       react: "react",
       "react-dom": "react-dom",
-      "@": resolve(root, "client/src"),
-      "@shared": resolve(root, "shared"),
+      "@": resolve(__dirname, "client/src"),
+      "@shared": resolve(__dirname, "shared"),
     },
   },
 });

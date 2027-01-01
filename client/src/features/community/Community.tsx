@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Users, Send, Quote } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import CrisisReplyText from "@/components/CrisisReplyText.jsx";
+import CrisisCtaLinks from "@/components/CrisisCtaLinks.jsx";
 
 interface Reflection {
   id: string;
@@ -27,6 +29,7 @@ interface ReflectionsResponse {
 export function Community() {
   const [myReflection, setMyReflection] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [crisisReply, setCrisisReply] = useState("");
 
   const questionQuery = useQuery<QuestionResponse>({
     queryKey: ["/api/community/question"],
@@ -38,7 +41,13 @@ export function Community() {
 
   const submitMutation = useMutation({
     mutationFn: (content: string) => apiRequest("POST", "/api/community/reflect", { content }),
-    onSuccess: () => {
+    onSuccess: (data: any) => {
+      if (data?.isCrisis || data?.crisis) {
+        setCrisisReply(data.reply || data.message || "");
+        setSubmitted(false);
+        return;
+      }
+      setCrisisReply("");
       setSubmitted(true);
       setMyReflection("");
       queryClient.invalidateQueries({ queryKey: ["/api/community/reflections"] });
@@ -83,7 +92,12 @@ export function Community() {
             </div>
           ) : null}
 
-          {!submitted ? (
+          {crisisReply ? (
+            <div className="space-y-3" data-testid="community-crisis-reply">
+              <CrisisReplyText text={crisisReply} />
+              <CrisisCtaLinks />
+            </div>
+          ) : !submitted ? (
             <div className="space-y-3">
               <Textarea
                 data-testid="input-community-reflection"

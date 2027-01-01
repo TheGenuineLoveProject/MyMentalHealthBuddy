@@ -1,4 +1,5 @@
 import { noticeBeforePriceChange } from "../../shared/autoRenewal.mjs";
+import { getStripe } from "../lib/stripeClient.mjs";
 
 export async function ensurePriceChangeNoticeTable(pool) {
   await pool.query(`
@@ -21,8 +22,8 @@ export function subscriptionUsesPrice(subscription, priceId) {
 
 export async function listStripeSubscriptionsForPrice(priceId) {
   if (!priceId || !process.env.STRIPE_SECRET_KEY) return [];
-  const { default: Stripe } = await import("stripe");
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+  const stripe = getStripe();
+  if (!stripe) return [];
   const found = [];
   for (const status of ["active", "trialing"]) {
     let startingAfter;

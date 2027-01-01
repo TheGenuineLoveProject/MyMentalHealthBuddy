@@ -4,6 +4,7 @@ import { db } from "../db/client.mjs";
 import { anonymousReflections, sharedReflections, moods, journals, gratitudeEntries, communityAffirmations } from "../../shared/schema.mjs";
 import { desc, eq, gte, and, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
 
 const router = Router();
 
@@ -92,6 +93,18 @@ router.post("/reflect", requireAuth, async (req, res) => {
 
     if (content.length > 500) {
       return res.status(400).json({ ok: false, message: "Reflection must be under 500 characters" });
+    }
+
+    if (detectCrisis(content)) {
+      const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+      return res.json({
+        ok: true,
+        isCrisis: true,
+        reply,
+        message: reply,
+        resources: CRISIS_RESPONSE.resources,
+        resourcesUrl: "/crisis",
+      });
     }
 
     const [_reflection] = await db

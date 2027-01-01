@@ -1,7 +1,11 @@
-import Stripe from "stripe";
 import db from "../db/client.mjs";
+import { getStripe } from "../lib/stripeClient.mjs";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+function requireStripe() {
+  const stripe = getStripe();
+  if (!stripe) throw new Error("Stripe is not configured");
+  return stripe;
+}
 
 export async function ensureStripeCustomerForUser(userId, email) {
   const found = await db.execute(
@@ -12,7 +16,7 @@ export async function ensureStripeCustomerForUser(userId, email) {
   const existing = found.rows?.[0]?.stripe_customer_id;
   if (existing) return existing;
 
-  const customer = await stripe.customers.create({
+  const customer = await requireStripe().customers.create({
     email,
     metadata: { userId },
   });
@@ -32,4 +36,4 @@ export async function setUserSubscriptionStatusByCustomer(customerId, status, ex
   );
 }
 
-export { stripe };
+export { getStripe as stripe };

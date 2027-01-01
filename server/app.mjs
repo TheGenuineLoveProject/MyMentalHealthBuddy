@@ -380,6 +380,13 @@ app.use((err, _req, res, next) => {
   return next(err);
 });
 
+// Crisis detection runs after JSON parsing and before session auth, CSRF,
+// and rate limits so a crisis message still receives 988 / 741741 / 911.
+app.use(crisisFirst);
+// Detect crisis text before acknowledgement and consent gates so a refused
+// save can still return the resource block.
+app.use(crisisRefusedSave);
+
 // ===== SECURITY LAYER =====
 import helmet from "helmet";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
@@ -535,13 +542,6 @@ app.use("/api/health/metrics", (req, res, next) => {
   });
 });
 app.use("/api/health", healthRoutes);
-
-// Crisis detection runs before CSRF and rate limits so a crisis message
-// still receives 988 / 741741 / 911 / /crisis when those checks would fail.
-app.use(crisisFirst);
-// Detect crisis text before acknowledgement and consent gates so a refused
-// save can still return the resource block.
-app.use(crisisRefusedSave);
 
 // ===== THEN APPLY CSRF GLOBALLY =====
 app.use(csrfProtection);
@@ -1417,11 +1417,11 @@ server.on("listening", () => {
       import("./billing/annualRenewalJob.mjs"),
       import("./db/client.mjs"),
       import("./services/email.mjs"),
-      import("stripe"),
-    ]).then(([{ startAnnualRenewalReminderJob }, { pool }, { sendAnnualRenewalReminder }, stripeModule]) => {
+      import("./lib/stripeClient.mjs"),
+    ]).then(([{ startAnnualRenewalReminderJob }, { pool }, { sendAnnualRenewalReminder }, { getStripe }]) => {
       if (!process.env.STRIPE_SECRET_KEY || !pool) return;
-      const Stripe = stripeModule.default;
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+      const stripe = getStripe();
+      if (!stripe) return;
       startAnnualRenewalReminderJob({
         pool,
         sendReminder: sendAnnualRenewalReminder,
