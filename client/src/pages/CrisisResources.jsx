@@ -5,7 +5,7 @@ import SafetyFooter from "../components/ui/ReflectionFooter";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
 import { CALL_988_HREF, TEXT_988_HREF, TEXT_HOME_HREF } from "@/lib/crisisLinks";
 import { pickBenefits } from "@/lib/benefits";
-import CrisisNotice from "@/components/CrisisNotice.jsx";
+import CrisisCopyBlock from "@/components/CrisisCopyBlock.jsx";
 
 const CRISIS_HOTLINES = [
   {
@@ -102,7 +102,7 @@ const actionBtnStyle = {
 export default function CrisisResources() {
   return (
   <div className="hxos-vnext-crisis">
-  <div className="mx-auto max-w-3xl px-4 pt-6"><CrisisNotice /></div>
+  <div className="mx-auto max-w-3xl px-4 pt-6"><CrisisCopyBlock /></div>
   <WellnessPageShell
     title=""
     subtitle=""

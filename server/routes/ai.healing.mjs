@@ -18,7 +18,7 @@ import {
   listPromptIds,
 } from "../lib/promptEngine.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
-import { appendCrisisBlock, detectCrisis, CRISIS_RESPONSE } from "../ai/safety/crisis.mjs";
+import { detectCrisis, crisisReplyForText } from "../ai/safety/crisis.mjs";
 import { logger } from "../utils/logger.mjs";
 import { safeAiRouteError } from "../utils/logRedaction.mjs";
 
@@ -139,9 +139,8 @@ router.post(
       return res.json({
         engine: "healing",
         promptId: null,
-        risk: { ...risk, crisis: true, level: "high" },
         isCrisis: true,
-        reply: appendCrisisBlock(CRISIS_RESPONSE.reply),
+        reply: crisisReplyForText(userText),
         resources: [
           { name: "988 Suicide & Crisis Lifeline (US/Canada)", contact: "988" },
           { name: "Crisis Text Line (US)", contact: "Text HOME to 741741" },

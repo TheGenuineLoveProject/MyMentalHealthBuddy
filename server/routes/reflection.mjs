@@ -7,7 +7,7 @@ import { db } from "../db/client.mjs";
 import { reflections } from "../../shared/schema.mjs";
 import { eq, desc, and } from "drizzle-orm";
 import { withCrisisFlag } from "../safety/crisisSave.mjs";
-import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
 import { safeAiRouteError } from "../utils/logRedaction.mjs";
 
 
@@ -110,8 +110,9 @@ router.post("/prompt", authGuard, async (req, res) => {
     const recentParts = (Array.isArray(recentEntries) ? recentEntries : [])
       .map((entry) => (typeof entry === "string" ? entry : entry?.text || entry?.content || ""))
       .filter((text) => typeof text === "string" && text.trim());
-    if (recentParts.some((text) => detectCrisis(text))) {
-      const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+    const crisisPart = recentParts.find((text) => detectCrisis(text));
+    if (crisisPart) {
+      const reply = crisisReplyForText(crisisPart);
       return res.json({
         ok: true,
         source: "crisis",

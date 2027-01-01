@@ -4,7 +4,7 @@ import { db } from "../db/client.mjs";
 import { anonymousReflections, sharedReflections, moods, journals, gratitudeEntries, communityAffirmations } from "../../shared/schema.mjs";
 import { desc, eq, gte, and, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
-import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
 import { safeAiRouteError } from "../utils/logRedaction.mjs";
 
 
@@ -98,7 +98,7 @@ router.post("/reflect", requireAuth, async (req, res) => {
     }
 
     if (detectCrisis(content)) {
-      const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+      const reply = crisisReplyForText(content);
       return res.json({
         ok: true,
         isCrisis: true,

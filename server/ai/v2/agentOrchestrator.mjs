@@ -34,7 +34,7 @@
 
 import { db, schema } from "../../db.mjs";
 import { and, eq, inArray } from "drizzle-orm";
-import { detectCrisis, CRISIS_RESPONSE } from "../safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, crisisReplyForText } from "../safety/crisis.mjs";
 import { buildResponsePolicy } from "../responsePolicy.mjs";
 import { logEvent } from "../aiTelemetry.mjs";
 import {
@@ -247,7 +247,7 @@ async function _invokeAgentInner({
       inputDigest,
       outcome: {
         action: "route_to_crisis",
-        message: CRISIS_RESPONSE.reply,
+        message: crisisReplyForText(input),
         resources: CRISIS_RESPONSE.resources,
         crisisRoute: "/crisis",
       },

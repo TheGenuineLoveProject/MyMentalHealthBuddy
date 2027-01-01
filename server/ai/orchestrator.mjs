@@ -24,7 +24,7 @@ import { CHAT_FAILURE_REPLY } from "./modelConfig.mjs";
 // =====================================================================
 
 import { safetyGuardInput } from "./safety/guard.mjs";
-import { detectCrisis, CRISIS_RESPONSE, appendCrisisBlock } from "./safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, crisisReplyForText } from "./safety/crisis.mjs";
 import { asksIfHuman, AI_IDENTITY_REPLY } from "./humanQuestion.mjs";
 import { recordCrisisReferral } from "../crisisReferralCounts.mjs";
 import { AI_POLICY } from "./safety/policy.mjs";
@@ -90,7 +90,7 @@ export async function orchestrateAIRequest({
                         mode: "crisis_response",
                         response: {
                                 isCrisis: true,
-                                reply: appendCrisisBlock(guarded.response?.reply || CRISIS_RESPONSE.reply),
+                                reply: crisisReplyForText(trimmed),
                                 resources: guarded.response?.resources || CRISIS_RESPONSE.resources,
                                 signals: ["safety_guard_crisis"],
                                 action: "escalate_immediately",
@@ -193,7 +193,7 @@ export async function orchestrateAIRequest({
                         mode: "crisis_response",
                         response: {
                                 isCrisis: true,
-                                reply: appendCrisisBlock(CRISIS_RESPONSE.reply),
+                                reply: crisisReplyForText(trimmed),
                                 resources: CRISIS_RESPONSE.resources,
                                 signals: [signal],
                                 action: "escalate_immediately",
@@ -340,7 +340,7 @@ export async function orchestrateAIRequest({
                         mode: "crisis_response",
                         response: {
                                 isCrisis: true,
-                                reply: appendCrisisBlock(CRISIS_RESPONSE.reply),
+                                reply: crisisReplyForText(trimmed),
                                 resources: CRISIS_RESPONSE.resources,
                                 signals: ["ai_output_crisis_match"],
                                 action: "escalate_immediately",

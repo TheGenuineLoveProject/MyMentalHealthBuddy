@@ -3,7 +3,7 @@ import express from "express";
 import { createLazyOpenAI, providerUnavailable } from "../ai/lazyOpenAI.mjs";
 import rateLimit from "express-rate-limit";
 import { logger } from "../utils/logger.mjs";
-import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
 import { safeAiRouteError } from "../utils/logRedaction.mjs";
 
 
@@ -199,7 +199,7 @@ router.post("/", mirrorLimiter, async (req, res) => {
     const mode = req.body?.mode || "gentle";
 
     if (text && detectCrisis(text)) {
-      const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+      const reply = crisisReplyForText(text);
       return res.json({
         ok: true,
         isCrisis: true,
