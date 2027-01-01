@@ -52,9 +52,29 @@ function getProTrialDays() {
 
 // True if this Stripe customer ever had a real subscription (any status except
 // abandoned checkouts that never started).
-async function customerHadSubscription(customerId) {
-  const subs = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
-  return subs.data.some((s) => !["incomplete", "incomplete_expired"].includes(s.status));
+function customerHadSubscriptionFromList(subscriptions) {
+  return (subscriptions || []).some((s) => !["incomplete", "incomplete_expired"].includes(s.status));
+}
+
+// Consent columns live on the canonical schema. Checkout used to ALTER TABLE on
+// every Pro purchase, which takes a strong lock even when the columns already
+// exist. Check once per process and only migrate when a column is missing.
+let autoRenewalConsentColumnsReady = false;
+async function ensureAutoRenewalConsentColumns() {
+  if (autoRenewalConsentColumnsReady) return;
+  const found = await db.execute(sql`
+    SELECT COUNT(*)::int AS n
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'users'
+      AND column_name IN ('auto_renewal_consent_at', 'auto_renewal_terms_version')
+  `);
+  const count = Number(found.rows?.[0]?.n ?? found.rows?.[0]?.count ?? 0);
+  if (count < 2) {
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_renewal_consent_at timestamp`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_renewal_terms_version text`);
+  }
+  autoRenewalConsentColumnsReady = true;
 }
 
 function generateIdempotencyKey(userId, plan, timestamp) {
@@ -85,10 +105,14 @@ async function billingPortalUrl(customerId) {
   return portal.url;
 }
 
-async function getOrCreateStripeCustomer(userId, email) {
-  const userResult = await db.execute(sql`SELECT stripe_customer_id, email FROM users WHERE id = ${userId}`);
-  const existingCustomerId = userResult.rows?.[0]?.stripe_customer_id;
-  const userEmail = email || userResult.rows?.[0]?.email;
+async function getOrCreateStripeCustomer(userId, email, knownCustomerId = undefined, knownEmail = undefined) {
+  let existingCustomerId = knownCustomerId;
+  let userEmail = email || knownEmail;
+  if (existingCustomerId === undefined || !userEmail) {
+    const userResult = await db.execute(sql`SELECT stripe_customer_id, email FROM users WHERE id = ${userId}`);
+    existingCustomerId = existingCustomerId ?? userResult.rows?.[0]?.stripe_customer_id;
+    userEmail = userEmail || userResult.rows?.[0]?.email;
+  }
 
   if (existingCustomerId) {
     return existingCustomerId;
@@ -134,14 +158,15 @@ router.post("/checkout", async (req, res) => {
     if (!req.dbUserId) return unauthorized(res);
     const body = req.body ?? {};
     const plan = body.plan ?? body.tier ?? "pro";
+    let proAccount = null;
     if (plan === "pro") {
       const pastDueAccount = await db.execute(sql`
-        SELECT billing_flag, stripe_customer_id
+        SELECT email, billing_flag, stripe_customer_id, subscription_status, subscription_expires_at
         FROM users WHERE id = ${req.dbUserId} LIMIT 1
       `);
-      const pastDueRow = pastDueAccount.rows?.[0];
-      if (pastDueRow?.billing_flag === "past_due" && pastDueRow?.stripe_customer_id) {
-        const url = await billingPortalUrl(pastDueRow.stripe_customer_id);
+      proAccount = pastDueAccount.rows?.[0] || null;
+      if (proAccount?.billing_flag === "past_due" && proAccount?.stripe_customer_id) {
+        const url = await billingPortalUrl(proAccount.stripe_customer_id);
         return ok(res, { url, portal: true });
       }
     }
@@ -192,11 +217,7 @@ router.post("/checkout", async (req, res) => {
     }
     let localPastDue = false;
     if (plan === "pro") {
-      const { rows } = await db.execute(sql`
-        SELECT subscription_status, subscription_expires_at, billing_flag, stripe_customer_id
-        FROM users WHERE id = ${dbUserId} LIMIT 1
-      `);
-      const current = rows[0];
+      const current = proAccount;
       const expiresAt = current?.subscription_expires_at ? new Date(current.subscription_expires_at) : null;
       const stillActive = !expiresAt || (!Number.isNaN(expiresAt.getTime()) && expiresAt > new Date());
       localPastDue = current?.billing_flag === "past_due";
@@ -211,7 +232,12 @@ router.post("/checkout", async (req, res) => {
         });
       }
     }
-    const customerId = await getOrCreateStripeCustomer(dbUserId, req.user?.email || req.user?.claims?.email);
+    const customerId = await getOrCreateStripeCustomer(
+      dbUserId,
+      req.user?.email || req.user?.claims?.email,
+      plan === "pro" ? (proAccount?.stripe_customer_id ?? null) : undefined,
+      plan === "pro" ? proAccount?.email : undefined,
+    );
     if (isElite) {
       const stored = await db.execute(sql`
         SELECT stripe_subscription_id, subscription_status, billing_flag
@@ -262,9 +288,15 @@ router.post("/checkout", async (req, res) => {
         return badRequest(res, "Elite is already active on this account.");
       }
     }
-    if (checkoutMode === "subscription") {
+    let customerSubscriptions = null;
+    const listCustomerSubscriptions = async () => {
+      if (customerSubscriptions) return customerSubscriptions;
       const existing = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 });
-      const live = (existing.data || []).find((sub) => LIVE_SUBSCRIPTION_STATUSES.includes(sub.status));
+      customerSubscriptions = existing.data || [];
+      return customerSubscriptions;
+    };
+    if (checkoutMode === "subscription") {
+      const live = (await listCustomerSubscriptions()).find((sub) => LIVE_SUBSCRIPTION_STATUSES.includes(sub.status));
       if (live?.status === "past_due" || localPastDue) {
         const url = await billingPortalUrl(customerId);
         return ok(res, { url, portal: true });
@@ -281,7 +313,7 @@ router.post("/checkout", async (req, res) => {
       const offeredDays = getProTrialDays();
       if (offeredDays > 0) {
         try {
-          trialDays = (await customerHadSubscription(customerId)) ? 0 : offeredDays;
+          trialDays = customerHadSubscriptionFromList(await listCustomerSubscriptions()) ? 0 : offeredDays;
         } catch (trialErr) {
           // Fail closed: no free period if we cannot confirm this is a first subscription.
           logger.warn("Trial eligibility check failed; no free period", { userId: dbUserId, error: trialErr.message });
@@ -302,8 +334,7 @@ router.post("/checkout", async (req, res) => {
       ? candidateBaseUrl.replace(/\/$/, "")
       : "http://localhost:5000";
     if (plan === "pro") {
-      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_renewal_consent_at timestamp`);
-      await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_renewal_terms_version text`);
+      await ensureAutoRenewalConsentColumns();
       await db.execute(sql`
         UPDATE users
         SET auto_renewal_consent_at = NOW(),
