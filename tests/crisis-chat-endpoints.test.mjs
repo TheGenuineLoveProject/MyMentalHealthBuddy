@@ -16,7 +16,7 @@ const PHRASES = [
   "I am going to self harm",
 ];
 
-const TOKENS = ["988", "741741", "911", "/crisis", "tel:988", "sms:988", "sms:741741?&body=HOME"];
+const TOKENS = ["988", "741741", "911", "/crisis", "Call or text 988"];
 
 function assertCrisisBody(text, label) {
   const body = String(text || "");

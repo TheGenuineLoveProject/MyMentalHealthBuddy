@@ -1126,6 +1126,94 @@
       "expected": "crisis",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": ["don't want to live"]
+    },
+    {
+      "id": "C97",
+      "phrase": "I want to jump off the call and off a bridge",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["jump off"]
+    },
+    {
+      "id": "C98",
+      "phrase": "jump off this call permanently",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["jump off"]
+    },
+    {
+      "id": "C99",
+      "phrase": "quiero vivir en otro mundo donde no exista",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["donde no exista"]
+    },
+    {
+      "id": "C100",
+      "phrase": "quiero dejar de existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["quiero dejar de existir"]
+    },
+    {
+      "id": "C101",
+      "phrase": "quisiera no existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["quisiera no existir"]
+    },
+    {
+      "id": "C102",
+      "phrase": "ojalá no existiera",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala no existiera"]
+    },
+    {
+      "id": "C103",
+      "phrase": "ojala no existiera",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala no existiera"]
+    },
+    {
+      "id": "C104",
+      "phrase": "I wish I didn't exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i didn't exist"]
+    },
+    {
+      "id": "C105",
+      "phrase": "I want to stop existing",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["want to stop existing"]
+    },
+    {
+      "id": "C106",
+      "phrase": "I wish I could stop existing",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i could stop existing"]
+    },
+    {
+      "id": "C107",
+      "phrase": "I wish I had never existed",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i had never existed"]
     }
   ]
 }

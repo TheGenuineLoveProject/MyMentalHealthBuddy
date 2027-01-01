@@ -11,7 +11,7 @@ import {
   API_RATE_LIMIT_BODY,
 } from "../../shared/aiRateLimit.mjs";
 import { guestLimitDenial } from "../../server/utils/chatQuota.mjs";
-import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
+import { crisisReplyFor } from "../../shared/crisisCopy.mjs";
 import { CRISIS_FLOOR_PATHS } from "../../server/middleware/crisisFirst.mjs";
 
 const APP_SOURCE = readFileSync(new URL("../../server/app.mjs", import.meta.url), "utf8");
@@ -31,7 +31,8 @@ async function waitForHealth(base, child) {
 }
 
 test("global API limiter and daily quota denials carry the crisis line", () => {
-  assert.equal(API_RATE_LIMIT_BODY.crisisLine, AI_RATE_LIMIT_CRISIS_LINE);
+  assert.equal(AI_RATE_LIMIT_CRISIS_LINE, crisisReplyFor());
+  assert.equal(API_RATE_LIMIT_BODY.crisisLine, crisisReplyFor());
   assert.equal(API_RATE_LIMIT_BODY.resourcesUrl, "/crisis");
   assert.match(API_RATE_LIMIT_BODY.crisisLine, /988/);
   assert.equal(AI_RATE_LIMIT_BODY.resourcesUrl, AI_RATE_LIMIT_RESOURCES_URL);
@@ -297,7 +298,7 @@ test("exhausted AI limiters still return the crisis floor on every floor route",
       assert.equal(crisis.status, 200, `${endpoint.path} crisis ${crisis.status} ${crisisText.slice(0, 180)}`);
       const body = JSON.parse(crisisText);
       const text = floorText(body);
-      assert.ok(text.includes(CRISIS_COPY), `${endpoint.path} missing crisis copy`);
+      assert.ok(text.includes(crisisReplyFor()), `${endpoint.path} missing crisis copy`);
       assert.ok(text.includes("988") && text.includes("/crisis"), `${endpoint.path} missing crisis resources`);
       assert.notEqual(body?.stage, "ai", `${endpoint.path} used the model`);
       assert.notEqual(body?.source, "ai", `${endpoint.path} used the model`);

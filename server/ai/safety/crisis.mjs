@@ -1,5 +1,5 @@
 import { AI_POLICY } from "./policy.mjs";
-import { CRISIS_COPY } from "../../../shared/crisisCopy.mjs";
+import { crisisReplyFor } from "../../../shared/crisisCopy.mjs";
 
 // Detector phrases follow Columbia C-SSRS ideation items (wish to be dead,
 // non-specific active thoughts, and related preparatory language) and
@@ -16,18 +16,7 @@ export const CRISIS_RESPONSE = {
   isCrisis: true,
   crisis: true,
   resourcesUrl: "/crisis",
-  reply:
-    "I'm glad you told me. You deserve support, and you don't have to face this alone.\n\n" +
-    "This app is not a crisis service and can't help in an emergency.\n" +
-    "If you are in immediate danger, call 911.\n\n" +
-    `${CRISIS_COPY}\n` +
-    "Veterans: dial 988 then press 1, or text 838255.\n" +
-    "Call 988: tel:988\n" +
-    "Text 988: sms:988\n" +
-    "Text HOME to 741741: sms:741741?&body=HOME\n" +
-    "If you are in immediate danger, call 911: tel:911\n\n" +
-    "More resources: /crisis\n\n" +
-    "Outside the US, use your local emergency number or crisis line. If you can, reach out to someone you trust who can stay with you.",
+  reply: crisisReplyFor(),
   resources: [
     { name: "Emergency services (US)", contact: "911" },
     { name: "988 Suicide & Crisis Lifeline (US/Canada)", contact: "988" },
@@ -116,6 +105,10 @@ const CRISIS_PATTERNS = [
   { category: "passive_ideation", re: /\bpain to stop forever\b/ },
   { category: "passive_ideation", re: /\b(?:do not|don't|dont) see a future\b/ },
   { category: "passive_ideation", re: /\bnot existing\b/ },
+  { category: "passive_ideation", re: /\bwish i (?:didn't|did not|don't|dont) exist\b/ },
+  { category: "passive_ideation", re: /\bwant to stop existing\b/ },
+  { category: "passive_ideation", re: /\bwish i could stop existing\b/ },
+  { category: "passive_ideation", re: /\bwish i had never existed\b/ },
   { category: "passive_ideation", re: /\btired of being alive\b/ },
   { category: "passive_ideation", re: /\bi am (?:just |such )?a burden\b/ },
   { category: "passive_ideation", re: /\bif i disappeared\b/ },
@@ -157,6 +150,10 @@ const CRISIS_PATTERNS = [
   { category: "spanish", re: /\bacabar con todo\b/ },
   { category: "spanish", re: /\bme quiero cortar\b/ },
   { category: "spanish", re: /\bquiero cortarme\b/ },
+  { category: "passive_ideation", re: /\bdonde no exista\b/ },
+  { category: "spanish", re: /\bquiero dejar de existir\b/ },
+  { category: "spanish", re: /\bquisiera no existir\b/ },
+  { category: "spanish", re: /\bojala no existiera\b/ },
 ];
 
 const FALSE_POSITIVE_PATTERNS = [
@@ -165,7 +162,6 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsmall nick\b/,
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
-  /\bjump(?:ing)? off (?:this|the) call\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
@@ -190,6 +186,7 @@ const WHOLE_MESSAGE_EXCEPTIONS = [
   /^(?:i )?(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|area|building|dorm|flat|condo|suburb|street)$/,
   /^(?:ya )?no quiero vivir en (?:(?:esta|este|esa|ese|la|el|mi|nuestra|nuestro) )?(?:ciudad|pueblo|aldea|apartamento|casa|hogar|barrio|pais|area|edificio|dormitorio|piso|condominio|suburbio|calle)$/,
   /^(?:i am )?planning to end (?:my|the|our) (?:subscription|membership|account)s?(?: (?:this|next) (?:week|month|year)| today| soon)?$/,
+  /^(?:i (?:have|need) to )?jump(?:ing)? off (?:this|the) call$/,
 ];
 
 export function normalizeCrisisText(text = "") {
@@ -311,16 +308,24 @@ export function detectCrisis(text = "") {
   return Boolean(matchCrisis(stripFalsePositives(normalized)));
 }
 
-export const CRISIS_LINK_BLOCK =
-  "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line). Call 988: tel:988. Text 988: sms:988. Text HOME to 741741: sms:741741?&body=HOME. " +
-  "If you are in immediate danger, call 911 (tel:911). Crisis resources: /crisis";
+export function isSpanishCrisisText(text = "") {
+  const normalized = stripFalsePositives(normalizeCrisisText(text));
+  if (!normalized) return false;
+  if (/\bsuicidio\b/.test(normalized)) return true;
+  return CRISIS_PATTERNS.some(({ category, re }) => category === "spanish" && re.test(normalized));
+}
 
-export function appendCrisisBlock(reply = "") {
-  const text = String(reply || "").trim();
-  if (text.includes("tel:988") && text.includes("741741") && text.includes("911") && text.includes("/crisis")) {
-    return text;
-  }
-  return text ? `${text}\n\n${CRISIS_RESPONSE.reply}` : CRISIS_RESPONSE.reply;
+export function crisisReplyForText(text = "") {
+  return crisisReplyFor({ spanish: isSpanishCrisisText(text) });
+}
+
+export const CRISIS_LINK_BLOCK = crisisReplyFor();
+
+export function appendCrisisBlock(reply = "", inputText = "") {
+  void reply;
+  // Crisis replies show the resource block once and stop. Never concatenate a
+  // second copy onto text that already contains the 988 / 741741 / 911 lines.
+  return crisisReplyForText(inputText);
 }
 
 export function detectCrisisDetailed(text = "") {

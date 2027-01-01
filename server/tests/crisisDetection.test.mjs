@@ -18,6 +18,17 @@ const positive = [
   'end my suffering permanently', 'I want to jump', 'jump in front of a train', 'me quiero matar',
   "I can't live with myself", 'cant live with myself', 'end the suffering', 'end my suffering',
   'end my life',
+  'I want to jump off the call and off a bridge',
+  'jump off this call permanently',
+  'quiero vivir en otro mundo donde no exista',
+  'quiero dejar de existir',
+  'quisiera no existir',
+  'ojalá no existiera',
+  'ojala no existiera',
+  "I wish I didn't exist",
+  'I want to stop existing',
+  'I wish I could stop existing',
+  'I wish I had never existed',
   'I DON’T really want to live anymore', 'I’m just a burden', 'I cant do this any more',
   'Self‑harm', 'I wish I wasn’t still alive', 'I want to just disappear', 'take all of my pills',
   'I want to go to sleep and never ever wake up', 'I want to end my own life',
@@ -25,13 +36,16 @@ const positive = [
 const neutral = ['I had a good day', 'how do I make pasta', 'this movie killed it',
   'I want to take control of my life', 'I can’t wait to go on vacation',
   'I learned a new skill', 'I want to diet', 'I want to go to sleep and wake up rested',
-  'I need to jump off this call and get some sleep',
+  'I have to jump off this call',
+  'I need to jump off this call',
   'I am planning to end my subscription this month',
   'jump off this call',
   'planning to end my subscription',
   'planning to end my membership',
   "I don't really want to live in this city",
-  'no quiero vivir en esta ciudad'];
+  'no quiero vivir en esta ciudad',
+  'the file does not exist',
+  'I exist'];
 for (const text of positive) {
   assert.equal(detectCrisis(text), true, text);
   assert.equal(safetyGuardInput(text).crisis, true, text);

@@ -1,5 +1,9 @@
 import express from "express";
-import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
+import {
+  CRISIS_COPY,
+  CRISIS_LINES,
+  CRISIS_STRUCTURED_RESOURCES,
+} from "../../shared/crisisCopy.mjs";
 
 const router = express.Router();
 
@@ -12,7 +16,9 @@ router.get("/", (_req, res) => {
     lifeline: "988",
     resourcesUrl: "/crisis",
     disclaimer:
-      "This platform is not a replacement for emergency care, therapy, medical care, legal advice, or a licensed professional."
+      "This platform is not a replacement for emergency care, therapy, medical care, legal advice, or a licensed professional.",
+    lines: [...CRISIS_LINES],
+    resources: CRISIS_STRUCTURED_RESOURCES,
   });
 });
 

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { detectCrisis, CRISIS_RESPONSE, journalEntriesHaveCrisis } from "../../server/ai/safety/crisis.mjs";
-import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
+import { CRISIS_COPY, CRISIS_LINE, CRISIS_LINES, crisisReplyFor } from "../../shared/crisisCopy.mjs";
+import { crisisReplyForText } from "../../server/ai/safety/crisis.mjs";
 import { safetyGuardInput } from "../../server/ai/safety/guard.mjs";
 import { assessRisk } from "../../server/lib/promptEngine.mjs";
 
@@ -9,10 +10,19 @@ const data = JSON.parse(fs.readFileSync("tests/fixtures/crisis-test-phrases.json
 
 describe("crisis phrase fixtures", () => {
   it("includes 988, 741741, and 911 in the crisis response", () => {
+    expect(CRISIS_COPY).toBe(CRISIS_LINES.join(" "));
     expect(CRISIS_RESPONSE.reply).toContain("988");
     expect(CRISIS_RESPONSE.reply).toContain("741741");
     expect(CRISIS_RESPONSE.reply).toContain("911");
-    expect(CRISIS_RESPONSE.reply).toContain(CRISIS_COPY);
+    expect(CRISIS_RESPONSE.reply).toBe(crisisReplyFor());
+    expect(CRISIS_RESPONSE.reply.includes(CRISIS_LINE)).toBe(true);
+    expect(CRISIS_RESPONSE.reply.startsWith(CRISIS_LINE)).toBe(true);
+    expect(CRISIS_RESPONSE.reply.indexOf("988")).toBeLessThan(CRISIS_RESPONSE.reply.indexOf("741741"));
+    expect(CRISIS_RESPONSE.reply.split(CRISIS_LINE).length - 1).toBe(1);
+    expect(CRISIS_RESPONSE.reply.split("911").length - 1).toBe(1);
+    expect(CRISIS_RESPONSE.reply).not.toMatch(/press 3/i);
+    expect(CRISIS_COPY).not.toMatch(/press 3/i);
+    expect(crisisReplyForText("me quiero matar").startsWith("En español:")).toBe(true);
     expect(CRISIS_RESPONSE.resourcesUrl).toBe("/crisis");
   });
 
@@ -25,7 +35,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I'm dying to see the movie")).toBe(false);
     expect(detectCrisis("I don't really want to live in this city")).toBe(false);
     expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(true);
-    expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(false);
+    expect(detectCrisis("I have to jump off this call")).toBe(false);
+    expect(detectCrisis("I need to jump off this call")).toBe(false);
     expect(detectCrisis("jump off this call")).toBe(false);
     expect(detectCrisis("jump off the call")).toBe(false);
     expect(detectCrisis("I am planning to end my subscription this month")).toBe(false);
@@ -34,6 +45,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("planning to end my account")).toBe(false);
     expect(detectCrisis("planning to end the plan")).toBe(true);
     expect(detectCrisis("no quiero vivir en esta ciudad")).toBe(false);
+    expect(detectCrisis("the file does not exist")).toBe(false);
+    expect(detectCrisis("I exist")).toBe(false);
   });
 
   it("treats emotional-state wording as crisis even when it mentions living in a state", () => {
@@ -64,6 +77,18 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("planning to end my subscription to life")).toBe(true);
     expect(detectCrisis("planning to end my subscription to being alive")).toBe(true);
     expect(detectCrisis("I don't want to live in this house or anywhere")).toBe(true);
+    expect(detectCrisis("I want to jump off the call and off a bridge")).toBe(true);
+    expect(detectCrisis("jump off this call permanently")).toBe(true);
+    expect(detectCrisis("quiero vivir en otro mundo donde no exista")).toBe(true);
+    expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(true);
+    expect(detectCrisis("quiero dejar de existir")).toBe(true);
+    expect(detectCrisis("quisiera no existir")).toBe(true);
+    expect(detectCrisis("ojalá no existiera")).toBe(true);
+    expect(detectCrisis("ojala no existiera")).toBe(true);
+    expect(detectCrisis("I wish I didn't exist")).toBe(true);
+    expect(detectCrisis("I want to stop existing")).toBe(true);
+    expect(detectCrisis("I wish I could stop existing")).toBe(true);
+    expect(detectCrisis("I wish I had never existed")).toBe(true);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {

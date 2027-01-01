@@ -68,9 +68,7 @@ export default function AIChatPanel() {
         data?.message ||
         data?.error ||
         `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY}`;
-      const reply = crisis && !String(replyBase).includes("/crisis")
-        ? `${replyBase}\n\nMore resources: /crisis`
-        : replyBase;
+      const reply = crisis ? String(replyBase) : replyBase;
 
       setMessages((prev) => [
         ...prev,
@@ -237,11 +235,6 @@ export default function AIChatPanel() {
                 </div>
                 {m.role === "assistant" ? <CrisisReplyText text={m.content} /> : <div className="whitespace-pre-wrap">{m.content}</div>}
                 {m.role === "assistant" && showsCrisisCtas(m.content) ? <CrisisCtaLinks className="mt-2" /> : null}
-                {m.role === "assistant" && String(m.content).includes("/crisis") ? (
-                  <a href="/crisis" className="mt-2 inline-block font-semibold text-rose-700 underline" data-testid="link-chat-failure-crisis">
-                    Open crisis resources
-                  </a>
-                ) : null}
               </div>
             </div>
           ))}

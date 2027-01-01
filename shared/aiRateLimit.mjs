@@ -1,7 +1,8 @@
+import { crisisReplyFor } from "./crisisCopy.mjs";
+
 export const AI_RATE_LIMIT_MESSAGE = "Too many requests, please try again later.";
 
-export const AI_RATE_LIMIT_CRISIS_LINE =
-  "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).";
+export const AI_RATE_LIMIT_CRISIS_LINE = crisisReplyFor();
 
 export const AI_RATE_LIMIT_RESOURCES_URL = "/crisis";
 
