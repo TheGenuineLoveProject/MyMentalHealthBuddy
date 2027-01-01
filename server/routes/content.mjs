@@ -12,6 +12,8 @@ import {
 } from "../contracts/content/b1-content-contract.mjs";
 import { validateBody } from "../middleware/validate-body.mjs";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -74,7 +76,7 @@ router.post("/generate", validateBody(contentGenerateSchema), (req, res) => {
       meta,
     });
   } catch (err) {
-    logger.error("Content generation failed", { error: err?.message || err });
+    logger.error("Content generation failed", { ...safeAiRouteError(err, "CONTENT_FAILED_1") });
     return res.status(500).json({ ok: false, message: "Generate failed." });
   }
 });

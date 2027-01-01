@@ -13,6 +13,8 @@ import { boundedBillingRead, billingUnavailable } from '../utils/billingRead.mjs
 import { pool } from '../db/client.mjs';
 import { sendPriceChangeNotice } from '../services/email.mjs';
 import { notifySubscribersBeforePriceChange } from '../billing/priceChangeNotice.mjs';
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const read = query => boundedBillingRead(db, query);
 
@@ -86,7 +88,7 @@ router.get('/overview', async (req, res) => {
       updatedAt: new Date().toISOString()
     });
   } catch (err) {
-    logger.error('Admin billing overview error', { error: err.message });
+    logger.error('Admin billing overview error', { ...safeAiRouteError(err, "ADMINBILLING_FAILED_1") });
     return billingUnavailable(res);
   }
 });
@@ -127,7 +129,7 @@ router.get('/subscriptions', async (req, res) => {
 
     return success(res, { subscriptions });
   } catch (err) {
-    logger.error('Admin subscriptions fetch error', { error: err.message });
+    logger.error('Admin subscriptions fetch error', { ...safeAiRouteError(err, "ADMINBILLING_FAILED_2") });
     return res.status(503).json({ok:false,message:"Subscription reporting is temporarily unavailable. Please retry."});
   }
 });
@@ -144,7 +146,7 @@ router.get('/plan-distribution', async (req, res) => {
 
     return success(res, { distribution: result.rows || [] });
   } catch (err) {
-    logger.error('Plan distribution error', { error: err.message });
+    logger.error('Plan distribution error', { ...safeAiRouteError(err, "ADMINBILLING_FAILED_3") });
     return billingUnavailable(res);
   }
 });
@@ -163,7 +165,7 @@ router.post("/price-change-notice", async (req, res) => {
     });
     return success(res, { sent: result.sent.length, notice: result.notice });
   } catch (err) {
-    logger.error("Price-change notice failed", { error: err.message });
+    logger.error("Price-change notice failed", { ...safeAiRouteError(err, "ADMINBILLING_FAILED_4") });
     return serverError(res, "Price-change notice failed");
   }
 });

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import { logger } from "../utils/logger.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -140,7 +142,7 @@ router.post("/request-url", requireAuth, async (req, res) => {
       metadata: { name, size, contentType },
     });
   } catch (error) {
-    logger.error("Error generating upload URL", { error: error?.message || error });
+    logger.error("Error generating upload URL", { ...safeAiRouteError(error, "OBJECT_STORAGE_FAILED_1") });
     res.status(500).json({ error: "Failed to generate upload URL" });
   }
 });

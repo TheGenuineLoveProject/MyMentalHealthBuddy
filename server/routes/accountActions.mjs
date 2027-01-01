@@ -9,6 +9,8 @@ import db from '../db/client.mjs';
 import { logger } from '../utils/logger.mjs';
 import { success, unauthorized, badRequest, serverError } from '../utils/responses.mjs';
 import { sendAccountDeletionEmail } from '../services/email.mjs';
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -43,7 +45,7 @@ router.get('/sessions', async (req, res) => {
 
     return success(res, { sessions });
   } catch (err) {
-    logger.error('Sessions fetch error', { error: err.message, userId: req.dbUserId });
+    logger.error('Sessions fetch error', { ...safeAiRouteError(err, "ACCOUNTACTIONS_FAILED_1"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -73,7 +75,7 @@ router.delete('/sessions/:sessionId', async (req, res) => {
     logger.info('Session revoked', { userId: req.dbUserId, revokedSessionId: sessionId });
     return success(res, { message: 'Session revoked' });
   } catch (err) {
-    logger.error('Session revoke error', { error: err.message, userId: req.dbUserId });
+    logger.error('Session revoke error', { ...safeAiRouteError(err, "ACCOUNTACTIONS_FAILED_2"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -117,7 +119,7 @@ router.post('/delete-request', async (req, res) => {
         req.user?.username || req.user?.name || "User", 
         scheduledDeletion
       ).catch(err => {
-        logger.error('Failed to send deletion email', { error: err.message, userId: req.dbUserId });
+        logger.error('Failed to send deletion email', { ...safeAiRouteError(err, "ACCOUNTACTIONS_FAILED_3"), userId: req.dbUserId });
       });
     }
 
@@ -126,7 +128,7 @@ router.post('/delete-request', async (req, res) => {
       scheduledDeletion
     });
   } catch (err) {
-    logger.error('Deletion request error', { error: err.message, userId: req.dbUserId });
+    logger.error('Deletion request error', { ...safeAiRouteError(err, "ACCOUNTACTIONS_FAILED_4"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -150,7 +152,7 @@ router.post('/cancel-delete-request', async (req, res) => {
     logger.info('Account deletion cancelled', { userId: req.dbUserId });
     return success(res, { message: 'Deletion request cancelled' });
   } catch (err) {
-    logger.error('Cancel deletion error', { error: err.message, userId: req.dbUserId });
+    logger.error('Cancel deletion error', { ...safeAiRouteError(err, "ACCOUNTACTIONS_FAILED_5"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });

@@ -10,6 +10,8 @@ import { validatePublishingContent } from "../../shared/publishingRules.mjs";
 import { publicAuthorName, isPublicFixturePost } from "../blog/publicAuthor.mjs";
 import { BlogAuthorError, resolveBlogAuthorId } from "../blog/systemAuthor.mjs";
 import { slugForExistingPost, slugForNewPost } from "../blog/slug.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -94,7 +96,7 @@ router.get("/", async (req, res) => {
 
     return success(res, postsWithAuthors, "Blog posts fetched.");
   } catch (err) {
-    logger.error("Failed to fetch blog posts", { error: err.message });
+    logger.error("Failed to fetch blog posts", { ...safeAiRouteError(err, "BLOG_FAILED_1") });
     return res.status(500).json({ ok: false, message: "Failed to fetch posts." });
   }
 });
@@ -109,7 +111,7 @@ router.get("/admin", requireAuth, requireAdmin, async (req, res) => {
     
     return success(res, posts);
   } catch (err) {
-    logger.error("Failed to fetch admin blog posts", { error: err.message });
+    logger.error("Failed to fetch admin blog posts", { ...safeAiRouteError(err, "BLOG_FAILED_2") });
     return res.status(500).json({ ok: false, message: "Failed to fetch posts." });
   }
 });
@@ -162,7 +164,7 @@ router.get("/admin/stats", requireAuth, requireAdmin, async (req, res) => {
       drafts,
     }, "Publishing stats fetched.");
   } catch (err) {
-    logger.error("Failed to fetch publishing stats", { error: err.message });
+    logger.error("Failed to fetch publishing stats", { ...safeAiRouteError(err, "BLOG_FAILED_3") });
     return res.status(500).json({ ok: false, message: "Failed to fetch stats." });
   }
 });
@@ -213,7 +215,7 @@ router.post("/admin/test-send", requireAuth, requireAdmin, async (req, res) => {
         }
       }
     } catch (emailErr) {
-      logger.warn("Test send email failed (non-critical)", { error: emailErr.message });
+      logger.warn("Test send email failed (non-critical)", { ...safeAiRouteError(emailErr, "BLOG_EMAIL_TEST_FAILED") });
     }
 
     return success(res, {
@@ -224,7 +226,7 @@ router.post("/admin/test-send", requireAuth, requireAdmin, async (req, res) => {
         : "Email provider not configured. Draft content is ready for manual sending.",
     });
   } catch (err) {
-    logger.error("Failed to send test email", { error: err.message });
+    logger.error("Failed to send test email", { ...safeAiRouteError(err, "BLOG_FAILED_4") });
     return res.status(500).json({ ok: false, message: "Failed to send test email." });
   }
 });
@@ -259,7 +261,7 @@ router.get("/rss", async (_req, res) => {
   </channel>
 </rss>`);
   } catch (err) {
-    logger.error("Failed to generate RSS feed", { error: err.message });
+    logger.error("Failed to generate RSS feed", { ...safeAiRouteError(err, "BLOG_FAILED_5") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }
@@ -289,7 +291,7 @@ router.get("/:slug", async (req, res) => {
     db.update(blogPosts)
       .set({ viewCount: sql`${blogPosts.viewCount} + 1` })
       .where(eq(blogPosts.id, post.id))
-      .catch(err => logger.error("Failed to increment view count", { error: err.message }));
+      .catch(err => logger.error("Failed to increment view count", { ...safeAiRouteError(err, "BLOG_FAILED_6") }));
     
     const authorResult = await db
       .select({ name: users.name, role: users.role })
@@ -337,7 +339,7 @@ router.get("/:slug", async (req, res) => {
       comments: commentsWithAuthors,
     }, "Post fetched.");
   } catch (err) {
-    logger.error("Failed to fetch blog post", { error: err.message });
+    logger.error("Failed to fetch blog post", { ...safeAiRouteError(err, "BLOG_FAILED_7") });
     return res.status(500).json({ ok: false, message: "Failed to fetch post." });
   }
 });
@@ -383,7 +385,7 @@ router.post("/", requireAuth, async (req, res) => {
 
     return success(res, inserted[0], "Blog post created.");
   } catch (err) {
-    logger.error("Failed to create blog post", { error: err.message });
+    logger.error("Failed to create blog post", { ...safeAiRouteError(err, "BLOG_FAILED_8") });
     return res.status(500).json({ ok: false, message: "Failed to create post." });
   }
 });
@@ -449,7 +451,7 @@ router.put("/:id", requireAuth, async (req, res) => {
 
     return success(res, updated[0], "Blog post updated.");
   } catch (err) {
-    logger.error("Failed to update blog post", { error: err.message });
+    logger.error("Failed to update blog post", { ...safeAiRouteError(err, "BLOG_FAILED_9") });
     return res.status(500).json({ ok: false, message: "Failed to update post." });
   }
 });
@@ -474,7 +476,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
 
     return success(res, { id }, "Blog post deleted.");
   } catch (err) {
-    logger.error("Failed to delete blog post", { error: err.message });
+    logger.error("Failed to delete blog post", { ...safeAiRouteError(err, "BLOG_FAILED_10") });
     return res.status(500).json({ ok: false, message: "Failed to delete post." });
   }
 });
@@ -523,7 +525,7 @@ router.post("/:postId/comments", requireAuth, async (req, res) => {
       authorName: publicAuthorName({ authorName: userResult[0]?.name }),
     }, "Comment added.");
   } catch (err) {
-    logger.error("Failed to add comment", { error: err.message });
+    logger.error("Failed to add comment", { ...safeAiRouteError(err, "BLOG_FAILED_11") });
     return res.status(500).json({ ok: false, message: "Failed to add comment." });
   }
 });
@@ -548,7 +550,7 @@ router.delete("/comments/:commentId", requireAuth, async (req, res) => {
 
     return success(res, { id: commentId }, "Comment deleted.");
   } catch (err) {
-    logger.error("Failed to delete comment", { error: err.message });
+    logger.error("Failed to delete comment", { ...safeAiRouteError(err, "BLOG_FAILED_12") });
     return res.status(500).json({ ok: false, message: "Failed to delete comment." });
   }
 });
@@ -598,7 +600,7 @@ router.post("/admin/create", requireAuth, requireAdmin, async (req, res) => {
 
     return success(res, inserted[0], "Draft created.");
   } catch (err) {
-    logger.error("Failed to create admin draft", { error: err.message });
+    logger.error("Failed to create admin draft", { ...safeAiRouteError(err, "BLOG_FAILED_13") });
     return res.status(500).json({ ok: false, message: "Failed to create draft." });
   }
 });
@@ -634,7 +636,7 @@ router.put("/admin/:id", requireAuth, requireAdmin, async (req, res) => {
     const updated = await db.update(blogPosts).set(updateValues).where(eq(blogPosts.id, id)).returning();
     return success(res, updated[0], "Post updated.");
   } catch (err) {
-    logger.error("Failed to update admin post", { error: err.message });
+    logger.error("Failed to update admin post", { ...safeAiRouteError(err, "BLOG_FAILED_14") });
     return res.status(500).json({ ok: false, message: "Failed to update post." });
   }
 });
@@ -658,7 +660,7 @@ router.post("/admin/:id/submit", requireAuth, requireAdmin, async (req, res) => 
 
     return success(res, updated[0], "Post submitted for review.");
   } catch (err) {
-    logger.error("Failed to submit post for review", { error: err.message });
+    logger.error("Failed to submit post for review", { ...safeAiRouteError(err, "BLOG_FAILED_15") });
     return res.status(500).json({ ok: false, message: "Failed to submit for review." });
   }
 });
@@ -682,7 +684,7 @@ router.post("/admin/:id/approve", requireAuth, requireAdmin, async (req, res) =>
 
     return success(res, updated[0], "Post approved.");
   } catch (err) {
-    logger.error("Failed to approve post", { error: err.message });
+    logger.error("Failed to approve post", { ...safeAiRouteError(err, "BLOG_FAILED_16") });
     return res.status(500).json({ ok: false, message: "Failed to approve." });
   }
 });
@@ -721,7 +723,7 @@ router.post("/admin/:id/publish", requireAuth, requireAdmin, async (req, res) =>
 
     return success(res, { ...updated[0], warnings: validation.warnings }, "Post published successfully.");
   } catch (err) {
-    logger.error("Failed to publish post", { error: err.message });
+    logger.error("Failed to publish post", { ...safeAiRouteError(err, "BLOG_FAILED_17") });
     return res.status(500).json({ ok: false, message: "Failed to publish." });
   }
 });
@@ -738,7 +740,7 @@ router.get("/user/drafts", requireAuth, async (req, res) => {
 
     return success(res, drafts, "Drafts fetched.");
   } catch (err) {
-    logger.error("Failed to fetch drafts", { error: err.message });
+    logger.error("Failed to fetch drafts", { ...safeAiRouteError(err, "BLOG_FAILED_18") });
     return res.status(500).json({ ok: false, message: "Failed to fetch drafts." });
   }
 });

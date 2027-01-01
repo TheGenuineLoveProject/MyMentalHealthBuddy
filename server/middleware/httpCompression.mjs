@@ -10,15 +10,45 @@ function responseContentType(res) {
   return String(value || "");
 }
 
-function acceptedEncoding(req) {
-  const accept = String(req.headers["accept-encoding"] || "").toLowerCase();
-  if (/\bbr\b/.test(accept)) return "br";
-  if (/\bgzip\b/.test(accept) || accept.includes("*")) return "gzip";
-  return null;
+function encodingQuality(header, encoding) {
+  let explicit = null;
+  let star = null;
+  for (const part of String(header || "").split(",")) {
+    const [rawName, ...params] = part.trim().split(";");
+    const name = rawName.trim().toLowerCase();
+    if (!name) continue;
+    let q = 1;
+    for (const param of params) {
+      const match = param.trim().match(/^q\s*=\s*([0-9]*\.?[0-9]+)$/i);
+      if (match) q = Number(match[1]);
+    }
+    if (!Number.isFinite(q)) q = 0;
+    if (name === encoding) explicit = q;
+    if (name === "*") star = q;
+  }
+  if (explicit != null) return explicit;
+  if (star != null) return star;
+  return 0;
+}
+
+export function acceptedEncoding(req) {
+  const accept = String(req.headers["accept-encoding"] || "");
+  if (!accept.trim()) return null;
+  const candidates = [
+    { name: "br", q: encodingQuality(accept, "br") },
+    { name: "gzip", q: encodingQuality(accept, "gzip") },
+  ].filter((item) => item.q > 0);
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.q - a.q || (a.name === "br" ? -1 : 1));
+  return candidates[0].name;
 }
 
 export function shouldCompressHttpResponse(req, res) {
   if (req.headers["x-no-compression"]) {
+    return false;
+  }
+
+  if (!acceptedEncoding(req)) {
     return false;
   }
 

@@ -1,6 +1,8 @@
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { logAuditEvent } from "../utils/auditLogger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const SITE_MAP = [
   { group: "Start", links: [
@@ -210,7 +212,7 @@ export function registerOwnerOverview(router, {
         },
       });
     } catch (error) {
-      logger.error("[Owner] Overview unavailable", { error: error?.message || error });
+      logger.error("[Owner] Overview unavailable", { ...safeAiRouteError(error, "ADMINOWNEROVERVIEW_FAILED_1") });
       return res.status(503).json({ ok: false, message: "Owner overview unavailable." });
     }
   });

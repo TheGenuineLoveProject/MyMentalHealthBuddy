@@ -2,6 +2,8 @@ import { Router } from "express";
 import { sql } from "drizzle-orm";
 import db from "../db/client.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
@@ -40,7 +42,7 @@ router.get("/check", requireAdminToken, async (_req, res) => {
     await db.execute(sql`SELECT 1`);
     results.checks.databaseConnection = { status: "pass", detail: "Connected" };
   } catch (err) {
-    logger.warn("Deployment check: database connection failed", { error: err?.message || err });
+    logger.warn("Deployment check: database connection failed", { ...safeAiRouteError(err, "DEPLOYMENTREADINESS_FAILED_1") });
     results.checks.databaseConnection = { status: "fail", detail: "Connection failed" };
   }
 
@@ -65,7 +67,7 @@ router.get("/check", requireAdminToken, async (_req, res) => {
       };
     }
   } catch (err) {
-    logger.warn("Deployment check: subscription_status column query failed", { error: err?.message || err });
+    logger.warn("Deployment check: subscription_status column query failed", { ...safeAiRouteError(err, "DEPLOYMENTREADINESS_FAILED_2") });
     results.checks.subscriptionStatusColumn = { status: "fail", detail: "Query failed" };
   }
 
@@ -85,7 +87,7 @@ router.get("/check", requireAdminToken, async (_req, res) => {
       },
     };
   } catch (err) {
-    logger.warn("Deployment check: subscription status integrity query failed", { error: err?.message || err });
+    logger.warn("Deployment check: subscription status integrity query failed", { ...safeAiRouteError(err, "DEPLOYMENTREADINESS_FAILED_3") });
     results.checks.subscriptionStatusIntegrity = { status: "fail", detail: "Query failed" };
   }
 
@@ -100,7 +102,7 @@ router.get("/check", requireAdminToken, async (_req, res) => {
       detail: tableCheck.rows?.[0]?.exists ? "Table exists" : "Table missing",
     };
   } catch (err) {
-    logger.warn("Deployment check: webhook_events table query failed", { error: err?.message || err });
+    logger.warn("Deployment check: webhook_events table query failed", { ...safeAiRouteError(err, "DEPLOYMENTREADINESS_FAILED_4") });
     results.checks.webhookEventsTable = { status: "fail", detail: "Query failed" };
   }
 

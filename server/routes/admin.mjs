@@ -16,6 +16,8 @@ import requireAdmin from "../middleware/requireAdmin.mjs";
 import { registerDashboardStats } from "./adminDashboardStats.mjs";
 import { registerBrowserHealth } from "./adminBrowserHealth.mjs";
 import { registerOwnerOverview } from "./adminOwnerOverview.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 // Protect the entire diagnostic namespace, including controls and future routes.
@@ -102,7 +104,7 @@ router.get("/health", async (_req, res) => {
         dbConnected = true;
         dbLatency = Date.now() - dbStart;
       } catch (dbErr) {
-        logger.warn("Admin health DB probe failed", { error: dbErr?.message || dbErr });
+        logger.warn("Admin health DB probe failed", { ...safeAiRouteError(dbErr, "ADMIN_HEALTH_DB_FAILED") });
         dbConnected = false;
       }
     }
@@ -149,7 +151,7 @@ router.get("/health", async (_req, res) => {
       }
     });
   } catch (error) {
-    logger.error("Admin health check error", { error: error?.message || error });
+    logger.error("Admin health check error", { ...safeAiRouteError(error, "ADMIN_FAILED_1") });
     res.status(500).json({ status: "unhealthy", error: "Health probe failed" });
   }
 });
@@ -223,7 +225,7 @@ router.get("/health-deep", async (_req, res) => {
       scheduler: getSchedulerState(),
     });
   } catch (error) {
-    logger.error("Admin health-deep error", { error: error?.message || error });
+    logger.error("Admin health-deep error", { ...safeAiRouteError(error, "ADMIN_FAILED_2") });
     res.status(500).json({ ok: false, error: "Deep health probe failed" });
   }
 });
@@ -303,7 +305,7 @@ router.post("/health-deep/run", async (req, res) => {
     logger.info("Admin re-probe completed", { verdict, exitCode, totals, durationMs });
     res.json({ ok: true, verdict, exitCode, totals, durationMs, reportTimestamp: timestamp });
   } catch (error) {
-    logger.error("Admin re-probe error", { error: error?.message || error });
+    logger.error("Admin re-probe error", { ...safeAiRouteError(error, "ADMIN_FAILED_3") });
     res.status(500).json({ ok: false, error: "Re-probe failed" });
   }
 });
@@ -392,7 +394,7 @@ router.post("/health-deep/self-heal", async (req, res) => {
       after: status?.after || null,
     });
   } catch (error) {
-    logger.error("Admin self-heal error", { error: error?.message || error });
+    logger.error("Admin self-heal error", { ...safeAiRouteError(error, "ADMIN_FAILED_4") });
     res.status(500).json({ ok: false, error: "Self-heal failed" });
   }
 });
@@ -469,7 +471,7 @@ router.post("/health-deep/ai-analyze", async (req, res) => {
       usage: result.usage,
     });
   } catch (error) {
-    logger.error("Admin AI diagnosis error", { error: error?.message || error });
+    logger.error("Admin AI diagnosis error", { ...safeAiRouteError(error, "ADMIN_FAILED_5") });
     res.status(500).json({ ok: false, error: "AI analysis failed" });
   }
 });
@@ -855,7 +857,7 @@ router.get("/health-deep/metrics", async (req, res) => {
 
     res.send(lines.join("\n") + "\n");
   } catch (error) {
-    logger.error("Admin health-deep metrics error", { error: error?.message || error });
+    logger.error("Admin health-deep metrics error", { ...safeAiRouteError(error, "ADMIN_FAILED_6") });
     if (String(req.query?.format || "").toLowerCase() === "json") {
       return res.status(500).json({ ok: false, error: "Metrics generation failed" });
     }
@@ -871,7 +873,7 @@ router.get("/health-deep/alerts", async (_req, res) => {
     const evaluated = evaluateAlerts(state);
     res.json({ ok: true, ...evaluated });
   } catch (error) {
-    logger.error("Admin health-deep alerts error", { error: error?.message || error });
+    logger.error("Admin health-deep alerts error", { ...safeAiRouteError(error, "ADMIN_FAILED_7") });
     res.status(500).json({ ok: false, error: "Alerts evaluation failed" });
   }
 });
@@ -949,7 +951,7 @@ router.get("/health-deep/export", async (req, res) => {
     res.setHeader("Content-Disposition", `attachment; filename="mmhb-health-bundle-${ts}.json"`);
     res.send(JSON.stringify(bundle, null, 2));
   } catch (error) {
-    logger.error("Admin health-deep export error", { error: error?.message || error });
+    logger.error("Admin health-deep export error", { ...safeAiRouteError(error, "ADMIN_FAILED_8") });
     res.status(500).json({ ok: false, error: "Export failed" });
   }
 });
@@ -992,7 +994,7 @@ router.get("/diagnostics", async (_req, res) => {
         dbStats.reflections = reflectionsResult.rows?.[0]?.count || 0;
         dbStats.moods = moodsResult.rows?.[0]?.count || 0;
       } catch (e) {
-        logger.error("DB stats query error", { error: e?.message || e });
+        logger.error("DB stats query error", { ...safeAiRouteError(e, "ADMIN_FAILED_9") });
       }
     }
 
@@ -1014,7 +1016,7 @@ router.get("/diagnostics", async (_req, res) => {
       },
     });
   } catch (error) {
-    logger.error("Diagnostics error", { error: error?.message || error });
+    logger.error("Diagnostics error", { ...safeAiRouteError(error, "ADMIN_FAILED_10") });
     res.status(500).json({ error: "Failed to gather diagnostics" });
   }
 });

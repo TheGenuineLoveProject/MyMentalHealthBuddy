@@ -5,6 +5,8 @@ import { softLaunchFeedback } from "../../shared/schema.mjs";
 import { desc } from "drizzle-orm";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -33,7 +35,7 @@ router.post("/", async (req, res) => {
     logger.info("[Feedback] New feedback submitted", { category, id: entry.id });
     res.json({ ok: true, id: entry.id });
   } catch (err) {
-    logger.error("[Feedback] Error saving feedback", { error: err.message });
+    logger.error("[Feedback] Error saving feedback", { ...safeAiRouteError(err, "FEEDBACK_FAILED_1") });
     res.status(500).json({ ok: false, message: "Failed to save feedback" });
   }
 });
@@ -48,7 +50,7 @@ router.get("/", requireAdmin, async (_req, res) => {
 
     res.json({ ok: true, feedback: entries, total: entries.length });
   } catch (err) {
-    logger.error("[Feedback] Error loading feedback", { error: err.message });
+    logger.error("[Feedback] Error loading feedback", { ...safeAiRouteError(err, "FEEDBACK_FAILED_2") });
     res.status(500).json({ ok: false, message: "Failed to load feedback" });
   }
 });

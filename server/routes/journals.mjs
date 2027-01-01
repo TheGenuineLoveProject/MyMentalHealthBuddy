@@ -8,6 +8,8 @@ import { verifySessionToken, sessionError } from "../services/sessionBoundary.mj
 import { getUserJournals, mapJournalEntry } from "../db/helpers.mjs";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -36,7 +38,7 @@ router.get("/", requireAuth, async (req, res) => {
     const rows = await getUserJournals({ userId: req.dbUserId });
     return res.status(200).json(rows.map(mapJournalEntry));
   } catch (err) {
-    logger.error("Failed to list journals", { error: err?.message || err });
+    logger.error("Failed to list journals", { ...safeAiRouteError(err, "JOURNALS_FAILED_1") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }

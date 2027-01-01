@@ -3,6 +3,8 @@ import { db } from "../db.mjs";
 import { userSettings } from "../../shared/schema.mjs";
 import { eq } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -33,7 +35,7 @@ router.get("/", async (req, res) => {
 
     res.json(settings);
   } catch (error) {
-    logger.error("Error fetching user settings:", { error: error?.message || error });
+    logger.error("Error fetching user settings:", { ...safeAiRouteError(error, "USERSETTINGS_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch settings" });
   }
 });
@@ -88,7 +90,7 @@ router.patch("/", async (req, res) => {
       return res.json(created);
     }
   } catch (error) {
-    logger.error("Error updating user settings:", { error: error?.message || error });
+    logger.error("Error updating user settings:", { ...safeAiRouteError(error, "USERSETTINGS_FAILED_2") });
     res.status(500).json({ error: "Failed to update settings" });
   }
 });

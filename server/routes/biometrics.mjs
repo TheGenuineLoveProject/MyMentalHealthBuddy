@@ -40,6 +40,10 @@ import {
 import { verifyHealthKitSignature } from "../biometrics/crypto.mjs";
 import { inferState } from "../biometrics/inference.mjs";
 import { recordHealthKitWebhook } from "./metrics.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+import { logger } from "../utils/logger.mjs";
+
+
 
 const router = express.Router();
 const svc = getIngestionService();
@@ -67,10 +71,10 @@ function fail(res, op, err) {
     });
   }
   if (err?.statusCode && err.statusCode < 500) {
-    console.error(`[biometrics] ${op}:`, err.message);
+    logger.error(`[biometrics] ${op}`, safeAiRouteError(err, "BIOMETRICS_FAILED"));
     return res.status(err.statusCode).json({ ok: false, error: `${op}_failed` });
   }
-  console.error(`[biometrics] ${op}:`, err?.stack || err?.message || err);
+  logger.error(`[biometrics] ${op}`, safeAiRouteError(err, "BIOMETRICS_FAILED"));
   return res.status(500).json({ ok: false, error: `${op}_failed` });
 }
 

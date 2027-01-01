@@ -13,6 +13,8 @@ import { Router } from "express";
 import { detect as detectCrisisFacade } from "../engine/crisisDetection.mjs";
 import { appendCrisisBlock, detectCrisis } from "../ai/safety/crisis.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -202,7 +204,7 @@ router.post("/buddy", async (req, res) => {
     }
   } catch (err) {
     logger?.warn?.("[buddy] crisis detection failed; showing resources", {
-      err: err?.message,
+      ...safeAiRouteError(err, "BUDDY_FAILED_1"),
     });
     return res.json({
       ok: true,

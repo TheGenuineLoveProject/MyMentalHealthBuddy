@@ -7,6 +7,8 @@ import { success, badRequest } from "../utils/response.mjs";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { validatePublishingContent } from "../../shared/publishingRules.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -48,7 +50,7 @@ function publishingActor(req) {
 
 function logPublishingEvent(type, meta) {
   return db.insert(publishingEvents).values({ type, meta }).catch(err => {
-    logger.error("Failed to log publishing event", { type, error: err.message });
+    logger.error("Failed to log publishing event", { type, ...safeAiRouteError(err, "SOCIAL_ENTERPRISE_FAILED_1") });
   });
 }
 

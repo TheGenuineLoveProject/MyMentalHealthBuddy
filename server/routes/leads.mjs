@@ -11,6 +11,8 @@ import { z } from "zod";
 import crypto from "crypto";
 import { sql } from "drizzle-orm";
 import { sendTransactionalEmail } from "../utils/email.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -60,7 +62,7 @@ async function sendLeadEmail(to, subject, html) {
   try {
     await sendTransactionalEmail({ to, subject, html });
   } catch (error) {
-    logger.warn("Lead email was not sent", { error: error.message });
+    logger.warn("Lead email was not sent", { ...safeAiRouteError(error, "LEADS_FAILED_1") });
   }
 }
 
@@ -144,7 +146,7 @@ router.post("/", authRateLimit, async (req, res) => {
       message: "Check your email to confirm your subscription.",
     });
   } catch (error) {
-    logger.error("Lead capture failed", { error: error.message, requestId: req.requestId });
+    logger.error("Lead capture failed", { ...safeAiRouteError(error, "LEADS_FAILED_2"), requestId: req.requestId });
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });
@@ -197,7 +199,7 @@ router.get("/export", isAdmin, async (req, res) => {
     res.setHeader("Content-Disposition", `attachment; filename="leads-${new Date().toISOString().split("T")[0]}.csv"`);
     return res.send(csv);
   } catch (error) {
-    logger.error("Lead export failed", { error: error.message });
+    logger.error("Lead export failed", { ...safeAiRouteError(error, "LEADS_FAILED_3") });
     return res.status(500).json({ ok: false, message: "Export failed" });
   }
 });
@@ -207,7 +209,7 @@ router.get("/", isAdmin, async (req, res) => {
     const allLeads = await db.select().from(leads).orderBy(leads.createdAt);
     return success(res, { leads: allLeads, count: allLeads.length });
   } catch (error) {
-    logger.error("Lead list failed", { error: error.message });
+    logger.error("Lead list failed", { ...safeAiRouteError(error, "LEADS_FAILED_4") });
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });

@@ -4,6 +4,8 @@ import { userProgress, dailyQuests, toolSessions } from "../../shared/schema.mjs
 import { eq, and, gte, sql } from "drizzle-orm";
 import { authGuard } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 import {
   isPreviousUtcDay,
   isSameUtcDay,
@@ -100,7 +102,7 @@ router.get("/progress", async (req, res) => {
       },
     });
   } catch (error) {
-    logger.error("Error fetching progress", { error: error.message, userId: req.dbUserId });
+    logger.error("Error fetching progress", { ...safeAiRouteError(error, "GAMIFICATION_FAILED_1"), userId: req.dbUserId });
     res.status(500).json({ ok: false, error: "Failed to fetch progress" });
   }
 });
@@ -261,7 +263,7 @@ router.post("/record-session", async (req, res) => {
     return res.json(result);
   } catch (error) {
     logger.error("Error recording session", {
-      error: error.message,
+      ...safeAiRouteError(error, "GAMIFICATION_FAILED_2"),
       userId: req.dbUserId,
     });
 
@@ -322,7 +324,7 @@ router.get("/quests", async (req, res) => {
 
     res.json({ ok: true, quests });
   } catch (error) {
-    logger.error("Error fetching quests", { error: error.message, userId: req.dbUserId });
+    logger.error("Error fetching quests", { ...safeAiRouteError(error, "GAMIFICATION_FAILED_3"), userId: req.dbUserId });
     res.status(500).json({ ok: false, error: "Failed to fetch quests" });
   }
 });
@@ -451,7 +453,7 @@ router.post("/complete-quest", async (req, res) => {
     return res.status(result.status).json(result.body);
   } catch (error) {
     logger.error("Error completing quest", {
-      error: error.message,
+      ...safeAiRouteError(error, "GAMIFICATION_FAILED_4"),
       userId: req.dbUserId,
     });
 
@@ -476,7 +478,7 @@ router.get("/leaderboard", async (req, res) => {
 
     res.json({ ok: true, leaderboard });
   } catch (error) {
-    logger.error("Error fetching leaderboard", { error: error.message });
+    logger.error("Error fetching leaderboard", { ...safeAiRouteError(error, "GAMIFICATION_FAILED_5") });
     res.status(500).json({ ok: false, error: "Failed to fetch leaderboard" });
   }
 });

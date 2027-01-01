@@ -3,6 +3,8 @@ import { db } from "../db.mjs";
 import { invites, badges } from "../../shared/schema.mjs";
 import { eq } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -19,7 +21,7 @@ router.get("/", async (req, res) => {
 
     res.json(userInvites);
   } catch (error) {
-    logger.error("Error fetching invites:", { error: error?.message || error });
+    logger.error("Error fetching invites:", { ...safeAiRouteError(error, "INVITES_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch invites" });
   }
 });
@@ -61,7 +63,7 @@ router.post("/", async (req, res) => {
 
     res.status(201).json(newInvite);
   } catch (error) {
-    logger.error("Error creating invite:", { error: error?.message || error });
+    logger.error("Error creating invite:", { ...safeAiRouteError(error, "INVITES_FAILED_2") });
     res.status(500).json({ error: "Failed to create invite" });
   }
 });

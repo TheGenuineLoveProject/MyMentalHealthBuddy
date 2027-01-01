@@ -3,6 +3,10 @@ import { db } from "../db.mjs";
 import { analyticsEvents } from "../../shared/schema.mjs";
 import { sql, desc, count, eq, gte, and } from "drizzle-orm";
 import { analyticsRequestAllowed, allowedAnalyticsPath, FUNNEL_EVENTS } from "../funnelEvents.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+import { logger } from "../utils/logger.mjs";
+
+
 
 const router = Router();
 
@@ -41,7 +45,7 @@ router.post("/event", async (req, res) => {
 
     return res.json({ ok: true });
   } catch (err) {
-    console.error("Analytics event error:", err.message);
+    logger.error("Analytics event error", safeAiRouteError(err, "ANALYTICS_EVENT_FAILED"));
     return res.status(500).json({ error: "Failed to record event" });
   }
 });
@@ -129,7 +133,7 @@ router.get("/admin/summary", async (req, res) => {
       newsletterFunnel,
     });
   } catch (err) {
-    console.error("Analytics summary error:", err.message);
+    logger.error("Analytics summary error", safeAiRouteError(err, "ANALYTICS_SUMMARY_FAILED"));
     return res.status(500).json({ error: "Failed to fetch analytics" });
   }
 });

@@ -5,6 +5,8 @@ import { db } from "../db/connection.mjs";
 import { leads } from "../db/schema.mjs";
 import { analyticsEvents, newsletterSubscribers } from "../../shared/schema.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -108,7 +110,7 @@ router.post('/subscribe', rateLimit, async (req, res) => {
         html: `<p>Please confirm your email.</p><p><a href="${origin}/api/leads/confirm?token=${confirmToken}">Confirm subscription</a></p><p>${process.env.MAILING_ADDRESS}</p>`,
       });
     } catch (error) {
-      logger.warn("[Newsletter] Confirmation email was not sent", { error: error.message });
+      logger.warn("[Newsletter] Confirmation email was not sent", { ...safeAiRouteError(error, "NEWSLETTER_FAILED_1") });
     }
 
     db.insert(analyticsEvents).values({
@@ -134,7 +136,7 @@ router.post('/subscribe', rateLimit, async (req, res) => {
       });
     }
     
-    logger.error("[Newsletter] Error", { error: error?.message || error });
+    logger.error("[Newsletter] Error", { ...safeAiRouteError(error, "NEWSLETTER_FAILED_2") });
     res.status(500).json({
       ok: false,
       error: {
@@ -197,7 +199,7 @@ router.post('/unsubscribe', rateLimit, async (req, res) => {
       });
     }
 
-    logger.error("[Newsletter] Unsubscribe error", { error: error?.message || error });
+    logger.error("[Newsletter] Unsubscribe error", { ...safeAiRouteError(error, "NEWSLETTER_FAILED_3") });
     res.status(500).json({
       ok: false,
       error: {

@@ -5,6 +5,8 @@ import { eq, desc } from 'drizzle-orm';
 import { logger } from '../utils/logger.mjs';
 import fs from 'fs';
 import path from 'path';
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -79,7 +81,7 @@ ${item.tags.map(t => `      <category>${escapeXml(t)}</category>`).join('\n')}
     res.set('Cache-Control', 'public, max-age=3600');
     res.send(rssXml);
   } catch (err) {
-    logger.error('RSS feed error', { error: err.message });
+    logger.error('RSS feed error', { ...safeAiRouteError(err, "RSS_FAILED_1") });
     res.status(500).send('<?xml version="1.0"?><rss version="2.0"><channel><title>Error</title></channel></rss>');
   }
 });

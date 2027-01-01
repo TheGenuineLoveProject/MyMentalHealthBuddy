@@ -7,6 +7,8 @@ import { logger } from '../utils/logger.mjs';
 import db from '../db/client.mjs';
 import { analyticsEvents, newsletterSubscribers, leads } from '../../shared/schema.mjs';
 import { desc, sql, count, gte, eq } from 'drizzle-orm';
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 // ROOT resolves from process.cwd() so it survives esbuild bundling
 // (where module-local __dirname is rebased to dist/). Production run
@@ -38,7 +40,7 @@ function readJsonFile(filepath) {
   } catch (err) {
     // Missing optional files are empty; permissions, I/O and parse failures are not.
     if (err.code === 'ENOENT') return null;
-    logger.error('Failed to read JSON file', { filepath, error: err.message });
+    logger.error('Failed to read JSON file', { filepath, ...safeAiRouteError(err, "ADMIN_PUBLISHING_FAILED_1") });
     throw new PublishingFileReadError('Failed to load publishing data. Please retry.');
   }
 }
@@ -52,7 +54,7 @@ function writeJsonFile(filepath, data) {
     fs.writeFileSync(tempFilepath, JSON.stringify(data, null, 2));
     fs.renameSync(tempFilepath, filepath);
   } catch (err) {
-    logger.error('Failed to write JSON file', { filepath, error: err.message });
+    logger.error('Failed to write JSON file', { filepath, ...safeAiRouteError(err, "ADMIN_PUBLISHING_FAILED_2") });
     throw new PublishingFileWriteError(
       'Failed to save publishing data. Changes may be partially saved. Reload and retry.'
     );
@@ -305,7 +307,7 @@ router.get('/signals/summary', async (req, res) => {
       },
     });
   } catch (err) {
-    logger.error('Signals summary error', { error: err.message });
+    logger.error('Signals summary error', { ...safeAiRouteError(err, "ADMIN_PUBLISHING_FAILED_3") });
     res.status(500).json({ ok: false, error: 'Failed to load signals. Please retry.' });
   }
 });
@@ -392,7 +394,7 @@ router.get('/recommendations', async (req, res) => {
       },
     });
   } catch (err) {
-    logger.error('Recommendations error', { error: err.message });
+    logger.error('Recommendations error', { ...safeAiRouteError(err, "ADMIN_PUBLISHING_FAILED_4") });
     res.status(500).json({ ok: false, error: 'Failed to load recommendations' });
   }
 });

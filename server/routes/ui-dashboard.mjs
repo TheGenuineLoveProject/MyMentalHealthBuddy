@@ -8,6 +8,8 @@ import { eq, sql } from "drizzle-orm";
 import { success, badRequest } from "../utils/response.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -73,7 +75,7 @@ router.get("/", async (req, res) => {
       },
     }, "Dashboard data loaded.");
   } catch (err) {
-    logger.error("Failed to load dashboard data", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to load dashboard data", { ...safeAiRouteError(err, "UI_DASHBOARD_FAILED_1"), requestId: req.requestId });
     return badRequest(res, "Failed to load dashboard data.");
   }
 });

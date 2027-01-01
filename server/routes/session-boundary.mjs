@@ -3,6 +3,10 @@ import crypto from "node:crypto";
 import { sql } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth.mjs";
 import { csrfProtection, issueCsrfToken } from "../security/csrf.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+import { logger } from "../utils/logger.mjs";
+
+
 
 const router = express.Router();
 
@@ -55,7 +59,7 @@ router.post("/upgrade-history", requireAuth, async (req, res) => {
     guestHistory.delete(guestId);
     return res.json({ ok: true, merged, cleared: true });
   } catch (err) {
-    console.error("upgrade-history failed:", err?.message || err);
+    logger.error("upgrade-history failed", safeAiRouteError(err, "SESSION_UPGRADE_HISTORY_FAILED"));
     return res.status(500).json({ error: "Upgrade failed" });
   }
 });

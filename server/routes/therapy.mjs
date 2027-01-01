@@ -6,6 +6,8 @@ import { authGuard } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
 import { detectCrisis as detectCanonicalCrisis, appendCrisisBlock, CRISIS_RESPONSE as CANONICAL_CRISIS } from "../ai/safety/crisis.mjs";
 import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -86,7 +88,7 @@ router.post("/session", async (req, res) => {
         VALUES (${sessionId}, ${userId}, ${flowType}, NOW(), NOW())
       `);
     } catch (dbErr) {
-      logger.warn("therapy_sessions table may not exist, continuing without persistence", { error: dbErr.message });
+      logger.warn("therapy_sessions table may not exist, continuing without persistence", { ...safeAiRouteError(dbErr, "THERAPY_DB_FAILED") });
     }
 
     res.json({
@@ -97,7 +99,7 @@ router.post("/session", async (req, res) => {
       welcomeMessage: getWelcomeMessage(flowType)
     });
   } catch (err) {
-    logger.error("Create therapy session error", { error: err.message });
+    logger.error("Create therapy session error", { ...safeAiRouteError(err, "THERAPY_FAILED_1") });
     res.status(500).json({ error: "Failed to create session" });
   }
 });
@@ -124,7 +126,7 @@ router.post("/message", async (req, res) => {
           VALUES (${responseId}, ${userId}, 'assistant', ${CRISIS_RESPONSE.message}, NOW())
         `);
       } catch (dbErr) {
-        logger.warn("Failed to persist crisis message", { error: dbErr.message });
+        logger.warn("Failed to persist crisis message", { ...safeAiRouteError(dbErr, "THERAPY_DB_FAILED") });
       }
 
       logger.warn("Crisis detected in therapy message", { userId, sessionId });
@@ -195,7 +197,7 @@ router.post("/message", async (req, res) => {
       disclaimer: DISCLAIMER
     });
   } catch (err) {
-    logger.error("Therapy message error", { error: err.message });
+    logger.error("Therapy message error", { ...safeAiRouteError(err, "THERAPY_FAILED_2") });
     res.status(500).json({ error: "Failed to process message" });
   }
 });
@@ -217,11 +219,11 @@ router.get("/sessions", async (req, res) => {
       `);
       res.json({ ok: true, sessions: result.rows || [] });
     } catch (dbErr) {
-      logger.warn("Therapy sessions query fallback", { error: dbErr?.message || dbErr });
+      logger.warn("Therapy sessions query fallback", { ...safeAiRouteError(dbErr, "THERAPY_SESSIONS_FALLBACK") });
       res.json({ ok: true, sessions: [] });
     }
   } catch (err) {
-    logger.error("Get therapy sessions error", { error: err.message });
+    logger.error("Get therapy sessions error", { ...safeAiRouteError(err, "THERAPY_FAILED_3") });
     res.status(500).json({ error: "Failed to get sessions" });
   }
 });
@@ -246,7 +248,7 @@ router.get("/history", async (req, res) => {
       disclaimer: DISCLAIMER
     });
   } catch (err) {
-    logger.error("Get history error", { error: err.message });
+    logger.error("Get history error", { ...safeAiRouteError(err, "THERAPY_FAILED_4") });
     res.status(500).json({ error: "Failed to get history" });
   }
 });
