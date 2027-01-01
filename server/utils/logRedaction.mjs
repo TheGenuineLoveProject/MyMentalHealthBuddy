@@ -12,7 +12,7 @@ const REDACTION_PATTERNS = [
   { pattern: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, replacement: "[JWT_REDACTED]" },
   { pattern: /\bsk-[A-Za-z0-9_-]+/g, replacement: "[redacted]" },
   { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
-  { pattern: /(?:set-)?cookie['":\s]*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
+  { pattern: /\b(?:set-)?cookie\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
   { pattern: /connect\.sid=[^;\s]+/gi, replacement: "connect.sid=[REDACTED]" },
   { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },
   { pattern: /password['":\s]*['"]?[^'",\s}]+/gi, replacement: "password:[REDACTED]" },
@@ -32,7 +32,6 @@ const SENSITIVE_FIELDS = [
   "authorization",
   "cookie",
   "session",
-  "sid",
   "ssn",
   "creditCard",
   "cardNumber",
@@ -60,7 +59,11 @@ export function redactObject(obj, depth = 0) {
   const result = {};
   for (const [key, value] of Object.entries(obj)) {
     const lowerKey = key.toLowerCase();
-    if (SENSITIVE_FIELDS.some((field) => lowerKey.includes(field.toLowerCase()))) {
+    if (
+      lowerKey === "sid" ||
+      lowerKey === "connect.sid" ||
+      SENSITIVE_FIELDS.some((field) => lowerKey.includes(field.toLowerCase()))
+    ) {
       result[key] = "[REDACTED]";
     } else if (typeof value === "object") {
       result[key] = redactObject(value, depth + 1);

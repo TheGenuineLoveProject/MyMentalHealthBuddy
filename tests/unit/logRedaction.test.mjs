@@ -57,6 +57,11 @@ describe("Log Redaction Utilities", () => {
       expect(result).not.toContain("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9");
     });
 
+    it("should leave ordinary cookie mentions intact", () => {
+      const input = "cookie banner failed after login";
+      expect(redactString(input)).toBe(input);
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);
@@ -75,6 +80,19 @@ describe("Log Redaction Utilities", () => {
       expect(result.username).toBe("john");
       expect(result.password).toBe("[REDACTED]");
       expect(result.email).toBe("[EMAIL_REDACTED]");
+    });
+
+    it("should not treat sid as a substring of unrelated field names", () => {
+      const result = redactObject({
+        decision: "allow",
+        consideration: "keep",
+        sid: "abc",
+        sessionId: "xyz",
+      });
+      expect(result.decision).toBe("allow");
+      expect(result.consideration).toBe("keep");
+      expect(result.sid).toBe("[REDACTED]");
+      expect(result.sessionId).toBe("[REDACTED]");
     });
 
     it("should handle nested objects", () => {
