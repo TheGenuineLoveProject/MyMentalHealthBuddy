@@ -9,7 +9,8 @@ describe("pricing Pro trial CTA", () => {
     expect(pricing).toContain("data-testid={`button-choose-${tier.name.toLowerCase()}`}");
     expect(pricing).toContain('id={tier.name === "Pro" ? "pro-plan-card" : undefined}');
     expect(pricing).toContain("See the Pro trial");
-    expect(pricing).toContain('document.getElementById("pro-plan-card")');
+    expect(pricing).toContain('document.querySelector(\'[data-testid="checkbox-renewal-consent"]\')');
+    expect(pricing).toContain('scrollIntoView({ behavior: "smooth", block: "center" })');
     expect(pricing).toContain("checkbox-renewal-consent");
     expect(pricing).not.toMatch(/button-choose-pro-mobile[\s\S]{0,240}startCheckout\("pro"\)/);
     expect(pricing).toContain('onClick={() => startCheckout(tier.planId)}');

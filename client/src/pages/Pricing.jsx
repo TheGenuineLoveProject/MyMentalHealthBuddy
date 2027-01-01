@@ -322,9 +322,15 @@ export default function Pricing() {
                 <button
                   type="button"
                   onClick={() => {
-                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
                     const consent = document.querySelector('[data-testid="checkbox-renewal-consent"]');
-                    if (consent instanceof HTMLElement) consent.focus({ preventScroll: true });
+                    const checkout = document.querySelector('[data-testid="button-choose-pro"]');
+                    const target = consent instanceof HTMLElement ? consent : checkout;
+                    if (target instanceof HTMLElement) {
+                      target.scrollIntoView({ behavior: "smooth", block: "center" });
+                      if (consent instanceof HTMLElement) consent.focus({ preventScroll: true });
+                      return;
+                    }
+                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
                   className="w-full py-3.5 px-6 rounded-full font-semibold text-white"
                   style={{ background: "linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))", color: "#ffffff" }}
