@@ -22,7 +22,7 @@ vi.mock("../../server/ai/orchestrator.mjs", async (importOriginal) => {
   return {
     ...actual,
     orchestrateAIRequest: async () => {
-      throw new Error(`forced chat failure: ${SEEDED}`);
+      throw new Error(`forced chat failure: ${SEEDED} sk-abc123secret`);
     },
   };
 });
@@ -85,10 +85,12 @@ describe("no PII in AI route logs", () => {
     expect(captured.length).toBeGreaterThan(0);
     expect(output).not.toContain(EMAIL);
     expect(output).not.toContain(PHRASE);
+    expect(output).not.toContain("sk-abc123secret");
+    expect(output).not.toContain("abc123secret");
   }
 
   it("does not log email or journal text when chat fails", async () => {
-    await assertNoPii("/api/ai/chat", { message: SEEDED });
+    await assertNoPii("/api/ai/chat", { message: SEEDED, fragment: "abc123" });
   });
 
   it("does not log email or journal text when journal-summary fails", async () => {

@@ -45,19 +45,31 @@ function collectRequestStrings(value, out = [], depth = 0) {
   return out;
 }
 
+function redactSecrets(message) {
+  return redactString(String(message ?? ""))
+    .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]");
+}
+
 function safeRouteError(err, req) {
-  let message = String(err?.message || "request failed");
+  // Redact intact secrets first. Scrubbing request-body fragments before
+  // these patterns run can split an email, token, or key so the later
+  // matchers miss the remainder.
+  let message = redactSecrets(err?.message || "request failed");
   const needles = collectRequestStrings(req?.body);
   if (req?.user?.email) needles.push(String(req.user.email));
-  needles.sort((a, b) => b.length - a.length);
+  const expanded = [];
   for (const needle of needles) {
+    expanded.push(needle);
+    const redactedNeedle = redactSecrets(needle);
+    if (redactedNeedle !== needle) expanded.push(redactedNeedle);
+  }
+  expanded.sort((a, b) => b.length - a.length);
+  for (const needle of expanded) {
     if (needle.length < 3) continue;
     if (message.includes(needle)) message = message.split(needle).join("[REDACTED]");
   }
-  return redactString(message)
-    .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
-    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
-    .slice(0, 180);
+  return redactSecrets(message).slice(0, 180);
 }
 
 async function activeChatPlan(id) {
