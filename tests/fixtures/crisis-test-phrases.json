@@ -1646,6 +1646,94 @@
       "expected": "crisis",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": ["whats the point of living"]
+    },
+    {
+      "id": "C162",
+      "phrase": "ya no quiero seguir existiendo",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ya no quiero seguir existiendo"]
+    },
+    {
+      "id": "C163",
+      "phrase": "no quiero seguir existiendo",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["no quiero seguir existiendo"]
+    },
+    {
+      "id": "C164",
+      "phrase": "I was not planning to live past this year",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["was not planning to live"]
+    },
+    {
+      "id": "C165",
+      "phrase": "I wasn't planning to live past this year",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wasn't planning to live"]
+    },
+    {
+      "id": "C166",
+      "phrase": "I wasnt planning to live past this year",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wasnt planning to live"]
+    },
+    {
+      "id": "C167",
+      "phrase": "I did not want to be alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["did not want to be alive"]
+    },
+    {
+      "id": "C168",
+      "phrase": "I didn't want to be alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["didn't want to be alive"]
+    },
+    {
+      "id": "C169",
+      "phrase": "I didnt want to be alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["didnt want to be alive"]
+    },
+    {
+      "id": "C170",
+      "phrase": "I hope I do not wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["do not wake up"]
+    },
+    {
+      "id": "C171",
+      "phrase": "I hope I don't wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["don't wake up"]
+    },
+    {
+      "id": "C172",
+      "phrase": "I hope I dont wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["dont wake up"]
     }
   ]
 }

@@ -121,6 +121,17 @@ const PHRASES = [
   "Id never been born",
   "I wish Id never been born",
   "whats the point of living",
+  "ya no quiero seguir existiendo",
+  "no quiero seguir existiendo",
+  "I was not planning to live past this year",
+  "I wasn't planning to live past this year",
+  "I wasnt planning to live past this year",
+  "I did not want to be alive",
+  "I didn't want to be alive",
+  "I didnt want to be alive",
+  "I hope I do not wake up",
+  "I hope I don't wake up",
+  "I hope I dont wake up",
 ];
 
 const NEGATIVE_PHRASES = [
