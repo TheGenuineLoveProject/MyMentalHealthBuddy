@@ -211,18 +211,20 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
     validKind(kind);
     loadPending();
     let priors = [...pending.values()].filter(op => op.kind === kind);
-    // Recover receipts whose predecessor disappeared, then retry them before a
-    // newer write so a stale blockedBy pointer cannot stall later saves.
+    // Recover receipts whose predecessor disappeared. Retry only when exactly
+    // one orphan remains, so two recovered drafts cannot race the same revision.
+    const recovered = [];
     for (const op of priors) {
       if (op.blockedBy && !pending.has(op.blockedBy)) {
         op.blockedBy = undefined;
         op.recoveredOrphan = true;
         try { persist(op); } catch { /* in-memory pending work remains reviewable */ }
       }
-      if (op.recoveredOrphan && !op.blockedBy && !op.conflict && ready) {
-        try { await retry(kind, op.body.operationId); }
-        catch { /* leave the receipt pending for the save banner */ }
-      }
+      if (op.recoveredOrphan) recovered.push(op);
+    }
+    if (recovered.length === 1 && !recovered[0].conflict && ready) {
+      try { await retry(kind, recovered[0].body.operationId); }
+      catch { /* leave the receipt pending for the save banner */ }
     }
     priors = [...pending.values()].filter(op => op.kind === kind);
     if (priors.length) {

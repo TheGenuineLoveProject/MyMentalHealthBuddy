@@ -16,8 +16,12 @@ import { CONSENT_POLICY_VERSION } from "../../client/src/lumi-memory/safety/memo
 
 const OWNER_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const OWNER_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const TOKEN_A = "token-account-a";
-const TOKEN_B = "token-account-b";
+function fakeJwt(owner) {
+  const payload = btoa(JSON.stringify({ id: owner })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return `hdr.${payload}.sig`;
+}
+const TOKEN_A = fakeJwt(OWNER_A);
+const TOKEN_B = fakeJwt(OWNER_B);
 const ITEM_A = "11111111-1111-4111-8111-111111111111";
 const ITEM_B = "22222222-2222-4222-8222-222222222222";
 const STALE_OP = "33333333-3333-4333-8333-333333333333";
@@ -413,6 +417,55 @@ describe("Lumi memory-save behavioral guards", () => {
     expect(api.writesFor(OWNER_A)).toHaveLength(0);
     expect(api.memoryDoc(OWNER_A)).toBeNull();
     expect(screen.queryByLabelText("Unconfirmed private work")).toBeNull();
+  });
+
+  it("loads private history for a cookie-only session that has no bearer token", async () => {
+    auth.user = { id: OWNER_A };
+    auth.isLoading = false;
+    api.setCookieOwner(OWNER_A);
+    renderHistory((client) => { clientRef.current = client; });
+    await waitUntilReady();
+    await waitFor(() => expect(clientRef.current?.ready).toBe(true));
+    const receipt = await clientRef.current.write("reflections:saved", { note: "cookie-session" });
+    expect(receipt.payload.note).toBe("cookie-session");
+    expect(api.writesFor(OWNER_A).some((call) => call.cookieOnly && call.body?.payload?.note === "cookie-session")).toBe(true);
+  });
+
+  it("loads private history from a bearer token when mmhb_user is missing", async () => {
+    window.localStorage.setItem("mmhb_token", TOKEN_A);
+    auth.user = { id: OWNER_A };
+    auth.isLoading = false;
+    api.setCookieOwner(OWNER_B);
+    renderHistory((client) => { clientRef.current = client; });
+    await waitUntilReady();
+    await waitFor(() => expect(clientRef.current?.ready).toBe(true));
+    const receipt = await clientRef.current.write("reflections:saved", { note: "token-only" });
+    expect(receipt.payload.note).toBe("token-only");
+    expect(api.writesFor(OWNER_A).some((call) => call.headers.Authorization === `Bearer ${TOKEN_A}`)).toBe(true);
+    expect(api.writesFor(OWNER_B)).toHaveLength(0);
+  });
+
+  it("does not auto-apply two orphaned receipts before a new write", async () => {
+    const first = "33333333-3333-4333-8333-333333333333";
+    const second = "55555555-5555-4555-8555-555555555555";
+    for (const [operationId, note] of [[first, "orphan-one"], [second, "orphan-two"]]) {
+      window.localStorage.setItem(
+        `private-history:pending:v1:${OWNER_A}:${operationId}`,
+        JSON.stringify({
+          kind: "reflections:saved",
+          method: "PUT",
+          body: { operationId, expectedRevision: 0, payload: { note } },
+          createdAt: Date.now(),
+          blockedBy: MISSING_OP,
+          background: false,
+        }),
+      );
+    }
+    await mountSignedIn();
+    await expect(clientRef.current.write("reflections:saved", { note: "fresh-write" }))
+      .rejects.toMatchObject({ code: "PENDING_OPERATION" });
+    expect(api.writesFor(OWNER_A)).toHaveLength(0);
+    expect(clientRef.current.pending.filter(([kind]) => kind === "reflections:saved").length).toBeGreaterThan(1);
   });
 
   it("(e) reloads a stale blocked record and lets a new write succeed", async () => {

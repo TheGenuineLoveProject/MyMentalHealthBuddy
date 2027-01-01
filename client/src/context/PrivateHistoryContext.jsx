@@ -8,6 +8,19 @@ import { createPrivateHistoryClient, PrivateHistoryError, setPrivateHistoryRunti
 import { historyKindLabel, visibleDraftWarnings, visiblePendingSaves } from "../lib/privateHistoryLabels";
 import { isIntentionalLeave } from "../lib/intentionalLeave";
 
+function bearerOwner(headers) {
+  const raw = headers?.Authorization || headers?.authorization || "";
+  if (!raw.startsWith("Bearer ")) return null;
+  try {
+    const payload = raw.slice(7).split(".")[1];
+    if (!payload) return null;
+    const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof json?.id === "string" ? json.id : null;
+  } catch {
+    return null;
+  }
+}
+
 const Context = createContext(null);
 
 export function PrivateHistoryProvider({ children }) {
@@ -16,7 +29,10 @@ export function PrivateHistoryProvider({ children }) {
   const [failure, setFailure] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const generation = sessionGeneration();
-  const client = useMemo(() => user?.id && !isLoading ? createPrivateHistoryClient({
+  const client = useMemo(() => {
+    if (!(user?.id && !isLoading)) return null;
+    const startedWithBearer = Boolean(readSessionItem("mmhb_token"));
+    return createPrivateHistoryClient({
     owner: user.id,
     generation,
     currentGeneration: sessionGeneration,
@@ -37,12 +53,12 @@ export function PrivateHistoryProvider({ children }) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 30000);
       const headers = getRequestHeaders(url, method);
-      let sessionOwner = null;
-      try { sessionOwner = JSON.parse(readSessionItem("mmhb_user") || "null")?.id ?? null; }
-      catch { sessionOwner = null; }
-      // History routes accept a cookie session when Authorization is absent.
-      // Refuse that cookie-only window so a switch cannot save as the next owner.
-      if (!headers.Authorization || sessionOwner !== user.id || generation !== sessionGeneration()) {
+      const tokenOwner = bearerOwner(headers);
+      // Replit OIDC sessions are cookie-only and never store mmhb_token.
+      // A bearer session that loses its token must not fall through to cookies.
+      if (generation !== sessionGeneration()
+          || (startedWithBearer && !headers.Authorization)
+          || (tokenOwner && tokenOwner !== user.id)) {
         clearTimeout(timer);
         throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
       }
@@ -53,7 +69,9 @@ export function PrivateHistoryProvider({ children }) {
           assertActive: () => {
             if (generation !== sessionGeneration()) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
             const liveHeaders = getRequestHeaders(url, method);
-            if (!liveHeaders.Authorization) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+            const liveOwner = bearerOwner(liveHeaders);
+            if (startedWithBearer && !liveHeaders.Authorization) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+            if (liveOwner && liveOwner !== user.id) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
           },
         });
       } finally { clearTimeout(timer); }
@@ -65,7 +83,8 @@ export function PrivateHistoryProvider({ children }) {
         channel.close();
       }
     },
-  }) : null, [user?.id, isLoading, generation, epoch]);
+    });
+  }, [user?.id, isLoading, generation, epoch]);
 
   useEffect(() => {
     setLoaded(false);
