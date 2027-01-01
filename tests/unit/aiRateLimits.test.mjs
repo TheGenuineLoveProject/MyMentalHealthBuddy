@@ -28,9 +28,23 @@ test("route list has no /api/therapy mount and unmounted AI route files are gone
   assert.equal(existsSync(new URL("../../server/routes/auth.mjsmbMB", import.meta.url)), false);
 });
 
+function disposableDatabaseUrl(raw) {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname || "";
+    const socketHost = parsed.searchParams.get("host") || "";
+    const local = host === "localhost" || host === "127.0.0.1" || host === "::1" || socketHost.startsWith("/");
+    return local ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 test("guest reflection prompt limit and crisis route stay independent", async (t) => {
-  if (!process.env.DATABASE_URL) {
-    t.skip("DATABASE_URL is required to boot the server");
+  const databaseUrl = disposableDatabaseUrl(process.env.DATABASE_URL);
+  if (!databaseUrl) {
+    t.skip("A local disposable DATABASE_URL is required to boot the server");
     return;
   }
 
@@ -38,16 +52,19 @@ test("guest reflection prompt limit and crisis route stay independent", async (t
   const child = spawn(process.execPath, ["server/app.mjs"], {
     cwd: new URL("../..", import.meta.url),
     env: {
-      ...process.env,
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
       PORT: String(port),
       NODE_ENV: "test",
-      DATABASE_SSL: process.env.DATABASE_SSL || "false",
+      DATABASE_URL: databaseUrl,
+      DATABASE_SSL: "false",
       OPENAI_API_KEY: "",
       AI_INTEGRATIONS_OPENAI_API_KEY: "",
       AI_GUEST_RATE_LIMIT_PER_MIN: "8",
-      JWT_SECRET: process.env.JWT_SECRET || "ci-only-nonproduction-jwt-secret-1234567890",
-      SESSION_SECRET: process.env.SESSION_SECRET || "ci-only-nonproduction-session-secret-1234567890",
-      REPL_ID: process.env.REPL_ID || "ci-only-nonproduction-repl-id",
+      JWT_SECRET: "ci-only-nonproduction-jwt-secret-1234567890",
+      SESSION_SECRET: "ci-only-nonproduction-session-secret-1234567890",
+      REPL_ID: "ci-only-nonproduction-repl-id",
+      OTEL_DISABLED: "true",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

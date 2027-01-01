@@ -98,7 +98,7 @@ function getStreakMessage(streak, reflectedToday) {
 }
 
 export default function Reflection() {
-  const useState = usePrivateFormState("Reflection", ["text",null,"addToJournal",null,null,null,"saveId",null,"aiPrompt",null]);
+  const useState = usePrivateFormState("Reflection", ["text",null,"addToJournal",null,null,null,"saveId",null,"aiPrompt",null,null]);
   const draft = usePrivateHistory("draft:reflection");
   const restored = draft.pending?.body?.payload || draft.value;
   const [text, setText] = useState(restored && !restored.completed ? restored.text || "" : "");
