@@ -1,6 +1,5 @@
 import { Router } from "express";
 import express from "express";
-import Stripe from "stripe";
 import { db } from "../db/client.mjs";
 import { users, webhookEvents } from "../../shared/schema.mjs";
 import { and, eq, isNull, notInArray, or, sql } from "drizzle-orm";
@@ -16,11 +15,10 @@ import {
   resolvePlanFromCheckoutSession,
   diagnosePlanResolution,
 } from "../utils/planMapping.mjs";
+import { getStripe } from "../lib/stripeClient.mjs";
 
 const router = Router();
-const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" })
-  : null;
+const stripe = getStripe();
 
 const USER_LINK_COLUMNS = {
   id: users.id,
