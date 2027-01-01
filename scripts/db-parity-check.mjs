@@ -18,10 +18,9 @@ function fail(message) {
   process.exit(1);
 }
 
+// Placeholder only. The real production host belongs in PROD_DB_HOST, never in git.
 const DEFAULT_PROD_DB_HOSTS = [
-  "ep-flat-flower-ae4c1cb7",
-  // Owner-provided production hostname recorded in docs/production-hostname-handoff.md.
-  "ep-flat-flower-ae4clcb7",
+  "ep-example-000000",
 ];
 
 function normalizeHost(host) {

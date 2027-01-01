@@ -58,7 +58,7 @@ If the real transition destroys the consumer, record delivered-response browser 
 7. **Read-only production review:** endpoint-to-provider-project-to-branch association and active runtime endpoint binding; schema compatibility and revocation-preserving rollback.
 8. **Cleanup/ledger:** per requirement, candidate, environment, expected/observed result, evidence, scope and PASS/FAIL/UNRUN/APPROVAL-BLOCKED. Verify stopped disposable services and restored legitimate settings.
 
-Already supplied hostname: `ep-flat-flower-ae4clcb7.c-2.us-east-2.aws.neon.tech`. A hostname alone does not establish the project/branch or deployment binding. Obtain sanitized metadata from an authorized owner/control plane; do not infer identity from similar/different names.
+The production database hostname is stored privately by the owner and is not recorded in this repository. A hostname alone does not establish the project/branch or deployment binding. Obtain sanitized metadata from an authorized owner/control plane; do not infer identity from similar/different names.
 
 General deployment approval does not resolve the reserved production session cutover timing and one-time old-credential rejection. Production remains read-only in this continuation. Rollback retains revocations or denies protected access, never restores replay of revoked credentials.
 

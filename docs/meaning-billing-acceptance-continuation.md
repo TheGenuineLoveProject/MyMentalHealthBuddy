@@ -101,8 +101,8 @@ two-account/guest, multiple-tab, legacy-format, interrupted-save and broader
 administrator/accessibility requirements from the full existing inventory.
 Do not generalize these selected surfaces to whole-app acceptance.
 
-Production hostname provenance/handoff remains in
-`docs/production-hostname-handoff.md`. Provider project/branch association and live
+Production hostname provenance stays with the owner in private storage, not in
+this repository. Provider project/branch association and live
 runtime binding are still unverified. Production cutover timing and rejection of
 existing credentials remain separately approval-blocked. Development activation
 and persistent revocations were not repeated or changed.

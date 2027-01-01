@@ -79,7 +79,7 @@ test("parity check refuses --apply when the target host is the production databa
     ...process.env,
     NODE_ENV: "test",
     SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
-    TARGET_DATABASE_URL: "postgresql://parity:secret@ep-flat-flower-ae4c1cb7-pooler.c-2.us-east-2.aws.neon.tech/neondb",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@ep-example-000000-pooler.example.neon.tech/neondb",
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /production database/);
@@ -91,7 +91,7 @@ test("parity check uses a host query parameter when refusing a production target
     ...process.env,
     NODE_ENV: "test",
     SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
-    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=ep-flat-flower-ae4clcb7.neon.tech",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=ep-example-000000.example.neon.tech",
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /production database/);
@@ -133,7 +133,7 @@ test("parity check refuses --apply when the last host query value is the product
     ...process.env,
     NODE_ENV: "test",
     SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
-    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=127.0.0.1&host=ep-flat-flower-ae4clcb7.neon.tech",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=127.0.0.1&host=ep-example-000000.example.neon.tech",
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /production database/);

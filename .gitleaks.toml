@@ -1,0 +1,15 @@
+title = "MMHB gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secrets: file hashes, synthetic test fixtures, and local storage key names."
+regexes = [
+  '''[0-9a-fA-F]{64}''',
+  '''synthetic-[A-Za-z0-9._-]+''',
+  '''isolated-[A-Za-z0-9._-]+''',
+  '''ci-only-[A-Za-z0-9._-]+''',
+  '''grounding54321''',
+  '''mmhb-breathing-streak-v1''',
+]
