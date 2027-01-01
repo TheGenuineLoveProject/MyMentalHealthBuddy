@@ -55,6 +55,7 @@ docs/inventory/*.txt
 .DS_Store
 .env
 .env.*
+!.env.example
 # Environment
 .env.*.local
 .env.local

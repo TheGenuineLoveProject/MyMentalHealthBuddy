@@ -551,6 +551,25 @@ router.post(
           return res.json({ received: true });
         }
 
+        case "checkout.session.expired": {
+          // Log-only. No emails, no recovery URL, no customer PII.
+          const session = event.data?.object && typeof event.data.object === "object"
+            ? event.data.object
+            : {};
+          const promotions = session.consent?.promotions;
+          logger.info("Checkout session expired", {
+            sessionId: session.id || null,
+            created: session.created ?? null,
+            expiresAt: session.expires_at ?? null,
+            mode: session.mode || null,
+            plan: session.metadata?.plan || null,
+            interval: session.metadata?.interval || null,
+            recoveryUrlPresent: Boolean(session.after_expiration?.recovery?.url),
+            consentPromotions: promotions === "opt_in" || promotions === "opt_out" ? promotions : null,
+          });
+          break;
+        }
+
         case "checkout.session.async_payment_failed": {
           const session = event.data.object;
           const ids = buyerIdsFromSession(session, session);

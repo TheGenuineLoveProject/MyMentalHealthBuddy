@@ -46,6 +46,7 @@
 | `STRIPE_PRICE_ELITE_MONTHLY` | Billing routes | Elite $29.99/month price ID, unused while Elite checkout is off |
 | `STARTER_CHECKOUT_ENABLED` | `server/routes/billing.mjs` | Leave unset or not `true`. Starter is no longer sold |
 | `ELITE_CHECKOUT_ENABLED` | `server/routes/billing.mjs` | Leave unset or not `true`. Elite checkout stays off until launch |
+| `CHECKOUT_RECOVERY_ENABLED` | `server/routes/billing.mjs` | Leave unset or not `true`. When `true`, Pro Checkout Sessions collect promo consent and enable Stripe recovery URLs. Default off. This flag does not send recovery emails |
 | `PRO_TRIAL_DAYS` | `server/routes/billing.mjs` | Pro free-trial length from 0 to 180. Defaults to `7` when unset. Set `0` to turn the trial off. `PRO_TRIAL_END_DATE` is ignored |
 | `SUPPORT_EMAIL` | `shared/supportEmail.mjs` | Public support address. Defaults to `positivetalkspace@gmail.com` when unset |
 | `VITE_SUPPORT_EMAIL` | `client/src/config/supportEmail.ts` | Client support address. Defaults to `positivetalkspace@gmail.com` when unset |
