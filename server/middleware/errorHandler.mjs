@@ -1,16 +1,21 @@
 import { failWithCode } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
+import { redactString } from "../utils/logRedaction.mjs";
 import { alertUncaught } from "../observability/safetyAlerts.mjs";
 import { trace, SpanStatusCode } from "../observability/otelApi.mjs";
+
+function safeErrorMessage(err) {
+  return redactString(String(err?.message || "unhandled")).slice(0, 180);
+}
 
 export function notFoundHandler(_req, res) {
   return failWithCode(res, 404, "Not found", "NOT_FOUND");
 }
 
 export function errorHandler(err, req, res, _next) {
+  const safeMessage = safeErrorMessage(err);
   logger.error("Unhandled error", {
-    error: err?.message,
-    stack: err?.stack,
+    error: safeMessage,
     requestId: req.requestId,
   });
 
@@ -18,10 +23,10 @@ export function errorHandler(err, req, res, _next) {
   try {
     const span = trace.getActiveSpan();
     if (span) {
-      span.recordException(err);
+      span.recordException({ name: err?.name || "Error", message: safeMessage });
       span.setStatus({
         code: SpanStatusCode.ERROR,
-        message: err?.message || "unhandled",
+        message: safeMessage,
       });
     }
   } catch {}

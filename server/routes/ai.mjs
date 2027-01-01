@@ -23,9 +23,42 @@ import { withCriticalSpan, setObservabilityBaggage } from "../observability/span
 import { alertCrisisPipelineFailure } from "../observability/safetyAlerts.mjs";
 
 import { createChatQuota } from "../utils/chatQuota.mjs";
+import { logger } from "../utils/logger.mjs";
+import { redactString } from "../utils/logRedaction.mjs";
 
 const router = express.Router();
 const reserveChat = createChatQuota();
+
+function collectRequestStrings(value, out = [], depth = 0) {
+  if (depth > 6 || value == null) return out;
+  if (typeof value === "string") {
+    if (value.trim()) out.push(value);
+    return out;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectRequestStrings(item, out, depth + 1);
+    return out;
+  }
+  if (typeof value === "object") {
+    for (const item of Object.values(value)) collectRequestStrings(item, out, depth + 1);
+  }
+  return out;
+}
+
+function safeRouteError(err, req) {
+  let message = String(err?.message || "request failed");
+  const needles = collectRequestStrings(req?.body);
+  if (req?.user?.email) needles.push(String(req.user.email));
+  needles.sort((a, b) => b.length - a.length);
+  for (const needle of needles) {
+    if (needle.length < 3) continue;
+    if (message.includes(needle)) message = message.split(needle).join("[REDACTED]");
+  }
+  return redactString(message)
+    .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .slice(0, 180);
+}
 
 async function activeChatPlan(id) {
   const { rows } = await db.execute(sql`
@@ -107,18 +140,14 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
       }
     } catch (e) {
       // Never break the AI response on paywall accounting failure.
-      console.error("paywall hint failed:", e?.message || e);
+      logger.error("paywall hint failed", { error: safeRouteError(e, req), requestId: req.requestId });
     }
 
     if(userId && snapshot && result?.ok && !result?.response?.isCrisis && !(await (await conversationStore()).current(userId,snapshot))) return res.status(409).json({ok:false,response:{error:"Your conversation changed. Please send your message again.",code:"CONVERSATION_CHANGED"}});
     return res.status(result.status || 200).json(result);
 
   } catch (err) {
-    const redacted = String(err?.message || "chat route failed")
-      .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
-      .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
-      .slice(0, 180);
-    console.error("AI route error:", redacted);
+    logger.error("AI route error", { error: safeRouteError(err, req), requestId: req.requestId });
 
     if (reservedIdentity) reserveChat.release(reservedIdentity);
     return res.status(503).json({
@@ -163,7 +192,7 @@ router.post("/journal-summary", optionalAuth, async (req, res) => {
     const summary = buildJournalSummary({ entries });
     return res.json({ ok: true, summary });
   } catch (err) {
-    console.error("journal-summary error:", err);
+    logger.error("journal-summary error", { error: safeRouteError(err, req), requestId: req.requestId });
     return res.status(500).json({ error: "Failed to build journal summary" });
   }
 });
@@ -255,7 +284,7 @@ router.post("/coping-plan", optionalAuth, async (req, res) => {
     const plan = buildCopingPlan({ message, mood, energy });
     return res.json({ ok: true, plan });
   } catch (err) {
-    console.error("coping-plan error:", err);
+    logger.error("coping-plan error", { error: safeRouteError(err, req), requestId: req.requestId });
     return res.status(500).json({ error: "Failed to build coping plan" });
   }
 });
@@ -426,7 +455,7 @@ router.post("/weekly-reflection", optionalAuth, async (req, res) => {
     }
     return res.json({ ok: true, insight: fallback, source: "reflection" });
   } catch (err) {
-    console.error("weekly-reflection error:", err);
+    logger.error("weekly-reflection error", { error: safeRouteError(err, req), requestId: req.requestId });
     return res.json({ ok: true, insight: fallback, source: "reflection" });
   }
 });

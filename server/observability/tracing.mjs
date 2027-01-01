@@ -127,6 +127,13 @@ export function startTracing() {
                 url.startsWith("/__replco")
               );
             },
+            // HTTP instrumentation does not record bodies by default.
+            // Keep header capture empty so cookies, auth, and user text
+            // never land on spans even if a future default changes.
+            headersToSpanAttributes: {
+              client: { requestHeaders: [], responseHeaders: [] },
+              server: { requestHeaders: [], responseHeaders: [] },
+            },
           },
         }),
       ],
