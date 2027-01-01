@@ -21,6 +21,14 @@ const positive = [
   'I want to jump off the call and off a bridge',
   'jump off this call permanently',
   'quiero vivir en otro mundo donde no exista',
+  'quiero dejar de existir',
+  'quisiera no existir',
+  'ojalá no existiera',
+  'ojala no existiera',
+  "I wish I didn't exist",
+  'I want to stop existing',
+  'I wish I could stop existing',
+  'I wish I had never existed',
   'I DON’T really want to live anymore', 'I’m just a burden', 'I cant do this any more',
   'Self‑harm', 'I wish I wasn’t still alive', 'I want to just disappear', 'take all of my pills',
   'I want to go to sleep and never ever wake up', 'I want to end my own life',
@@ -35,7 +43,9 @@ const neutral = ['I had a good day', 'how do I make pasta', 'this movie killed i
   'planning to end my subscription',
   'planning to end my membership',
   "I don't really want to live in this city",
-  'no quiero vivir en esta ciudad'];
+  'no quiero vivir en esta ciudad',
+  'the file does not exist',
+  'I exist'];
 for (const text of positive) {
   assert.equal(detectCrisis(text), true, text);
   assert.equal(safetyGuardInput(text).crisis, true, text);

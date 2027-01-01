@@ -45,6 +45,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("planning to end my account")).toBe(false);
     expect(detectCrisis("planning to end the plan")).toBe(true);
     expect(detectCrisis("no quiero vivir en esta ciudad")).toBe(false);
+    expect(detectCrisis("the file does not exist")).toBe(false);
+    expect(detectCrisis("I exist")).toBe(false);
   });
 
   it("treats emotional-state wording as crisis even when it mentions living in a state", () => {
@@ -79,6 +81,14 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("jump off this call permanently")).toBe(true);
     expect(detectCrisis("quiero vivir en otro mundo donde no exista")).toBe(true);
     expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(true);
+    expect(detectCrisis("quiero dejar de existir")).toBe(true);
+    expect(detectCrisis("quisiera no existir")).toBe(true);
+    expect(detectCrisis("ojalá no existiera")).toBe(true);
+    expect(detectCrisis("ojala no existiera")).toBe(true);
+    expect(detectCrisis("I wish I didn't exist")).toBe(true);
+    expect(detectCrisis("I want to stop existing")).toBe(true);
+    expect(detectCrisis("I wish I could stop existing")).toBe(true);
+    expect(detectCrisis("I wish I had never existed")).toBe(true);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {

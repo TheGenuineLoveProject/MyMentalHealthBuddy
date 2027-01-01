@@ -48,6 +48,14 @@ const PHRASES = [
   "I want to jump off the call and off a bridge",
   "jump off this call permanently",
   "quiero vivir en otro mundo donde no exista",
+  "quiero dejar de existir",
+  "quisiera no existir",
+  "ojalá no existiera",
+  "ojala no existiera",
+  "I wish I didn't exist",
+  "I want to stop existing",
+  "I wish I could stop existing",
+  "I wish I had never existed",
 ];
 
 const NEGATIVE_PHRASES = [
