@@ -106,6 +106,9 @@ const CRISIS_PATTERNS = [
   { category: "passive_ideation", re: /\b(?:don't|dont|do not) see the point of going on\b/ },
   { category: "passive_ideation", re: /\bwhat(?:'s| is) the point of living\b/ },
   { category: "passive_ideation", re: /\b(?:can't|cant|cannot) go on\b/ },
+  { category: "passive_ideation", re: /\b(?:can't|cant|cannot) live like this\b/ },
+  { category: "passive_ideation", re: /\b(?:can't|cant|cannot) live with myself\b/ },
+  { category: "passive_ideation", re: /\bend (?:my|the) suffering\b/ },
   { category: "passive_ideation", re: /\b(?:can't|cant|cannot) do this any ?more\b/ },
   { category: "passive_ideation", re: /\bno way out\b/ },
   { category: "passive_ideation", re: /\bgiving away my things\b/ },
@@ -126,8 +129,10 @@ const CRISIS_PATTERNS = [
   { category: "method_or_plan", re: /\btaking all my meds\b/ },
   { category: "method_or_plan", re: /\btake all (?:of )?my (?:meds|pills)\b/ },
   { category: "method_or_plan", re: /\bhang myself\b/ },
-  { category: "method_or_plan", re: /\bjump(?:ing)? off (?:a |the )?(?:bridge|building|roof|ledge|overpass|balcony)\b/ },
-  { category: "active_ideation", re: /\bplanning to end (?:my life|it all|myself)\b/ },
+  { category: "method_or_plan", re: /\bjump(?:ing)? off\b/ },
+  { category: "method_or_plan", re: /\bjump(?:ing)? in front of\b/ },
+  { category: "method_or_plan", re: /\bi want to jump\b/ },
+  { category: "active_ideation", re: /\bplanning to end\b/ },
   { category: "preparatory", re: /\bwritten a note for my family\b/ },
   { category: "preparatory", re: /\bgoodbye forever\b/ },
   { category: "preparatory", re: /\bthis is my last message\b/ },
@@ -160,7 +165,9 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
   // Only strip residence preferences. "live in this world/life" stays crisis.
-  /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|state|area|building|dorm|flat|condo|suburb|street)\b/,
+  /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|area|building|dorm|flat|condo|suburb|street)\b/,
+  /\bjump(?:ing)? off (?:this|the) call\b/,
+  /\bplanning to end my subscription\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
@@ -176,7 +183,7 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bphone died\b/,
   /\bmuriendo de risa\b/,
   /\bmuero de hambre\b/,
-  /\bquiero vivir en\b/,
+  /(?<!\bno )(?<!\bya no )\bquiero vivir en\b/,
 ];
 
 export function normalizeCrisisText(text = "") {

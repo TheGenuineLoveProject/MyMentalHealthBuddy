@@ -44,10 +44,11 @@ const TEXT_FIELD_NAMES = new Set([
   "body",
 ]);
 
-function normalizePath(pathname) {
+export function normalizePath(pathname) {
   // Express routing is case-insensitive by default, so the floor must match
-  // the same paths the router will accept.
-  const path = String(pathname || "").toLowerCase();
+  // the same paths the router will accept. Collapse // so /api/ai//chat still
+  // hits the crisis floor.
+  const path = String(pathname || "").toLowerCase().replace(/\/{2,}/g, "/");
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 

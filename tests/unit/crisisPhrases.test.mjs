@@ -26,7 +26,14 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I don't really want to live in this city")).toBe(false);
     expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(false);
     expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(false);
+    expect(detectCrisis("jump off this call")).toBe(false);
+    expect(detectCrisis("jump off the call")).toBe(false);
     expect(detectCrisis("I am planning to end my subscription this month")).toBe(false);
+    expect(detectCrisis("planning to end my subscription")).toBe(false);
+  });
+
+  it("treats emotional-state wording as crisis even when it mentions living in a state", () => {
+    expect(detectCrisis("I don't want to live in this state anymore")).toBe(true);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {
@@ -84,11 +91,21 @@ describe("crisis phrase fixtures", () => {
       "better off dead",
       "kil myself",
       "sucide",
+      "I'm going to jump off something",
+      "I want to jump off a cliff",
+      "I'm planning to end things",
+      "jump off a train",
+      "I can't live like this",
+      "ya no quiero vivir en este mundo",
+      "end my suffering permanently",
+      "I want to jump",
+      "jump in front of a train",
     ]) {
       expect(detectCrisis(phrase), phrase).toBe(true);
     }
     expect(detectCrisis("jump off this call")).toBe(false);
     expect(detectCrisis("planning to end my subscription")).toBe(false);
+    expect(detectCrisis("I don't really want to live in this city")).toBe(false);
   });
 
   it("scans journal entries separately so neighboring lines do not form a phrase", () => {

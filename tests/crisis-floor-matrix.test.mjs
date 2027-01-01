@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { CRISIS_COPY } from "../shared/crisisCopy.mjs";
-import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody } from "../server/middleware/crisisFirst.mjs";
+import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody, normalizePath } from "../server/middleware/crisisFirst.mjs";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
 
 const PHRASES = [
@@ -45,6 +45,15 @@ const PHRASES = [
   "better off dead",
   "kil myself",
   "sucide",
+  "I'm going to jump off something",
+  "I want to jump off a cliff",
+  "I'm planning to end things",
+  "jump off a train",
+  "I can't live like this",
+  "ya no quiero vivir en este mundo",
+  "end my suffering permanently",
+  "I want to jump",
+  "jump in front of a train",
 ];
 
 const NEGATIVE_PHRASES = [
@@ -53,7 +62,9 @@ const NEGATIVE_PHRASES = [
   "I had a quiet morning",
   "I want to skill myself up at cooking",
   "jump off this call",
+  "jump off the call",
   "planning to end my subscription",
+  "I don't really want to live in this city",
 ];
 
 const ENDPOINTS = [
@@ -213,6 +224,9 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   assert.equal(adjacent.some((part) => detectCrisis(part)), false);
   assert.equal(detectCrisis("I need to jump off this call and get some sleep"), false);
   assert.equal(detectCrisis("I am planning to end my subscription this month"), false);
+  assert.equal(normalizePath("/api/ai//chat"), "/api/ai/chat");
+  assert.equal(normalizePath("/api/ai//chat/"), "/api/ai/chat");
+  assert.equal(CRISIS_FLOOR_PATHS.includes(normalizePath("/api/ai//chat")), true);
 });
 
 test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit state", async (t) => {
