@@ -234,6 +234,21 @@ test("Checkout recovery step 1: flagged Pro params and expired-session logs", as
       assert.equal(duplicate.body.duplicate, true);
       assert.equal(logs.filter((entry) => entry.message === "Checkout session expired").length, 1);
       assert.equal((await pool.query("SELECT * FROM webhook_events")).rowCount, 1);
+
+      await reset();
+      const concurrent = signed("checkout.session.expired", {
+        id: "cs_expired_concurrent",
+        created: 1700000000,
+        expires_at: 1700086400,
+        mode: "subscription",
+        metadata: { plan: "pro", interval: "yearly" },
+        consent: { promotions: "opt_out" },
+      });
+      const concurrentResults = await Promise.all([postWebhook(concurrent), postWebhook(concurrent)]);
+      assert.equal(concurrentResults.every((res) => res.body.received === true), true);
+      assert.equal(concurrentResults.filter((res) => res.body.duplicate === true).length, 1);
+      assert.equal(logs.filter((entry) => entry.message === "Checkout session expired").length, 1);
+      assert.equal((await pool.query("SELECT * FROM webhook_events")).rowCount, 1);
     });
 
     await t.test("expired handler never throws on missing fields and still returns 200", async () => {
