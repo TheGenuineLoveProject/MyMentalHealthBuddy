@@ -62,6 +62,14 @@ describe("Log Redaction Utilities", () => {
       expect(redactString(input)).toBe(input);
     });
 
+    it("should redact quoted cookie headers and the app session cookie", () => {
+      const quoted = redactString('{"cookie":"tglp.sid=s%3Aabc123session"}');
+      expect(quoted).not.toContain("abc123session");
+      expect(quoted).not.toContain("tglp.sid=s%3Aabc123session");
+      const bare = redactString("tglp.sid=s%3Aabc123session");
+      expect(bare).not.toContain("abc123session");
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);
