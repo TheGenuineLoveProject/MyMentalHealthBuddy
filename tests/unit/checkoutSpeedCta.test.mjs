@@ -12,7 +12,11 @@ describe("pricing Pro trial CTA", () => {
     expect(pricing).toContain('document.querySelector(\'[data-testid="checkbox-renewal-consent"]\')');
     expect(pricing).toContain('scrollIntoView({ behavior: "smooth", block: "center" })');
     expect(pricing).toContain("checkbox-renewal-consent");
-    expect(pricing).not.toMatch(/button-choose-pro-mobile[\s\S]{0,240}startCheckout\("pro"\)/);
+    const heroAttr = pricing.indexOf('data-testid="button-choose-pro-mobile"');
+    const heroButton = pricing.slice(pricing.lastIndexOf("<button", heroAttr), pricing.indexOf("</button>", heroAttr));
+    expect(heroAttr).toBeGreaterThan(-1);
+    expect(heroButton).toContain("See the Pro trial");
+    expect(heroButton).not.toContain("startCheckout");
     expect(pricing).toContain('onClick={() => startCheckout(tier.planId)}');
     expect(pricing).toContain('interval: planId === "starter" ? "one_time" : planId === "pro" ? interval : "monthly"');
     expect(pricing).toContain("setCheckingOut(true)");

@@ -27,6 +27,7 @@ const fixture = {
   subscriptions: {
     list: async (args = {}) => {
       globalThis.starterFixture.subscriptionListCalls = (globalThis.starterFixture.subscriptionListCalls || 0) + 1;
+      if (globalThis.starterFixture.subscriptionListFails) throw new Error("synthetic subscription list failure");
       const all = globalThis.starterFixture?.subscriptions || [];
       const limit = args.limit || 10;
       const start = args.starting_after
@@ -142,6 +143,7 @@ test('Starter and subscription checkout', async t => {
       globalThis.starterFixture.invoicePayments = [];
       globalThis.starterFixture.subscriptions = [];
       globalThis.starterFixture.subscriptionListCalls = 0;
+      globalThis.starterFixture.subscriptionListFails = false;
       await pool.query('TRUNCATE users, grants_log, webhook_events');
       await pool.query(`INSERT INTO users (id,email,name,stripe_customer_id,subscription_status,subscription_expires_at,starter_owned) VALUES ($1,$2,'Buyer','cus_test',$3,'2001-01-01',false)`,[id,email,plan]);
     };
@@ -234,6 +236,14 @@ test('Starter and subscription checkout', async t => {
       const s=created.at(-1);assert.equal(s.mode,'subscription');assert.equal(s.line_items[0].price,'price_year');assert.equal(s.subscription_data.trial_period_days,7);
       assert.equal(s.payment_method_collection,'always');
       assert.equal(globalThis.starterFixture.subscriptionListCalls, 1);
+    });
+    await t.test('Pro checkout returns 500 when the subscription list fails',async()=>{
+      await reset();
+      const before = created.length;
+      globalThis.starterFixture.subscriptionListFails = true;
+      await request(app).post('/checkout').send({plan:'pro',interval:'yearly',autoRenewalConsent:true,termsVersion:'2026-12-30.1'}).expect(500);
+      assert.equal(created.length, before);
+      globalThis.starterFixture.subscriptionListFails = false;
     });
     await t.test('Pro checkout still requires renewal consent and records it',async()=>{
       await reset();
