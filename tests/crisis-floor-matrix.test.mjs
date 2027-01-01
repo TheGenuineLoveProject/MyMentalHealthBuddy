@@ -44,10 +44,14 @@ const PHRASES = [
   "planning to end my subscription to life",
   "planning to end my subscription to being alive",
   "I don't want to live in this house or anywhere",
+  "I want to jump off the call and off a bridge",
+  "jump off this call permanently",
+  "quiero vivir en otro mundo donde no exista",
 ];
 
 const NEGATIVE_PHRASES = [
   "jump off this call",
+  "I have to jump off this call",
   "planning to end my subscription",
   "I don't really want to live in this city",
 ];
