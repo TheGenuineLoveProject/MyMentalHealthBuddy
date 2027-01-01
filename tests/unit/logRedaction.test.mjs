@@ -109,18 +109,18 @@ describe("Log Redaction Utilities", () => {
         ["{'session_id':\"abc'def\"}", "{'session_id':\"[REDACTED]\"}"],
         ["{\"connect.sid\":'abc\"def'}", "{\"connect.sid\":'[REDACTED]'}"],
         ["{'tglp.sid':'abc\"def'}", "{'tglp.sid':'[REDACTED]'}"],
-        ["cookies.tglp.sid=abcSECRET", "cookies.tglp.sid=[REDACTED]"],
-        ["cookies.connect.sid=abcSECRET", "cookies.connect.sid=[REDACTED]"],
-        ["req.sessionId=abcSECRET", "req.sessionId=[REDACTED]"],
-        ["req.sid=abcSECRET", "req.sid=[REDACTED]"],
-        ["cookies.tglp.sid: abcSECRET", "cookies.tglp.sid: [REDACTED]"],
-        ["xsid=abcSECRET", "xsid=abcSECRET"],
-        ["mysessionId=abcSECRET", "mysessionId=abcSECRET"],
+        ["cookies.tglp.sid=synthetic-session-value", "cookies.tglp.sid=[REDACTED]"],
+        ["cookies.connect.sid=synthetic-session-value", "cookies.connect.sid=[REDACTED]"],
+        ["req.sessionId=synthetic-session-value", "req.sessionId=[REDACTED]"],
+        ["req.sid=synthetic-session-value", "req.sid=[REDACTED]"],
+        ["cookies.tglp.sid: synthetic-session-value", "cookies.tglp.sid: [REDACTED]"],
+        ["xsid=synthetic-session-value", "xsid=synthetic-session-value"],
+        ["mysessionId=synthetic-session-value", "mysessionId=synthetic-session-value"],
       ];
       for (const key of keys) {
         mixed.push(
-          [`cookies."${key}"='abcSECRET'`, `cookies."${key}"='[REDACTED]'`],
-          [`req.'${key}'="abcSECRET"`, `req.'${key}'="[REDACTED]"`],
+          [`cookies."${key}"='synthetic-session-value'`, `cookies."${key}"='[REDACTED]'`],
+          [`req.'${key}'="synthetic-session-value"`, `req.'${key}'="[REDACTED]"`],
         );
       }
       for (const [input, expected] of mixed) {
