@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { AI_RATE_LIMIT_MESSAGE } from "../../server/middleware/aiLimiters.mjs";
+import { AI_RATE_LIMIT_CRISIS_LINE, AI_RATE_LIMIT_RESOURCES_URL } from "../../shared/aiRateLimit.mjs";
 import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 import { CRISIS_FLOOR_PATHS } from "../../server/middleware/crisisFirst.mjs";
 
@@ -106,7 +107,13 @@ test("guest reflection prompt limit and crisis route stay independent", async (t
     }
     const ninthText = await ninth.text();
     assert.equal(ninth.status, 429, ninthText.slice(0, 180));
-    assert.match(ninthText, new RegExp(AI_RATE_LIMIT_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    const ninthBody = JSON.parse(ninthText);
+    assert.equal(ninthBody.ok, false);
+    assert.equal(ninthBody.message, AI_RATE_LIMIT_MESSAGE);
+    assert.equal(ninthBody.crisisLine, AI_RATE_LIMIT_CRISIS_LINE);
+    assert.match(ninthText, /988/);
+    assert.equal(ninthBody.resourcesUrl, "/crisis");
+    assert.equal(ninthBody.resourcesUrl, AI_RATE_LIMIT_RESOURCES_URL);
 
     for (let i = 0; i < 12; i++) {
       const crisis = await fetch(`${base}/api/crisis`);
@@ -255,6 +262,9 @@ test("exhausted AI limiters still return the crisis floor on every floor route",
         assert.equal(limitedText.includes(CRISIS_COPY), false);
       } else {
         assert.equal(limited.status, 429, `${endpoint.path} expected 429 for normal text, got ${limited.status} ${limitedText.slice(0, 180)}`);
+        assert.match(limitedText, /988/, `${endpoint.path} 429 body missing 988`);
+        const limitedBody = JSON.parse(limitedText);
+        assert.equal(limitedBody.resourcesUrl, "/crisis", `${endpoint.path} 429 body missing resourcesUrl /crisis`);
       }
 
       const crisis = await fetch(`${base}${endpoint.path}`, {

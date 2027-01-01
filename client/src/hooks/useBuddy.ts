@@ -14,6 +14,7 @@ import {
   resolveBuddyState,
   BUDDY_IDLE_RESET_MS,
 } from "@/lib/avatarState";
+import { aiRateLimitFromStatus } from "@/lib/aiRateLimit";
 
 export interface BuddyMessage {
   id: string;
@@ -83,6 +84,16 @@ export function useBuddy(): UseBuddyResult {
 
         const data = await res.json().catch(() => ({} as Record<string, unknown>));
 
+        const limited = aiRateLimitFromStatus(res.status, data);
+        if (limited) {
+          throw Object.assign(new Error(limited.message), {
+            status: 429,
+            body: data,
+            crisisLine: limited.crisisLine,
+            resourcesUrl: limited.resourcesUrl,
+          });
+        }
+
         if (!res.ok || data?.ok === false) {
           const msg =
             (typeof data?.error === "string" && data.error) ||
@@ -107,7 +118,12 @@ export function useBuddy(): UseBuddyResult {
         setState(nextState);
         armIdleReset();
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Connection error.";
+        const limited = err && typeof err === "object" && "status" in err && (err as { status?: number }).status === 429
+          ? err as { message?: string; crisisLine?: string; resourcesUrl?: string }
+          : null;
+        const msg = limited
+          ? `${limited.message || "Too many requests, please try again later."} ${limited.crisisLine || ""} ${limited.resourcesUrl || "/crisis"}`.trim()
+          : err instanceof Error ? err.message : "Connection error.";
         setError(msg);
       } finally {
         setIsSending(false);

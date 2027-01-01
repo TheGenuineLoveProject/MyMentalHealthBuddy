@@ -2,6 +2,8 @@ import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/queryClient";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 import { Sparkles, Send, Heart, RefreshCw, Wind, Loader2 } from "lucide-react";
 
 const BREATHING_EXERCISES = [
@@ -81,14 +83,23 @@ export default function JournalAI({ emotionEntry, className = "" }) {
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   const [error, setError] = useState("");
+  const [rateLimit, setRateLimit] = useState(null);
 
   const chatMutation = useMutation({
     mutationFn: (message) => apiRequest("POST", "/api/ai/chat", { message }),
     onSuccess: (data) => {
       setAiResponse(data?.response ?? data);
       setError("");
+      setRateLimit(null);
     },
     onError: (err) => {
+      const limited = readAiRateLimit(err);
+      if (limited) {
+        setRateLimit(limited);
+        setError("");
+        return;
+      }
+      setRateLimit(null);
       setError(err.message || "Unable to connect with AI companion. Please try again.");
     },
   });
@@ -240,6 +251,8 @@ export default function JournalAI({ emotionEntry, className = "" }) {
               )}
             </button>
           </form>
+
+          {rateLimit && <AiRateLimitNotice {...rateLimit} />}
 
           {error && (
             <div className="p-4 rounded-xl bg-dustyRose/20 dark:bg-red-900/20 border border-dustyRose/40 dark:border-red-800 flex items-start gap-3" data-testid="ai-error">

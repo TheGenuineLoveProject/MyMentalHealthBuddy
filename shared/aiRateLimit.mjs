@@ -1,0 +1,13 @@
+export const AI_RATE_LIMIT_MESSAGE = "Too many requests, please try again later.";
+
+export const AI_RATE_LIMIT_CRISIS_LINE =
+  "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).";
+
+export const AI_RATE_LIMIT_RESOURCES_URL = "/crisis";
+
+export const AI_RATE_LIMIT_BODY = Object.freeze({
+  ok: false,
+  message: AI_RATE_LIMIT_MESSAGE,
+  crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
+  resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
+});

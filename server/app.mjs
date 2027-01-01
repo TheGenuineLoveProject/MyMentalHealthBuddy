@@ -409,6 +409,7 @@ import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import {
   AI_AUTH_RATE_LIMIT_PER_MIN,
   AI_GUEST_RATE_LIMIT_PER_MIN,
+  AI_RATE_LIMIT_BODY,
   aiAuthLimiter,
   aiGuestLimiter,
   aiRateLimitKey,
@@ -676,12 +677,18 @@ app.use("/api/telemetry", telemetryRoutes);
 const buddyGuestLimiter = rateLimit({
   windowMs: 60_000,
   max: AI_GUEST_RATE_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: AI_RATE_LIMIT_BODY,
   keyGenerator: aiRateLimitKey,
   skip: (req) => isSignedInAiRequest(req),
 });
 const buddyAuthLimiter = rateLimit({
   windowMs: 60_000,
   max: AI_AUTH_RATE_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: AI_RATE_LIMIT_BODY,
   keyGenerator: aiRateLimitKey,
   skip: (req) => !isSignedInAiRequest(req),
 });

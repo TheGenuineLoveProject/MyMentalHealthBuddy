@@ -11,6 +11,8 @@ import { showsCrisisCtas } from "@/lib/crisisLinks";
 import ChatAiNotice from "@/components/ChatAiNotice.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { aiRateLimitFromStatus } from "@/lib/aiRateLimit";
 
 type ToolPayload = {
   tool: { id: string; title: string; type: string; durationMin: number };
@@ -429,6 +431,7 @@ export default function Start() {
   const [loading, setLoading] = useState<string | null>(null);
   const [result, setResult] = useState<ChatResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rateLimit, setRateLimit] = useState<ReturnType<typeof aiRateLimitFromStatus>>(null);
   const [crisis, setCrisis] = useState(false);
   const [streak, setStreak] = useState<StreakResult>(null);
   // v4.4 — capture last attempt so the error UI can offer a one-tap retry
@@ -535,6 +538,7 @@ export default function Start() {
     }
     setLoading(buttonId);
     setError(null);
+    setRateLimit(null);
     setResult(null);
     setCrisis(false);
     setStreak(null);
@@ -569,6 +573,11 @@ export default function Start() {
       if (data.outcome === "crisis") {
         setCrisis(true);
         setResult(data);
+        return;
+      }
+      const limited = aiRateLimitFromStatus(res.status, data);
+      if (limited) {
+        setRateLimit(limited);
         return;
       }
       if (!res.ok) {
@@ -963,6 +972,9 @@ export default function Start() {
         </section>
 
         {/* RESULT PANEL */}
+        {rateLimit && (
+          <AiRateLimitNotice {...rateLimit} />
+        )}
         {error && (
           <div
             className="border border-rose-200 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40 text-sm text-rose-800 dark:text-rose-200 flex items-start"

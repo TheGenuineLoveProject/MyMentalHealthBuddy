@@ -5,6 +5,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "../lib/queryClient.js";
 import { Flame, Sparkles, Wand2 } from "lucide-react";
 import { usePrivateHistory, useUnsavedPrivateWarning } from "../hooks/usePrivateHistory";
+import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 const PROMPTS = [
   "What's on your mind today?",
@@ -111,7 +113,7 @@ export default function Reflection() {
   const [saveError, setSaveError] = useState("");
   const [aiPrompt, setAiPrompt] = useState(null);
   const [aiPromptLoading, setAiPromptLoading] = useState(false);
-  const [aiPromptLimitMessage, setAiPromptLimitMessage] = useState("");
+  const [aiPromptLimitMessage, setAiPromptLimitMessage] = useState(null);
   const steps = useRef(restored?.completed ? {} : restored?.steps || {});
   const workflow = useRef(restored?.completed ? null : restored?.workflow || null);
   const draftSaveRef = useRef(draft.save);
@@ -232,22 +234,9 @@ export default function Reflection() {
     }
   }
 
-  function friendlyAiLimitMessage(err) {
-    const raw = String(err?.message || "");
-    const body = raw.replace(/^429:\s*/, "").trim();
-    try {
-      const parsed = JSON.parse(body);
-      if (typeof parsed?.message === "string" && parsed.message.trim()) return parsed.message.trim();
-      if (typeof parsed?.error === "string" && parsed.error.trim()) return parsed.error.trim();
-    } catch {
-      // Plain-text 429 bodies from the AI limiter stay as-is.
-    }
-    return body || "Too many requests, please try again later.";
-  }
-
   async function fetchAiPrompt() {
     setAiPromptLoading(true);
-    setAiPromptLimitMessage("");
+    setAiPromptLimitMessage(null);
     try {
       const recentTexts = allEntries.slice(0, 3).map((e) => e.text);
       const res = await apiRequest("POST", "/api/reflection/prompt", {
@@ -263,7 +252,7 @@ export default function Reflection() {
     } catch (err) {
       if (err?.status === 429) {
         setAiPrompt(null);
-        setAiPromptLimitMessage(friendlyAiLimitMessage(err));
+        setAiPromptLimitMessage(readAiRateLimit(err));
       } else {
         setAiPrompt(pickPrompt());
       }
@@ -367,9 +356,11 @@ export default function Reflection() {
         </div>
 
         {aiPromptLimitMessage && (
-          <p role="alert" className="mb-3 text-sm" style={{ color: "var(--glp-ink)" }} data-testid="text-ai-prompt-limit">
-            {aiPromptLimitMessage}
-          </p>
+          <AiRateLimitNotice
+            message={aiPromptLimitMessage.message}
+            crisisLine={aiPromptLimitMessage.crisisLine}
+            resourcesUrl={aiPromptLimitMessage.resourcesUrl}
+          />
         )}
 
         <textarea

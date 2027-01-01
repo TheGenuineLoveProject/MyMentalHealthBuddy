@@ -1,11 +1,15 @@
 // Shared OpenAI cost/abuse limits. Signed-out visitors get a lower ceiling;
 // signed-in users keep a higher, still bounded, per-minute allowance.
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import {
+  AI_RATE_LIMIT_BODY,
+  AI_RATE_LIMIT_MESSAGE,
+} from "../../shared/aiRateLimit.mjs";
 
 export const AI_GUEST_RATE_LIMIT_PER_MIN = Number(process.env.AI_GUEST_RATE_LIMIT_PER_MIN || 8);
 export const AI_AUTH_RATE_LIMIT_PER_MIN = Number(process.env.AI_AUTH_RATE_LIMIT_PER_MIN || 30);
 
-export const AI_RATE_LIMIT_MESSAGE = "Too many requests, please try again later.";
+export { AI_RATE_LIMIT_BODY, AI_RATE_LIMIT_MESSAGE };
 
 export function aiRateLimitKey(req) {
   if (req.dbUserId) return `user:${req.dbUserId}`;
@@ -25,7 +29,10 @@ export function deferChatBurstLimit(req, res, next, options) {
     res.locals.chatBurstLimited = true;
     return next();
   }
-  return res.status(options.statusCode).send(options.message);
+  const payload = options.message && typeof options.message === "object"
+    ? options.message
+    : AI_RATE_LIMIT_BODY;
+  return res.status(options.statusCode).json(payload);
 }
 
 export const aiGuestLimiter = rateLimit({
@@ -34,7 +41,7 @@ export const aiGuestLimiter = rateLimit({
   max: AI_GUEST_RATE_LIMIT_PER_MIN,
   standardHeaders: true,
   legacyHeaders: false,
-  message: AI_RATE_LIMIT_MESSAGE,
+  message: AI_RATE_LIMIT_BODY,
   keyGenerator: aiRateLimitKey,
   skip: (req) => isSignedInAiRequest(req),
 });
@@ -45,7 +52,7 @@ export const aiAuthLimiter = rateLimit({
   max: AI_AUTH_RATE_LIMIT_PER_MIN,
   standardHeaders: true,
   legacyHeaders: false,
-  message: AI_RATE_LIMIT_MESSAGE,
+  message: AI_RATE_LIMIT_BODY,
   keyGenerator: aiRateLimitKey,
   skip: (req) => !isSignedInAiRequest(req),
 });

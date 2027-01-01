@@ -183,6 +183,9 @@ export const aiRateLimit = rateLimit({
   message: {
     ok: false,
     message: "You're sending messages too quickly. Please slow down.",
+    crisisLine:
+      "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
+    resourcesUrl: "/crisis",
   },
 });
 

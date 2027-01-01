@@ -1,0 +1,12 @@
+export const AI_RATE_LIMIT_MESSAGE: string;
+export const AI_RATE_LIMIT_CRISIS_LINE: string;
+export const AI_RATE_LIMIT_RESOURCES_URL: "/crisis";
+
+export type AiRateLimitNoticeData = {
+  message: string;
+  crisisLine: string;
+  resourcesUrl: "/crisis";
+};
+
+export function readAiRateLimit(input: unknown): AiRateLimitNoticeData | null;
+export function aiRateLimitFromStatus(status: number, body: unknown): AiRateLimitNoticeData | null;
