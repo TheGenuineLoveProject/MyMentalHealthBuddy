@@ -1,11 +1,15 @@
 import { AI_POLICY } from "./policy.mjs";
-import { detectCrisis, CRISIS_RESPONSE } from "./crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, crisisReplyForText } from "./crisis.mjs";
 import { clampText } from "./sanitize.mjs";
 
 export function safetyGuardInput(userText = "") {
   // Check the entire input before truncating the provider prompt.
   if (detectCrisis(userText)) {
-    return { blocked: true, crisis: true, response: CRISIS_RESPONSE };
+    return {
+      blocked: true,
+      crisis: true,
+      response: { ...CRISIS_RESPONSE, reply: crisisReplyForText(userText) },
+    };
   }
 
   const msg = clampText(userText, AI_POLICY.maxUserChars);

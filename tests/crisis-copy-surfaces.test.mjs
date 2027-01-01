@@ -2,7 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CRISIS_LINE, CRISIS_TEXT_LINE } from "../shared/crisisCopy.mjs";
+import {
+  CRISIS_APP_LINE,
+  CRISIS_CHAT_LINE,
+  CRISIS_COPY,
+  CRISIS_COUNSELOR_LINE,
+  CRISIS_LINE,
+  CRISIS_LINES,
+  CRISIS_OUTSIDE_US_LINE,
+  CRISIS_SPANISH_LINE,
+  CRISIS_TEXT_LINE,
+  CRISIS_VETERANS_LINE,
+  CRISIS_VETERANS_SPANISH_LINE,
+} from "../shared/crisisCopy.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -61,7 +73,7 @@ function walk(dir, out = []) {
 
 function usesSharedCopy(source) {
   const hasExact = source.includes(CRISIS_LINE) && source.includes(CRISIS_TEXT_LINE);
-  const usesShared = /CrisisNotice|crisisEmailHtml|CRISIS_COPY|CRISIS_LINE|CRISIS_TEXT_LINE|BLOG_CRISIS_LINE|BLOG_CRISIS_TEXT_LINE/.test(source);
+  const usesShared = /CrisisNotice|CrisisCopyBlock|crisisEmailHtml|CRISIS_COPY|CRISIS_LINE|CRISIS_TEXT_LINE|CRISIS_LINES|BLOG_CRISIS_LINE|BLOG_CRISIS_TEXT_LINE/.test(source);
   return hasExact || usesShared;
 }
 
@@ -70,7 +82,39 @@ test("listed crisis surfaces use the required sentences and tappable numbers", (
     CRISIS_LINE,
     "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.",
   );
+  assert.equal(CRISIS_COUNSELOR_LINE, "Trained counselors listen and work with you. Most conversations are handled right there on the call, text or chat.");
   assert.equal(CRISIS_TEXT_LINE, "Or text HOME to 741741 (Crisis Text Line).");
+  assert.equal(CRISIS_CHAT_LINE, "You can also chat at 988lifeline.org.");
+  assert.equal(CRISIS_SPANISH_LINE, "En español: llame al 988 y oprima 2, o envíe AYUDA al 988.");
+  assert.equal(CRISIS_VETERANS_LINE, "Veterans: call 988 and press 1, or text 838255.");
+  assert.equal(
+    CRISIS_VETERANS_SPANISH_LINE,
+    "Veterans: call 988 and press 1, or text 838255. En español: llame al 988 y oprima 2, o envíe AYUDA al 988.",
+  );
+  assert.equal(CRISIS_OUTSIDE_US_LINE, "Outside the US? Call your local emergency number.");
+  assert.equal(CRISIS_APP_LINE, "MyMentalHealthBuddy is a self-help education app, not a crisis service.");
+  assert.deepEqual(CRISIS_LINES, [
+    CRISIS_LINE,
+    CRISIS_COUNSELOR_LINE,
+    CRISIS_TEXT_LINE,
+    CRISIS_CHAT_LINE,
+    CRISIS_VETERANS_SPANISH_LINE,
+    CRISIS_OUTSIDE_US_LINE,
+    CRISIS_APP_LINE,
+  ]);
+  assert.equal(CRISIS_COPY, CRISIS_LINES.join(" "));
+  assert.equal(CRISIS_COPY.startsWith(CRISIS_LINE), true);
+  assert.equal(CRISIS_COPY.indexOf("988") < CRISIS_COPY.indexOf("741741"), true);
+  assert.doesNotMatch(CRISIS_COPY, /press 3/i);
+
+  const crisisPage = read("client/src/pages/CrisisResources.jsx");
+  const copyBlock = read("client/src/components/CrisisCopyBlock.jsx");
+  assert.match(crisisPage, /CrisisCopyBlock/);
+  assert.match(copyBlock, /CRISIS_LINES/);
+  assert.match(copyBlock, /tel:988|CALL_988_HREF/);
+  assert.match(copyBlock, /sms:741741\?&body=HOME|TEXT_HOME_HREF/);
+  assert.match(copyBlock, /988lifeline\.org|CHAT_988_HREF/);
+  assert.match(copyBlock, /minHeight: "44px"/);
 
   const notice = read("client/src/components/CrisisNotice.jsx");
   assert.match(notice, /CRISIS_LINE/);
@@ -116,10 +160,10 @@ test("customer-facing crisis copy does not use a non-standard variant", () => {
       if (/call or text 988, or text HOME to 741741/i.test(prose)) {
         failures.push(`${path} still uses the old combined crisis sentence`);
       }
-      if (/text HOME to 741741(?! \(Crisis Text Line\))/i.test(prose) && !source.includes(CRISIS_TEXT_LINE) && !/CrisisNotice|CRISIS_COPY|CRISIS_TEXT_LINE/.test(source)) {
+      if (/text HOME to 741741(?! \(Crisis Text Line\))/i.test(prose) && !source.includes(CRISIS_TEXT_LINE) && !/CrisisNotice|CrisisCopyBlock|CrisisCtaLinks|CrisisReplyText|CRISIS_COPY|CRISIS_TEXT_LINE|CRISIS_LINES/.test(source)) {
         failures.push(`${path} has a short 741741 line without the required sentence`);
       }
-      if (/call or text 988/i.test(prose) && !source.includes(CRISIS_LINE) && !/CrisisNotice|CRISIS_COPY|CRISIS_LINE/.test(source)) {
+      if (/call or text 988/i.test(prose) && !source.includes(CRISIS_LINE) && !/CrisisNotice|CrisisCopyBlock|CRISIS_COPY|CRISIS_LINE|CRISIS_LINES/.test(source)) {
         failures.push(`${path} mentions calling or texting 988 without the required sentence`);
       }
     }

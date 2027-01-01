@@ -1,4 +1,4 @@
-import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
 import { freeTextPartsFromBody } from "./crisisFirst.mjs";
 
 const SAVE_PREFIXES = [
@@ -24,9 +24,10 @@ function isSavePath(pathname) {
 export function crisisRefusedSave(req, res, next) {
   if (!["POST", "PUT", "PATCH"].includes(req.method) || !isSavePath(req.path)) return next();
   const parts = freeTextPartsFromBody(req.body);
-  if (!parts.some((text) => detectCrisis(text))) return next();
+  const crisisPart = parts.find((text) => detectCrisis(text));
+  if (!crisisPart) return next();
 
-  const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
+  const reply = crisisReplyForText(crisisPart);
   const originalJson = res.json.bind(res);
   res.json = (body) => {
     if (res.statusCode === 403 && body && typeof body === "object" && !Array.isArray(body)) {

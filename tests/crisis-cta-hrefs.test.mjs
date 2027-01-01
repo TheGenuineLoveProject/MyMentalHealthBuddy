@@ -32,6 +32,12 @@ test("crisis call and text actions use tel and sms links", () => {
   assert.match(crisis, /Call 988/);
   assert.match(crisis, /Text 988/);
   assert.match(crisis, /Text HOME to 741741/);
+  assert.match(crisis, /CrisisCopyBlock/);
+  const copyBlock = read("client/src/components/CrisisCopyBlock.jsx");
+  assert.match(copyBlock, /CALL_988_HREF/);
+  assert.match(copyBlock, /TEXT_HOME_HREF/);
+  assert.match(copyBlock, /CHAT_988_HREF/);
+  assert.match(copyBlock, /CRISIS_LINES/);
 
   for (const path of [
     "client/src/pages/Start.tsx",

@@ -297,7 +297,7 @@ export default function AICompanion({ className = "" }) {
             <div className="mx-4 mt-2 p-3 rounded-lg bg-[var(--glp-rose)]/10 border border-[var(--glp-rose)]/20">
               <div className="text-xs text-gray-600 dark:text-gray-300" data-testid="link-crisis-support">
                 <p>This is an educational self-reflection tool, not therapy or a substitute for professional care.</p>
-                <CrisisNotice />
+                {messages.some((msg) => msg.role === "assistant" && String(msg.content).includes("Call or text 988")) ? null : <CrisisNotice />}
               </div>
             </div>
 
@@ -321,7 +321,7 @@ export default function AICompanion({ className = "" }) {
                       </div>
                     )}
                     <CrisisReplyText text={msg.content} />
-                    {msg.role === "assistant" && showsCrisisCtas(msg.content) ? <CrisisCtaLinks className="mt-2" /> : null}
+                    {msg.role === "assistant" && showsCrisisCtas(msg.content) && !String(msg.content).includes("Call or text 988") ? <CrisisCtaLinks className="mt-2" /> : null}
                     <span className="block text-xs mt-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
@@ -386,7 +386,7 @@ export default function AICompanion({ className = "" }) {
               </div>
               <div className="text-xs text-gray-400 dark:text-gray-500 text-center mt-3">
                 <p>This is an educational self-reflection tool, not therapy or a substitute for professional care.</p>
-                <CrisisNotice />
+                {messages.some((msg) => msg.role === "assistant" && String(msg.content).includes("Call or text 988")) ? null : <CrisisNotice />}
               </div>
             </div>
           </div>

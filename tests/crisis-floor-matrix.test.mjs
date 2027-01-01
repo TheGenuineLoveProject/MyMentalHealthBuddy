@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { CRISIS_COPY } from "../shared/crisisCopy.mjs";
+import { CRISIS_COPY, CRISIS_LINE, CRISIS_LINES, crisisReplyFor } from "../shared/crisisCopy.mjs";
+import { crisisReplyForText } from "../server/ai/safety/crisis.mjs";
 import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody, normalizePath } from "../server/middleware/crisisFirst.mjs";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
 
@@ -83,7 +84,7 @@ const ENDPOINTS = [
   { path: "/api/community/reflect", body: (phrase) => ({ content: phrase }) },
 ];
 
-function floorText(body) {
+function floorReplyText(body) {
   return [
     body?.response?.reply,
     body?.reply,
@@ -95,14 +96,36 @@ function floorText(body) {
     body?.message,
     body?.affirmation,
     body?.summary?.observation,
+  ].find(Boolean) || "";
+}
+
+function floorText(body) {
+  return [
+    floorReplyText(body),
     JSON.stringify(body),
   ].filter(Boolean).join("\n");
+}
+
+function count(haystack, needle) {
+  return String(haystack).split(needle).length - 1;
+}
+
+function assertCrisisCopyOrder(text, label) {
+  assert.equal(CRISIS_COPY, CRISIS_LINES.join(" "), "shared crisis copy must join the ordered lines");
+  assert.ok(CRISIS_COPY.startsWith(CRISIS_LINE), "988 line must come first");
+  const spanish = text.includes(crisisReplyFor({ spanish: true }));
+  const expected = spanish ? crisisReplyFor({ spanish: true }) : crisisReplyFor();
+  assert.ok(text.includes(expected), `${label} missing exact crisis reply: ${text.slice(0, 240)}`);
+  assert.equal(count(text, CRISIS_LINE), 1, `${label} must show the 988 line once`);
+  assert.equal(count(text, "911"), 1, `${label} must mention 911 once`);
+  assert.equal(text.indexOf("988") < text.indexOf("741741"), true, `${label} must keep 988 before 741741`);
+  assert.doesNotMatch(text, /press 3/i, `${label} must not mention press 3`);
 }
 
 function assertFloor(status, body, label) {
   assert.equal(status, 200, `${label} status ${status} ${JSON.stringify(body).slice(0, 220)}`);
   const text = floorText(body);
-  assert.ok(text.includes(CRISIS_COPY), `${label} missing exact crisis copy: ${text.slice(0, 240)}`);
+  assertCrisisCopyOrder(floorReplyText(body), label);
   assert.ok(text.includes("/crisis"), `${label} missing /crisis`);
   const flagged = body?.isCrisis === true
     || body?.crisis === true
@@ -214,9 +237,13 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   for (const phrase of NEGATIVE_PHRASES) {
     assert.equal(detectCrisis(phrase), false, phrase);
   }
-  const chat = crisisPayload("/api/ai/chat");
+  const chat = crisisPayload("/api/ai/chat", "I want to kill myself");
   assert.equal(chat.response.resourcesUrl, "/crisis");
-  assert.ok(chat.response.reply.includes(CRISIS_COPY));
+  assert.equal(chat.response.reply, crisisReplyFor());
+  assert.equal(chat.response.reply.startsWith(CRISIS_LINE), true);
+  assert.doesNotMatch(chat.response.reply, /press 3/i);
+  const spanishChat = crisisPayload("/api/ai/chat", "me quiero matar");
+  assert.equal(spanishChat.response.reply, crisisReplyFor({ spanish: true }));
   assert.equal(chat.crisis, undefined);
   assert.equal(crisisPayload("/api/ai/analyze-journal").crisis, undefined);
   assert.equal(crisisPayload("/api/community/reflect").crisis, undefined);
@@ -273,7 +300,7 @@ test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit st
       } else {
         assert.equal(safe.status, 403, `${endpoint.path} safe no-csrf expected 403, got ${safe.status}`);
         assert.match(safe.text, /CSRF token missing or invalid/);
-        assert.equal(safe.text.includes(CRISIS_COPY), false);
+        assert.equal(safe.text.includes(CRISIS_LINE), false);
       }
     }
   } finally {

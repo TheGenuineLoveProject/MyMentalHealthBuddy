@@ -4,7 +4,7 @@ import db from "../db/client.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { authGuard } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
-import { detectCrisis as detectCanonicalCrisis, appendCrisisBlock, CRISIS_RESPONSE as CANONICAL_CRISIS } from "../ai/safety/crisis.mjs";
+import { detectCrisis as detectCanonicalCrisis, crisisReplyForText } from "../ai/safety/crisis.mjs";
 import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 
 const router = express.Router();
@@ -121,7 +121,7 @@ router.post("/message", async (req, res) => {
         const responseId = generateId("msg");
         await db.execute(sql`
           INSERT INTO ai_messages (id, user_id, role, content, created_at)
-          VALUES (${responseId}, ${userId}, 'assistant', ${CRISIS_RESPONSE.message}, NOW())
+          VALUES (${responseId}, ${userId}, 'assistant', ${crisisReplyForText(message)}, NOW())
         `);
       } catch (dbErr) {
         logger.warn("Failed to persist crisis message", { error: dbErr.message });
@@ -129,9 +129,11 @@ router.post("/message", async (req, res) => {
 
       logger.warn("Crisis detected in therapy message", { userId, sessionId });
 
+      const reply = crisisReplyForText(message);
       return res.json({
         ...CRISIS_RESPONSE,
-        reply: appendCrisisBlock(CANONICAL_CRISIS.reply),
+        message: reply,
+        reply,
         disclaimer: DISCLAIMER
       });
     }

@@ -59,9 +59,7 @@ export default function AIChatPanel() {
         data?.message ||
         data?.error ||
         `I'm here, and I couldn't complete a reply just now. Please try again in a moment. ${CRISIS_COPY}`;
-      const reply = crisis && !String(replyBase).includes("/crisis")
-        ? `${replyBase}\n\nMore resources: /crisis`
-        : replyBase;
+      const reply = crisis ? String(replyBase) : replyBase;
 
       setMessages((prev) => [
         ...prev,
@@ -171,7 +169,7 @@ export default function AIChatPanel() {
 
       <div className="mb-4 rounded-xl border p-4 text-sm text-gray-600">
         Not a substitute for professional care.
-        <CrisisNotice />
+        {messages.some((m) => m.role === "assistant" && String(m.content).includes("Call or text 988")) ? null : <CrisisNotice />}
       </div>
 
       <div className="mb-4 min-h-[420px] rounded-xl border p-4">
@@ -219,12 +217,7 @@ export default function AIChatPanel() {
                   {m.role === "user" ? "You" : "Companion"}
                 </div>
                 {m.role === "assistant" ? <CrisisReplyText text={m.content} /> : <div className="whitespace-pre-wrap">{m.content}</div>}
-                {m.role === "assistant" && showsCrisisCtas(m.content) ? <CrisisCtaLinks className="mt-2" /> : null}
-                {m.role === "assistant" && String(m.content).includes("/crisis") ? (
-                  <a href="/crisis" className="mt-2 inline-block font-semibold text-rose-700 underline" data-testid="link-chat-failure-crisis">
-                    Open crisis resources
-                  </a>
-                ) : null}
+                {m.role === "assistant" && showsCrisisCtas(m.content) && !String(m.content).includes("Call or text 988") ? <CrisisCtaLinks className="mt-2" /> : null}
               </div>
             </div>
           ))}
