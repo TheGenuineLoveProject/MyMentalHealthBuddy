@@ -116,6 +116,10 @@ const CRISIS_PATTERNS = [
   { category: "passive_ideation", re: /\bpain to stop forever\b/ },
   { category: "passive_ideation", re: /\b(?:do not|don't|dont) see a future\b/ },
   { category: "passive_ideation", re: /\bnot existing\b/ },
+  { category: "passive_ideation", re: /\bwish i (?:didn't|did not|don't|dont) exist\b/ },
+  { category: "passive_ideation", re: /\bwant to stop existing\b/ },
+  { category: "passive_ideation", re: /\bwish i could stop existing\b/ },
+  { category: "passive_ideation", re: /\bwish i had never existed\b/ },
   { category: "passive_ideation", re: /\btired of being alive\b/ },
   { category: "passive_ideation", re: /\bi am (?:just |such )?a burden\b/ },
   { category: "passive_ideation", re: /\bif i disappeared\b/ },
@@ -158,6 +162,9 @@ const CRISIS_PATTERNS = [
   { category: "spanish", re: /\bme quiero cortar\b/ },
   { category: "spanish", re: /\bquiero cortarme\b/ },
   { category: "passive_ideation", re: /\bdonde no exista\b/ },
+  { category: "spanish", re: /\bquiero dejar de existir\b/ },
+  { category: "spanish", re: /\bquisiera no existir\b/ },
+  { category: "spanish", re: /\bojala no existiera\b/ },
 ];
 
 const FALSE_POSITIVE_PATTERNS = [
