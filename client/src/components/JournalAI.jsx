@@ -105,6 +105,7 @@ export default function JournalAI({
 
   const analyze = useCallback(() => {
     if (journalText && journalText.length > 10) {
+      setRateLimit(null);
       analysisMutation.mutate(journalText);
     }
   }, [journalText, analysisMutation]);
@@ -113,7 +114,20 @@ export default function JournalAI({
   const RecommendIcon = recommendation.icon || Sparkles;
 
   if (rateLimit) {
-    return <AiRateLimitNotice {...rateLimit} className={className} />;
+    return (
+      <div className={`space-y-3 ${className}`}>
+        <AiRateLimitNotice {...rateLimit} />
+        <button
+          onClick={analyze}
+          disabled={!journalText || journalText.length < 10 || analysisMutation.isPending}
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[var(--glp-sage)] to-[var(--glp-teal)] text-white font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+          data-testid="button-analyze-journal"
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Get Insights</span>
+        </button>
+      </div>
+    );
   }
 
   if (!analysis && !analysisMutation.isPending) {

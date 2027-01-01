@@ -95,9 +95,8 @@ export function Community() {
             </div>
           ) : null}
 
-          {submitLimit ? (
-            <AiRateLimitNotice {...submitLimit} />
-          ) : crisisReply ? (
+          {submitLimit ? <AiRateLimitNotice {...submitLimit} /> : null}
+          {crisisReply ? (
             <div className="space-y-3" data-testid="community-crisis-reply">
               <CrisisReplyText text={crisisReply} />
               <CrisisCtaLinks />
