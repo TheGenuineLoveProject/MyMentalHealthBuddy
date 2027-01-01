@@ -40,6 +40,7 @@ let accountMemory: PrivateHistoryClient | null = null;
 let resettingOwner = false;
 let writeQueue: Promise<unknown> = Promise.resolve();
 let deferredRaw: string | null = null;
+let deferredClient: PrivateHistoryClient | null = null;
 const accountStorage: StateStorage = {
   async getItem() {
     const client = accountMemory;
@@ -59,10 +60,14 @@ const accountStorage: StateStorage = {
     // unless this write is clearing a previously saved account document.
     if (!shouldPersistMemoryPayload(payload, existing)) return;
     if (!(await hasEducationalAck())) {
+      if (client !== accountMemory) return;
       deferredRaw = raw;
+      deferredClient = client;
       return;
     }
+    if (client !== accountMemory) return;
     deferredRaw = null;
+    deferredClient = null;
     writeQueue = writeQueue.catch(() => {}).then(async () => {
       if (client !== accountMemory) return;
       await client.write("lumi:memory", payload);
@@ -236,9 +241,14 @@ export const useMemoryStore = create<MemoryState & MemoryActions>()(
 );
 
 function flushDeferredMemoryWrite() {
-  if (!deferredRaw) return;
+  if (!deferredRaw || deferredClient !== accountMemory) {
+    deferredRaw = null;
+    deferredClient = null;
+    return;
+  }
   const raw = deferredRaw;
   deferredRaw = null;
+  deferredClient = null;
   void accountStorage.setItem("mmhb-lumi-memory-v1", raw);
 }
 
@@ -247,6 +257,7 @@ onEducationalAckConfirmed(flushDeferredMemoryWrite);
 export function bindMemoryAccount(client: PrivateHistoryClient | null) {
   accountMemory = client;
   deferredRaw = null;
+  deferredClient = null;
   resettingOwner = true;
   useMemoryStore.setState({ ...initialState, entries: {}, audit: [] });
   resettingOwner = false;

@@ -7,7 +7,12 @@ let pending = null;
 let onAcknowledged = null;
 
 function sessionKey() {
-  return readSessionItem("mmhb_token") || "guest";
+  try {
+    const raw = readSessionItem("mmhb_user");
+    const user = raw ? JSON.parse(raw) : null;
+    if (user?.id) return `user:${user.id}`;
+  } catch { /* fall through to token/guest */ }
+  return readSessionItem("mmhb_token") ? "signed-in" : "guest";
 }
 
 function cacheMatchesSession() {
@@ -36,7 +41,7 @@ export async function hasEducationalAck({ fetcher = fetch } = {}) {
   if (cacheMatchesSession() && cached === false) return false;
   if (!pending) {
     const requestFor = sessionKey();
-    pending = (async () => {
+    const request = (async () => {
       try {
         const headers = {};
         const token = readSessionItem("mmhb_token");
@@ -48,7 +53,10 @@ export async function hasEducationalAck({ fetcher = fetch } = {}) {
         });
         if (!response.ok) return false;
         const data = await response.json().catch(() => null);
-        if (sessionKey() !== requestFor) return false;
+        if (sessionKey() !== requestFor) {
+          if (pending === request) pending = null;
+          return hasEducationalAck({ fetcher });
+        }
         cached = data?.acknowledged === true && data?.noticeVersion === EDUCATIONAL_NOTICE_VERSION;
         cachedFor = requestFor;
         if (cached && onAcknowledged) onAcknowledged();
@@ -56,9 +64,10 @@ export async function hasEducationalAck({ fetcher = fetch } = {}) {
       } catch {
         return false;
       } finally {
-        pending = null;
+        if (pending === request) pending = null;
       }
     })();
+    pending = request;
   }
   return pending;
 }

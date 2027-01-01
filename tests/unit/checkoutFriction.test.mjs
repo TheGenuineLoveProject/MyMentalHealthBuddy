@@ -107,6 +107,24 @@ describe("background save banners and leave-page warnings", () => {
     resetEducationalAckCache();
   });
 
+  it("does not treat a same-account token refresh as a failed acknowledgement check", async () => {
+    resetEducationalAckCache();
+    const memory = new Map([["mmhb_user", JSON.stringify({ id: "user-1" })], ["mmhb_token", "token-a"]]);
+    globalThis.localStorage = {
+      getItem: key => memory.get(key) ?? null,
+      setItem: (key, value) => memory.set(key, value),
+    };
+    const fetcher = async () => {
+      memory.set("mmhb_token", "token-b");
+      return {
+        ok: true,
+        json: async () => ({ acknowledged: true, noticeVersion: "2026-12-30.1" }),
+      };
+    };
+    expect(await hasEducationalAck({ fetcher })).toBe(true);
+    resetEducationalAckCache();
+  });
+
   it("scrolls the login form into view on arrival", () => {
     expect(login).toContain("window.scrollTo(0, 0)");
     expect(login).toContain('data-testid="input-email"');

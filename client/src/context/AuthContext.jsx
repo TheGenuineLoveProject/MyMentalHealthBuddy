@@ -301,7 +301,6 @@ export function AuthProvider({ children }) {
   const user = replitUser || localUser;
 
   const logout = useCallback(async () => {
-    allowIntentionalLeave();
     resetEducationalAckCache();
     const currentToken = safeGetItem(TOKEN_KEY);
     let adminToken;
