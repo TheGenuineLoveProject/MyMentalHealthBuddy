@@ -153,6 +153,9 @@ describe("background save banners and leave-page warnings", () => {
     expect(memoryStore).toContain("{ background: unchanged }");
     expect(memoryStore).toContain("equalJson(existing, payload)");
     expect(memoryStore).toContain("persistQueue");
+    expect(memoryStore).toContain("persistStillCurrent");
+    expect(memoryStore).toContain("deferredEpoch !== persistEpoch");
+    expect(memoryStore).toContain("const client = accountMemory");
     expect(memoryStore).toContain("deferredRaw = null");
   });
 
