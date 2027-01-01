@@ -117,7 +117,7 @@ requirements open where not already evidenced. Actual screen-reader, native zoom
 and physical-device acceptance remain unrun. No replacement/follow-up tasks were
 created because these gaps are already inside #60.
 
-The owner-supplied hostname remains recorded in production-hostname-handoff.md.
+The owner-supplied hostname remains in private owner storage, not in this repository.
 No repeat request for it, mapping inference or production permission was made.
 Provider project/branch and active-runtime binding are still unverified;
 production cutover timing/forced reauthentication remain separately reserved.

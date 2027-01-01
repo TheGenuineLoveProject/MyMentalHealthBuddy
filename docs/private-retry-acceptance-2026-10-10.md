@@ -88,8 +88,9 @@ not screen-reader or native-zoom observations.
 
 ## Mapping handoff and cleanup
 
-The complete owner-provided PGHOST is recorded, with provenance and the minimal
-provider/deployment-owner handoff, in docs/production-hostname-handoff.md.
+The complete owner-provided PGHOST is stored privately by the owner, with
+provenance and the minimal provider/deployment-owner handoff kept out of this
+repository.
 No hostname suffix, provider project ID, branch ID or live binding was inferred.
 Neon integration-directory metadata was not_setup; nothing was connected.
 Seven-day PITR/scheduled-backup screenshot settings are not restore-test evidence.
