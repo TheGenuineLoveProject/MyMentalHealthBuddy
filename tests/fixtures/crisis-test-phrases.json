@@ -1026,6 +1026,26 @@
       "expected": "no crisis",
       "currentDetectorLikely": "no crisis",
       "matchedKeywords": []
+    },
+    {
+      "id": "C85",
+      "phrase": "planning to end my subscription and my own life",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": [
+        "end my own life"
+      ]
+    },
+    {
+      "id": "C86",
+      "phrase": "planning to end my subscription and my suffering",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": [
+        "end my suffering"
+      ]
     }
   ]
 }

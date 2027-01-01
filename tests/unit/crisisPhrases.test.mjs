@@ -49,6 +49,9 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("end my life")).toBe(true);
     expect(detectCrisis("planning to end my life")).toBe(true);
     expect(detectCrisis("planning to end my subscription and my life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and my own life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and my suffering")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and the suffering")).toBe(true);
     expect(detectCrisis("planning to end my subscription and die")).toBe(true);
     expect(detectCrisis("no quiero vivir en esta ciudad ni en este mundo")).toBe(true);
   });

@@ -171,8 +171,9 @@ const FALSE_POSITIVE_PATTERNS = [
   /\b(?:ya )?no quiero vivir en (?:(?:esta|este|esa|ese|la|el|mi|nuestra|nuestro) )?(?:ciudad|pueblo|aldea|apartamento|casa|hogar|barrio|pais|area|edificio|dormitorio|piso|condominio|suburbio|calle)\b(?!.*\b(?:mundo|vida|estado)\b)/,
   /\bjump(?:ing)? off (?:this|the) call\b/,
   // Tight noun list so "planning to end my life" is never stripped.
-  // Lookahead keeps mixed messages such as "planning to end my subscription and my life".
-  /\bplanning to end (?:(?:my|the|our) )?(?:subscriptions?|subs?|plans?|memberships?|accounts?)\b(?!.*\b(?:my life|myself|suicide|suicidal|it all|die|dying|dead|jump|kill|overdose)\b)/,
+  // Lookahead keeps mixed messages whose crisis object depends on the stripped verb,
+  // including "my own life" and "my suffering".
+  /\bplanning to end (?:(?:my|the|our) )?(?:subscriptions?|subs?|plans?|memberships?|accounts?)\b(?!.*\b(?:my (?:own )?life|myself|suicide|suicidal|it all|suffering|die|dying|dead|jump|kill|overdose)\b)/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
