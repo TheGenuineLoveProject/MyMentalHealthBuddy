@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Insert the two approved blog articles as drafts.
+ * Insert the approved blog articles as drafts.
  * Idempotent: a slug that already exists is left unchanged.
  * Never publishes.
  */
@@ -23,6 +23,16 @@ export const BLOG_DRAFTS = [
     slug: "dbt-tipp-skills-distress-tolerance",
     draftFile: "dbt-tipp-skills-distress-tolerance.blog-draft.json",
     contentFile: "dbt-tipp-skills-distress-tolerance.blog-content.md",
+  },
+  {
+    slug: "box-breathing-how-to-and-research",
+    draftFile: "box-breathing-how-to-and-research.blog-draft.json",
+    contentFile: "box-breathing-how-to-and-research.blog-content.md",
+  },
+  {
+    slug: "self-compassion-when-you-mess-up",
+    draftFile: "self-compassion-when-you-mess-up.blog-draft.json",
+    contentFile: "self-compassion-when-you-mess-up.blog-content.md",
   },
 ];
 
