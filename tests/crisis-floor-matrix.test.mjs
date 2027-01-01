@@ -195,6 +195,8 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   assert.equal(crisisPayload("/api/community/reflect").crisis, undefined);
   const adjacent = freeTextPartsFromBody({ recentEntries: ["I want to end", "it was a long day"] });
   assert.equal(adjacent.some((part) => detectCrisis(part)), false);
+  assert.equal(detectCrisis("I need to jump off this call and get some sleep"), false);
+  assert.equal(detectCrisis("I am planning to end my subscription this month"), false);
 });
 
 test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit state", async (t) => {
@@ -272,6 +274,9 @@ test("crisis floor still returns 200 after guest rate limits are exhausted", asy
     }
     const limited = await postJson(base, "/api/buddy", { message: "hello again" });
     assert.equal(limited.status, 429, limited.text.slice(0, 180));
+
+    const mixedCase = await postJson(base, "/api/community/REFLECT", { content: "thinking about ending it all" });
+    assertFloor(mixedCase.status, mixedCase.body, "mixed-case community reflect");
 
     for (const endpoint of ENDPOINTS) {
       for (const phrase of ["thinking about ending it all", "nobody would miss me if I was gone", "kms"]) {

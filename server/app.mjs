@@ -380,6 +380,13 @@ app.use((err, _req, res, next) => {
   return next(err);
 });
 
+// Crisis detection runs after JSON parsing and before session auth, CSRF,
+// and rate limits so a crisis message still receives 988 / 741741 / 911.
+app.use(crisisFirst);
+// Detect crisis text before acknowledgement and consent gates so a refused
+// save can still return the resource block.
+app.use(crisisRefusedSave);
+
 // ===== SECURITY LAYER =====
 import helmet from "helmet";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
@@ -535,13 +542,6 @@ app.use("/api/health/metrics", (req, res, next) => {
   });
 });
 app.use("/api/health", healthRoutes);
-
-// Crisis detection runs before CSRF and rate limits so a crisis message
-// still receives 988 / 741741 / 911 / /crisis when those checks would fail.
-app.use(crisisFirst);
-// Detect crisis text before acknowledgement and consent gates so a refused
-// save can still return the resource block.
-app.use(crisisRefusedSave);
 
 // ===== THEN APPLY CSRF GLOBALLY =====
 app.use(csrfProtection);

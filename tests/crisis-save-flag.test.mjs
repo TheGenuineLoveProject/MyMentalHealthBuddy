@@ -39,6 +39,9 @@ test("non-AI save routes flag crisis after the write and journal-summary uses th
   assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave\(body, \{ saved: false \}\)/);
   assert.match(read("client/src/App.jsx"), /CrisisSaveCard/);
   assert.match(read("server/app.mjs"), /crisisRefusedSave/);
+  const appSource = read("server/app.mjs");
+  assert.ok(appSource.indexOf("app.use(crisisFirst)") < appSource.indexOf("await setupAuth(app)"));
+  assert.ok(appSource.indexOf("app.use(crisisFirst)") < appSource.indexOf("app.use(csrfProtection)"));
   assert.match(read("server/middleware/crisisRefusedSave.mjs"), /res\.statusCode === 403/);
 });
 

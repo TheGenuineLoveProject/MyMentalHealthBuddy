@@ -45,7 +45,9 @@ const TEXT_FIELD_NAMES = new Set([
 ]);
 
 function normalizePath(pathname) {
-  const path = String(pathname || "");
+  // Express routing is case-insensitive by default, so the floor must match
+  // the same paths the router will accept.
+  const path = String(pathname || "").toLowerCase();
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 

@@ -15,7 +15,7 @@ const SAVE_PREFIXES = [
 ];
 
 function isSavePath(pathname) {
-  const path = String(pathname || "");
+  const path = String(pathname || "").toLowerCase();
   return SAVE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 

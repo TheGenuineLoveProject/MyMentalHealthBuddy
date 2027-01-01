@@ -25,6 +25,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I'm dying to see the movie")).toBe(false);
     expect(detectCrisis("I don't really want to live in this city")).toBe(false);
     expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(false);
+    expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(false);
+    expect(detectCrisis("I am planning to end my subscription this month")).toBe(false);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {
