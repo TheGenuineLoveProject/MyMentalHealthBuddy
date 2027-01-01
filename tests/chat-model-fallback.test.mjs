@@ -12,6 +12,7 @@ import {
 } from "../server/ai/modelConfig.mjs";
 import { createChatQuota } from "../server/utils/chatQuota.mjs";
 import { getProviderPolicy } from "../server/ai/providerPolicy.mjs";
+import { CRISIS_COPY, CRISIS_COUNSELOR_LINE, CRISIS_LINE } from "../shared/crisisCopy.mjs";
 
 test("chat defaults to current mini-class and fallback models", () => {
   assert.equal(DEFAULT_CHAT_MODEL, "gpt-6-luna");
@@ -48,6 +49,10 @@ test("chat failure copy includes 988, 741741, 911, and /crisis", () => {
   const route = readFileSync(new URL("../server/routes/ai.mjs", import.meta.url), "utf8");
   assert.match(orchestrator, /CHAT_FAILURE_REPLY/);
   assert.match(CHAT_FAILURE_REPLY, /Or text HOME to 741741 \(Crisis Text Line\)/);
+  assert.equal(CHAT_FAILURE_REPLY.includes(CRISIS_COPY), true);
+  assert.equal(CHAT_FAILURE_REPLY.includes(CRISIS_COUNSELOR_LINE), true);
+  assert.equal(CHAT_FAILURE_REPLY.indexOf(CRISIS_LINE) < CHAT_FAILURE_REPLY.indexOf("741741"), true);
+  assert.doesNotMatch(CHAT_FAILURE_REPLY, /press 3/i);
   assert.match(CHAT_FAILURE_REPLY, /call 911/);
   assert.doesNotMatch(orchestrator, /error: aiResult\.error/);
   assert.match(route, /reserveChat\.release/);

@@ -71,11 +71,12 @@ test("a refused save still returns the crisis resource block", async () => {
   res.json({ ok: false, code: "EDUCATIONAL_ACK_REQUIRED", error: "Please acknowledge the educational notice before using this tool." });
   assert.equal(sent[0].crisis, true);
   assert.equal(sent[0].code, "EDUCATIONAL_ACK_REQUIRED");
-  assert.match(sent[0].reply, /tel:988/);
-  assert.match(sent[0].reply, /sms:988/);
-  assert.match(sent[0].reply, /sms:741741\?&body=HOME/);
-  assert.match(sent[0].reply, /tel:911/);
+  assert.match(sent[0].reply, /Call or text 988/);
+  assert.match(sent[0].reply, /741741/);
+  assert.match(sent[0].reply, /911/);
   assert.match(sent[0].reply, /\/crisis/);
+  assert.equal(sent[0].reply.split("Call or text 988").length - 1, 1);
+  assert.equal(sent[0].reply.split("911").length - 1, 1);
 
   const consent = { statusCode: 403, json(body) { sent.push(body); return body; } };
   await new Promise((resolve) => crisisRefusedSave({

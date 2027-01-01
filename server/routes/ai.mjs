@@ -4,7 +4,7 @@ import db from "../db/client.mjs";
 import { optionalAuth, requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { incrementSuccessfulSession } from "../utils/usageCounter.mjs";
 import { shouldShowPaywall, getPaywallReason } from "../ai/paywallPolicy.mjs";
-import { detectCrisis, CRISIS_RESPONSE, journalEntriesHaveCrisis } from "../ai/safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, crisisReplyForText, journalEntriesHaveCrisis } from "../ai/safety/crisis.mjs";
 import { safetyGuardInput } from "../ai/safety/guard.mjs";
 import {
   buildJournalSummary,
@@ -159,7 +159,10 @@ router.post("/journal-summary", optionalAuth, async (req, res) => {
       return res.status(400).json({ error: "Too many entries (max 500)" });
     }
     if (journalEntriesHaveCrisis(entries)) {
-      const reply = CRISIS_RESPONSE.reply;
+      const crisisEntry = entries
+        .flatMap((entry) => (typeof entry === "string" ? [entry] : [entry?.title, entry?.content, entry?.text]))
+        .find((text) => typeof text === "string" && detectCrisis(text));
+      const reply = crisisReplyForText(crisisEntry || "");
       return res.json({
         ok: true,
         source: "crisis",
@@ -241,7 +244,7 @@ router.post("/coping-plan", optionalAuth, async (req, res) => {
       if (decision.kind === "safety_guard_crisis") {
         return res.json({
           isCrisis: true,
-          reply: decision.guarded.response?.reply || CRISIS_RESPONSE.reply,
+          reply: decision.guarded.response?.reply || crisisReplyForText(message),
           resources: decision.guarded.response?.resources || CRISIS_RESPONSE.resources,
           signals: ["safety_guard_crisis"],
           action: "escalate_immediately",
@@ -258,7 +261,7 @@ router.post("/coping-plan", optionalAuth, async (req, res) => {
       if (decision.kind === "keyword_match_crisis") {
         return res.json({
           isCrisis: true,
-          reply: CRISIS_RESPONSE.reply,
+          reply: crisisReplyForText(message),
           resources: CRISIS_RESPONSE.resources,
           signals: ["keyword_match"],
           action: "escalate_immediately",
@@ -399,12 +402,14 @@ router.post("/weekly-reflection", optionalAuth, async (req, res) => {
       ...(Array.isArray(req.body?.summary?.entries) ? req.body.summary.entries : []),
       ...(Array.isArray(req.body?.entries) ? req.body.entries : []),
     ].map((value) => (typeof value === "string" ? value : value?.content || value?.text || ""));
-    if (weeklyText.some((text) => text && detectCrisis(text))) {
+    const weeklyCrisis = weeklyText.find((text) => text && detectCrisis(text));
+    if (weeklyCrisis) {
+      const reply = crisisReplyForText(weeklyCrisis);
       return res.json({
         ok: true,
         source: "crisis",
-        insight: CRISIS_RESPONSE.reply,
-        reply: CRISIS_RESPONSE.reply,
+        insight: reply,
+        reply,
         isCrisis: true,
         resourcesUrl: "/crisis",
         resources: CRISIS_RESPONSE.resources,
