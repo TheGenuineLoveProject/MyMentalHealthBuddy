@@ -19,7 +19,7 @@ export type PrivateHistoryClient = {
   peek(kind: string): any; revision(kind: string): number;
   initialize(): Promise<void>; refresh(): Promise<void>;
   read(kind: string): Promise<PrivateHistoryItem | null>;
-  write(kind: string, payload: any, method?: string, expectedRevision?: number): Promise<PrivateHistoryItem>;
+  write(kind: string, payload: any, method?: string, expectedRevision?: number, options?: { background?: boolean }): Promise<PrivateHistoryItem>;
   remove(kind: string): Promise<PrivateHistoryItem>;
   retry(kind: string, operationId?: string): Promise<PrivateHistoryItem>;
   discardPending(kind: string, operationId?: string): void; dispose(): void;

@@ -1,9 +1,28 @@
-import { proTrialContextLine, readProPlanFromSearch } from "../lib/proCheckoutCopy";
+import { readSessionItem } from "../lib/browserSession";
+import { useProTrialDays } from "../config/promo";
+import {
+  isReturningProSubscriber,
+  proTrialContextHeading,
+  proTrialContextLine,
+  readProPlanFromSearch,
+} from "../lib/proCheckoutCopy";
 
-export default function ProCheckoutContext({ search } = {}) {
+function signedInUser() {
+  try {
+    const raw = readSessionItem("mmhb_user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function ProCheckoutContext({ search, trialDays: trialDaysProp, returning: returningProp } = {}) {
   const query = search ?? (typeof window !== "undefined" ? window.location.search : "");
   const pending = readProPlanFromSearch(query);
+  const liveTrialDays = useProTrialDays();
   if (!pending) return null;
+  const trialDays = Number.isFinite(trialDaysProp) ? trialDaysProp : liveTrialDays;
+  const returning = typeof returningProp === "boolean" ? returningProp : isReturningProSubscriber(signedInUser());
   return (
     <section
       className="mb-4 rounded-2xl px-4 py-3 text-left"
@@ -17,10 +36,10 @@ export default function ProCheckoutContext({ search } = {}) {
         style={{ color: "var(--glp-sage-deep, #1a3a2a)" }}
         data-testid="pro-checkout-context-heading"
       >
-        Start your 7-day Pro trial
+        {proTrialContextHeading(trialDays, returning)}
       </h2>
       <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--glp-ink, #24352c)" }} data-testid="pro-checkout-context-price">
-        {proTrialContextLine(pending.interval)}
+        {proTrialContextLine(pending.interval, trialDays, returning)}
       </p>
     </section>
   );

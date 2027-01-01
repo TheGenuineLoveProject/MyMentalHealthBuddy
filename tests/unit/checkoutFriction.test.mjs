@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ProCheckoutContext from "../../client/src/components/ProCheckoutContext.jsx";
 import {
   authPathWithPlan,
+  isReturningProSubscriber,
+  proTrialContextHeading,
   proTrialContextLine,
   readProPlanFromSearch,
   shouldBlockProCheckout,
@@ -13,15 +15,61 @@ import {
 import { memoryPayloadHasUserContent, shouldPersistMemoryPayload } from "../../client/src/lib/lumiMemoryPersist.js";
 import { hasEducationalAck, markEducationalAck, resetEducationalAckCache } from "../../client/src/lib/educationalAckStatus.js";
 import { isInternalHistoryKind, visiblePendingSaves } from "../../client/src/lib/privateHistoryLabels.js";
+import { createPrivateHistoryClient, PrivateHistoryError } from "../../client/src/lib/privateHistoryClient.js";
 import { allowIntentionalLeave, isIntentionalLeave, resetIntentionalLeave } from "../../client/src/lib/intentionalLeave.js";
+import { pricingHeroScrollBehavior } from "../../client/src/lib/pricingHeroScroll.js";
 import { PRO_MONTHLY_PRICE, PRO_YEARLY_PRICE } from "../../client/src/config/launchFlags.ts";
 
 const pricing = readFileSync("client/src/pages/Pricing.jsx", "utf8");
 const login = readFileSync("client/src/pages/Login.jsx", "utf8");
 const register = readFileSync("client/src/pages/Register.jsx", "utf8");
+const memoryStore = readFileSync("client/src/lumi-memory/state/memoryStore.ts", "utf8");
+const billing = readFileSync("server/routes/billing.mjs", "utf8");
 
-function renderContext(search) {
-  return renderToStaticMarkup(createElement(ProCheckoutContext, { search }));
+function renderContext(search, props = {}) {
+  return renderToStaticMarkup(createElement(ProCheckoutContext, { search, trialDays: 7, ...props }));
+}
+
+function historyFixture() {
+  const shared = new Map();
+  const documents = new Map();
+  const owner = "a02915fe-d966-47bb-83c2-ae9b64701dca";
+  let rejectWrites = null;
+  const request = async (method, url, body) => {
+    if (url.includes("?offset=")) return { ok: true, items: [...documents.values()], nextOffset: null };
+    const kind = decodeURIComponent(url.slice(url.lastIndexOf("/") + 1));
+    if (method === "GET") return { ok: true, item: documents.get(kind) || null };
+    if (rejectWrites) throw rejectWrites;
+    const current = documents.get(kind);
+    const item = {
+      id: current?.id || crypto.randomUUID(),
+      user_id: owner,
+      tool_kind: kind,
+      payload: method === "DELETE" ? null : structuredClone(body.payload),
+      deleted_at: method === "DELETE" ? new Date().toISOString() : null,
+      revision: (current?.revision || 0) + 1,
+      updated_at: new Date().toISOString(),
+    };
+    documents.set(kind, item);
+    return { ok: true, operationId: body.operationId, item };
+  };
+  const client = createPrivateHistoryClient({
+    owner,
+    generation: 1,
+    currentGeneration: () => 1,
+    request,
+    storage: {
+      getItem: (key) => shared.get(key) ?? null,
+      setItem: (key, value) => shared.set(key, value),
+      removeItem: (key) => shared.delete(key),
+      listKeys: (prefix) => [...shared.keys()].filter((key) => key.startsWith(prefix)),
+    },
+  });
+  return {
+    client,
+    failWrites(error) { rejectWrites = error; },
+    allowWrites() { rejectWrites = null; },
+  };
 }
 
 describe("Pro context on sign-in and sign-up", () => {
@@ -35,6 +83,25 @@ describe("Pro context on sign-in and sign-up", () => {
   it("renders the monthly price for plan=pro without yearly interval", () => {
     const html = renderContext("?plan=pro&interval=monthly");
     expect(html).toContain(`Then $${PRO_MONTHLY_PRICE.toFixed(2)}/month`);
+  });
+
+  it("uses the live trial length and drops trial wording when no trial is offered", () => {
+    expect(proTrialContextHeading(14)).toBe("Start your 14-day Pro trial");
+    expect(proTrialContextHeading(0)).toBe("Continue to MMHB Pro");
+    expect(renderContext("?plan=pro&interval=monthly", { trialDays: 0 })).toContain("Continue to MMHB Pro");
+    expect(renderContext("?plan=pro&interval=monthly", { trialDays: 0 })).toContain(`$${PRO_MONTHLY_PRICE.toFixed(2)}/month, plus any tax.`);
+    expect(renderContext("?plan=pro&interval=monthly", { trialDays: 0 })).not.toContain("Then $");
+  });
+
+  it("does not promise a trial to returning subscribers", () => {
+    expect(isReturningProSubscriber({ subscriptionStatus: "free", subscriptionExpiresAt: "2026-12-01T00:00:00.000Z" })).toBe(true);
+    expect(isReturningProSubscriber({ subscriptionStatus: "pro" })).toBe(true);
+    expect(isReturningProSubscriber({ subscriptionStatus: "free" })).toBe(false);
+    expect(proTrialContextHeading(7, true)).toBe("Continue to MMHB Pro");
+    const html = renderContext("?plan=pro&interval=yearly", { returning: true });
+    expect(html).toContain("Continue to MMHB Pro");
+    expect(html).toContain(`$${PRO_YEARLY_PRICE.toFixed(2)}/year, plus any tax.`);
+    expect(html).not.toContain("7-day");
   });
 
   it("is absent when plan=pro is not in the URL", () => {
@@ -77,9 +144,31 @@ describe("background save banners and leave-page warnings", () => {
       { state: { consent: { state: "unset" }, entries: {} } },
       null,
     )).toBe(false);
-    expect(isInternalHistoryKind("lumi:memory")).toBe(true);
-    expect(visiblePendingSaves([["lumi:memory", { body: { operationId: "1" } }]])).toHaveLength(0);
+    expect(isInternalHistoryKind("lumi:memory")).toBe(false);
+    expect(visiblePendingSaves([["lumi:memory", { background: true, body: { operationId: "1" } }]])).toHaveLength(0);
+    expect(visiblePendingSaves([["lumi:memory", { body: { operationId: "1" } }]])).toHaveLength(1);
     expect(visiblePendingSaves([["draft:journal", { body: { operationId: "2" } }]])).toHaveLength(1);
+    expect(memoryStore).toContain('{ background: true }');
+  });
+
+  it("lets a newer memory write replace a stale blocked background record", async () => {
+    const fixture = historyFixture();
+    await fixture.client.initialize();
+    fixture.failWrites(new PrivateHistoryError("Acknowledge the educational notice first.", "EDUCATIONAL_ACK_REQUIRED"));
+    await expect(fixture.client.write("lumi:memory", { entries: { note: "first" } }, "PUT", undefined, { background: true }))
+      .rejects.toMatchObject({ code: "EDUCATIONAL_ACK_REQUIRED" });
+    expect(fixture.client.pending).toHaveLength(0);
+
+    fixture.failWrites(new PrivateHistoryError("offline", "NETWORK"));
+    await expect(fixture.client.write("lumi:memory", { entries: { note: "blocked" } }, "PUT", undefined, { background: true }))
+      .rejects.toMatchObject({ code: "NETWORK" });
+    expect(fixture.client.pending).toHaveLength(1);
+    expect(fixture.client.pending[0][1].background).toBe(true);
+
+    fixture.allowWrites();
+    const receipt = await fixture.client.write("lumi:memory", { entries: { note: "later" } }, "PUT", undefined, { background: true });
+    expect(receipt.payload.entries.note).toBe("later");
+    expect(fixture.client.pending).toHaveLength(0);
   });
 
   it("lets Stripe checkout and sign-out skip the leave-page prompt", () => {
@@ -88,6 +177,12 @@ describe("background save banners and leave-page warnings", () => {
     allowIntentionalLeave();
     expect(isIntentionalLeave()).toBe(true);
     resetIntentionalLeave();
+    expect(isIntentionalLeave()).toBe(false);
+    const leave = readFileSync("client/src/lib/intentionalLeave.js", "utf8");
+    expect(leave).toContain("setTimeout");
+    expect(leave).not.toContain("2000");
+    expect(leave).toContain("visibilitychange");
+    expect(leave).toContain("pageshow");
   });
 
   it("retries a failed educational acknowledgement check instead of caching it", async () => {
@@ -125,9 +220,11 @@ describe("background save banners and leave-page warnings", () => {
     resetEducationalAckCache();
   });
 
-  it("scrolls the login form into view on arrival", () => {
+  it("scrolls the login form into view on arrival without moving focus", () => {
     expect(login).toContain("window.scrollTo(0, 0)");
-    expect(login).toContain('data-testid="input-email"');
+    const layout = login.slice(login.indexOf("useLayoutEffect"), login.indexOf("if (isLoading"));
+    expect(layout).toContain("window.scrollTo(0, 0)");
+    expect(layout).not.toContain(".focus(");
   });
 });
 
@@ -135,5 +232,20 @@ describe("trial price helper", () => {
   it("uses the shared Pro price constants", () => {
     expect(proTrialContextLine("monthly")).toContain(`$${PRO_MONTHLY_PRICE.toFixed(2)}/month`);
     expect(proTrialContextLine("yearly")).toContain(`$${PRO_YEARLY_PRICE.toFixed(2)}/year`);
+  });
+});
+
+describe("pricing hero shortcut motion", () => {
+  it("uses instant scrolling when the visitor prefers reduced motion", () => {
+    expect(pricingHeroScrollBehavior(() => ({ matches: true }))).toBe("auto");
+    expect(pricingHeroScrollBehavior(() => ({ matches: false }))).toBe("smooth");
+    expect(pricing).toContain("pricingHeroScrollBehavior()");
+    expect(pricing).toContain('scrollIntoView({ behavior, block: "center" })');
+    expect(pricing).toContain("See the Pro trial");
+    expect(pricing).toContain("shouldBlockProCheckout(planId, renewalConsent)");
+    const checkout = billing.slice(billing.indexOf('router.post("/checkout"'), billing.indexOf('router.post("/portal"'));
+    expect(checkout).toContain("listCustomerSubscriptions");
+    const helper = billing.slice(billing.indexOf("const listCustomerSubscriptions"), billing.indexOf("if (checkoutMode === \"subscription\")"));
+    expect(helper.match(/stripe\.subscriptions\.list/g) || []).toHaveLength(1);
   });
 });

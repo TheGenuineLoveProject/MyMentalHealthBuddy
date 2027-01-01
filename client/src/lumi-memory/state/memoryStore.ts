@@ -70,7 +70,7 @@ const accountStorage: StateStorage = {
     deferredClient = null;
     writeQueue = writeQueue.catch(() => {}).then(async () => {
       if (client !== accountMemory) return;
-      await client.write("lumi:memory", payload);
+      await client.write("lumi:memory", payload, "PUT", undefined, { background: true });
     });
     // The account client exposes failed/unconfirmed writes in the global
     // private-history status. Never fall back to the legacy device key.

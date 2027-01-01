@@ -17,6 +17,7 @@ import { trackUmamiCheckoutStart } from "@/lib/umami";
 import { clearPendingPlan, readPendingPlan, rememberPlan } from "@/lib/pendingPlan";
 import { allowIntentionalLeave } from "@/lib/intentionalLeave";
 import { shouldBlockProCheckout, signedOutProLoginPath } from "@/lib/proCheckoutCopy";
+import { pricingHeroScrollBehavior } from "@/lib/pricingHeroScroll";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
 import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
@@ -325,15 +326,16 @@ export default function Pricing() {
                 <button
                   type="button"
                   onClick={() => {
+                    const behavior = pricingHeroScrollBehavior();
                     const consent = document.querySelector('[data-testid="checkbox-renewal-consent"]');
                     const checkout = document.querySelector('[data-testid="button-choose-pro"]');
                     const target = consent instanceof HTMLElement ? consent : checkout;
                     if (target instanceof HTMLElement) {
-                      target.scrollIntoView({ behavior: "smooth", block: "center" });
+                      target.scrollIntoView({ behavior, block: "center" });
                       if (consent instanceof HTMLElement) consent.focus({ preventScroll: true });
                       return;
                     }
-                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior, block: "start" });
                   }}
                   className="w-full py-3.5 px-6 rounded-full font-semibold text-white"
                   style={{ background: "linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))", color: "#ffffff" }}

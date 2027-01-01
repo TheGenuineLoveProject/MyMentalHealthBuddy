@@ -42,7 +42,6 @@ export default function Login() {
     if (!showLoginForm) return;
     const reset = () => {
       window.scrollTo(0, 0);
-      document.querySelector('[data-testid="input-email"]')?.focus({ preventScroll: true });
     };
     reset();
     const frame = requestAnimationFrame(reset);

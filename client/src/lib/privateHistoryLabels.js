@@ -1,8 +1,6 @@
 const INTERNAL_KINDS = new Set([
   "account:mmhb_visit_count",
   "account:mmhb:visit_counted_this_session",
-  "lumi:memory",
-  "lumi:stats",
 ]);
 
 const LABELS = {
@@ -29,8 +27,12 @@ export function historyKindLabel(kind) {
   return "Saved work";
 }
 
+export function isBackgroundPendingSave(op) {
+  return op?.background === true;
+}
+
 export function visiblePendingSaves(pending = []) {
-  return pending.filter(([kind]) => !isInternalHistoryKind(kind));
+  return pending.filter(([kind, op]) => !isInternalHistoryKind(kind) && !isBackgroundPendingSave(op));
 }
 
 export function visibleDraftWarnings(warnings = []) {
