@@ -6,6 +6,15 @@ const REDACTION_PATTERNS = [
   { pattern: /\b\d{3}[-.]?\d{2}[-.]?\d{4}\b/g, replacement: "[SSN_REDACTED]" },
   { pattern: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, replacement: "[CARD_REDACTED]" },
   { pattern: /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, replacement: "[PHONE_REDACTED]" },
+  { pattern: /:\/\/[^\s\/]+@/g, replacement: "://[CREDENTIALS_REDACTED]@" },
+  { pattern: /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]+/g, replacement: "[STRIPE_KEY_REDACTED]" },
+  { pattern: /\bwhsec_[A-Za-z0-9]+/g, replacement: "[STRIPE_WEBHOOK_REDACTED]" },
+  { pattern: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, replacement: "[JWT_REDACTED]" },
+  { pattern: /\bsk-[A-Za-z0-9_-]+/g, replacement: "[redacted]" },
+  { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
+  { pattern: /["']?(?:set-)?cookie["']?\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
+  { pattern: /(?:connect|tglp)\.sid=[^;\s"']+/gi, replacement: "sid=[REDACTED]" },
+  { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },
   { pattern: /password['":\s]*['"]?[^'",\s}]+/gi, replacement: "password:[REDACTED]" },
   { pattern: /token['":\s]*['"]?[^'",\s}]+/gi, replacement: "token:[REDACTED]" },
   { pattern: /secret['":\s]*['"]?[^'",\s}]+/gi, replacement: "secret:[REDACTED]" },
@@ -22,6 +31,7 @@ const SENSITIVE_FIELDS = [
   "api_key",
   "authorization",
   "cookie",
+  "session",
   "ssn",
   "creditCard",
   "cardNumber",
@@ -49,7 +59,11 @@ export function redactObject(obj, depth = 0) {
   const result = {};
   for (const [key, value] of Object.entries(obj)) {
     const lowerKey = key.toLowerCase();
-    if (SENSITIVE_FIELDS.some((field) => lowerKey.includes(field.toLowerCase()))) {
+    if (
+      lowerKey === "sid" ||
+      lowerKey === "connect.sid" ||
+      SENSITIVE_FIELDS.some((field) => lowerKey.includes(field.toLowerCase()))
+    ) {
       result[key] = "[REDACTED]";
     } else if (typeof value === "object") {
       result[key] = redactObject(value, depth + 1);
@@ -74,9 +88,69 @@ export function hasPII(str) {
   });
 }
 
+function normalizeWhitespace(value) {
+  return String(value).replace(/\s+/g, " ").trim();
+}
+
+function collectRequestStrings(value, out = [], depth = 0) {
+  if (depth > 6 || value == null) return out;
+  if (typeof value === "string") {
+    if (value.trim()) {
+      out.push(value);
+      const trimmed = value.trim();
+      if (trimmed !== value) out.push(trimmed);
+      const normalized = normalizeWhitespace(value);
+      if (normalized && normalized !== value && normalized !== trimmed) out.push(normalized);
+    }
+    return out;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectRequestStrings(item, out, depth + 1);
+    return out;
+  }
+  if (typeof value === "object") {
+    for (const item of Object.values(value)) collectRequestStrings(item, out, depth + 1);
+  }
+  return out;
+}
+
+export function redactSecrets(message) {
+  return redactString(String(message ?? ""));
+}
+
+export function safeAiRouteError(err, code) {
+  return {
+    error: err?.name || "Error",
+    code,
+  };
+}
+
+export function sanitizeErrorForLog(err, req) {
+  // Redact intact secrets first. Scrubbing request-body fragments before
+  // these patterns run can split an email, token, or key so the later
+  // matchers miss the remainder.
+  let message = redactSecrets(err?.message || "request failed");
+  const needles = collectRequestStrings(req?.body);
+  if (req?.user?.email) needles.push(String(req.user.email));
+  const expanded = [];
+  for (const needle of needles) {
+    expanded.push(needle);
+    const redactedNeedle = redactSecrets(needle);
+    if (redactedNeedle !== needle) expanded.push(redactedNeedle);
+  }
+  expanded.sort((a, b) => b.length - a.length);
+  for (const needle of expanded) {
+    if (needle.length < 3) continue;
+    if (message.includes(needle)) message = message.split(needle).join("[REDACTED]");
+  }
+  return redactSecrets(message).slice(0, 180);
+}
+
 export default {
   redactString,
   redactObject,
   createSafeLogData,
   hasPII,
+  redactSecrets,
+  sanitizeErrorForLog,
 };

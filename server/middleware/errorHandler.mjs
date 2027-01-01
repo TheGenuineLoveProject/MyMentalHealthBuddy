@@ -1,5 +1,6 @@
 import { failWithCode } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
+import { sanitizeErrorForLog } from "../utils/logRedaction.mjs";
 import { alertUncaught } from "../observability/safetyAlerts.mjs";
 import { trace, SpanStatusCode } from "../observability/otelApi.mjs";
 
@@ -8,9 +9,9 @@ export function notFoundHandler(_req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
+  const safeMessage = sanitizeErrorForLog(err, req);
   logger.error("Unhandled error", {
-    error: err?.message,
-    stack: err?.stack,
+    error: safeMessage,
     requestId: req.requestId,
   });
 
@@ -18,16 +19,19 @@ export function errorHandler(err, req, res, _next) {
   try {
     const span = trace.getActiveSpan();
     if (span) {
-      span.recordException(err);
+      span.recordException({ name: err?.name || "Error", message: "unhandled" });
       span.setStatus({
         code: SpanStatusCode.ERROR,
-        message: err?.message || "unhandled",
+        message: "unhandled",
       });
     }
   } catch {}
 
   // Fire-and-forget PagerDuty alert. Deduped by class in alerter.
-  void alertUncaught({ kind: "http-500", error: err });
+  void alertUncaught({
+    kind: "http-500",
+    error: { name: err?.name || "Error", message: safeMessage },
+  });
 
   if (res.headersSent) return;
   return failWithCode(res, 500, "Internal server error", "UNHANDLED_ERROR");

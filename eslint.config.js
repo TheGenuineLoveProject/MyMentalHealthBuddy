@@ -68,5 +68,12 @@ export default [
       'no-unused-vars': 'warn',
       'no-empty': 'warn'
     }
+  },
+
+  {
+    files: ['server/routes/**/*.{js,mjs,ts}'],
+    rules: {
+      'no-console': 'warn'
+    }
   }
 ];

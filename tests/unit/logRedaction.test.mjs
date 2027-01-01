@@ -38,6 +38,38 @@ describe("Log Redaction Utilities", () => {
       expect(result).not.toContain("mySecret123");
     });
 
+    it("should redact Stripe keys, webhook secrets, JWTs, URL credentials, and cookies", () => {
+      const input = [
+        "sk_live_51TESTKEY999",
+        "sk_test_51TESTKEY999",
+        "rk_live_51TESTKEY999",
+        "whsec_testsecret999",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature",
+        "postgresql://u:p@ssword@host/db",
+        "Cookie: connect.sid=s%3Asecretcookie; session=sess_abc123",
+      ].join(" ");
+      const result = redactString(input);
+      expect(result).not.toContain("sk_live_51TESTKEY999");
+      expect(result).not.toContain("whsec_testsecret999");
+      expect(result).not.toContain("p@ssword");
+      expect(result).not.toContain("secretcookie");
+      expect(result).not.toContain("sess_abc123");
+      expect(result).not.toContain("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9");
+    });
+
+    it("should leave ordinary cookie mentions intact", () => {
+      const input = "cookie banner failed after login";
+      expect(redactString(input)).toBe(input);
+    });
+
+    it("should redact quoted cookie headers and the app session cookie", () => {
+      const quoted = redactString('{"cookie":"tglp.sid=s%3Aabc123session"}');
+      expect(quoted).not.toContain("abc123session");
+      expect(quoted).not.toContain("tglp.sid=s%3Aabc123session");
+      const bare = redactString("tglp.sid=s%3Aabc123session");
+      expect(bare).not.toContain("abc123session");
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);
@@ -56,6 +88,19 @@ describe("Log Redaction Utilities", () => {
       expect(result.username).toBe("john");
       expect(result.password).toBe("[REDACTED]");
       expect(result.email).toBe("[EMAIL_REDACTED]");
+    });
+
+    it("should not treat sid as a substring of unrelated field names", () => {
+      const result = redactObject({
+        decision: "allow",
+        consideration: "keep",
+        sid: "abc",
+        sessionId: "xyz",
+      });
+      expect(result.decision).toBe("allow");
+      expect(result.consideration).toBe("keep");
+      expect(result.sid).toBe("[REDACTED]");
+      expect(result.sessionId).toBe("[REDACTED]");
     });
 
     it("should handle nested objects", () => {
