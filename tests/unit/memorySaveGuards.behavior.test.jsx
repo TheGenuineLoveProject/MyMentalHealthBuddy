@@ -53,6 +53,7 @@ function createFakeApi() {
   const calls = [];
   const holds = [];
   let holdWrites = false;
+  let holdCsrf = false;
   let failWrites = null;
   let acknowledged = true;
   let cookieOwner = null;
@@ -69,6 +70,7 @@ function createFakeApi() {
 
   function releaseHolds() {
     holdWrites = false;
+    holdCsrf = false;
     while (holds.length) holds.shift()();
   }
 
@@ -95,6 +97,7 @@ function createFakeApi() {
       return cookieOwner ? jsonResponse(200, { id: cookieOwner }) : jsonResponse(401, { ok: false });
     }
     if (url === "/api/session-boundary/csrf-token") {
+      if (holdCsrf) await new Promise((resolve) => holds.push(resolve));
       return jsonResponse(200, { ok: true, csrfToken: "c".repeat(32) });
     }
     if (!owner) return jsonResponse(401, { ok: false, error: "Authentication required" });
@@ -147,6 +150,7 @@ function createFakeApi() {
     failWrites(error) { failWrites = error; },
     allowWrites() { failWrites = null; },
     holdWrites() { holdWrites = true; },
+    holdCsrf() { holdCsrf = true; },
     releaseHolds,
     pendingHolds: () => holds.length,
     writesFor(owner) {
@@ -445,6 +449,24 @@ describe("Lumi memory-save behavioral guards", () => {
     api.setCookieOwner(OWNER_B);
     await expect(clientRef.current.write("reflections:saved", { note: "cross-tab-cookie" }))
       .rejects.toMatchObject({ code: "SESSION_CHANGED" });
+    expect(api.writesFor(OWNER_B)).toHaveLength(0);
+    expect(api.documents.get(`${OWNER_B}:reflections:saved`)).toBeUndefined();
+  });
+
+  it("refuses a cookie-only save if the OIDC owner changes after the first probe", async () => {
+    auth.user = { id: OWNER_A };
+    auth.isLoading = false;
+    api.setCookieOwner(OWNER_A);
+    renderHistory((client) => { clientRef.current = client; });
+    await waitUntilReady();
+    await waitFor(() => expect(clientRef.current?.ready).toBe(true));
+
+    api.holdCsrf();
+    const saving = clientRef.current.write("reflections:saved", { note: "late-cookie-switch" });
+    await waitFor(() => expect(api.pendingHolds()).toBeGreaterThan(0));
+    api.setCookieOwner(OWNER_B);
+    api.releaseHolds();
+    await expect(saving).rejects.toMatchObject({ code: "SESSION_CHANGED" });
     expect(api.writesFor(OWNER_B)).toHaveLength(0);
     expect(api.documents.get(`${OWNER_B}:reflections:saved`)).toBeUndefined();
   });

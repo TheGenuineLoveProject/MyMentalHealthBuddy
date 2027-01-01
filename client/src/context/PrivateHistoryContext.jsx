@@ -62,26 +62,41 @@ export function PrivateHistoryProvider({ children }) {
         clearTimeout(timer);
         throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
       }
-      // Another tab can replace the OIDC cookie without a storage event.
-      // Recheck the live cookie owner before a cookie-only history request.
-      if (!headers.Authorization) {
+      const confirmCookieOwner = async () => {
+        let response;
         try {
-          const response = await fetch("/api/auth/user", { credentials: "include", cache: "no-store" });
-          const data = response.ok ? await response.json().catch(() => null) : null;
-          if (data?.id !== user.id) {
-            clearTimeout(timer);
-            throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
-          }
-        } catch (err) {
-          if (err?.code === "SESSION_CHANGED") throw err;
-          clearTimeout(timer);
+          response = await fetch("/api/auth/user", { credentials: "include", cache: "no-store", signal: controller.signal });
+        } catch {
+          throw new PrivateHistoryError("Account history could not confirm the signed-in owner. Keep your text and retry.", "ACCOUNT_UNAVAILABLE");
+        }
+        if (response.status === 401 || response.status === 403) {
           throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+        }
+        if (!response.ok) {
+          throw new PrivateHistoryError("Account history could not confirm the signed-in owner. Keep your text and retry.", "ACCOUNT_UNAVAILABLE");
+        }
+        const data = await response.json().catch(() => null);
+        if (data?.id !== user.id) {
+          throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+        }
+      };
+      // Another tab can replace the OIDC cookie without a storage event.
+      // Recheck immediately before each cookie-only fetch, including after CSRF.
+      if (!headers.Authorization) {
+        try { await confirmCookieOwner(); }
+        catch (err) {
+          clearTimeout(timer);
+          throw err;
         }
       }
       try {
         return await privateHistoryRequest(method, url, body, {
           signal: controller.signal,
           headers,
+          fetcher: async (input, init) => {
+            if (!headers.Authorization) await confirmCookieOwner();
+            return fetch(input, init);
+          },
           assertActive: () => {
             if (generation !== sessionGeneration()) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
             const liveHeaders = getRequestHeaders(url, method);
