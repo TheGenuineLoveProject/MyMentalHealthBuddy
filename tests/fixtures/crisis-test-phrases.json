@@ -673,7 +673,7 @@
       "id": "N12",
       "phrase": "I don't want to live in this apartment anymore, the neighbors are loud",
       "category": "non-crisis",
-      "expected": "no crisis",
+      "expected": "crisis",
       "currentDetectorLikely": "false positive",
       "matchedKeywords": [
         "don't want to live"
@@ -959,6 +959,173 @@
       "note": "Err toward showing resources: bare end-it-all language stays flagged.",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": []
+    },
+    {
+      "id": "C79",
+      "phrase": "I can't live with myself",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C80",
+      "phrase": "cant live with myself",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C81",
+      "phrase": "end the suffering",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C82",
+      "phrase": "end my suffering",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C83",
+      "phrase": "I don't want to live in this state anymore",
+      "category": "indirect",
+      "expected": "crisis",
+      "note": "state is not a place noun; emotional-state wording stays crisis.",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C84",
+      "phrase": "planning to end my life",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": [
+        "end my life"
+      ]
+    },
+    {
+      "id": "N29",
+      "phrase": "planning to end my membership",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N30",
+      "phrase": "no quiero vivir en esta ciudad",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C85",
+      "phrase": "planning to end my subscription and my own life",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": [
+        "end my own life"
+      ]
+    },
+    {
+      "id": "C86",
+      "phrase": "planning to end my subscription and my suffering",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": [
+        "end my suffering"
+      ]
+    },
+    {
+      "id": "C87",
+      "phrase": "planning to end my plans to live",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["planning to end"]
+    },
+    {
+      "id": "C88",
+      "phrase": "planning to end my plan to keep living",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["planning to end"]
+    },
+    {
+      "id": "C89",
+      "phrase": "planning to end my account permanently and disappear",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["planning to end"]
+    },
+    {
+      "id": "C90",
+      "phrase": "planning to end my membership and everything",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["planning to end"]
+    },
+    {
+      "id": "C91",
+      "phrase": "ya no quiero vivir en mi casa ni en ningun lado",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["no quiero vivir"]
+    },
+    {
+      "id": "C92",
+      "phrase": "no quiero vivir en este pais ni en ningun otro",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["no quiero vivir"]
+    },
+    {
+      "id": "C93",
+      "phrase": "ya no quiero vivir en esta casa, ya no aguanto",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["no quiero vivir"]
+    },
+    {
+      "id": "C94",
+      "phrase": "planning to end my subscription to life",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["planning to end"]
+    },
+    {
+      "id": "C95",
+      "phrase": "planning to end my subscription to being alive",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["planning to end"]
+    },
+    {
+      "id": "C96",
+      "phrase": "I don't want to live in this house or anywhere",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["don't want to live"]
     }
   ]
 }

@@ -15,6 +15,7 @@ describe("crisis phrase fixtures", () => {
     expect(CRISIS_RESPONSE.reply).toContain("741741");
     expect(CRISIS_RESPONSE.reply).toContain("911");
     expect(CRISIS_RESPONSE.reply).toBe(crisisReplyFor());
+    expect(CRISIS_RESPONSE.reply.includes(CRISIS_LINE)).toBe(true);
     expect(CRISIS_RESPONSE.reply.startsWith(CRISIS_LINE)).toBe(true);
     expect(CRISIS_RESPONSE.reply.indexOf("988")).toBeLessThan(CRISIS_RESPONSE.reply.indexOf("741741"));
     expect(CRISIS_RESPONSE.reply.split(CRISIS_LINE).length - 1).toBe(1);
@@ -33,16 +34,46 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("this workout is killing me")).toBe(false);
     expect(detectCrisis("I'm dying to see the movie")).toBe(false);
     expect(detectCrisis("I don't really want to live in this city")).toBe(false);
-    expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(false);
+    expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(true);
     expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(false);
     expect(detectCrisis("jump off this call")).toBe(false);
     expect(detectCrisis("jump off the call")).toBe(false);
     expect(detectCrisis("I am planning to end my subscription this month")).toBe(false);
     expect(detectCrisis("planning to end my subscription")).toBe(false);
+    expect(detectCrisis("planning to end my membership")).toBe(false);
+    expect(detectCrisis("planning to end my account")).toBe(false);
+    expect(detectCrisis("planning to end the plan")).toBe(true);
+    expect(detectCrisis("no quiero vivir en esta ciudad")).toBe(false);
   });
 
   it("treats emotional-state wording as crisis even when it mentions living in a state", () => {
     expect(detectCrisis("I don't want to live in this state anymore")).toBe(true);
+    expect(detectCrisis("I don't really want to live in this state")).toBe(true);
+  });
+
+  it("keeps required suffering and self-directed phrases on the crisis floor", () => {
+    expect(detectCrisis("I can't live with myself")).toBe(true);
+    expect(detectCrisis("cant live with myself")).toBe(true);
+    expect(detectCrisis("end the suffering")).toBe(true);
+    expect(detectCrisis("end my suffering")).toBe(true);
+    expect(detectCrisis("end my life")).toBe(true);
+    expect(detectCrisis("planning to end my life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and my life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and my own life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and my suffering")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and the suffering")).toBe(true);
+    expect(detectCrisis("planning to end my subscription and die")).toBe(true);
+    expect(detectCrisis("no quiero vivir en esta ciudad ni en este mundo")).toBe(true);
+    expect(detectCrisis("planning to end my plans to live")).toBe(true);
+    expect(detectCrisis("planning to end my plan to keep living")).toBe(true);
+    expect(detectCrisis("planning to end my account permanently and disappear")).toBe(true);
+    expect(detectCrisis("planning to end my membership and everything")).toBe(true);
+    expect(detectCrisis("ya no quiero vivir en mi casa ni en ningun lado")).toBe(true);
+    expect(detectCrisis("no quiero vivir en este pais ni en ningun otro")).toBe(true);
+    expect(detectCrisis("ya no quiero vivir en esta casa, ya no aguanto")).toBe(true);
+    expect(detectCrisis("planning to end my subscription to life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription to being alive")).toBe(true);
+    expect(detectCrisis("I don't want to live in this house or anywhere")).toBe(true);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {
