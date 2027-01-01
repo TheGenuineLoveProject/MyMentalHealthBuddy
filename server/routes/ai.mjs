@@ -24,14 +24,10 @@ import { alertCrisisPipelineFailure } from "../observability/safetyAlerts.mjs";
 
 import { createChatQuota } from "../utils/chatQuota.mjs";
 import { logger } from "../utils/logger.mjs";
-import { sanitizeErrorForLog } from "../utils/logRedaction.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
 
 const router = express.Router();
 const reserveChat = createChatQuota();
-
-function safeRouteError(err, req) {
-  return sanitizeErrorForLog(err, req);
-}
 
 async function activeChatPlan(id) {
   const { rows } = await db.execute(sql`
@@ -113,14 +109,14 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
       }
     } catch (e) {
       // Never break the AI response on paywall accounting failure.
-      logger.error("paywall hint failed", { error: safeRouteError(e, req), requestId: req.requestId });
+      logger.error("paywall hint failed", { ...safeAiRouteError(e, "PAYWALL_HINT_FAILED"), requestId: req.requestId });
     }
 
     if(userId && snapshot && result?.ok && !result?.response?.isCrisis && !(await (await conversationStore()).current(userId,snapshot))) return res.status(409).json({ok:false,response:{error:"Your conversation changed. Please send your message again.",code:"CONVERSATION_CHANGED"}});
     return res.status(result.status || 200).json(result);
 
   } catch (err) {
-    logger.error("AI route error", { error: safeRouteError(err, req), requestId: req.requestId });
+    logger.error("AI route error", { ...safeAiRouteError(err, "AI_CHAT_FAILED"), requestId: req.requestId });
 
     if (reservedIdentity) reserveChat.release(reservedIdentity);
     return res.status(503).json({
@@ -165,7 +161,7 @@ router.post("/journal-summary", optionalAuth, async (req, res) => {
     const summary = buildJournalSummary({ entries });
     return res.json({ ok: true, summary });
   } catch (err) {
-    logger.error("journal-summary error", { error: safeRouteError(err, req), requestId: req.requestId });
+    logger.error("journal-summary error", { ...safeAiRouteError(err, "JOURNAL_SUMMARY_FAILED"), requestId: req.requestId });
     return res.status(500).json({ error: "Failed to build journal summary" });
   }
 });
@@ -257,7 +253,7 @@ router.post("/coping-plan", optionalAuth, async (req, res) => {
     const plan = buildCopingPlan({ message, mood, energy });
     return res.json({ ok: true, plan });
   } catch (err) {
-    logger.error("coping-plan error", { error: safeRouteError(err, req), requestId: req.requestId });
+    logger.error("coping-plan error", { ...safeAiRouteError(err, "COPING_PLAN_FAILED"), requestId: req.requestId });
     return res.status(500).json({ error: "Failed to build coping plan" });
   }
 });
@@ -428,7 +424,7 @@ router.post("/weekly-reflection", optionalAuth, async (req, res) => {
     }
     return res.json({ ok: true, insight: fallback, source: "reflection" });
   } catch (err) {
-    logger.error("weekly-reflection error", { error: safeRouteError(err, req), requestId: req.requestId });
+    logger.error("weekly-reflection error", { ...safeAiRouteError(err, "WEEKLY_REFLECTION_FAILED"), requestId: req.requestId });
     return res.json({ ok: true, insight: fallback, source: "reflection" });
   }
 });

@@ -38,6 +38,25 @@ describe("Log Redaction Utilities", () => {
       expect(result).not.toContain("mySecret123");
     });
 
+    it("should redact Stripe keys, webhook secrets, JWTs, URL credentials, and cookies", () => {
+      const input = [
+        "sk_live_51TESTKEY999",
+        "sk_test_51TESTKEY999",
+        "rk_live_51TESTKEY999",
+        "whsec_testsecret999",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature",
+        "postgresql://u:p@ssword@host/db",
+        "Cookie: connect.sid=s%3Asecretcookie; session=sess_abc123",
+      ].join(" ");
+      const result = redactString(input);
+      expect(result).not.toContain("sk_live_51TESTKEY999");
+      expect(result).not.toContain("whsec_testsecret999");
+      expect(result).not.toContain("p@ssword");
+      expect(result).not.toContain("secretcookie");
+      expect(result).not.toContain("sess_abc123");
+      expect(result).not.toContain("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9");
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);

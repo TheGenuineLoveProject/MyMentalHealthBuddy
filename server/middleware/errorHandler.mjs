@@ -19,10 +19,10 @@ export function errorHandler(err, req, res, _next) {
   try {
     const span = trace.getActiveSpan();
     if (span) {
-      span.recordException({ name: err?.name || "Error", message: safeMessage });
+      span.recordException({ name: err?.name || "Error", message: "unhandled" });
       span.setStatus({
         code: SpanStatusCode.ERROR,
-        message: safeMessage,
+        message: "unhandled",
       });
     }
   } catch {}

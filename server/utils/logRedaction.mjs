@@ -6,6 +6,15 @@ const REDACTION_PATTERNS = [
   { pattern: /\b\d{3}[-.]?\d{2}[-.]?\d{4}\b/g, replacement: "[SSN_REDACTED]" },
   { pattern: /\b(?:\d{4}[-\s]?){3}\d{4}\b/g, replacement: "[CARD_REDACTED]" },
   { pattern: /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, replacement: "[PHONE_REDACTED]" },
+  { pattern: /:\/\/[^\s\/]+@/g, replacement: "://[CREDENTIALS_REDACTED]@" },
+  { pattern: /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]+/g, replacement: "[STRIPE_KEY_REDACTED]" },
+  { pattern: /\bwhsec_[A-Za-z0-9]+/g, replacement: "[STRIPE_WEBHOOK_REDACTED]" },
+  { pattern: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, replacement: "[JWT_REDACTED]" },
+  { pattern: /\bsk-[A-Za-z0-9_-]+/g, replacement: "[redacted]" },
+  { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
+  { pattern: /(?:set-)?cookie['":\s]*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
+  { pattern: /connect\.sid=[^;\s]+/gi, replacement: "connect.sid=[REDACTED]" },
+  { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },
   { pattern: /password['":\s]*['"]?[^'",\s}]+/gi, replacement: "password:[REDACTED]" },
   { pattern: /token['":\s]*['"]?[^'",\s}]+/gi, replacement: "token:[REDACTED]" },
   { pattern: /secret['":\s]*['"]?[^'",\s}]+/gi, replacement: "secret:[REDACTED]" },
@@ -22,6 +31,8 @@ const SENSITIVE_FIELDS = [
   "api_key",
   "authorization",
   "cookie",
+  "session",
+  "sid",
   "ssn",
   "creditCard",
   "cardNumber",
@@ -74,6 +85,10 @@ export function hasPII(str) {
   });
 }
 
+function normalizeWhitespace(value) {
+  return String(value).replace(/\s+/g, " ").trim();
+}
+
 function collectRequestStrings(value, out = [], depth = 0) {
   if (depth > 6 || value == null) return out;
   if (typeof value === "string") {
@@ -81,6 +96,8 @@ function collectRequestStrings(value, out = [], depth = 0) {
       out.push(value);
       const trimmed = value.trim();
       if (trimmed !== value) out.push(trimmed);
+      const normalized = normalizeWhitespace(value);
+      if (normalized && normalized !== value && normalized !== trimmed) out.push(normalized);
     }
     return out;
   }
@@ -95,9 +112,14 @@ function collectRequestStrings(value, out = [], depth = 0) {
 }
 
 export function redactSecrets(message) {
-  return redactString(String(message ?? ""))
-    .replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]")
-    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]");
+  return redactString(String(message ?? ""));
+}
+
+export function safeAiRouteError(err, code) {
+  return {
+    error: err?.name || "Error",
+    code,
+  };
 }
 
 export function sanitizeErrorForLog(err, req) {
