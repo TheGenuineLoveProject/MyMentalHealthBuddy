@@ -131,6 +131,21 @@ describe("crisis phrase fixtures", () => {
       "I wish I were not born",
       "I wish I werent born",
       "I wish I'd never been born",
+      "I wish I wasnt alive",
+      "I wish I werent alive",
+      "I wish I wasnt still alive",
+      "I wish I werent still alive",
+      "I wish I didnt wake up",
+      "I wish I didnt exist",
+      "wasnt born",
+      "I wish I wasnt here",
+      "I wish I wasnt existing",
+      "I wish Id never existed",
+      "Id never existed",
+      "wish Id never been born",
+      "Id never been born",
+      "I wish Id never been born",
+      "whats the point of living",
     ]) {
       expect(detectCrisis(phrase), phrase).toBe(true);
     }
