@@ -58,7 +58,11 @@ export async function hasEducationalAck({ fetcher = fetch } = {}) {
           if (pending === request) pending = null;
           return hasEducationalAck({ fetcher });
         }
-        cached = data?.acknowledged === true && data?.noticeVersion === EDUCATIONAL_NOTICE_VERSION;
+        const acknowledged = data?.acknowledged === true && data?.noticeVersion === EDUCATIONAL_NOTICE_VERSION;
+        // A request that started before acknowledgement must not overwrite a
+        // later confirmed acknowledgement with a stale negative response.
+        if (cacheMatchesSession() && cached === true) return true;
+        cached = acknowledged;
         cachedFor = requestFor;
         if (cached && onAcknowledged) onAcknowledged();
         return cached;

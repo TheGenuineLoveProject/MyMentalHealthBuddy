@@ -93,7 +93,9 @@ async function persistMemory(raw: string, client: PrivateHistoryClient | null, e
     deferredRaw = raw;
     deferredClient = client;
     deferredEpoch = epoch;
-    return;
+    // Acknowledgement can complete while this check is in flight. Recheck
+    // before leaving the latest memory deferred with no later flush.
+    if (!(await hasEducationalAck())) return;
   }
   if (!persistStillCurrent(client, epoch)) return;
   deferredRaw = null;
@@ -270,12 +272,15 @@ export const useMemoryStore = create<MemoryState & MemoryActions>()(
 );
 
 function flushDeferredMemoryWrite() {
-  if (!deferredRaw || deferredClient !== accountMemory || deferredEpoch !== persistEpoch) {
+  if (!deferredRaw || deferredClient !== accountMemory) {
     deferredRaw = null;
     deferredClient = null;
     deferredEpoch = 0;
     return;
   }
+  // A newer persist may already have advanced persistEpoch. Leave the
+  // deferred snapshot in place so that newer job can save or replace it.
+  if (deferredEpoch !== persistEpoch) return;
   const raw = deferredRaw;
   deferredRaw = null;
   deferredClient = null;

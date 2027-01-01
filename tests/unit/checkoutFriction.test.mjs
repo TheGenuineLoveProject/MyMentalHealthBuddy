@@ -155,6 +155,7 @@ describe("background save banners and leave-page warnings", () => {
     expect(memoryStore).toContain("persistQueue");
     expect(memoryStore).toContain("persistStillCurrent");
     expect(memoryStore).toContain("deferredEpoch !== persistEpoch");
+    expect(memoryStore).toContain("if (!(await hasEducationalAck())) return;");
     expect(memoryStore).toContain("const client = accountMemory");
     expect(memoryStore).toContain("deferredRaw = null");
   });
@@ -237,6 +238,27 @@ describe("background save banners and leave-page warnings", () => {
     expect(await hasEducationalAck({ fetcher })).toBe(false);
     acknowledged = true;
     expect(await hasEducationalAck({ fetcher })).toBe(true);
+    resetEducationalAckCache();
+  });
+
+  it("does not let a stale negative acknowledgement response undo a confirmed acknowledgement", async () => {
+    resetEducationalAckCache();
+    let release;
+    const started = new Promise((resolve) => { release = resolve; });
+    let finish;
+    const fetcher = () => new Promise((resolve) => {
+      release();
+      finish = () => resolve({
+        ok: true,
+        json: async () => ({ acknowledged: false, noticeVersion: "2026-12-30.1" }),
+      });
+    });
+    const pendingCheck = hasEducationalAck({ fetcher });
+    await started;
+    markEducationalAck(true);
+    finish();
+    expect(await pendingCheck).toBe(true);
+    expect(await hasEducationalAck({ fetcher: async () => ({ ok: true, json: async () => ({ acknowledged: false }) }) })).toBe(true);
     resetEducationalAckCache();
   });
 
