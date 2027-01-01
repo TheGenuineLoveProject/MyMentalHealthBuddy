@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Shield, Heart, Sparkles, Check, Mail, Lock, User as UserIcon, Loader2 } from "lucide-react";
 import SEO from "../components/SEO";
@@ -8,6 +8,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { recordFunnelEvent } from "@/lib/funnel";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
 import { checkoutPath, readPendingPlan } from "@/lib/pendingPlan";
+import ProCheckoutContext from "@/components/ProCheckoutContext";
+import { authPathWithPlan } from "@/lib/proCheckoutCopy";
 import { trackProjectEvent } from "../lib/projectAnalytics.js";
 
 export default function Register() {
@@ -17,6 +19,17 @@ export default function Register() {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", birthDate: "", healthDataConsent: false, acceptedAgeAndTerms: false });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  useLayoutEffect(() => {
+    const reset = () => window.scrollTo(0, 0);
+    reset();
+    const frame = requestAnimationFrame(reset);
+    const timer = window.setTimeout(reset, 50);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const benefits = [
     "AI-guided wellness reflection companion",
@@ -101,7 +114,7 @@ export default function Register() {
         description="Create your free account. Mood tracking, journaling, reflection prompts, and AI chat — no credit card required."
         noindex
       />
-      <div className="min-h-screen overflow-hidden relative flex items-center justify-center" style={{ background: 'var(--glp-paper)', padding: '2rem 1.5rem' }}>
+      <div className="min-h-screen overflow-x-hidden relative flex items-start sm:items-center justify-center" style={{ background: 'var(--glp-paper)', padding: '2rem 1.5rem' }}>
         <div className="absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full animate-pulse" style={{ background: 'radial-gradient(circle, var(--glp-sage-30), transparent 70%)' }} aria-hidden="true" />
         <div className="absolute bottom-0 -right-24 w-[450px] h-[450px] rounded-full animate-pulse" style={{ background: 'radial-gradient(circle, var(--glp-rose-20), transparent 70%)', animationDelay: '1s' }} aria-hidden="true" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full" style={{ background: 'radial-gradient(circle, var(--glp-gold-30), transparent 60%)' }} aria-hidden="true" />
@@ -126,6 +139,7 @@ export default function Register() {
             </Link>
           </div>
 
+          <ProCheckoutContext />
           <form
             onSubmit={onSubmit}
             noValidate
@@ -310,7 +324,7 @@ export default function Register() {
             <div className="text-center" style={{ borderTop: '1px solid var(--glp-sage-20)', marginTop: '1rem', paddingTop: '1rem' }}>
               <p className="text-sm" style={{ color: 'var(--glp-sage)' }}>
                 Already have an account?{" "}
-                <Link href="/login" className="font-semibold transition-colors" style={{ color: 'var(--glp-sage-deep)' }}
+                <Link href={authPathWithPlan("/login", typeof window !== "undefined" ? window.location.search : "")} className="font-semibold transition-colors" style={{ color: 'var(--glp-sage-deep)' }}
                   data-testid="link-login"
                 >
                   Sign in

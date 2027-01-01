@@ -25,7 +25,7 @@ export async function privateHistoryRequest(method, url, body, {
   noteCrisisSave(result, { saved: response.ok });
   assertActive();
   if (!response.ok) throw new PrivateHistoryError(
-    result.message || "Account save is not confirmed. Keep your text and retry.",
+    result.message || result.error || "Account save is not confirmed. Keep your text and retry.",
     result.code || `HTTP_${response.status}`, result.item,
   );
   return result;

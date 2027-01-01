@@ -1,6 +1,8 @@
 const INTERNAL_KINDS = new Set([
   "account:mmhb_visit_count",
   "account:mmhb:visit_counted_this_session",
+  "lumi:memory",
+  "lumi:stats",
 ]);
 
 const LABELS = {

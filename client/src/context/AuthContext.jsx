@@ -2,6 +2,8 @@ import { Fragment, createContext, useContext, useState, useEffect, useRef, useCa
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clearPrivateQueries } from "../lib/queryClient";
 import { readSessionItem, writeSessionItem, removeSessionItem, sessionGeneration } from "../lib/browserSession";
+import { allowIntentionalLeave } from "../lib/intentionalLeave";
+import { resetEducationalAckCache } from "../lib/educationalAckStatus";
 
 const AuthContext = createContext(null);
 
@@ -299,6 +301,8 @@ export function AuthProvider({ children }) {
   const user = replitUser || localUser;
 
   const logout = useCallback(async () => {
+    allowIntentionalLeave();
+    resetEducationalAckCache();
     const currentToken = safeGetItem(TOKEN_KEY);
     let adminToken;
     try { adminToken = sessionStorage.getItem("adminSessionToken"); } catch {}

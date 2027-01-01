@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Shield, Heart, Sparkles, Mail, Lock, Loader2 } from "lucide-react";
 import SEO from "../components/SEO";
@@ -8,6 +8,8 @@ import { useToast } from "../hooks/use-toast";
 import { setAuthToken } from "../lib/api";
 import LumiMascotImage from "../components/lumi/LumiMascotImage.jsx";
 import { checkoutPath, readPendingPlan } from "@/lib/pendingPlan";
+import ProCheckoutContext from "@/components/ProCheckoutContext";
+import { authPathWithPlan } from "@/lib/proCheckoutCopy";
 
 function landingPathFor(u) {
   // Mirrors AdminGuard policy (client/src/components/AdminGuard.jsx):
@@ -34,6 +36,22 @@ export default function Login() {
   useEffect(() => {
     if (!isLoading && isAuthenticated()) setLocation(landingPathFor(user));
   }, [isLoading, isAuthenticated, setLocation, user]);
+
+  const showLoginForm = !isLoading && !(typeof isAuthenticated === "function" && isAuthenticated());
+  useLayoutEffect(() => {
+    if (!showLoginForm) return;
+    const reset = () => {
+      window.scrollTo(0, 0);
+      document.querySelector('[data-testid="input-email"]')?.focus({ preventScroll: true });
+    };
+    reset();
+    const frame = requestAnimationFrame(reset);
+    const timer = window.setTimeout(reset, 50);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [showLoginForm]);
 
   if (isLoading || (typeof isAuthenticated === "function" && isAuthenticated())) {
     return (
@@ -264,7 +282,7 @@ export default function Login() {
         description="Sign in to your MyMentalHealthBuddy account to access your wellness tools."
         noindex
       />
-      <div className="min-h-screen overflow-hidden relative flex items-center justify-center" style={{ '--glp-sage': '#47655a', background: 'var(--glp-paper)', padding: '3rem 1.5rem' }}>
+      <div className="min-h-screen overflow-x-hidden relative flex items-start sm:items-center justify-center" style={{ '--glp-sage': '#47655a', background: 'var(--glp-paper)', padding: '3rem 1.5rem' }}>
         <div className="absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full animate-pulse" style={{ background: 'radial-gradient(circle, var(--glp-sage-30), transparent 70%)' }} aria-hidden="true" />
         <div className="absolute bottom-0 -right-24 w-[450px] h-[450px] rounded-full animate-pulse" style={{ background: 'radial-gradient(circle, var(--glp-rose-20), transparent 70%)', animationDelay: '1s' }} aria-hidden="true" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full" style={{ background: 'radial-gradient(circle, var(--glp-gold-30), transparent 60%)' }} aria-hidden="true" />
@@ -289,6 +307,7 @@ export default function Login() {
             </Link>
           </div>
 
+          <ProCheckoutContext />
           <form
             onSubmit={onSubmit}
             noValidate
@@ -634,7 +653,7 @@ export default function Login() {
             <div className="text-center" style={{ borderTop: '1px solid var(--glp-sage-20)', marginTop: '1.5rem', paddingTop: '1.25rem' }}>
               <p className="text-sm" style={{ color: 'var(--glp-sage)' }}>
                 New here?{" "}
-                <Link href="/register" className="font-semibold transition-colors" style={{ color: 'var(--glp-sage-deep)' }} data-testid="link-register">
+                <Link href={authPathWithPlan("/register", typeof window !== "undefined" ? window.location.search : "")} className="font-semibold transition-colors" style={{ color: 'var(--glp-sage-deep)' }} data-testid="link-register">
                   Create an account
                 </Link>
               </p>

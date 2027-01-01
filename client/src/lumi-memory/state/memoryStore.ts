@@ -9,6 +9,8 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import type { PrivateHistoryClient } from "../../lib/privateHistoryClient";
+import { hasEducationalAck } from "../../lib/educationalAckStatus.js";
+import { memoryPayloadHasUserContent } from "../../lib/lumiMemoryPersist.js";
 import {
   ALLOWED_MEMORY_FIELDS,
   type AllowedMemoryField,
@@ -49,6 +51,11 @@ const accountStorage: StateStorage = {
     const client = accountMemory;
     if (resettingOwner || !client?.ready) return;
     const payload = JSON.parse(raw);
+    // Persist rehydrates on every sign-in and writes the current store back.
+    // Skip that background write when the user has not entered memory content,
+    // or when the educational notice is still unacknowledged.
+    if (!memoryPayloadHasUserContent(payload)) return;
+    if (!(await hasEducationalAck())) return;
     writeQueue = writeQueue.catch(() => {}).then(async () => {
       if (client !== accountMemory) return;
       await client.write("lumi:memory", payload);

@@ -1,4 +1,6 @@
 // Account-owned JSON documents. Never reads/imports/deletes legacy device data.
+import { isInternalHistoryKind } from "./privateHistoryLabels.js";
+
 export class PrivateHistoryError extends Error {
   constructor(message, code, item = null) { super(message); this.code = code; this.item = item; }
 }
@@ -163,6 +165,15 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
         if (err.item) validate(err.item, kind);
         op.conflict = err.item || { unavailable: true };
         try { persist(op); } catch { /* in-memory full payload remains editable */ }
+      }
+      // Background companion writes blocked by the educational notice are not
+      // user-entered text. Drop the pending receipt so reload does not revive a banner.
+      if (err.code === "EDUCATIONAL_ACK_REQUIRED" && isInternalHistoryKind(kind)) {
+        pending.delete(op.body.operationId);
+        try { storage.removeItem(keyFor(op)); } catch { /* device cleanup is best-effort */ }
+        if (error?.code === "EDUCATIONAL_ACK_REQUIRED") error = null;
+        emit();
+        throw err;
       }
       error = err;
       emit();

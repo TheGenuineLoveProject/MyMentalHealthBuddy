@@ -42,8 +42,10 @@ describe("save banner labels", () => {
     expect(isInternalHistoryKind("account:mmhb_visit_count")).toBe(true);
     expect(visiblePendingSaves([
       ["account:mmhb_visit_count", { body: { operationId: "1" } }],
+      ["lumi:memory", { body: { operationId: "3" } }],
       ["journaling:guided", { body: { operationId: "2" } }],
     ])).toHaveLength(1);
+    expect(isInternalHistoryKind("lumi:memory")).toBe(true);
     expect(historyKindLabel("journaling:guided")).toBe("Guided journaling");
     expect(historyKindLabel("account:mmhb_visit_count")).not.toMatch(/mmhb_visit_count/);
   });

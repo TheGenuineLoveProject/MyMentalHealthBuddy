@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useOptionalPrivateHistoryClient } from "../context/PrivateHistoryContext";
 import { retainAccountEntry, releaseAcknowledgedEntries } from "../lib/retainedEntry";
+import { isIntentionalLeave } from "../lib/intentionalLeave";
 import { prepare } from "../lib/accountDocument";
 import { equalJson } from "../lib/equalJson";
 
@@ -86,9 +87,11 @@ export function useUnsavedPrivateWarning(dirty) {
   dirtyRef.current = dirty;
   useEffect(() => {
     const warn = event => {
+      if (isIntentionalLeave()) return;
       if (dirtyRef.current) { event.preventDefault(); event.returnValue = ""; }
     };
     const link = event => {
+      if (isIntentionalLeave()) return;
       const anchor = event.target.closest?.("a[href]");
       if (dirtyRef.current && anchor && !window.confirm("This page has unconfirmed changes. Leave without saving?")) {
         event.preventDefault();
