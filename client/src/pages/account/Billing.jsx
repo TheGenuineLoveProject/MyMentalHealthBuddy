@@ -14,6 +14,7 @@ import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
 import { useProTrialDays } from "@/config/promo";
 import { recordFunnelEvent } from "@/lib/funnel";
 import { allowIntentionalLeave } from "@/lib/intentionalLeave";
+import PastDueNotice from "@/components/billing/PastDueNotice";
 
 const PRO_PLAN = {
   id: "pro",
@@ -194,6 +195,8 @@ export default function Billing() {
           </header>
 
           <div className="space-y-8">
+
+            {pastDue ? <PastDueNotice /> : null}
 
             {subLoading ? (
               <div className="card-bordered flex items-center justify-center p-12">
