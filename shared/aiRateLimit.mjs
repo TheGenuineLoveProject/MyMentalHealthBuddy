@@ -5,6 +5,24 @@ export const AI_RATE_LIMIT_CRISIS_LINE =
 
 export const AI_RATE_LIMIT_RESOURCES_URL = "/crisis";
 
+export const API_RATE_LIMIT_MESSAGE = "Too many requests. Please try again in a minute.";
+
+export const API_RATE_LIMIT_BODY = Object.freeze({
+  ok: false,
+  message: API_RATE_LIMIT_MESSAGE,
+  crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
+  resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
+});
+
+export const AI_ROUTE_RATE_LIMIT_MESSAGE = "You're sending messages too quickly. Please slow down.";
+
+export const AI_ROUTE_RATE_LIMIT_BODY = Object.freeze({
+  ok: false,
+  message: AI_ROUTE_RATE_LIMIT_MESSAGE,
+  crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
+  resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
+});
+
 export const AI_RATE_LIMIT_BODY = Object.freeze({
   ok: false,
   message: AI_RATE_LIMIT_MESSAGE,

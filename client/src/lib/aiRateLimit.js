@@ -78,6 +78,16 @@ export function readAiChatQuotaReply(body) {
   return typeof reply === "string" && reply.trim() ? reply.trim() : null;
 }
 
+export function readAiChatQuotaMessage(body) {
+  const reply = readAiChatQuotaReply(body);
+  if (!reply) return null;
+  const crisisLine = typeof body?.crisisLine === "string" ? body.crisisLine.trim() : "";
+  const resourcesUrl = body?.resourcesUrl === AI_RATE_LIMIT_RESOURCES_URL ? AI_RATE_LIMIT_RESOURCES_URL : "";
+  return [reply, crisisLine, resourcesUrl ? `Open crisis resources: ${resourcesUrl}` : ""]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function readAiChatLimit(status, body) {
   if (isQuotaLimit(body)) return null;
   if (Number(status) === 429) return readAiRateLimit({ status: 429, body });

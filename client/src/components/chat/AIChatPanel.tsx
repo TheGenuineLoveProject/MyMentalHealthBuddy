@@ -11,7 +11,7 @@ import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
-import { readAiChatLimit, readAiChatQuotaReply, readAiRateLimit } from "@/lib/aiRateLimit";
+import { readAiChatLimit, readAiChatQuotaMessage, readAiRateLimit } from "@/lib/aiRateLimit";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -78,7 +78,7 @@ export default function AIChatPanel() {
       ]);
     } catch (err: any) {
       const limited = readAiRateLimit(err);
-      const quotaReply = readAiChatQuotaReply(err?.body);
+      const quotaReply = readAiChatQuotaMessage(err?.body);
       if (limited) {
         setRateLimit(limited);
       } else if (quotaReply) {

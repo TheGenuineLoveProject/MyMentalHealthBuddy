@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendAIMessage } from "../lib/aiChat";
 import AiRateLimitNotice from "./AiRateLimitNotice.jsx";
-import { readAiChatLimit, readAiChatQuotaReply, readAiRateLimit } from "../lib/aiRateLimit";
+import { readAiChatLimit, readAiChatQuotaMessage, readAiRateLimit } from "../lib/aiRateLimit";
 
 export default function AIChat() {
   const [messages, setMessages] = useState([]);
@@ -41,7 +41,7 @@ export default function AIChat() {
         setRateLimit(limited);
         return;
       }
-      const quotaReply = readAiChatQuotaReply(error?.body);
+      const quotaReply = readAiChatQuotaMessage(error?.body);
       if (quotaReply) {
         setMessages((m) => [...m, { role: "assistant", content: quotaReply }]);
         return;

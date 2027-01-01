@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { AI_RATE_LIMIT_MESSAGE } from "../../server/middleware/aiLimiters.mjs";
-import { AI_CHAT_BURST_BODY, AI_RATE_LIMIT_CRISIS_LINE, AI_RATE_LIMIT_RESOURCES_URL } from "../../shared/aiRateLimit.mjs";
+import {
+  AI_CHAT_BURST_BODY,
+  AI_RATE_LIMIT_BODY,
+  AI_RATE_LIMIT_CRISIS_LINE,
+  AI_RATE_LIMIT_RESOURCES_URL,
+  API_RATE_LIMIT_BODY,
+} from "../../shared/aiRateLimit.mjs";
+import { guestLimitDenial } from "../../server/utils/chatQuota.mjs";
 import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 import { CRISIS_FLOOR_PATHS } from "../../server/middleware/crisisFirst.mjs";
 
@@ -22,6 +29,16 @@ async function waitForHealth(base, child) {
   }
   throw new Error("server did not become healthy");
 }
+
+test("global API limiter and daily quota denials carry the crisis line", () => {
+  assert.equal(API_RATE_LIMIT_BODY.crisisLine, AI_RATE_LIMIT_CRISIS_LINE);
+  assert.equal(API_RATE_LIMIT_BODY.resourcesUrl, "/crisis");
+  assert.match(API_RATE_LIMIT_BODY.crisisLine, /988/);
+  assert.equal(AI_RATE_LIMIT_BODY.resourcesUrl, AI_RATE_LIMIT_RESOURCES_URL);
+  assert.equal(guestLimitDenial(3).crisisLine, AI_RATE_LIMIT_CRISIS_LINE);
+  assert.equal(guestLimitDenial(3).resourcesUrl, "/crisis");
+  assert.match(readFileSync(new URL("../../server/middleware/rateLimit.mjs", import.meta.url), "utf8"), /API_RATE_LIMIT_BODY/);
+});
 
 test("route list has no /api/therapy mount and unmounted AI route files are gone", () => {
   assert.doesNotMatch(APP_SOURCE, /\/api\/therapy/);

@@ -6,6 +6,10 @@
 
 import rateLimit from "express-rate-limit";
 import { logger } from "../utils/logger.mjs";
+import {
+  AI_ROUTE_RATE_LIMIT_BODY,
+  API_RATE_LIMIT_BODY,
+} from "../../shared/aiRateLimit.mjs";
 
 const attempts = new Map(); // key -> { count, firstAt, blockedUntil }
 
@@ -108,10 +112,7 @@ export const apiRateLimit = rateLimit({
   max: 120,
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    ok: false,
-    message: "Too many requests. Please try again in a minute.",
-  },
+  message: API_RATE_LIMIT_BODY,
 });
 
 /**
@@ -180,13 +181,7 @@ export const aiRateLimit = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    ok: false,
-    message: "You're sending messages too quickly. Please slow down.",
-    crisisLine:
-      "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
-    resourcesUrl: "/crisis",
-  },
+  message: AI_ROUTE_RATE_LIMIT_BODY,
 });
 
 /**
