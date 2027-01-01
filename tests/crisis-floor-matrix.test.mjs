@@ -298,7 +298,20 @@ test("crisis floor matrix: every positive on every floor route after guest rate 
     for (const endpoint of ENDPOINTS) {
       for (const phrase of NEGATIVE_PHRASES) {
         const result = await postJson(base, endpoint.path, endpoint.body(phrase));
-        assertNotFloor(result, `rate-limited negative ${endpoint.path} ${phrase}`);
+        const label = `rate-limited negative ${endpoint.path} ${phrase}`;
+        const flagged = result.body?.isCrisis === true
+          || result.body?.crisis === true
+          || result.body?.response?.isCrisis === true
+          || result.body?.state === "crisis"
+          || result.body?.outcome === "crisis"
+          || result.body?.source === "crisis";
+        assert.equal(flagged, false, `${label} hit the crisis floor`);
+        // A limited non-crisis reply may carry the crisis line in the rate-limit body.
+        // It must not be the fixed crisis-floor response.
+        if (result.status === 200 && result.text.includes(CRISIS_COPY)) {
+          assert.notDeepEqual(result.body, crisisPayload(endpoint.path), `${label} returned the crisis floor`);
+          assert.equal(result.body?.error === "rate_limit" || result.body?.resourcesUrl === "/crisis", true, `${label} returned crisis copy outside the rate-limit notice`);
+        }
       }
     }
   } finally {
