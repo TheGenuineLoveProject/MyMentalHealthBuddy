@@ -111,7 +111,7 @@ test("listed crisis surfaces use the required sentences and tappable numbers", (
   const copyBlock = read("client/src/components/CrisisCopyBlock.jsx");
   assert.match(crisisPage, /CrisisCopyBlock/);
   assert.match(copyBlock, /CRISIS_LINES/);
-  assert.match(copyBlock, /tel:988|CALL_988_HREF/);
+  assert.match(copyBlock, /tel:988|CALL_988_HREF|crisis988Href/);
   assert.match(copyBlock, /sms:741741\?&body=HOME|TEXT_HOME_HREF/);
   assert.match(copyBlock, /988lifeline\.org|CHAT_988_HREF/);
   assert.match(copyBlock, /minHeight: "44px"/);

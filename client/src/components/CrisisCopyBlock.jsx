@@ -1,11 +1,11 @@
 import {
   CALL_911_HREF,
-  CALL_988_HREF,
   CHAT_988_HREF,
   CRISIS_LINES,
   TEXT_HOME_HREF,
   TEXT_VETERANS_HREF,
 } from "@shared/crisisCopy.mjs";
+import { crisis988Href, isAyudaTextTarget } from "@/lib/crisisReplyLinks.mjs";
 
 const TAP = {
   display: "inline-flex",
@@ -62,11 +62,15 @@ function CrisisCopyLine({ text }) {
           );
         }
         if (part === "988") {
+          const previous = parts[index - 1] || "";
+          const ayudaText = isAyudaTextTarget(previous);
           return (
             <a
               key={index}
-              href={CALL_988_HREF}
-              aria-label="Call 988, Suicide and Crisis Lifeline"
+              href={crisis988Href(previous)}
+              aria-label={ayudaText
+                ? "Text AYUDA to 988, Suicide and Crisis Lifeline"
+                : "Call 988, Suicide and Crisis Lifeline"}
               style={TAP}
             >
               988
