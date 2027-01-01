@@ -8,18 +8,21 @@ import { slugForExistingPost } from "../server/blog/slug.mjs";
 import { appendPublishedBlogUrls } from "../server/blog/sitemapPosts.mjs";
 import { loadAllBlogDrafts, seedBlogDrafts } from "../scripts/seed-blog-drafts.mjs";
 
-test("both blog draft bodies pass the publishing rules unchanged", () => {
+test("all blog draft bodies pass the publishing rules unchanged", () => {
   for (const draft of loadAllBlogDrafts()) {
     const result = validatePublishingContent(draft.title, draft.excerpt, draft.content);
     assert.equal(result.valid, true, `${draft.slug}: ${result.errors.join("; ")}`);
     assert.deepEqual(result.errors, []);
     assert.equal(draft.status, "draft");
     assert.doesNotMatch(draft.content, /^# /);
-    assert.equal(draft.slug.includes("-m"), false);
+    // Generated slugs end in a "-" + base36 timestamp suffix; fixed slugs must not.
+    assert.doesNotMatch(draft.slug, /-(?=[0-9a-z]*\d)[0-9a-z]{8,}$/);
   }
   assert.deepEqual(loadAllBlogDrafts().map((draft) => draft.slug), [
     "cbt-thought-record-step-by-step",
     "dbt-tipp-skills-distress-tolerance",
+    "box-breathing-how-to-and-research",
+    "self-compassion-when-you-mess-up",
   ]);
 });
 
@@ -54,14 +57,16 @@ test("seed-blog-drafts inserts drafts once and skips existing slugs", async (t) 
     t.skip("DATABASE_URL is required");
     return;
   }
-  const pool = new pg.Pool({
+  const client = new pg.Client({
     connectionString: process.env.DATABASE_URL,
     ssl: process.env.DATABASE_SSL === "false" ? false : undefined,
   });
-  const query = (text, params) => pool.query(text, params);
+  await client.connect();
+  const query = (text, params) => client.query(text, params);
   const authorId = randomUUID();
   const email = `blog-seed-${authorId}@example.test`;
   try {
+    await query("BEGIN");
     await query(
       `INSERT INTO users (id, email, name, role) VALUES ($1, $2, 'Blog Seed', 'admin')`,
       [authorId, email],
@@ -69,27 +74,25 @@ test("seed-blog-drafts inserts drafts once and skips existing slugs", async (t) 
     await query(`DELETE FROM blog_posts WHERE slug = ANY($1::text[])`, [[
       "cbt-thought-record-step-by-step",
       "dbt-tipp-skills-distress-tolerance",
+      "box-breathing-how-to-and-research",
+      "self-compassion-when-you-mess-up",
     ]]);
     const first = await seedBlogDrafts({ query, authorId });
-    assert.deepEqual(first.map((row) => row.action), ["inserted", "inserted"]);
-    assert.deepEqual(first.map((row) => row.status), ["draft", "draft"]);
+    assert.deepEqual(first.map((row) => row.action), ["inserted", "inserted", "inserted", "inserted"]);
+    assert.deepEqual(first.map((row) => row.status), ["draft", "draft", "draft", "draft"]);
     const second = await seedBlogDrafts({ query, authorId });
-    assert.deepEqual(second.map((row) => row.action), ["skipped", "skipped"]);
+    assert.deepEqual(second.map((row) => row.action), ["skipped", "skipped", "skipped", "skipped"]);
     const rows = await query(
       `SELECT slug, status, visibility FROM blog_posts WHERE slug = ANY($1::text[]) ORDER BY slug`,
-      [["cbt-thought-record-step-by-step", "dbt-tipp-skills-distress-tolerance"]],
+      [["cbt-thought-record-step-by-step", "dbt-tipp-skills-distress-tolerance", "box-breathing-how-to-and-research", "self-compassion-when-you-mess-up"]],
     );
-    assert.equal(rows.rows.length, 2);
+    assert.equal(rows.rows.length, 4);
     for (const row of rows.rows) {
       assert.equal(row.status, "draft");
       assert.notEqual(row.status, "published");
     }
   } finally {
-    await query(`DELETE FROM blog_posts WHERE slug = ANY($1::text[])`, [[
-      "cbt-thought-record-step-by-step",
-      "dbt-tipp-skills-distress-tolerance",
-    ]]).catch(() => {});
-    await query(`DELETE FROM users WHERE id = $1`, [authorId]).catch(() => {});
-    await pool.end();
+    await query("ROLLBACK").catch(() => {});
+    await client.end();
   }
 });
