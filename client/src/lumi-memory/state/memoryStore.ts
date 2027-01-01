@@ -9,6 +9,9 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import type { PrivateHistoryClient } from "../../lib/privateHistoryClient";
+import { hasEducationalAck, onEducationalAckConfirmed } from "../../lib/educationalAckStatus.js";
+import { shouldPersistMemoryPayload } from "../../lib/lumiMemoryPersist.js";
+import { equalJson } from "../../lib/equalJson.js";
 import {
   ALLOWED_MEMORY_FIELDS,
   type AllowedMemoryField,
@@ -37,6 +40,11 @@ const noopStorage: StateStorage = {
 let accountMemory: PrivateHistoryClient | null = null;
 let resettingOwner = false;
 let writeQueue: Promise<unknown> = Promise.resolve();
+let deferredRaw: string | null = null;
+let deferredClient: PrivateHistoryClient | null = null;
+let deferredEpoch = 0;
+let persistEpoch = 0;
+let persistQueue: Promise<unknown> = Promise.resolve();
 const accountStorage: StateStorage = {
   async getItem() {
     const client = accountMemory;
@@ -46,22 +54,64 @@ const accountStorage: StateStorage = {
     return item && !item.deleted_at ? JSON.stringify(item.payload) : null;
   },
   async setItem(_key, raw) {
+    // Bind the snapshot to the account that produced it, and serialize
+    // persist writes so a reset cannot race an earlier content write.
     const client = accountMemory;
-    if (resettingOwner || !client?.ready) return;
-    const payload = JSON.parse(raw);
-    writeQueue = writeQueue.catch(() => {}).then(async () => {
-      if (client !== accountMemory) return;
-      await client.write("lumi:memory", payload);
-    });
-    // The account client exposes failed/unconfirmed writes in the global
-    // private-history status. Never fall back to the legacy device key.
-    await writeQueue.catch(() => {});
+    const epoch = ++persistEpoch;
+    const run = persistQueue.catch(() => {}).then(() => persistMemory(raw, client, epoch));
+    persistQueue = run;
+    await run;
   },
   async removeItem() {
     const client = accountMemory;
     if (!resettingOwner && client?.ready) await client.remove("lumi:memory");
   },
 };
+
+function persistStillCurrent(client: PrivateHistoryClient | null, epoch: number) {
+  return Boolean(client) && client === accountMemory && epoch === persistEpoch && !resettingOwner;
+}
+
+async function persistMemory(raw: string, client: PrivateHistoryClient | null, epoch: number) {
+  if (!client || !persistStillCurrent(client, epoch) || !client.ready) return;
+  const payload = JSON.parse(raw);
+  let existing = null;
+  try { existing = client.peek("lumi:memory"); } catch { existing = null; }
+  // Persist rehydrates on every sign-in and writes the current store back.
+  // Skip that background write when the user has not entered memory content,
+  // unless this write is clearing a previously saved account document.
+  if (!shouldPersistMemoryPayload(payload, existing)) {
+    // A reset can arrive while an earlier content write is still deferred.
+    // Drop that deferred payload so acknowledgement cannot restore it.
+    deferredRaw = null;
+    deferredClient = null;
+    deferredEpoch = 0;
+    return;
+  }
+  if (!(await hasEducationalAck())) {
+    if (!persistStillCurrent(client, epoch)) return;
+    deferredRaw = raw;
+    deferredClient = client;
+    deferredEpoch = epoch;
+    // Acknowledgement can complete while this check is in flight. Recheck
+    // before leaving the latest memory deferred with no later flush.
+    if (!(await hasEducationalAck())) return;
+  }
+  if (!persistStillCurrent(client, epoch)) return;
+  deferredRaw = null;
+  deferredClient = null;
+  deferredEpoch = 0;
+  const unchanged = existing != null && equalJson(existing, payload);
+  writeQueue = writeQueue.catch(() => {}).then(async () => {
+    if (!persistStillCurrent(client, epoch)) return;
+    // Rehydrate rewrites of an already saved document stay in the background.
+    // A changed memory document is user content and must surface if it fails.
+    await client.write("lumi:memory", payload, "PUT", undefined, { background: unchanged });
+  });
+  // The account client exposes failed/unconfirmed writes in the global
+  // private-history status. Never fall back to the legacy device key.
+  await writeQueue.catch(() => {});
+}
 
 /** A single memory entry with retention metadata. */
 export type MemoryEntry<F extends AllowedMemoryField = AllowedMemoryField> = {
@@ -221,8 +271,31 @@ export const useMemoryStore = create<MemoryState & MemoryActions>()(
   ),
 );
 
+function flushDeferredMemoryWrite() {
+  if (!deferredRaw || deferredClient !== accountMemory) {
+    deferredRaw = null;
+    deferredClient = null;
+    deferredEpoch = 0;
+    return;
+  }
+  // A newer persist may already have advanced persistEpoch. Leave the
+  // deferred snapshot in place so that newer job can save or replace it.
+  if (deferredEpoch !== persistEpoch) return;
+  const raw = deferredRaw;
+  deferredRaw = null;
+  deferredClient = null;
+  deferredEpoch = 0;
+  void accountStorage.setItem("mmhb-lumi-memory-v1", raw);
+}
+
+onEducationalAckConfirmed(flushDeferredMemoryWrite);
+
 export function bindMemoryAccount(client: PrivateHistoryClient | null) {
+  persistEpoch += 1;
   accountMemory = client;
+  deferredRaw = null;
+  deferredClient = null;
+  deferredEpoch = 0;
   resettingOwner = true;
   useMemoryStore.setState({ ...initialState, entries: {}, audit: [] });
   resettingOwner = false;

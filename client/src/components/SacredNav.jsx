@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Menu, X, Heart, Home, BookOpen, LayoutDashboard, Sparkles, LogOut, Wrench, Newspaper, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "../context/AuthContext";
+import { allowIntentionalLeave } from "../lib/intentionalLeave";
 
 // Public navigation order, advisor-aligned: Home → Wellness → Tools →
 // Community → Blog → Pricing.  Auth-only items (Journal, Dashboard) are
@@ -28,7 +29,7 @@ export default function SacredNav({ className = "" }) {
   const { user, isLoading, logout } = useAuth();
 
   const handleSignOut = async () => {
-    try { await logout(); window.location.href = "/"; }
+    try { await logout(); allowIntentionalLeave(); window.location.href = "/"; }
     catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
   };
   const [isScrolled, setIsScrolled] = useState(false);

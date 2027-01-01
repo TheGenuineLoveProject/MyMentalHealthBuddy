@@ -10,7 +10,8 @@ describe("pricing Pro trial CTA", () => {
     expect(pricing).toContain('id={tier.name === "Pro" ? "pro-plan-card" : undefined}');
     expect(pricing).toContain("See the Pro trial");
     expect(pricing).toContain('document.querySelector(\'[data-testid="checkbox-renewal-consent"]\')');
-    expect(pricing).toContain('scrollIntoView({ behavior: "smooth", block: "center" })');
+    expect(pricing).toContain("pricingHeroScrollBehavior()");
+    expect(pricing).toContain('scrollIntoView({ behavior, block: "center" })');
     expect(pricing).toContain("checkbox-renewal-consent");
     const heroAttr = pricing.indexOf('data-testid="button-choose-pro-mobile"');
     const heroButton = pricing.slice(pricing.lastIndexOf("<button", heroAttr), pricing.indexOf("</button>", heroAttr));

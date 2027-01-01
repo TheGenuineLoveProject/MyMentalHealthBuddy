@@ -13,6 +13,7 @@ import { getProFeatures, getFreeFeatures } from "@/config/featureAccess";
 import AutoRenewDisclosure from "@/legal/AutoRenewDisclosure";
 import { useProTrialDays } from "@/config/promo";
 import { recordFunnelEvent } from "@/lib/funnel";
+import { allowIntentionalLeave } from "@/lib/intentionalLeave";
 
 const PRO_PLAN = {
   id: "pro",
@@ -108,6 +109,7 @@ export default function Billing() {
     }),
     onSuccess: (data) => {
       if (data.url) {
+        allowIntentionalLeave();
         window.location.href = data.url;
       }
     },
@@ -125,6 +127,7 @@ export default function Billing() {
     mutationFn: () => apiRequest("POST", "/api/billing/portal"),
     onSuccess: (data) => {
       if (data.url) {
+        allowIntentionalLeave();
         window.location.href = data.url;
       }
     },

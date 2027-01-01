@@ -6,6 +6,7 @@ import { getRequestHeaders } from "../lib/queryClient";
 import { privateHistoryRequest } from "../lib/privateHistoryRequest";
 import { createPrivateHistoryClient, PrivateHistoryError, setPrivateHistoryRuntime } from "../lib/privateHistoryClient";
 import { historyKindLabel, visibleDraftWarnings, visiblePendingSaves } from "../lib/privateHistoryLabels";
+import { isIntentionalLeave } from "../lib/intentionalLeave";
 
 const Context = createContext(null);
 
@@ -127,6 +128,7 @@ function PrivateHistoryStatus({ client }) {
   const draftWarnings = visibleDraftWarnings(client.draftWarnings);
   useEffect(() => {
     const warn = event => {
+      if (isIntentionalLeave()) return;
       if (visiblePendingSaves(client.pending).length) { event.preventDefault(); event.returnValue = ""; }
     };
     window.addEventListener("beforeunload", warn);
@@ -135,8 +137,9 @@ function PrivateHistoryStatus({ client }) {
   if (!pending.length && !client.error && !draftWarnings.length) return null;
   if (!pending.length && !draftWarnings.length && client.error) {
     // Operational background writes must not surface as a user-content save warning.
-    const onlyInternal = client.pending.length > 0 && visiblePendingSaves(client.pending).length === 0;
-    if (onlyInternal) return null;
+    const onlyBackground = client.pending.length > 0 && visiblePendingSaves(client.pending).length === 0;
+    if (onlyBackground) return null;
+    if (client.error?.code === "EDUCATIONAL_ACK_REQUIRED" && visiblePendingSaves(client.pending).length === 0) return null;
   }
   return <aside className="border border-amber-300 bg-amber-50 text-amber-950 p-4" aria-label="Unconfirmed private work">
     <p role="alert">{error || client.error?.message || "A save is not confirmed. Keep your writing and retry."}</p>

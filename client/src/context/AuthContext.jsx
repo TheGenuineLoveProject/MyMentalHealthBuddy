@@ -2,6 +2,8 @@ import { Fragment, createContext, useContext, useState, useEffect, useRef, useCa
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clearPrivateQueries } from "../lib/queryClient";
 import { readSessionItem, writeSessionItem, removeSessionItem, sessionGeneration } from "../lib/browserSession";
+import { allowIntentionalLeave, resetIntentionalLeave } from "../lib/intentionalLeave";
+import { resetEducationalAckCache } from "../lib/educationalAckStatus";
 
 const AuthContext = createContext(null);
 
@@ -299,6 +301,7 @@ export function AuthProvider({ children }) {
   const user = replitUser || localUser;
 
   const logout = useCallback(async () => {
+    resetEducationalAckCache();
     const currentToken = safeGetItem(TOKEN_KEY);
     let adminToken;
     try { adminToken = sessionStorage.getItem("adminSessionToken"); } catch {}
@@ -317,12 +320,19 @@ export function AuthProvider({ children }) {
         },
       });
     } catch (err) {
+      resetIntentionalLeave();
       if (generation !== sessionGeneration()) throw sessionChangedError();
       throw new Error("Server sign-out could not be confirmed. Please try again.", { cause: err });
     }
     // Reject an obsolete completion so its caller cannot run a success redirect.
-    if (generation !== sessionGeneration()) throw sessionChangedError();
-    if (!response.ok) throw new Error("Server sign-out could not be confirmed. Please try again.");
+    if (generation !== sessionGeneration()) {
+      resetIntentionalLeave();
+      throw sessionChangedError();
+    }
+    if (!response.ok) {
+      resetIntentionalLeave();
+      throw new Error("Server sign-out could not be confirmed. Please try again.");
+    }
 
     clearPrivateQueries(queryClient);
     setToken(null);
@@ -343,6 +353,7 @@ export function AuthProvider({ children }) {
 
     // The same endpoint has revoked and destroyed the local federated session.
     if (replitUser) {
+      allowIntentionalLeave();
       window.location.href = "/login";
     }
   }, [queryClient, replitUser]);
@@ -384,6 +395,7 @@ export function AuthProvider({ children }) {
         return;
       } else if (response.status === 401) {
         await logout();
+        resetIntentionalLeave();
       }
     } catch {
       // Network error - don't logout, just skip refresh
@@ -407,6 +419,7 @@ export function AuthProvider({ children }) {
 
   const login = (newToken, userData = null) => {
     if (!validSessionResult(newToken, userData)) throw new Error("Sign-in did not return a complete valid account session. Please try again.");
+    resetEducationalAckCache();
     clearPrivateQueries(queryClient);
     queryClient.setQueryData(["/api/auth/user"], userData);
     setToken(newToken);

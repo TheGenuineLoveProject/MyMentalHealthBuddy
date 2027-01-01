@@ -3,6 +3,7 @@ import { Clock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getAuthToken } from "@/lib/api";
 import { useAuth } from "../context/AuthContext";
+import { allowIntentionalLeave } from "../lib/intentionalLeave";
 
 const TIMEOUT_WARNING = 5 * 60 * 1000;
 const SESSION_TIMEOUT = 30 * 60 * 1000;
@@ -13,7 +14,7 @@ export default function SessionTimeout() {
   const [timeLeft, setTimeLeft] = useState(0);
 
   const handleLogout = useCallback(async () => {
-    try { await logout(); window.location.href = "/"; }
+    try { await logout(); allowIntentionalLeave(); window.location.href = "/"; }
     catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
   }, [logout]);
 

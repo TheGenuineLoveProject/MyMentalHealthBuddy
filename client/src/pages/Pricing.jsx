@@ -15,6 +15,9 @@ import { getAuthToken } from "@/lib/api";
 import { recordFunnelEvent } from "@/lib/funnel";
 import { trackUmamiCheckoutStart } from "@/lib/umami";
 import { clearPendingPlan, readPendingPlan, rememberPlan } from "@/lib/pendingPlan";
+import { allowIntentionalLeave } from "@/lib/intentionalLeave";
+import { shouldBlockProCheckout, signedOutProLoginPath } from "@/lib/proCheckoutCopy";
+import { pricingHeroScrollBehavior } from "@/lib/pricingHeroScroll";
 import { useProTrialDays, formatTrialLength } from "@/config/promo";
 import { SHOW_YEARLY_BILLING, STARTER_PURCHASE_ENABLED, ELITE_PURCHASE_ENABLED, PRO_YEARLY_SAVINGS } from "@/config/launchFlags";
 import { STARTER_DAILY_MESSAGES, STARTER_PRICE_LABEL } from "@shared/starter";
@@ -186,23 +189,23 @@ export default function Pricing() {
     if (planId === "pro" && !resumed) {
       trackUmamiCheckoutStart(interval === "yearly" ? "yearly" : "monthly");
     }
-    if (!user) {
-      rememberPlan(planId, interval);
-      setLocation(`/login?plan=${encodeURIComponent(planId)}&interval=${interval}`);
-      return;
-    }
-
-    if (planId === "pro" && (isPro || pastDue)) {
+    if (user && planId === "pro" && (isPro || pastDue)) {
       setLocation("/account/billing");
       return;
     }
 
-    if (planId === "pro" && !renewalConsent) {
+    if (shouldBlockProCheckout(planId, renewalConsent)) {
       toast({
         title: "Confirm the renewal terms",
         description: "Tick the renewal-terms box before starting checkout.",
       });
       document.querySelector('[data-testid="checkbox-renewal-consent"]')?.focus();
+      return;
+    }
+
+    if (!user) {
+      rememberPlan(planId, interval);
+      setLocation(signedOutProLoginPath(planId, interval));
       return;
     }
 
@@ -226,6 +229,7 @@ export default function Pricing() {
       const data = await res.json();
       if (data.url) {
         if (planId === "pro" && proTrialDays > 0 && !data.portal) recordFunnelEvent("trial_start");
+        allowIntentionalLeave();
         window.location.href = data.url;
       } else {
         toast({
@@ -322,15 +326,16 @@ export default function Pricing() {
                 <button
                   type="button"
                   onClick={() => {
+                    const behavior = pricingHeroScrollBehavior();
                     const consent = document.querySelector('[data-testid="checkbox-renewal-consent"]');
                     const checkout = document.querySelector('[data-testid="button-choose-pro"]');
                     const target = consent instanceof HTMLElement ? consent : checkout;
                     if (target instanceof HTMLElement) {
-                      target.scrollIntoView({ behavior: "smooth", block: "center" });
+                      target.scrollIntoView({ behavior, block: "center" });
                       if (consent instanceof HTMLElement) consent.focus({ preventScroll: true });
                       return;
                     }
-                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    document.getElementById("pro-plan-card")?.scrollIntoView({ behavior, block: "start" });
                   }}
                   className="w-full py-3.5 px-6 rounded-full font-semibold text-white"
                   style={{ background: "linear-gradient(135deg, var(--glp-gold), var(--glp-gold-dark))", color: "#ffffff" }}

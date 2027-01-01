@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { markEducationalAck } from "@/lib/educationalAckStatus";
 import CrisisCtaLinks from "@/components/CrisisCtaLinks";
 import SelfCheckAckGate, { SELF_CHECK_NOTICE } from "@/components/tools/SelfCheckAckGate";
 
@@ -16,6 +17,7 @@ export default function EducationalAckGate({ children }) {
       .then((data) => {
         if (cancelled) return;
         const current = data?.acknowledged === true && data?.noticeVersion === EDUCATIONAL_NOTICE_VERSION;
+        markEducationalAck(current);
         setStatus(current ? "ready" : "needed");
       })
       .catch(() => {
@@ -34,6 +36,7 @@ export default function EducationalAckGate({ children }) {
         noticeVersion: EDUCATIONAL_NOTICE_VERSION,
       });
       if (data?.acknowledged === true && data?.noticeVersion === EDUCATIONAL_NOTICE_VERSION) {
+        markEducationalAck(true);
         setStatus("ready");
         return;
       }

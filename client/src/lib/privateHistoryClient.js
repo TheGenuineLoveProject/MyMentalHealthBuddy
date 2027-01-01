@@ -32,10 +32,11 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
     if (!/^[a-zA-Z0-9_:./-]{1,200}$/.test(kind)) throw new Error("Invalid private-history kind.");
   };
   const keyFor = op => `${prefix}${op.body.operationId}`;
+  const restoredBackground = op => op.background === true;
   function persist(op) {
     assertActive();
     try {
-      storage.setItem(keyFor(op), JSON.stringify({ kind: op.kind, method: op.method, body: op.body, targetId: op.targetId, conflict: op.conflict, createdAt: op.createdAt, blockedBy: op.blockedBy }));
+      storage.setItem(keyFor(op), JSON.stringify({ kind: op.kind, method: op.method, body: op.body, targetId: op.targetId, conflict: op.conflict, createdAt: op.createdAt, blockedBy: op.blockedBy, background: op.background === true ? true : op.background === false ? false : undefined }));
       op.persisted = true;
     } catch {
       storageWarning ||= new PrivateHistoryError("Pending work could not be retained on this device. Keep this page open and copy your text before leaving.", "PENDING_STORAGE_DENIED");
@@ -61,7 +62,7 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
               !Number.isSafeInteger(op.body.expectedRevision) || op.body.expectedRevision < 0 ||
               (op.method === "PUT" && !Object.hasOwn(op.body, "payload"))) throw new Error("Invalid pending operation.");
           unreadable.delete(key);
-          if (!pending.has(op.body.operationId)) pending.set(op.body.operationId, { ...op, persisted: true });
+          if (!pending.has(op.body.operationId)) pending.set(op.body.operationId, { ...op, persisted: true, background: restoredBackground(op) });
           else if (op.conflict) pending.get(op.body.operationId).conflict = op.conflict;
         } catch {
           unreadable.set(key, raw);
@@ -164,19 +165,49 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
         op.conflict = err.item || { unavailable: true };
         try { persist(op); } catch { /* in-memory full payload remains editable */ }
       }
+      // Background companion writes blocked by the educational notice are not
+      // user-entered text. Drop the pending receipt so reload does not revive a banner.
+      if (err.code === "EDUCATIONAL_ACK_REQUIRED" && op.background === true) {
+        pending.delete(op.body.operationId);
+        try { storage.removeItem(keyFor(op)); } catch { /* device cleanup is best-effort */ }
+        if (error?.code === "EDUCATIONAL_ACK_REQUIRED") error = null;
+        emit();
+        throw err;
+      }
       error = err;
       emit();
       throw err;
     }
   }
-  async function write(kind, payload, method = "PUT", expectedRevision) {
+  function dropPendingOperation(op) {
+    pending.delete(op.body.operationId);
+    try { storage.removeItem(keyFor(op)); } catch { /* device cleanup is best-effort */ }
+  }
+  function supersedeBackgroundPriors(kind) {
+    const priors = [...pending.values()].filter(op => op.kind === kind);
+    const stale = priors.filter(op => op.background === true);
+    if (!stale.length) return priors;
+    for (const prior of stale) dropPendingOperation(prior);
+    const remaining = [...pending.values()].filter(op => op.kind === kind);
+    for (const op of remaining) {
+      if (op.blockedBy && !pending.has(op.blockedBy)) {
+        op.blockedBy = remaining.filter(other => other.body.operationId !== op.body.operationId).at(-1)?.body.operationId;
+        try { persist(op); } catch { /* in-memory pending work remains reviewable */ }
+      }
+    }
+    return remaining;
+  }
+  async function write(kind, payload, method = "PUT", expectedRevision, options) {
     assertActive();
     validKind(kind);
     loadPending();
-    const priors = [...pending.values()].filter(op => op.kind === kind);
+    let priors = [...pending.values()].filter(op => op.kind === kind);
     if (priors.length) {
       const exact = priors.filter(op => op.method === method && canonical(op.body.payload) === canonical(payload));
       if (exact.length === 1) return retry(kind, exact[0].body.operationId);
+      // A newer write replaces stale blocked background versions of the same
+      // document so they cannot silently stall later memory changes.
+      priors = supersedeBackgroundPriors(kind);
     }
     const body = { operationId: crypto.randomUUID(), expectedRevision: expectedRevision ?? (items.get(kind)?.revision || 0) };
     if (method === "PUT") body.payload = JSON.parse(JSON.stringify(payload));
@@ -184,6 +215,7 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
     const op = {
       kind, method, body, targetId: items.get(kind)?.id || null, persisted: false,
       createdAt: Date.now(), blockedBy: priors.at(-1)?.body.operationId,
+      background: options?.background === true,
     };
     pending.set(body.operationId, op);
     emit();

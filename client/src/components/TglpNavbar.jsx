@@ -8,6 +8,7 @@ import { useState, useEffect, useRef } from "react";
 import ModeToggle from "./ModeToggle.jsx";
 import GlobalSearch from "./GlobalSearch.jsx";
 import { useAuth } from "../context/AuthContext";
+import { allowIntentionalLeave, resetIntentionalLeave } from "../lib/intentionalLeave";
 import { useVerifiedAdminSession } from "../hooks/useVerifiedAdminSession.js";
 import { LumiSceneRenderer } from "../lumi-registry/components/LumiSceneRenderer";
 import { WELLNESS_HUB_TOOLS } from "../content/tools/toolsRegistry.js";
@@ -159,7 +160,12 @@ export default function TglpNavbar() {
       await logout();
       // A full navigation discards the previous page and its in-memory journal data.
       // Federated logout owns its redirect inside AuthContext.
-      if (token) window.location.assign("/login");
+      if (token) {
+        allowIntentionalLeave();
+        window.location.assign("/login");
+      } else {
+        resetIntentionalLeave();
+      }
     } catch {
       setSignOutError("Sign out could not be completed. Please try again.");
     } finally {

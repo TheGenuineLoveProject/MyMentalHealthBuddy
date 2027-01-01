@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
 import { Settings as SettingsIcon, User, Bell, Palette, LogOut, Trash2, Mail, Shield, ArrowLeft, Check, Moon, Sun, Monitor, Eye, Download, FileText, Gift, Loader2, Brain } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { resetIntentionalLeave } from "../lib/intentionalLeave";
 import SEO from "../components/SEO";
 import { ReferralInvite } from "../components/referral";
 import { WellnessPageShell } from "@/components/wellness/WellnessPageShell";
@@ -157,6 +158,7 @@ export default function Settings() {
   async function handleLogout() {
     try { await logout(); }
     catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
+    finally { resetIntentionalLeave(); }
   }
 
   function handleDeleteAccount() { setLocation('/account/delete'); }
