@@ -31,6 +31,12 @@ test("tracked files omit private internal paths", () => {
   }
 });
 
+test("gitleaks restart.json allowlist is anchored to the root inventory file", () => {
+  const config = readFileSync(".gitleaks.toml", "utf8");
+  assert.match(config, /\^restart\\\.json\$/);
+  assert.doesNotMatch(config, /\(\^\|\/\)restart\\\.json\$/);
+});
+
 test("tracked files omit Neon endpoint hosts outside .env.example", () => {
   for (const file of trackedFiles()) {
     if (file === ".env.example") continue;
