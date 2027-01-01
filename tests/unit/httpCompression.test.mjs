@@ -105,6 +105,30 @@ describe("HTTP compression", () => {
     expect(res.body.toString("utf8")).toBe(payload);
   });
 
+  it("does not compress ranged static asset responses", async () => {
+    const app = createCompressionApp();
+    app.use("/assets", express.static(path.join(CLIENT_DIST, "assets")));
+
+    const assetName = findBuiltAsset(".js");
+    const res = await request(app)
+      .get(`/assets/${assetName}`)
+      .set("Accept-Encoding", "gzip")
+      .set("Range", "bytes=0-2047")
+      .buffer(true)
+      .parse((response, callback) => {
+        const chunks = [];
+        response.on("data", (chunk) => chunks.push(chunk));
+        response.on("end", () => callback(null, Buffer.concat(chunks)));
+      });
+
+    expect(res.status).toBe(206);
+    expect(res.headers["content-encoding"]).toBeUndefined();
+    expect(res.headers["content-range"]).toMatch(/^bytes 0-2047\//);
+    expect(Buffer.isBuffer(res.body)).toBe(true);
+    expect(res.body.length).toBe(2048);
+    expect(res.body.subarray(0, 2).equals(Buffer.from([0x1f, 0x8b]))).toBe(false);
+  });
+
   it("does not compress when x-no-compression is set", async () => {
     const app = createCompressionApp();
     app.get("/plain", (_req, res) => {

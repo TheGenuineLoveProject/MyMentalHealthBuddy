@@ -26,6 +26,12 @@ export function shouldCompressHttpResponse(req, res) {
     return false;
   }
 
+  // Range responses are sliced from the uncompressed entity. Compressing them
+  // would leave Content-Range describing the original offsets.
+  if (req.headers.range || res.statusCode === 206 || res.getHeader("Content-Range")) {
+    return false;
+  }
+
   if (responseContentType(res).toLowerCase().includes("text/event-stream")) {
     return false;
   }
