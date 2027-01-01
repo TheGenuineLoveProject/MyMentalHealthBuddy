@@ -98,6 +98,8 @@ describe("Log Redaction Utilities", () => {
         ['{"session_id":"sess_underscore_abc"}', "sess_underscore_abc"],
         ['{"sid":"rawsidvalue999"}', "rawsidvalue999"],
         ['{"connect.sid":"s%3Aconnectsidvalue"}', "connectsidvalue"],
+        ['{"sessionId":"abc\'def"}', "abc'def"],
+        ['{"tglp.sid":"s%3Aabc\'session"}', "abc'session"],
       ];
       for (const [input, secret] of samples) {
         const result = redactString(input);

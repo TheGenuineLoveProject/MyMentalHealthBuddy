@@ -35,4 +35,15 @@ describe("uncaught alert formatting", () => {
     });
     expect(sendAlert.mock.calls[0][0].custom_details.error).toBe("database unavailable");
   });
+
+  it("does not print a raw error field from a rejection object", async () => {
+    expect(formatAlertError({ error: "raw journal text", code: "X" })).toBe("X");
+    await alertUncaught({
+      kind: "unhandledRejection",
+      error: { error: "raw journal text", code: "X" },
+    });
+    const payload = sendAlert.mock.calls[0][0];
+    expect(payload.summary).not.toContain("raw journal text");
+    expect(payload.custom_details.error).toBe("X");
+  });
 });

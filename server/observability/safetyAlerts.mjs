@@ -12,6 +12,7 @@
 
 import { createHash } from "node:crypto";
 import { sendAlert } from "./alerter.mjs";
+import { redactString } from "../utils/logRedaction.mjs";
 
 // Privacy helper: short irreversible hash of a sensitive identifier so we can
 // correlate per-user incidents in PagerDuty without sending raw user/session
@@ -168,12 +169,12 @@ export function alertSchemaFailure({ stage, error }) {
  */
 export function formatAlertError(error) {
   if (error == null) return "unknown";
-  if (typeof error === "string") return error;
-  if (error.message) return String(error.message);
-  const name = error.name || error.error;
-  const code = error.code;
-  if (name || code) return [name, code].filter(Boolean).join(" ");
-  return String(error);
+  if (typeof error === "string") return redactString(error);
+  if (error.message) return redactString(String(error.message));
+  const name = typeof error.name === "string" ? error.name : "";
+  const code = error.code == null ? "" : String(error.code);
+  if (name || code) return redactString([name, code].filter(Boolean).join(" "));
+  return "Error";
 }
 
 export function alertUncaught({ kind, error }) {
