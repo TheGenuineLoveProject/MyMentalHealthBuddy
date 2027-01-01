@@ -11,3 +11,9 @@ export function resetIntentionalLeave() {
 export function isIntentionalLeave() {
   return allowed === true;
 }
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pageshow", () => {
+    allowed = false;
+  });
+}

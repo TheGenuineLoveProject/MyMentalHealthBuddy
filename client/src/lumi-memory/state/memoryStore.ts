@@ -9,8 +9,8 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import type { PrivateHistoryClient } from "../../lib/privateHistoryClient";
-import { hasEducationalAck } from "../../lib/educationalAckStatus.js";
-import { memoryPayloadHasUserContent } from "../../lib/lumiMemoryPersist.js";
+import { hasEducationalAck, onEducationalAckConfirmed } from "../../lib/educationalAckStatus.js";
+import { shouldPersistMemoryPayload } from "../../lib/lumiMemoryPersist.js";
 import {
   ALLOWED_MEMORY_FIELDS,
   type AllowedMemoryField,
@@ -39,6 +39,7 @@ const noopStorage: StateStorage = {
 let accountMemory: PrivateHistoryClient | null = null;
 let resettingOwner = false;
 let writeQueue: Promise<unknown> = Promise.resolve();
+let deferredRaw: string | null = null;
 const accountStorage: StateStorage = {
   async getItem() {
     const client = accountMemory;
@@ -51,11 +52,17 @@ const accountStorage: StateStorage = {
     const client = accountMemory;
     if (resettingOwner || !client?.ready) return;
     const payload = JSON.parse(raw);
+    let existing = null;
+    try { existing = client.peek("lumi:memory"); } catch { existing = null; }
     // Persist rehydrates on every sign-in and writes the current store back.
     // Skip that background write when the user has not entered memory content,
-    // or when the educational notice is still unacknowledged.
-    if (!memoryPayloadHasUserContent(payload)) return;
-    if (!(await hasEducationalAck())) return;
+    // unless this write is clearing a previously saved account document.
+    if (!shouldPersistMemoryPayload(payload, existing)) return;
+    if (!(await hasEducationalAck())) {
+      deferredRaw = raw;
+      return;
+    }
+    deferredRaw = null;
     writeQueue = writeQueue.catch(() => {}).then(async () => {
       if (client !== accountMemory) return;
       await client.write("lumi:memory", payload);
@@ -228,8 +235,18 @@ export const useMemoryStore = create<MemoryState & MemoryActions>()(
   ),
 );
 
+function flushDeferredMemoryWrite() {
+  if (!deferredRaw) return;
+  const raw = deferredRaw;
+  deferredRaw = null;
+  void accountStorage.setItem("mmhb-lumi-memory-v1", raw);
+}
+
+onEducationalAckConfirmed(flushDeferredMemoryWrite);
+
 export function bindMemoryAccount(client: PrivateHistoryClient | null) {
   accountMemory = client;
+  deferredRaw = null;
   resettingOwner = true;
   useMemoryStore.setState({ ...initialState, entries: {}, audit: [] });
   resettingOwner = false;

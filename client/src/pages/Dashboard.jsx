@@ -7,6 +7,7 @@ import SEO from "../components/SEO";
 import DailyAffirmations from "../components/DailyAffirmations.jsx";
 import DailyInsight from "../components/DailyInsight.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { resetIntentionalLeave } from "../lib/intentionalLeave";
 import "../styles/brand.css";
 import "../styles/sacred-visuals.css";
 // PHASE115X_DASHBOARD_VISUAL_COHESION_PATCH
@@ -41,6 +42,7 @@ export default function Dashboard() {
   async function handleLogout() {
     try { await logout(); }
     catch { window.alert("Sign-out could not be confirmed. Server access may still be active. Please try again."); }
+    finally { resetIntentionalLeave(); }
   }
 
   function getGreeting() {

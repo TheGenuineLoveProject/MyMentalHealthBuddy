@@ -14,6 +14,7 @@ import { useSEO } from "@/hooks/useSEO";
 import SafetyFooter from "@/components/ui/ReflectionFooter";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
+import { allowIntentionalLeave } from "@/lib/intentionalLeave";
 
 export default function Security() {
   useSEO({
@@ -77,6 +78,7 @@ export default function Security() {
       window.alert("Sign-out could not be confirmed. Please retry signing out.");
       return;
     }
+    allowIntentionalLeave();
     window.location.assign("/login");
   };
 

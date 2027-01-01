@@ -6,3 +6,11 @@ export function memoryPayloadHasUserContent(payload) {
   const consentState = state.consent?.state;
   return Boolean(consentState && consentState !== "unset");
 }
+
+export function shouldPersistMemoryPayload(payload, existingPayload) {
+  if (memoryPayloadHasUserContent(payload)) return true;
+  // A reset clears entries and returns consent to unset. Persist that empty
+  // document when the account already has saved memory, otherwise reload
+  // would restore the previous record.
+  return memoryPayloadHasUserContent(existingPayload);
+}

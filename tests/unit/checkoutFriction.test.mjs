@@ -10,7 +10,8 @@ import {
   shouldBlockProCheckout,
   signedOutProLoginPath,
 } from "../../client/src/lib/proCheckoutCopy.js";
-import { memoryPayloadHasUserContent } from "../../client/src/lib/lumiMemoryPersist.js";
+import { memoryPayloadHasUserContent, shouldPersistMemoryPayload } from "../../client/src/lib/lumiMemoryPersist.js";
+import { hasEducationalAck, markEducationalAck, resetEducationalAckCache } from "../../client/src/lib/educationalAckStatus.js";
 import { isInternalHistoryKind, visiblePendingSaves } from "../../client/src/lib/privateHistoryLabels.js";
 import { allowIntentionalLeave, isIntentionalLeave, resetIntentionalLeave } from "../../client/src/lib/intentionalLeave.js";
 import { PRO_MONTHLY_PRICE, PRO_YEARLY_PRICE } from "../../client/src/config/launchFlags.ts";
@@ -68,6 +69,14 @@ describe("background save banners and leave-page warnings", () => {
   it("does not treat empty Lumi memory as user-entered content", () => {
     expect(memoryPayloadHasUserContent({ state: { consent: { state: "unset" }, entries: {} } })).toBe(false);
     expect(memoryPayloadHasUserContent({ state: { consent: { state: "granted" }, entries: {} } })).toBe(true);
+    expect(shouldPersistMemoryPayload(
+      { state: { consent: { state: "unset" }, entries: {} } },
+      { state: { consent: { state: "granted" }, entries: { lastSessionAt: { value: "2027-01-01T00:00:00.000Z" } } } },
+    )).toBe(true);
+    expect(shouldPersistMemoryPayload(
+      { state: { consent: { state: "unset" }, entries: {} } },
+      null,
+    )).toBe(false);
     expect(isInternalHistoryKind("lumi:memory")).toBe(true);
     expect(visiblePendingSaves([["lumi:memory", { body: { operationId: "1" } }]])).toHaveLength(0);
     expect(visiblePendingSaves([["draft:journal", { body: { operationId: "2" } }]])).toHaveLength(1);
@@ -79,6 +88,23 @@ describe("background save banners and leave-page warnings", () => {
     allowIntentionalLeave();
     expect(isIntentionalLeave()).toBe(true);
     resetIntentionalLeave();
+  });
+
+  it("retries a failed educational acknowledgement check instead of caching it", async () => {
+    resetEducationalAckCache();
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      if (calls === 1) return { ok: false, json: async () => ({}) };
+      return {
+        ok: true,
+        json: async () => ({ acknowledged: true, noticeVersion: "2026-12-30.1" }),
+      };
+    };
+    expect(await hasEducationalAck({ fetcher })).toBe(false);
+    expect(await hasEducationalAck({ fetcher })).toBe(true);
+    markEducationalAck(true);
+    resetEducationalAckCache();
   });
 
   it("scrolls the login form into view on arrival", () => {
