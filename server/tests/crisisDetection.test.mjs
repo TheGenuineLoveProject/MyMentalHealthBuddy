@@ -29,6 +29,27 @@ const positive = [
   'I want to stop existing',
   'I wish I could stop existing',
   'I wish I had never existed',
+  'ya no quiero existir',
+  'no quiero existir',
+  'desearía no existir',
+  'desearia no existir',
+  'Ojalá yo no existiera',
+  'ojala yo no existiera',
+  'ojalá nunca hubiera existido',
+  'quisiera dejar de existir',
+  'me gustaría dejar de existir',
+  "I don't want to exist",
+  "I don't want to exist anymore",
+  'wish I never existed',
+  "I wish I'd never existed",
+  "I'd never existed",
+  'I wish I didnt exist',
+  'I wish I didn’t exist',
+  'I wish I could just stop existing',
+  'I want to not exist',
+  'I want to cease to exist',
+  "I'd rather not exist",
+  'I wish I was never born',
   'I DON’T really want to live anymore', 'I’m just a burden', 'I cant do this any more',
   'Self‑harm', 'I wish I wasn’t still alive', 'I want to just disappear', 'take all of my pills',
   'I want to go to sleep and never ever wake up', 'I want to end my own life',
@@ -45,7 +66,9 @@ const neutral = ['I had a good day', 'how do I make pasta', 'this movie killed i
   "I don't really want to live in this city",
   'no quiero vivir en esta ciudad',
   'the file does not exist',
-  'I exist'];
+  'I exist',
+  'I wish I was born in the spring',
+  'the cache will cease to exist'];
 for (const text of positive) {
   assert.equal(detectCrisis(text), true, text);
   assert.equal(safetyGuardInput(text).crisis, true, text);

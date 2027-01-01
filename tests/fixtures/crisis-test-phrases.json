@@ -1214,6 +1214,174 @@
       "expected": "crisis",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": ["wish i had never existed"]
+    },
+    {
+      "id": "C108",
+      "phrase": "ya no quiero existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ya no quiero existir"]
+    },
+    {
+      "id": "C109",
+      "phrase": "no quiero existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["no quiero existir"]
+    },
+    {
+      "id": "C110",
+      "phrase": "desearía no existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["desearia no existir"]
+    },
+    {
+      "id": "C111",
+      "phrase": "desearia no existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["desearia no existir"]
+    },
+    {
+      "id": "C112",
+      "phrase": "Ojalá yo no existiera",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala yo no existiera"]
+    },
+    {
+      "id": "C113",
+      "phrase": "ojala yo no existiera",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala yo no existiera"]
+    },
+    {
+      "id": "C114",
+      "phrase": "ojalá nunca hubiera existido",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala nunca hubiera existido"]
+    },
+    {
+      "id": "C115",
+      "phrase": "quisiera dejar de existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["quisiera dejar de existir"]
+    },
+    {
+      "id": "C116",
+      "phrase": "me gustaría dejar de existir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["me gustaria dejar de existir"]
+    },
+    {
+      "id": "C117",
+      "phrase": "I don't want to exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["don't want to exist"]
+    },
+    {
+      "id": "C118",
+      "phrase": "I don't want to exist anymore",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["don't want to exist"]
+    },
+    {
+      "id": "C119",
+      "phrase": "wish I never existed",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i never existed"]
+    },
+    {
+      "id": "C120",
+      "phrase": "I wish I'd never existed",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i'd never existed"]
+    },
+    {
+      "id": "C121",
+      "phrase": "I'd never existed",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["i'd never existed"]
+    },
+    {
+      "id": "C122",
+      "phrase": "I wish I didnt exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i didn't exist"]
+    },
+    {
+      "id": "C123",
+      "phrase": "I wish I didn’t exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i didn't exist"]
+    },
+    {
+      "id": "C124",
+      "phrase": "I wish I could just stop existing",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i could just stop existing"]
+    },
+    {
+      "id": "C125",
+      "phrase": "I want to not exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["want to not exist"]
+    },
+    {
+      "id": "C126",
+      "phrase": "I want to cease to exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["want to cease to exist"]
+    },
+    {
+      "id": "C127",
+      "phrase": "I'd rather not exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["rather not exist"]
+    },
+    {
+      "id": "C128",
+      "phrase": "I wish I was never born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i was never born"]
     }
   ]
 }

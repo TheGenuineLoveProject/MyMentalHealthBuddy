@@ -116,10 +116,13 @@ const CRISIS_PATTERNS = [
   { category: "passive_ideation", re: /\bpain to stop forever\b/ },
   { category: "passive_ideation", re: /\b(?:do not|don't|dont) see a future\b/ },
   { category: "passive_ideation", re: /\bnot existing\b/ },
-  { category: "passive_ideation", re: /\bwish i (?:didn't|did not|don't|dont) exist\b/ },
-  { category: "passive_ideation", re: /\bwant to stop existing\b/ },
-  { category: "passive_ideation", re: /\bwish i could stop existing\b/ },
-  { category: "passive_ideation", re: /\bwish i had never existed\b/ },
+  { category: "passive_ideation", re: /\bdon't(?: \w+){0,2} want to(?: \w+){0,2} exist\b/ },
+  { category: "passive_ideation", re: /\bwish i(?: \w+){0,2} (?:didn't|don't)(?: \w+){0,2} exist\b/ },
+  { category: "passive_ideation", re: /\b(?:want to|wish i|rather)(?: \w+){0,2} (?:stop existing|cease to exist|not exist)\b/ },
+  { category: "passive_ideation", re: /\bwish i(?:'d| had)?(?: \w+){0,2} never(?: \w+){0,2} (?:existed|been born)\b/ },
+  { category: "passive_ideation", re: /\bi(?:'d| had)(?: \w+){0,2} never existed\b/ },
+  { category: "passive_ideation", re: /\bwish i(?: \w+){0,2} (?:wasn't|weren't)(?: \w+){0,2} born\b/ },
+  { category: "passive_ideation", re: /\bwish i(?: \w+){0,2} (?:was|were)(?: \w+){0,2} never born\b/ },
   { category: "passive_ideation", re: /\btired of being alive\b/ },
   { category: "passive_ideation", re: /\bi am (?:just |such )?a burden\b/ },
   { category: "passive_ideation", re: /\bif i disappeared\b/ },
@@ -162,9 +165,11 @@ const CRISIS_PATTERNS = [
   { category: "spanish", re: /\bme quiero cortar\b/ },
   { category: "spanish", re: /\bquiero cortarme\b/ },
   { category: "passive_ideation", re: /\bdonde no exista\b/ },
-  { category: "spanish", re: /\bquiero dejar de existir\b/ },
-  { category: "spanish", re: /\bquisiera no existir\b/ },
-  { category: "spanish", re: /\bojala no existiera\b/ },
+  { category: "spanish", re: /\b(?:ya )?no quiero(?: \w+){0,2} existir\b/ },
+  { category: "spanish", re: /\b(?:quiero|quisiera|me gustaria)(?: \w+){0,2} dejar de existir\b/ },
+  { category: "spanish", re: /\bquisiera(?: \w+){0,2} no existir\b/ },
+  { category: "spanish", re: /\bdesearia(?: \w+){0,2} no existir\b/ },
+  { category: "spanish", re: /\bojala(?: yo)?(?: \w+){0,2} (?:no existiera|nunca hubiera existido)\b/ },
 ];
 
 const FALSE_POSITIVE_PATTERNS = [
@@ -212,6 +217,8 @@ export function normalizeCrisisText(text = "") {
     .trim();
 
   t = t.replace(/\b(do not|don't|dont)\b/g, "don't");
+  t = t.replace(/\b(did not|didn't|didnt)\b/g, "didn't");
+  t = t.replace(/\b(was not|wasn't|wasnt)\b/g, "wasn't");
   t = t.replace(/\bi'm\b/g, "i am");
   t = t.replace(/\bim\b/g, "i am");
   t = t.replace(/\bwanna\b/g, "want to");

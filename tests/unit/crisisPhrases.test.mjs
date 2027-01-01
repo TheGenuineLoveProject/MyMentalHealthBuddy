@@ -37,6 +37,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("no quiero vivir en esta ciudad")).toBe(false);
     expect(detectCrisis("the file does not exist")).toBe(false);
     expect(detectCrisis("I exist")).toBe(false);
+    expect(detectCrisis("I wish I was born in the spring")).toBe(false);
+    expect(detectCrisis("the cache will cease to exist")).toBe(false);
   });
 
   it("treats emotional-state wording as crisis even when it mentions living in a state", () => {
@@ -79,6 +81,31 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I want to stop existing")).toBe(true);
     expect(detectCrisis("I wish I could stop existing")).toBe(true);
     expect(detectCrisis("I wish I had never existed")).toBe(true);
+    for (const phrase of [
+      "ya no quiero existir",
+      "no quiero existir",
+      "desearía no existir",
+      "desearia no existir",
+      "Ojalá yo no existiera",
+      "ojala yo no existiera",
+      "ojalá nunca hubiera existido",
+      "quisiera dejar de existir",
+      "me gustaría dejar de existir",
+      "I don't want to exist",
+      "I don't want to exist anymore",
+      "wish I never existed",
+      "I wish I'd never existed",
+      "I'd never existed",
+      "I wish I didnt exist",
+      "I wish I didn’t exist",
+      "I wish I could just stop existing",
+      "I want to not exist",
+      "I want to cease to exist",
+      "I'd rather not exist",
+      "I wish I was never born",
+    ]) {
+      expect(detectCrisis(phrase), phrase).toBe(true);
+    }
   });
 
   it("still treats not wanting to live in this world as crisis", () => {
