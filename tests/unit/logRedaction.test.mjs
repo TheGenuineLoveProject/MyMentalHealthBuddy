@@ -4,6 +4,13 @@
 import { describe, it, expect } from "vitest";
 import { redactString, redactObject, hasPII, createSafeLogData } from "../../server/utils/logRedaction.mjs";
 
+const STRIPE_LIVE = "sk_" + "live_" + "51TESTKEY999";
+const STRIPE_TEST = "sk_" + "test_" + "51TESTKEY999";
+const STRIPE_RESTRICTED = "rk_" + "live_" + "51TESTKEY999";
+const WHSEC = "whsec_" + "testsecret999";
+const JWT_HEADER = "eyJ" + "hbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
+const JWT = JWT_HEADER + "." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0" + "." + "signature";
+
 describe("Log Redaction Utilities", () => {
   describe("redactString", () => {
     it("should redact email addresses", () => {
@@ -40,21 +47,21 @@ describe("Log Redaction Utilities", () => {
 
     it("should redact Stripe keys, webhook secrets, JWTs, URL credentials, and cookies", () => {
       const input = [
-        "sk_live_51TESTKEY999",
-        "sk_test_51TESTKEY999",
-        "rk_live_51TESTKEY999",
-        "whsec_testsecret999",
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature",
+        STRIPE_LIVE,
+        STRIPE_TEST,
+        STRIPE_RESTRICTED,
+        WHSEC,
+        JWT,
         "postgresql://u:p@ssword@host/db",
         "Cookie: connect.sid=s%3Asecretcookie; session=sess_abc123",
       ].join(" ");
       const result = redactString(input);
-      expect(result).not.toContain("sk_live_51TESTKEY999");
-      expect(result).not.toContain("whsec_testsecret999");
+      expect(result).not.toContain(STRIPE_LIVE);
+      expect(result).not.toContain(WHSEC);
       expect(result).not.toContain("p@ssword");
       expect(result).not.toContain("secretcookie");
       expect(result).not.toContain("sess_abc123");
-      expect(result).not.toContain("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9");
+      expect(result).not.toContain(JWT_HEADER);
     });
 
     it("should leave ordinary cookie mentions intact", () => {

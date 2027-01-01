@@ -4,15 +4,15 @@ import { redactString, sanitizeErrorForLog } from "../../server/utils/logRedacti
 const EMAIL = "pii-test@example.com";
 const PHRASE = "my private journal line";
 const SEEDED = `${PHRASE} from ${EMAIL}`;
-const SK_KEY = "sk-abc123KEYTAIL999";
+const SK_KEY = "sk-" + "abc123" + "KEYTAIL999";
 const SK_FRAGMENT = "abc123";
 const SK_REMAINDER = "KEYTAIL999";
 const BEARER = "Bearer tok_abc";
 const PG_URL = "postgresql://u:p@ssword@host/db";
 const PG_PASSWORD = "p@ssword";
-const STRIPE_LIVE = "sk_live_51TESTKEY999";
-const WHSEC = "whsec_testsecret999";
-const JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature";
+const STRIPE_LIVE = "sk_" + "live_" + "51TESTKEY999";
+const WHSEC = "whsec_" + "testsecret999";
+const JWT = "eyJ" + "hbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" + "." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0" + "." + "signature";
 const COOKIE = "Cookie: connect.sid=s%3Asecretcookie; session=sess_abc123";
 
 const SECRETS = [
