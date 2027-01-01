@@ -151,6 +151,8 @@ describe("background save banners and leave-page warnings", () => {
     expect(visiblePendingSaves([["lumi:memory", { body: { operationId: "1" } }]])).toHaveLength(1);
     expect(visiblePendingSaves([["draft:journal", { body: { operationId: "2" } }]])).toHaveLength(1);
     expect(memoryStore).toContain("{ background: unchanged }");
+    expect(memoryStore).toContain("equalJson(existing, payload)");
+    expect(memoryStore).toContain("persistQueue");
     expect(memoryStore).toContain("deferredRaw = null");
   });
 
@@ -174,7 +176,7 @@ describe("background save banners and leave-page warnings", () => {
     expect(fixture.client.pending).toHaveLength(0);
   });
 
-  it("shows a failed user memory save and treats untagged legacy Lumi receipts as background", async () => {
+  it("shows a failed user memory save and keeps untagged legacy Lumi receipts visible", async () => {
     const fixture = historyFixture();
     await fixture.client.initialize();
     fixture.failWrites(new PrivateHistoryError("offline", "NETWORK"));
@@ -204,8 +206,8 @@ describe("background save banners and leave-page warnings", () => {
       },
     });
     await legacy.initialize();
-    expect(legacy.pending[0][1].background).toBe(true);
-    expect(visiblePendingSaves(legacy.pending)).toHaveLength(0);
+    expect(legacy.pending[0][1].background).toBe(false);
+    expect(visiblePendingSaves(legacy.pending)).toHaveLength(1);
   });
 
   it("lets Stripe checkout and sign-out skip the leave-page prompt", () => {

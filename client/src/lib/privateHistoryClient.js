@@ -32,12 +32,7 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
     if (!/^[a-zA-Z0-9_:./-]{1,200}$/.test(kind)) throw new Error("Invalid private-history kind.");
   };
   const keyFor = op => `${prefix}${op.body.operationId}`;
-  const restoredBackground = op => {
-    if (op.background === true) return true;
-    if (op.background === false) return false;
-    // Receipts saved before background tagging were operational Lumi writes.
-    return op.kind === "lumi:memory" || op.kind === "lumi:stats";
-  };
+  const restoredBackground = op => op.background === true;
   function persist(op) {
     assertActive();
     try {

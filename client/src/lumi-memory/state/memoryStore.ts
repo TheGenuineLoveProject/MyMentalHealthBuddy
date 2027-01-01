@@ -11,6 +11,7 @@ import { persist, createJSONStorage, type StateStorage } from "zustand/middlewar
 import type { PrivateHistoryClient } from "../../lib/privateHistoryClient";
 import { hasEducationalAck, onEducationalAckConfirmed } from "../../lib/educationalAckStatus.js";
 import { shouldPersistMemoryPayload } from "../../lib/lumiMemoryPersist.js";
+import { equalJson } from "../../lib/equalJson.js";
 import {
   ALLOWED_MEMORY_FIELDS,
   type AllowedMemoryField,
@@ -41,6 +42,7 @@ let resettingOwner = false;
 let writeQueue: Promise<unknown> = Promise.resolve();
 let deferredRaw: string | null = null;
 let deferredClient: PrivateHistoryClient | null = null;
+let persistQueue: Promise<unknown> = Promise.resolve();
 const accountStorage: StateStorage = {
   async getItem() {
     const client = accountMemory;
@@ -50,6 +52,19 @@ const accountStorage: StateStorage = {
     return item && !item.deleted_at ? JSON.stringify(item.payload) : null;
   },
   async setItem(_key, raw) {
+    // Serialize persist writes so a reset cannot race an earlier content
+    // write that is still waiting on the educational-notice check.
+    const run = persistQueue.catch(() => {}).then(() => persistMemory(raw));
+    persistQueue = run;
+    await run;
+  },
+  async removeItem() {
+    const client = accountMemory;
+    if (!resettingOwner && client?.ready) await client.remove("lumi:memory");
+  },
+};
+
+async function persistMemory(raw: string) {
     const client = accountMemory;
     if (resettingOwner || !client?.ready) return;
     const payload = JSON.parse(raw);
@@ -74,7 +89,7 @@ const accountStorage: StateStorage = {
     if (client !== accountMemory) return;
     deferredRaw = null;
     deferredClient = null;
-    const unchanged = existing != null && JSON.stringify(existing) === JSON.stringify(payload);
+    const unchanged = existing != null && equalJson(existing, payload);
     writeQueue = writeQueue.catch(() => {}).then(async () => {
       if (client !== accountMemory) return;
       // Rehydrate rewrites of an already saved document stay in the background.
@@ -84,12 +99,7 @@ const accountStorage: StateStorage = {
     // The account client exposes failed/unconfirmed writes in the global
     // private-history status. Never fall back to the legacy device key.
     await writeQueue.catch(() => {});
-  },
-  async removeItem() {
-    const client = accountMemory;
-    if (!resettingOwner && client?.ready) await client.remove("lumi:memory");
-  },
-};
+}
 
 /** A single memory entry with retention metadata. */
 export type MemoryEntry<F extends AllowedMemoryField = AllowedMemoryField> = {
