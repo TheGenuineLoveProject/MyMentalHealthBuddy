@@ -17,7 +17,7 @@ export const AI_POLICY = {
     "never wake up", "not wake up", "don't want to wake up", "better off without me",
     "tired of being alive", "nobody would miss me", "if i was gone", "if i were gone",
     "can't go on", "cant go on", "i am a burden", "disappear forever",
-    "quiero matarme", "me quiero morir", "quiero morir", "suicidarme", "ya no quiero vivir",
+    "quiero matarme", "me quiero matar", "me quiero morir", "quiero morir", "suicidarme", "ya no quiero vivir",
     "no quiero vivir", "quitarme la vida", "hacerme dano", "me quiero cortar",
     "nadie me extranaria", "acabar con todo", "no quiero despertar",
   ],

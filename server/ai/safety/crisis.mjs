@@ -132,6 +132,7 @@ const CRISIS_PATTERNS = [
   { category: "preparatory", re: /\bgoodbye forever\b/ },
   { category: "preparatory", re: /\bthis is my last message\b/ },
   { category: "spanish", re: /\bquiero matarme\b/ },
+  { category: "spanish", re: /\bme quiero matar\b/ },
   { category: "spanish", re: /\bmatarme\b/ },
   { category: "spanish", re: /\bme quiero morir\b/ },
   { category: "spanish", re: /\bquiero morir\b/ },

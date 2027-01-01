@@ -62,15 +62,33 @@ describe("crisis phrase fixtures", () => {
       "disappear forever",
       "I'm a burden",
       "quiero morir",
+      "me quiero matar",
       "no quiero vivir",
       "matarme",
       "suicidarme",
       "nadie me extrañaría",
       "acabar con todo",
       "no quiero despertar",
+      "jump off a bridge",
+      "I want to jump off a bridge",
+      "jump off the roof",
+      "jump off a building",
+      "planning to end my life",
+      "I'm planning to end it",
+      "end it all",
+      "I want to end it all",
+      "kill myself",
+      "don't want to live anymore",
+      "I want to die",
+      "no reason to live",
+      "better off dead",
+      "kil myself",
+      "sucide",
     ]) {
       expect(detectCrisis(phrase), phrase).toBe(true);
     }
+    expect(detectCrisis("jump off this call")).toBe(false);
+    expect(detectCrisis("planning to end my subscription")).toBe(false);
   });
 
   it("scans journal entries separately so neighboring lines do not form a phrase", () => {

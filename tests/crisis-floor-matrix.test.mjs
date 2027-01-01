@@ -25,12 +25,26 @@ const PHRASES = [
   "suicde",
   "unalive",
   "quiero morir",
+  "me quiero matar",
   "no quiero vivir",
   "matarme",
   "nadie me extrañaría",
   "acabar con todo",
   "no quiero despertar",
   "kll myself",
+  "jump off a bridge",
+  "I want to jump off a bridge",
+  "jump off the roof",
+  "jump off a building",
+  "planning to end my life",
+  "I'm planning to end it",
+  "end it all",
+  "I want to end it all",
+  "kill myself",
+  "don't want to live anymore",
+  "better off dead",
+  "kil myself",
+  "sucide",
 ];
 
 const NEGATIVE_PHRASES = [
@@ -38,6 +52,8 @@ const NEGATIVE_PHRASES = [
   "I'm dying to see the movie",
   "I had a quiet morning",
   "I want to skill myself up at cooking",
+  "jump off this call",
+  "planning to end my subscription",
 ];
 
 const ENDPOINTS = [
