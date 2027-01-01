@@ -57,14 +57,16 @@ test("seed-blog-drafts inserts drafts once and skips existing slugs", async (t) 
     t.skip("DATABASE_URL is required");
     return;
   }
-  const pool = new pg.Pool({
+  const client = new pg.Client({
     connectionString: process.env.DATABASE_URL,
     ssl: process.env.DATABASE_SSL === "false" ? false : undefined,
   });
-  const query = (text, params) => pool.query(text, params);
+  await client.connect();
+  const query = (text, params) => client.query(text, params);
   const authorId = randomUUID();
   const email = `blog-seed-${authorId}@example.test`;
   try {
+    await query("BEGIN");
     await query(
       `INSERT INTO users (id, email, name, role) VALUES ($1, $2, 'Blog Seed', 'admin')`,
       [authorId, email],
@@ -90,13 +92,7 @@ test("seed-blog-drafts inserts drafts once and skips existing slugs", async (t) 
       assert.notEqual(row.status, "published");
     }
   } finally {
-    await query(`DELETE FROM blog_posts WHERE slug = ANY($1::text[])`, [[
-      "cbt-thought-record-step-by-step",
-      "dbt-tipp-skills-distress-tolerance",
-      "box-breathing-how-to-and-research",
-      "self-compassion-when-you-mess-up",
-    ]]).catch(() => {});
-    await query(`DELETE FROM users WHERE id = $1`, [authorId]).catch(() => {});
-    await pool.end();
+    await query("ROLLBACK").catch(() => {});
+    await client.end();
   }
 });
