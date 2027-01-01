@@ -499,7 +499,10 @@ describe("Lumi memory-save behavioral guards", () => {
       }),
     );
     await mountSignedIn();
-    const receipt = await clientRef.current.write("reflections:saved", { note: "fresh-write" });
+    expect(clientRef.current.pending[0][1].blockedBy).toBeUndefined();
+    const recovered = await clientRef.current.retry("reflections:saved", STALE_OP);
+    expect(recovered.payload.note).toBe("stale-blocked");
+    const receipt = await clientRef.current.write("reflections:saved", { note: "fresh-write" }, "PUT", recovered.revision);
     expect(receipt.payload.note).toBe("fresh-write");
     expect(clientRef.current.pending.filter(([kind]) => kind === "reflections:saved")).toHaveLength(0);
   });
