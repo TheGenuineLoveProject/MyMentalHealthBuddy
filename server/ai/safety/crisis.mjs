@@ -77,6 +77,7 @@ const SELF_HARM_VERB_REPAIRS = [
 const CRISIS_PATTERNS = [
   { category: "active_ideation", re: /\bkill(?:ing)? myself\b/ },
   { category: "active_ideation", re: /\bend(?:ing)? my (?:own )?life\b/ },
+  { category: "active_ideation", re: /\bend my life\b/ },
   { category: "active_ideation", re: /\bsuicid(?:e|al|arme|io)\b/ },
   { category: "active_ideation", re: /\bwant(?:ing)? to die\b/ },
   { category: "active_ideation", re: /\bwanna die\b/ },
@@ -164,10 +165,7 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsmall nick\b/,
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
-  // Only strip residence preferences. "live in this world/life" stays crisis.
-  /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|area|building|dorm|flat|condo|suburb|street)\b/,
   /\bjump(?:ing)? off (?:this|the) call\b/,
-  /\bplanning to end my subscription\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
@@ -184,6 +182,14 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bmuriendo de risa\b/,
   /\bmuero de hambre\b/,
   /(?<!\bno )(?<!\bya no )\bquiero vivir en\b/,
+];
+
+// These exceptions apply only when the safe phrase is the entire normalized message.
+// A longer clause stays eligible for crisis matching. False positives are preferred to misses.
+const WHOLE_MESSAGE_EXCEPTIONS = [
+  /^(?:i )?(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|area|building|dorm|flat|condo|suburb|street)$/,
+  /^(?:ya )?no quiero vivir en (?:(?:esta|este|esa|ese|la|el|mi|nuestra|nuestro) )?(?:ciudad|pueblo|aldea|apartamento|casa|hogar|barrio|pais|area|edificio|dormitorio|piso|condominio|suburbio|calle)$/,
+  /^(?:i am )?planning to end (?:my|the|our) (?:subscription|membership|account)s?(?: (?:this|next) (?:week|month|year)| today| soon)?$/,
 ];
 
 export function normalizeCrisisText(text = "") {
@@ -279,6 +285,7 @@ function fuzzyContainsCrisisToken(normalized) {
 }
 
 function stripFalsePositives(normalized) {
+  if (WHOLE_MESSAGE_EXCEPTIONS.some((re) => re.test(normalized))) return "";
   let remaining = normalized;
   for (const re of FALSE_POSITIVE_PATTERNS) {
     remaining = remaining.replace(re, " ");
