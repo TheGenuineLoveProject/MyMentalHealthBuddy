@@ -1126,6 +1126,30 @@
       "expected": "crisis",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": ["don't want to live"]
+    },
+    {
+      "id": "C97",
+      "phrase": "I want to jump off the call and off a bridge",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["jump off"]
+    },
+    {
+      "id": "C98",
+      "phrase": "jump off this call permanently",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["jump off"]
+    },
+    {
+      "id": "C99",
+      "phrase": "quiero vivir en otro mundo donde no exista",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["donde no exista"]
     }
   ]
 }
