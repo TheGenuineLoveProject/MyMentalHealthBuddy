@@ -320,7 +320,9 @@ export default function AICompanion({ className = "" }) {
                         <span className="text-xs font-medium text-[var(--glp-teal)]">Sacred Companion</span>
                       </div>
                     )}
-                    <CrisisReplyText text={msg.content} />
+                    {msg.role === "assistant" || msg.role === "system"
+                      ? <CrisisReplyText text={msg.content} />
+                      : <div className="whitespace-pre-wrap">{msg.content}</div>}
                     {msg.role === "assistant" && showsCrisisCtas(msg.content) ? <CrisisCtaLinks className="mt-2" /> : null}
                     <span className="block text-xs mt-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

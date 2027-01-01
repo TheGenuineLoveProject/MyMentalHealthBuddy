@@ -25,12 +25,16 @@ test("ordinary ayuda wording keeps 988 as a call", () => {
   assert.equal(crisis988Href("Si necesitas ayuda, llama al "), "tel:988");
   assert.equal(crisis988Href("Need ayuda? Call or text "), "tel:988");
   assert.equal(crisis988Href("En español: llame al "), "tel:988");
+  assert.equal(isAyudaTextTarget("pide ayuda al "), false);
+  assert.equal(crisis988Href("pide ayuda al "), "tel:988");
+  assert.equal(isAyudaTextTarget("envíe ayuda al "), false);
+  assert.deepEqual(hrefsFor("pide ayuda al 988"), ["tel:988"]);
 });
 
 test("crisis reply surfaces use the AYUDA text href", () => {
   const reply = readFileSync(new URL("../client/src/components/CrisisReplyText.jsx", import.meta.url), "utf8");
   const copy = readFileSync(new URL("../client/src/components/CrisisCopyBlock.jsx", import.meta.url), "utf8");
-  assert.match(reply, /crisis988Href/);
+  assert.match(reply, /crisisReplyLink/);
   assert.match(copy, /crisis988Href/);
   assert.doesNotMatch(reply, /\/ayuda\/i/);
 });

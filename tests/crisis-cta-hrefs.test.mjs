@@ -22,7 +22,7 @@ test("crisis call and text actions use tel and sms links", () => {
   assert.match(links, /aria-label="Text HOME to 741741, Crisis Text Line"/);
   assert.match(links, /href="tel:911"/);
   assert.match(links, /href="\/crisis"/);
-  assert.match(read("client/src/components/CrisisReplyText.jsx"), /crisis988Href/);
+  assert.match(read("client/src/components/CrisisReplyText.jsx"), /crisisReplyLink/);
   assert.match(read("client/src/lib/crisisReplyLinks.mjs"), /sms:988\?&body=AYUDA/);
   assert.match(read("client/src/components/AICompanion.jsx"), /CrisisReplyText/);
 
