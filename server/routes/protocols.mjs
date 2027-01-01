@@ -17,6 +17,10 @@ import { eq, and } from "drizzle-orm";
 import { db, schema } from "../db.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { getExecutor, SUPPORTED_NODE_TYPES, PROTOCOL_STATUS } from "../protocols/engine/executor.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+import { logger } from "../utils/logger.mjs";
+
+
 
 const router = express.Router();
 router.use(express.json({ limit: "32kb" }));
@@ -24,7 +28,7 @@ router.use(express.json({ limit: "32kb" }));
 // S6: never echo internal err.message to the client. Log server-side,
 // return a generic message tied to the operation.
 function fail(res, op, err, code = 500) {
-  try { console.warn(`[protocols/${op}]`, err?.message || err); } catch {}
+  try { logger.warn(`[protocols/${op}]`, safeAiRouteError(err, "PROTOCOLS_FAILED")); } catch {}
   return res.status(code).json({ ok: false, error: `${op} failed` });
 }
 

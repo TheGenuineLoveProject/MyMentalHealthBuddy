@@ -7,6 +7,8 @@ import { moods, journals, userProgress } from "../../shared/schema.mjs";
 import { eq, and, gte, lt, desc } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 router.use(requireAuth);
@@ -74,7 +76,7 @@ router.get("/", async (req, res) => {
       stats: { streak: progress?.currentStreak || 0 },
     });
   } catch (err) {
-    logger.error("[Dashboard] Failed to load dashboard", { error: err.message });
+    logger.error("[Dashboard] Failed to load dashboard", { ...safeAiRouteError(err, "DASHBOARD_FAILED_1") });
     res.status(500).json({ error: "Failed to load dashboard" });
   }
 });

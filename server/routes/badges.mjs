@@ -4,6 +4,8 @@ import { badges, moods, journals } from "../../shared/schema.mjs";
 import { eq, and, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 router.use(requireAuth);
@@ -36,7 +38,7 @@ router.get("/", async (req, res) => {
 
     res.json(userBadges);
   } catch (error) {
-    logger.error("Error fetching badges:", { error: error?.message || error });
+    logger.error("Error fetching badges:", { ...safeAiRouteError(error, "BADGES_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch badges" });
   }
 });
@@ -98,7 +100,7 @@ router.post("/check", async (req, res) => {
       newBadges: newBadges.map(b => b.badgeId) 
     });
   } catch (error) {
-    logger.error("Error checking badges:", { error: error?.message || error });
+    logger.error("Error checking badges:", { ...safeAiRouteError(error, "BADGES_FAILED_2") });
     res.status(500).json({ error: "Failed to check badges" });
   }
 });

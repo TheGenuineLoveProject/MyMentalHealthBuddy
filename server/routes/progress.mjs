@@ -4,6 +4,8 @@ import { journals, moods, gratitudeEntries, userAchievements, users } from "../.
 import { eq, sql, and, gte, desc, count } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -110,7 +112,7 @@ router.get("/stats", requireAuth, async (req, res) => {
       monthlyEntries
     });
   } catch (error) {
-    logger.error("Error fetching progress stats:", { error: error?.message || error });
+    logger.error("Error fetching progress stats:", { ...safeAiRouteError(error, "PROGRESS_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch progress stats" });
   }
 });
@@ -197,7 +199,7 @@ router.get("/achievements", requireAuth, async (req, res) => {
       }
     });
   } catch (error) {
-    logger.error("Error fetching achievements:", { error: error?.message || error });
+    logger.error("Error fetching achievements:", { ...safeAiRouteError(error, "PROGRESS_FAILED_2") });
     res.status(500).json({ error: "Failed to fetch achievements" });
   }
 });

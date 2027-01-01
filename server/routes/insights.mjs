@@ -5,6 +5,8 @@ import { journals, moods } from "../../shared/schema.mjs";
 import { eq, and, gte, desc, count } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -236,7 +238,7 @@ router.get("/mood", requireAuth, async (req, res) => {
       totalMoodLogs: logs.length
     });
   } catch (error) {
-    logger.error("Error fetching mood insights:", { error: error?.message || error });
+    logger.error("Error fetching mood insights:", { ...safeAiRouteError(error, "INSIGHTS_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch mood insights" });
   }
 });

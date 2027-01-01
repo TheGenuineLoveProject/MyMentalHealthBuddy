@@ -248,6 +248,8 @@ describe("no PII in AI route logs", () => {
     const output = captured.join("\n");
     expect(captured.length).toBeGreaterThan(0);
     assertNoSecrets(output);
+    expect(output).not.toContain("unhandled failure");
+    expect(output).toContain("UNHANDLED_ERROR");
 
     const spanOutput = JSON.stringify(spanEvents);
     expect(spanEvents.length).toBeGreaterThan(0);

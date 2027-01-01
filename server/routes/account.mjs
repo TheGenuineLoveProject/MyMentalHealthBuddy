@@ -19,6 +19,8 @@ import { logAuditEvent, AuditActions } from "../utils/auditLogger.mjs";
 import { logger } from "../utils/logger.mjs";
 import { sendTransactionalEmail } from "../utils/email.mjs";
 import { z } from "zod";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 import {
   createMfaEnrollment,
   encryptMfaSecret,
@@ -76,7 +78,7 @@ router.put("/profile", requireAuth, async (req, res) => {
 
     return success(res, { name: name.trim() }, "Profile updated");
   } catch (error) {
-    logger.error("Profile update failed", { error: error.message, requestId: req.requestId });
+    logger.error("Profile update failed", { ...safeAiRouteError(error, "ACCOUNT_FAILED_1"), requestId: req.requestId });
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });
@@ -128,7 +130,7 @@ router.post("/onboarding", requireAuth, async (req, res) => {
 
     return success(res, { ok: true }, "Onboarding completed");
   } catch (error) {
-    logger.error("Onboarding failed", { error: error.message, requestId: req.requestId });
+    logger.error("Onboarding failed", { ...safeAiRouteError(error, "ACCOUNT_FAILED_2"), requestId: req.requestId });
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });
@@ -405,7 +407,7 @@ router.get("/security", requireAuth, async (req, res) => {
       accountCreated: user.createdAt,
     });
   } catch (error) {
-    logger.error("Security status failed", { error: error.message, requestId: req.requestId });
+    logger.error("Security status failed", { ...safeAiRouteError(error, "ACCOUNT_FAILED_3"), requestId: req.requestId });
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });
@@ -449,7 +451,7 @@ router.post("/password", requireAuth, sensitiveRateLimit, async (req, res) => {
 
     return success(res, null, "Password updated successfully");
   } catch (error) {
-    logger.error("Password change failed", { error: error.message, requestId: req.requestId });
+    logger.error("Password change failed", { ...safeAiRouteError(error, "ACCOUNT_FAILED_4"), requestId: req.requestId });
     return res.status(500).json({ ok: false, message: "Server error" });
   }
 });
@@ -634,7 +636,7 @@ router.post("/2fa/setup", requireAuth, sensitiveRateLimit, async (req, res) => {
     logger.error(
       "2FA setup failed",
       {
-        error: error.message,
+        ...safeAiRouteError(error, "ACCOUNT_FAILED_5"),
         requestId: req.requestId,
       }
     );
@@ -859,7 +861,7 @@ router.post("/2fa/verify", requireAuth, sensitiveRateLimit, async (req, res) => 
     logger.error(
       "2FA verify failed",
       {
-        error: error.message,
+        ...safeAiRouteError(error, "ACCOUNT_FAILED_6"),
         requestId: req.requestId,
       }
     );
@@ -1128,7 +1130,7 @@ router.post("/2fa/disable", requireAuth, sensitiveRateLimit, async (req, res) =>
     logger.error(
       "2FA disable failed",
       {
-        error: error.message,
+        ...safeAiRouteError(error, "ACCOUNT_FAILED_7"),
         requestId: req.requestId,
       }
     );

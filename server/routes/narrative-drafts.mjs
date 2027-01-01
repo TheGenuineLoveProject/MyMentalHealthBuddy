@@ -7,6 +7,8 @@ import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
 import { logger } from "../utils/logger.mjs";
 import { readFile } from "fs/promises";
 import { resolve } from "path";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -31,7 +33,7 @@ router.get("/", requireAdmin, async (_req, res) => {
 
     res.json({ ok: true, posts: merged });
   } catch (err) {
-    logger.error("[NarrativeDrafts] Error loading posts", { error: err.message });
+    logger.error("[NarrativeDrafts] Error loading posts", { ...safeAiRouteError(err, "NARRATIVE_DRAFTS_FAILED_1") });
     res.status(500).json({ ok: false, message: "Failed to load narrative posts" });
   }
 });
@@ -64,7 +66,7 @@ router.patch("/:postId", requireAdmin, async (req, res) => {
     logger.info("[NarrativeDrafts] Post updated", { postId, status: values.status });
     res.json({ ok: true, postId, status: values.status });
   } catch (err) {
-    logger.error("[NarrativeDrafts] Error updating post", { error: err.message });
+    logger.error("[NarrativeDrafts] Error updating post", { ...safeAiRouteError(err, "NARRATIVE_DRAFTS_FAILED_2") });
     res.status(500).json({ ok: false, message: "Failed to update post" });
   }
 });

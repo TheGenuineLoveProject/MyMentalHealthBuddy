@@ -7,6 +7,8 @@ import { ok, badRequest, serverError, unauthorized } from "../utils/response.mjs
 import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
 import { getStripe } from "../lib/stripeClient.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 const stripe = getStripe();
@@ -329,7 +331,7 @@ router.post("/checkout", async (req, res) => {
           trialDays = customerHadSubscriptionFromList(await listCustomerSubscriptions()) ? 0 : offeredDays;
         } catch (trialErr) {
           // Fail closed: no free period if we cannot confirm this is a first subscription.
-          logger.warn("Trial eligibility check failed; no free period", { userId: dbUserId, error: trialErr.message });
+          logger.warn("Trial eligibility check failed; no free period", { userId: dbUserId, ...safeAiRouteError(trialErr, "BILLING_TRIAL_CHECK_FAILED") });
           trialDays = 0;
         }
       }
@@ -383,7 +385,7 @@ router.post("/checkout", async (req, res) => {
     increment("checkout_initiated", { plan: `${plan}_${interval}` });
     return ok(res, { url: session.url, sessionId: session.id });
   } catch (err) {
-    logger.error("Checkout error", { error: err.message, userId: req.dbUserId });
+    logger.error("Checkout error", { ...safeAiRouteError(err, "BILLING_FAILED_1"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -419,7 +421,7 @@ router.get("/elite-onboarding", async (req, res) => {
     }
     return ok(res, { allowed: true });
   } catch (err) {
-    logger.error("Elite onboarding access check failed", { error: err.message });
+    logger.error("Elite onboarding access check failed", { ...safeAiRouteError(err, "BILLING_FAILED_2") });
     return serverError(res, err);
   }
 });
@@ -465,7 +467,7 @@ router.get("/subscription-status", async (req, res) => {
           else if (recurring === "month" || price?.id) interval = "monthly";
         }
       } catch (stripeErr) {
-        logger.warn("Failed to fetch Stripe subscription details", { error: stripeErr.message });
+        logger.warn("Failed to fetch Stripe subscription details", { ...safeAiRouteError(stripeErr, "BILLING_STRIPE_DETAILS_FAILED") });
       }
     }
 
@@ -479,7 +481,7 @@ router.get("/subscription-status", async (req, res) => {
       intervalHint: interval,
     });
   } catch (err) {
-    logger.error("Subscription status error", { error: err.message });
+    logger.error("Subscription status error", { ...safeAiRouteError(err, "BILLING_FAILED_3") });
     return serverError(res, err);
   }
 });
@@ -504,7 +506,7 @@ router.get("/current-plan", async (req, res) => {
       canAccessElite: plan === "elite",
     });
   } catch (err) {
-    logger.error("Current plan error", { error: err.message });
+    logger.error("Current plan error", { ...safeAiRouteError(err, "BILLING_FAILED_4") });
     return serverError(res, err);
   }
 });
@@ -538,7 +540,7 @@ router.get("/invoices", async (req, res) => {
 
     return ok(res, { invoices: formatted });
   } catch (err) {
-    logger.error("Invoices error", { error: err.message });
+    logger.error("Invoices error", { ...safeAiRouteError(err, "BILLING_FAILED_5") });
     return serverError(res, err);
   }
 });

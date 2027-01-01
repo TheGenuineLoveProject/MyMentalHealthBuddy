@@ -6,6 +6,8 @@ import { eq, sql, desc, count, gte, and } from "drizzle-orm";
 import { success, badRequest } from "../utils/response.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -57,7 +59,7 @@ router.post("/event", async (req, res) => {
         sessionId,
       });
     } catch (dbErr) {
-      logger.debug("Analytics DB insert skipped", { error: dbErr.message });
+      logger.debug("Analytics DB insert skipped", { ...safeAiRouteError(dbErr, "ANALYTICS_DB_SKIPPED") });
     }
 
     logger.debug("Analytics event", {
@@ -68,7 +70,7 @@ router.post("/event", async (req, res) => {
 
     return success(res, { ok: true, received: resolvedName });
   } catch (err) {
-    logger.error("Analytics event error", { error: err.message });
+    logger.error("Analytics event error", { ...safeAiRouteError(err, "ANALYTICS_FAILED_1") });
     return badRequest(res, "Failed to track event");
   }
 });
@@ -98,7 +100,7 @@ router.post("/pageview", async (req, res) => {
         sessionId,
       });
     } catch (dbErr) {
-      logger.debug("Pageview DB insert skipped", { error: dbErr.message });
+      logger.debug("Pageview DB insert skipped", { ...safeAiRouteError(dbErr, "ANALYTICS_DB_SKIPPED") });
     }
 
     logger.debug("Page view", {
@@ -109,7 +111,7 @@ router.post("/pageview", async (req, res) => {
 
     return success(res, { ok: true });
   } catch (err) {
-    logger.error("Pageview error", { error: err.message });
+    logger.error("Pageview error", { ...safeAiRouteError(err, "ANALYTICS_FAILED_2") });
     return badRequest(res, "Failed to track pageview");
   }
 });
@@ -166,7 +168,7 @@ router.get("/admin/summary", async (req, res) => {
 
     return res.json({ totalEvents: totalEvents?.total || 0, topPages24h, topCTAs7d, checkoutFunnel, newsletterFunnel });
   } catch (err) {
-    logger.error("Analytics admin summary error", { error: err.message });
+    logger.error("Analytics admin summary error", { ...safeAiRouteError(err, "ANALYTICS_FAILED_3") });
     return res.status(500).json({ error: "Failed to fetch analytics" });
   }
 });
@@ -216,7 +218,7 @@ router.get("/", async (req, res) => {
         : null,
     });
   } catch (err) {
-    logger.error("Failed to load analytics", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to load analytics", { ...safeAiRouteError(err, "ANALYTICS_FAILED_4"), requestId: req.requestId });
     return badRequest(res, "Failed to load analytics.");
   }
 });
@@ -246,7 +248,7 @@ router.get("/summary", async (req, res) => {
       journalCount: Number(journalStats.count),
     });
   } catch (err) {
-    logger.error("Failed to load analytics summary", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to load analytics summary", { ...safeAiRouteError(err, "ANALYTICS_FAILED_5"), requestId: req.requestId });
     return badRequest(res, "Failed to load analytics.");
   }
 });
@@ -272,7 +274,7 @@ router.get("/moods-last-7", async (req, res) => {
 
     return success(res, results);
   } catch (err) {
-    logger.error("Failed to load mood analytics", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to load mood analytics", { ...safeAiRouteError(err, "ANALYTICS_FAILED_6"), requestId: req.requestId });
     return badRequest(res, "Failed to load mood analytics.");
   }
 });
@@ -300,7 +302,7 @@ router.get("/journal-last-7", async (req, res) => {
 
     return success(res, mapped);
   } catch (err) {
-    logger.error("Failed to load journal analytics", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to load journal analytics", { ...safeAiRouteError(err, "ANALYTICS_FAILED_7"), requestId: req.requestId });
     return badRequest(res, "Failed to load journal analytics.");
   }
 });

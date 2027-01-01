@@ -3,6 +3,8 @@
 
 import { Router } from "express";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -81,7 +83,7 @@ router.get("/feed.xml", async (req, res) => {
     res.set("Cache-Control", "public, max-age=3600");
     res.send(rss);
   } catch (error) {
-    logger.error("RSS generation error:", { error: error?.message || error });
+    logger.error("RSS generation error:", { ...safeAiRouteError(error, "FEED_FAILED_1") });
     res.status(500).send("Error generating RSS feed");
   }
 });
@@ -125,7 +127,7 @@ ${urls}
     res.set("Cache-Control", "public, max-age=86400");
     res.send(sitemap);
   } catch (error) {
-    logger.error("Sitemap generation error:", { error: error?.message || error });
+    logger.error("Sitemap generation error:", { ...safeAiRouteError(error, "FEED_FAILED_2") });
     res.status(500).send("Error generating sitemap");
   }
 });

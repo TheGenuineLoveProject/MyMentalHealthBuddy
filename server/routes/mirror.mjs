@@ -4,6 +4,8 @@ import { createLazyOpenAI, providerUnavailable } from "../ai/lazyOpenAI.mjs";
 import rateLimit from "express-rate-limit";
 import { logger } from "../utils/logger.mjs";
 import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -131,7 +133,7 @@ Guidelines:
       tokens: response.usage?.total_tokens || 0,
     };
   } catch (err) {
-    logger.error("Mirror AI error", { error: err?.message || err });
+    logger.error("Mirror AI error", { ...safeAiRouteError(err, "MIRROR_FAILED_1") });
     return null;
   }
 }
@@ -236,7 +238,7 @@ router.post("/", mirrorLimiter, async (req, res) => {
       tokens: aiResult?.tokens || 0,
     });
   } catch (e) {
-    logger.error("Mirror error", { error: e?.message || e });
+    logger.error("Mirror error", { ...safeAiRouteError(e, "MIRROR_FAILED_2") });
     return providerUnavailable(res);
   }
 });

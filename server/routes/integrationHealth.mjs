@@ -1,5 +1,7 @@
 import express from "express";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -9,7 +11,7 @@ async function checkDatabaseHealth() {
     await pool.query("SELECT 1 as ping");
     return { status: "healthy", connected: true, latency: "< 100ms" };
   } catch (err) {
-    logger.warn("Database health check failed", { error: err?.message || err });
+    logger.warn("Database health check failed", { ...safeAiRouteError(err, "INTEGRATIONHEALTH_FAILED_1") });
     return { status: "unhealthy", connected: false, error: "Database connection failed" };
   }
 }
@@ -54,7 +56,7 @@ router.get("/", async (req, res) => {
       },
     });
   } catch (err) {
-    logger.error("Integration health check failed", { error: err?.message || err });
+    logger.error("Integration health check failed", { ...safeAiRouteError(err, "INTEGRATIONHEALTH_FAILED_2") });
     res.status(500).json({
       ok: false,
       status: "error",
@@ -68,7 +70,7 @@ router.get("/database", async (req, res) => {
     const result = await checkDatabaseHealth();
     res.json({ ok: result.status === "healthy", ...result });
   } catch (err) {
-    logger.error("Database health sub-check failed", { error: err?.message || err });
+    logger.error("Database health sub-check failed", { ...safeAiRouteError(err, "INTEGRATIONHEALTH_FAILED_3") });
     res.status(500).json({ ok: false, status: "error", error: "Health check failed" });
   }
 });
@@ -78,7 +80,7 @@ router.get("/openai", async (req, res) => {
     const result = await checkOpenAIHealth();
     res.json({ ok: result.status === "configured", ...result });
   } catch (err) {
-    logger.error("OpenAI health sub-check failed", { error: err?.message || err });
+    logger.error("OpenAI health sub-check failed", { ...safeAiRouteError(err, "INTEGRATIONHEALTH_FAILED_4") });
     res.status(500).json({ ok: false, status: "error", error: "Health check failed" });
   }
 });
@@ -88,7 +90,7 @@ router.get("/stripe", async (req, res) => {
     const result = await checkStripeHealth();
     res.json({ ok: result.status === "configured", ...result });
   } catch (err) {
-    logger.error("Stripe health sub-check failed", { error: err?.message || err });
+    logger.error("Stripe health sub-check failed", { ...safeAiRouteError(err, "INTEGRATIONHEALTH_FAILED_5") });
     res.status(500).json({ ok: false, status: "error", error: "Health check failed" });
   }
 });

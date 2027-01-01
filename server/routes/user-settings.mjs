@@ -7,6 +7,8 @@ import { userPreferences } from "../../shared/schema.mjs";
 import { eq } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 router.use(requireAuth);
@@ -36,7 +38,7 @@ router.get("/", async (req, res) => {
       .limit(1);
     res.json({ preferences: row?.preferences || {} });
   } catch (err) {
-    logger.error("[UserSettings] Failed to load settings", { error: err.message });
+    logger.error("[UserSettings] Failed to load settings", { ...safeAiRouteError(err, "USER_SETTINGS_FAILED_1") });
     res.status(500).json({ error: "Failed to load settings" });
   }
 });
@@ -68,7 +70,7 @@ router.patch("/", async (req, res) => {
 
     res.json({ ok: true, preferences: merged });
   } catch (err) {
-    logger.error("[UserSettings] Failed to save settings", { error: err.message });
+    logger.error("[UserSettings] Failed to save settings", { ...safeAiRouteError(err, "USER_SETTINGS_FAILED_2") });
     res.status(500).json({ error: "Failed to save settings" });
   }
 });

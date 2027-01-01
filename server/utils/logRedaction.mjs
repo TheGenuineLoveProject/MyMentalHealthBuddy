@@ -14,6 +14,9 @@ const REDACTION_PATTERNS = [
   { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
   { pattern: /["']?(?:set-)?cookie["']?\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
   { pattern: /(?:connect|tglp)\.sid=[^;\s"']+/gi, replacement: "sid=[REDACTED]" },
+  { pattern: /["']tglp\.sid["']\s*:\s*["'][^"']+["']/gi, replacement: '"tglp.sid":"[REDACTED]"' },
+  { pattern: /\bsessionId\s*[:=]\s*["']?[^;\s"',}]+/gi, replacement: "sessionId=[REDACTED]" },
+  { pattern: /\bsid\s*[:=]\s*["']?[^;\s"',}]+/gi, replacement: "sid=[REDACTED]" },
   { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },
   { pattern: /password['":\s]*['"]?[^'",\s}]+/gi, replacement: "password:[REDACTED]" },
   { pattern: /token['":\s]*['"]?[^'",\s}]+/gi, replacement: "token:[REDACTED]" },
@@ -62,6 +65,9 @@ export function redactObject(obj, depth = 0) {
     if (
       lowerKey === "sid" ||
       lowerKey === "connect.sid" ||
+      lowerKey === "tglp.sid" ||
+      lowerKey === "sessionid" ||
+      lowerKey === "set-cookie" ||
       SENSITIVE_FIELDS.some((field) => lowerKey.includes(field.toLowerCase()))
     ) {
       result[key] = "[REDACTED]";

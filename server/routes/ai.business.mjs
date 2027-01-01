@@ -17,6 +17,8 @@ import {
 } from "../lib/promptEngine.mjs";
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -41,7 +43,7 @@ function appendAudit(entry) {
     mkdirSync(dirname(AUDIT_LOG_PATH), { recursive: true });
     appendFileSync(AUDIT_LOG_PATH, JSON.stringify(entry) + "\n", "utf-8");
   } catch (err) {
-    logger.error("business audit log write failed", { error: err.message });
+    logger.error("business audit log write failed", { ...safeAiRouteError(err, "AI_BUSINESS_FAILED_1") });
   }
 }
 
@@ -141,7 +143,7 @@ router.post(
     try {
       mod = loadPromptModule("business", promptId);
     } catch (err) {
-      logger.error("business prompt load failed", { error: err.message, promptId });
+      logger.error("business prompt load failed", { ...safeAiRouteError(err, "AI_BUSINESS_FAILED_2"), promptId });
       return res.status(500).json({ error: "prompt_load_failed" });
     }
 

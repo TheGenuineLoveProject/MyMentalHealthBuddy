@@ -77,6 +77,39 @@ describe("Log Redaction Utilities", () => {
       expect(bare).not.toContain("abc123session");
     });
 
+    it("should redact JSON tglp.sid values", () => {
+      const result = redactString('{"tglp.sid":"s%3Ajsonsessionvalue"}');
+      expect(result).not.toContain("jsonsessionvalue");
+      expect(result).toContain("tglp.sid");
+    });
+
+    it("should redact sessionId= and sid= strings", () => {
+      const sessionId = redactString("sessionId=sess_live_abc123");
+      expect(sessionId).not.toContain("sess_live_abc123");
+      expect(sessionId).toContain("sessionId=");
+      const sid = redactString("sid=rawsidvalue999");
+      expect(sid).not.toContain("rawsidvalue999");
+      expect(sid).toContain("sid=");
+    });
+
+    it("should redact Set-Cookie JSON, connect.sid=, and header objects", () => {
+      const setCookie = redactString('{"Set-Cookie":"tglp.sid=s%3Asetcookievalue; Path=/"}');
+      expect(setCookie).not.toContain("setcookievalue");
+      const connect = redactString("connect.sid=s%3Aconnectsidvalue");
+      expect(connect).not.toContain("connectsidvalue");
+      const headers = redactObject({
+        headers: {
+          cookie: "tglp.sid=s%3Aheadersession",
+          "set-cookie": "tglp.sid=s%3Asetcookieheader",
+          "tglp.sid": "s%3Aheaderkeyvalue",
+        },
+      });
+      const dumped = JSON.stringify(headers);
+      expect(dumped).not.toContain("headersession");
+      expect(dumped).not.toContain("setcookieheader");
+      expect(dumped).not.toContain("headerkeyvalue");
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);

@@ -87,3 +87,5 @@ The auth.mjs pin changed again so the signed-in user payload includes `subscript
 The auth.mjs pin changed again so the signed-in user payload includes `billingFlag`. Pricing and billing use that flag so a past-due customer can open billing without the renewal checkbox. Session issuance, refresh, logout, and MFA checks are unchanged. The account.mjs pin changed because the password-reset email now uses the shared crisis sentences. Password-reset session revocation is unchanged.
 
 The auth.mjs pin changed again so a welcome-email result with `success: false` is logged. Registration still returns only after the session commit, and the welcome send stays fire-and-forget. Session issuance, refresh, logout, and MFA checks are unchanged.
+
+The auth.mjs and account.mjs pins changed again so route failures log only the error name and a code. Session issuance, refresh, logout, password reset, and MFA checks are unchanged.

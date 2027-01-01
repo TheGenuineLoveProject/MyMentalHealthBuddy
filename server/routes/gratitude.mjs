@@ -6,6 +6,8 @@ import { logger } from "../utils/logger.mjs";
 import { insertOwnedRetry } from "../db/ownedRetry.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { withCrisisFlag } from "../safety/crisisSave.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 router.use(requireAuth, (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
@@ -25,7 +27,7 @@ router.get("/", async (req, res) => {
 
     res.json(entries);
   } catch (error) {
-    logger.error("Error fetching gratitude entries:", { error: error?.message || error });
+    logger.error("Error fetching gratitude entries:", { ...safeAiRouteError(error, "GRATITUDE_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch entries" });
   }
 });
@@ -54,7 +56,7 @@ router.get("/today", async (req, res) => {
       entries 
     });
   } catch (error) {
-    logger.error("Error checking today's entry:", { error: error?.message || error });
+    logger.error("Error checking today's entry:", { ...safeAiRouteError(error, "GRATITUDE_FAILED_2") });
     res.status(500).json({ error: "Failed to check today's entry" });
   }
 });
@@ -81,7 +83,7 @@ router.post("/", async (req, res) => {
     res.status(201).json(withCrisisFlag(entry, prompt, response));
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
-    logger.error("Error saving gratitude entry:", { error: error?.message || error });
+    logger.error("Error saving gratitude entry:", { ...safeAiRouteError(error, "GRATITUDE_FAILED_4") });
     res.status(500).json({ error: "Failed to save entry" });
   }
 });
@@ -146,7 +148,7 @@ router.get("/weekly-summary", async (req, res) => {
       journalThemes: extractJournalThemes(weeklyJournals)
     });
   } catch (error) {
-    logger.error("Error generating weekly summary:", { error: error?.message || error });
+    logger.error("Error generating weekly summary:", { ...safeAiRouteError(error, "GRATITUDE_FAILED_5") });
     res.status(500).json({ error: "Failed to generate summary" });
   }
 });

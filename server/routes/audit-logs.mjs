@@ -7,6 +7,8 @@ import { auditLog } from "../../shared/schema.mjs";
 import { logger } from "../utils/logger.mjs";
 import { desc, eq, and, gte, lte, like, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -75,7 +77,7 @@ router.get("/", async (req, res) => {
       },
     });
   } catch (error) {
-    logger.error("Audit logs fetch error", { error: error?.message || error });
+    logger.error("Audit logs fetch error", { ...safeAiRouteError(error, "AUDIT_LOGS_FAILED_1") });
     res.status(500).json({
       ok: false,
       error: { code: "AUDIT_FETCH_ERROR", message: "Failed to fetch audit logs" },
@@ -95,7 +97,7 @@ router.get("/actions", async (_req, res) => {
       data: actions.map((a) => a.action),
     });
   } catch (error) {
-    logger.error("Audit actions fetch error", { error: error?.message || error });
+    logger.error("Audit actions fetch error", { ...safeAiRouteError(error, "AUDIT_LOGS_FAILED_2") });
     res.status(500).json({
       ok: false,
       error: { code: "ACTIONS_FETCH_ERROR", message: "Failed to fetch action types" },
@@ -150,7 +152,7 @@ router.get("/export", async (req, res) => {
       res.json({ ok: true, data: logs, exportedAt: new Date().toISOString() });
     }
   } catch (error) {
-    logger.error("Audit export error", { error: error?.message || error });
+    logger.error("Audit export error", { ...safeAiRouteError(error, "AUDIT_LOGS_FAILED_3") });
     res.status(500).json({
       ok: false,
       error: { code: "EXPORT_ERROR", message: "Failed to export audit logs" },
@@ -189,7 +191,7 @@ router.get("/stats", async (_req, res) => {
       },
     });
   } catch (error) {
-    logger.error("Audit stats error", { error: error?.message || error });
+    logger.error("Audit stats error", { ...safeAiRouteError(error, "AUDIT_LOGS_FAILED_4") });
     res.status(500).json({
       ok: false,
       error: { code: "STATS_ERROR", message: "Failed to fetch audit stats" },

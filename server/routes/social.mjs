@@ -7,6 +7,8 @@ import { socialPosts } from "../../shared/schema.mjs";
 import { desc } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -20,7 +22,7 @@ router.get("/posts", async (_req, res) => {
       .limit(200);
     res.json(rows);
   } catch (err) {
-    logger.error("[Social] Failed to list posts", { error: err.message });
+    logger.error("[Social] Failed to list posts", { ...safeAiRouteError(err, "SOCIAL_FAILED_1") });
     res.status(500).json({ error: "Failed to load posts" });
   }
 });
@@ -49,7 +51,7 @@ router.post("/posts", async (req, res) => {
 
     res.status(201).json(row);
   } catch (err) {
-    logger.error("[Social] Failed to create post", { error: err.message });
+    logger.error("[Social] Failed to create post", { ...safeAiRouteError(err, "SOCIAL_FAILED_2") });
     res.status(500).json({ error: "Failed to create post" });
   }
 });

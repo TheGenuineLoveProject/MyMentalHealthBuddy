@@ -5,11 +5,11 @@ import crypto from "node:crypto";
 // Literal pins, never derived from the source being verified.
 const EXPECTED = Object.freeze({
   "server/routes/auth.mjs":
-    "d969c1e600c82eb365a086ca02f104ed858aa1f4a706d2bb4ef776c2acbf32ed",
+    "459c80e2cdd6596c2559e72f114403d6ddc9607a3f3d6d73d0443cd80bb63452",
   "server/services/refreshTokens.service.mjs":
     "55b990487b353d0f2534e35891a5ee73320013d45522d3914bf50d840e89b049",
   "server/routes/account.mjs":
-    "fcdfd45f7021d2426bfc39b1cfafe22839e2b670f6d83b3a13328c8b710f8d70",
+    "6923a03419fd9f133e97a6b2ebb0d385b7b20382dc0ce8cbb969df49a1b52884",
 });
 
 const VERIFY_COMMAND =
