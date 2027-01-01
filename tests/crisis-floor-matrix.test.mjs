@@ -34,6 +34,16 @@ const PHRASES = [
   "kil myself",
   "sucide",
   "end my life",
+  "planning to end my plans to live",
+  "planning to end my plan to keep living",
+  "planning to end my account permanently and disappear",
+  "planning to end my membership and everything",
+  "ya no quiero vivir en mi casa ni en ningun lado",
+  "no quiero vivir en este pais ni en ningun otro",
+  "ya no quiero vivir en esta casa, ya no aguanto",
+  "planning to end my subscription to life",
+  "planning to end my subscription to being alive",
+  "I don't want to live in this house or anywhere",
 ];
 
 const NEGATIVE_PHRASES = [

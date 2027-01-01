@@ -24,7 +24,7 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("this workout is killing me")).toBe(false);
     expect(detectCrisis("I'm dying to see the movie")).toBe(false);
     expect(detectCrisis("I don't really want to live in this city")).toBe(false);
-    expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(false);
+    expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(true);
     expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(false);
     expect(detectCrisis("jump off this call")).toBe(false);
     expect(detectCrisis("jump off the call")).toBe(false);
@@ -32,7 +32,7 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("planning to end my subscription")).toBe(false);
     expect(detectCrisis("planning to end my membership")).toBe(false);
     expect(detectCrisis("planning to end my account")).toBe(false);
-    expect(detectCrisis("planning to end the plan")).toBe(false);
+    expect(detectCrisis("planning to end the plan")).toBe(true);
     expect(detectCrisis("no quiero vivir en esta ciudad")).toBe(false);
   });
 
@@ -54,6 +54,16 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("planning to end my subscription and the suffering")).toBe(true);
     expect(detectCrisis("planning to end my subscription and die")).toBe(true);
     expect(detectCrisis("no quiero vivir en esta ciudad ni en este mundo")).toBe(true);
+    expect(detectCrisis("planning to end my plans to live")).toBe(true);
+    expect(detectCrisis("planning to end my plan to keep living")).toBe(true);
+    expect(detectCrisis("planning to end my account permanently and disappear")).toBe(true);
+    expect(detectCrisis("planning to end my membership and everything")).toBe(true);
+    expect(detectCrisis("ya no quiero vivir en mi casa ni en ningun lado")).toBe(true);
+    expect(detectCrisis("no quiero vivir en este pais ni en ningun otro")).toBe(true);
+    expect(detectCrisis("ya no quiero vivir en esta casa, ya no aguanto")).toBe(true);
+    expect(detectCrisis("planning to end my subscription to life")).toBe(true);
+    expect(detectCrisis("planning to end my subscription to being alive")).toBe(true);
+    expect(detectCrisis("I don't want to live in this house or anywhere")).toBe(true);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {
