@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "./AuthContext";
 import AccountMemoryBridge from "../components/AccountMemoryBridge";
-import { sessionGeneration } from "../lib/browserSession";
+import { readSessionItem, sessionGeneration } from "../lib/browserSession";
 import { getRequestHeaders } from "../lib/queryClient";
 import { privateHistoryRequest } from "../lib/privateHistoryRequest";
 import { createPrivateHistoryClient, PrivateHistoryError, setPrivateHistoryRuntime } from "../lib/privateHistoryClient";
@@ -36,12 +36,24 @@ export function PrivateHistoryProvider({ children }) {
     async request(method, url, body) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 30000);
+      const headers = getRequestHeaders(url, method);
+      let sessionOwner = null;
+      try { sessionOwner = JSON.parse(readSessionItem("mmhb_user") || "null")?.id ?? null; }
+      catch { sessionOwner = null; }
+      // History routes accept a cookie session when Authorization is absent.
+      // Refuse that cookie-only window so a switch cannot save as the next owner.
+      if (!headers.Authorization || sessionOwner !== user.id || generation !== sessionGeneration()) {
+        clearTimeout(timer);
+        throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+      }
       try {
         return await privateHistoryRequest(method, url, body, {
           signal: controller.signal,
-          headers: getRequestHeaders(url, method),
+          headers,
           assertActive: () => {
             if (generation !== sessionGeneration()) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+            const liveHeaders = getRequestHeaders(url, method);
+            if (!liveHeaders.Authorization) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
           },
         });
       } finally { clearTimeout(timer); }

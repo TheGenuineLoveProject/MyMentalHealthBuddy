@@ -71,6 +71,15 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
       }
       for (const [id, op] of pending) if (op.persisted && !seen.has(id)) pending.delete(id);
       for (const key of unreadable.keys()) if (!seen.has(key.slice(prefix.length))) unreadable.delete(key);
+      // A blockedBy pointer to a missing operation cannot be reviewed or retried
+      // as a pair. Clear it so the remaining receipt is independently retryable.
+      for (const op of pending.values()) {
+        if (op.blockedBy && !pending.has(op.blockedBy)) {
+          op.blockedBy = undefined;
+          op.recoveredOrphan = true;
+          try { persist(op); } catch { /* in-memory pending work remains reviewable */ }
+        }
+      }
     } catch {
       storageWarning = new PrivateHistoryError("Some pending drafts could not be read. Original device bytes were preserved; do not close an unsaved editor.", "PENDING_STORAGE_CORRUPT");
     }
@@ -202,6 +211,20 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
     validKind(kind);
     loadPending();
     let priors = [...pending.values()].filter(op => op.kind === kind);
+    // Recover receipts whose predecessor disappeared, then retry them before a
+    // newer write so a stale blockedBy pointer cannot stall later saves.
+    for (const op of priors) {
+      if (op.blockedBy && !pending.has(op.blockedBy)) {
+        op.blockedBy = undefined;
+        op.recoveredOrphan = true;
+        try { persist(op); } catch { /* in-memory pending work remains reviewable */ }
+      }
+      if (op.recoveredOrphan && !op.blockedBy && !op.conflict && ready) {
+        try { await retry(kind, op.body.operationId); }
+        catch { /* leave the receipt pending for the save banner */ }
+      }
+    }
+    priors = [...pending.values()].filter(op => op.kind === kind);
     if (priors.length) {
       const exact = priors.filter(op => op.method === method && canonical(op.body.payload) === canonical(payload));
       if (exact.length === 1) return retry(kind, exact[0].body.operationId);
