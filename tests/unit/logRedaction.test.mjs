@@ -92,6 +92,20 @@ describe("Log Redaction Utilities", () => {
       expect(sid).toContain("sid=");
     });
 
+    it("should redact quoted JSON session keys", () => {
+      const samples = [
+        ['{"sessionId":"sess_live_abc123"}', "sess_live_abc123"],
+        ['{"session_id":"sess_underscore_abc"}', "sess_underscore_abc"],
+        ['{"sid":"rawsidvalue999"}', "rawsidvalue999"],
+        ['{"connect.sid":"s%3Aconnectsidvalue"}', "connectsidvalue"],
+      ];
+      for (const [input, secret] of samples) {
+        const result = redactString(input);
+        expect(result).not.toContain(secret);
+        expect(result).toContain("[REDACTED]");
+      }
+    });
+
     it("should redact Set-Cookie JSON, connect.sid=, and header objects", () => {
       const setCookie = redactString('{"Set-Cookie":"tglp.sid=s%3Asetcookievalue; Path=/"}');
       expect(setCookie).not.toContain("setcookievalue");

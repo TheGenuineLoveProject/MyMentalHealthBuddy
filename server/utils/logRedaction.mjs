@@ -15,6 +15,7 @@ const REDACTION_PATTERNS = [
   { pattern: /["']?(?:set-)?cookie["']?\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
   { pattern: /(?:connect|tglp)\.sid=[^;\s"']+/gi, replacement: "sid=[REDACTED]" },
   { pattern: /["']tglp\.sid["']\s*:\s*["'][^"']+["']/gi, replacement: '"tglp.sid":"[REDACTED]"' },
+  { pattern: /["'](sessionId|session_id|connect\.sid|sid)["']\s*:\s*["'][^"']+["']/gi, replacement: '"$1":"[REDACTED]"' },
   { pattern: /\bsessionId\s*[:=]\s*["']?[^;\s"',}]+/gi, replacement: "sessionId=[REDACTED]" },
   { pattern: /\bsid\s*[:=]\s*["']?[^;\s"',}]+/gi, replacement: "sid=[REDACTED]" },
   { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },

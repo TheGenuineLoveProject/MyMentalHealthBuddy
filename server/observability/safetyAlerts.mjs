@@ -166,10 +166,21 @@ export function alertSchemaFailure({ stage, error }) {
  * SEVERITY: error — the process-level handlers in app.mjs already log;
  * this gives PagerDuty visibility for the same event class.
  */
+export function formatAlertError(error) {
+  if (error == null) return "unknown";
+  if (typeof error === "string") return error;
+  if (error.message) return String(error.message);
+  const name = error.name || error.error;
+  const code = error.code;
+  if (name || code) return [name, code].filter(Boolean).join(" ");
+  return String(error);
+}
+
 export function alertUncaught({ kind, error }) {
+  const formatted = formatAlertError(error);
   return sendAlert({
     severity: "error",
-    summary: `Uncaught ${kind}: ${error?.message || error}`,
+    summary: `Uncaught ${kind}: ${formatted}`,
     source: "mmhb-process",
     dedupKey: `uncaught:${kind}`,
     component: "process",
@@ -177,7 +188,7 @@ export function alertUncaught({ kind, error }) {
     class: kind,
     custom_details: {
       kind,
-      error: error?.message || String(error),
+      error: formatted,
       stack: error?.stack?.split("\n").slice(0, 8).join("\n"),
     },
   });
