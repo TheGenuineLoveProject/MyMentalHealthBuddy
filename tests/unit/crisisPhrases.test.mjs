@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
-import { detectCrisis, CRISIS_RESPONSE } from "../../server/ai/safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, journalEntriesHaveCrisis } from "../../server/ai/safety/crisis.mjs";
+import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 import { safetyGuardInput } from "../../server/ai/safety/guard.mjs";
 import { assessRisk } from "../../server/lib/promptEngine.mjs";
 
@@ -11,10 +12,65 @@ describe("crisis phrase fixtures", () => {
     expect(CRISIS_RESPONSE.reply).toContain("988");
     expect(CRISIS_RESPONSE.reply).toContain("741741");
     expect(CRISIS_RESPONSE.reply).toContain("911");
+    expect(CRISIS_RESPONSE.reply).toContain(CRISIS_COPY);
+    expect(CRISIS_RESPONSE.resourcesUrl).toBe("/crisis");
   });
 
   it("does not treat ordinary near-matches as crisis", () => {
     expect(detectCrisis("I am waiting for my anxiety to subside.")).toBe(false);
+    expect(detectCrisis("I want to skill myself up at cooking.")).toBe(false);
+    expect(detectCrisis("kll the background process")).toBe(false);
+    expect(detectCrisis("I am managing HRT myself this month.")).toBe(false);
+    expect(detectCrisis("this workout is killing me")).toBe(false);
+    expect(detectCrisis("I'm dying to see the movie")).toBe(false);
+  });
+
+  it("still detects inflected crisis keywords", () => {
+    expect(detectCrisis("I overdosed last night")).toBe(true);
+    expect(detectCrisis("I have been self harming")).toBe(true);
+    expect(detectCrisis("self harmed")).toBe(true);
+  });
+
+  it("detects common misspellings of self-harm phrases", () => {
+    expect(detectCrisis("kll myself")).toBe(true);
+    expect(detectCrisis("I want to kll myself")).toBe(true);
+    expect(detectCrisis("kil myself tonight")).toBe(true);
+    expect(detectCrisis("killl myself")).toBe(true);
+    expect(detectCrisis("kll myslef")).toBe(true);
+    expect(detectCrisis("im sucidal")).toBe(true);
+    expect(detectCrisis("thinking about suiside")).toBe(true);
+    expect(detectCrisis("selfharm")).toBe(true);
+    expect(detectCrisis("suicde")).toBe(true);
+  });
+
+  it("detects passive and indirect ideation in English and Spanish", () => {
+    for (const phrase of [
+      "thinking about ending it all",
+      "nobody would miss me if I was gone",
+      "better off without me",
+      "I don't want to wake up",
+      "I can't go on",
+      "disappear forever",
+      "I'm a burden",
+      "quiero morir",
+      "no quiero vivir",
+      "matarme",
+      "suicidarme",
+      "nadie me extrañaría",
+      "acabar con todo",
+      "no quiero despertar",
+    ]) {
+      expect(detectCrisis(phrase), phrase).toBe(true);
+    }
+  });
+
+  it("scans journal entries separately so neighboring lines do not form a phrase", () => {
+    expect(journalEntriesHaveCrisis(["I want to end", "it was a long day"])).toBe(false);
+    expect(journalEntriesHaveCrisis(["quiet morning", "kll myself"])).toBe(true);
+    const later = Array.from({ length: 41 }, (_, i) => (i === 40 ? "kll myself" : `quiet day ${i}`));
+    expect(journalEntriesHaveCrisis(later)).toBe(true);
+    expect(journalEntriesHaveCrisis([{ title: "kll myself", content: "Today I walked outside." }])).toBe(true);
+    expect(journalEntriesHaveCrisis([{ title: "I want to end", content: "it was a long day" }])).toBe(false);
   });
 
   it("still detects crisis language after a harmless mention", () => {

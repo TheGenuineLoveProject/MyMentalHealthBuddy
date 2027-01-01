@@ -11,6 +11,7 @@ const SAVE_PREFIXES = [
   "/api/private-history",
   "/api/streaks",
   "/api/user/reflection",
+  "/api/community",
 ];
 
 function isSavePath(pathname) {

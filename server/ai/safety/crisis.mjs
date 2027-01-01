@@ -1,13 +1,26 @@
 import { AI_POLICY } from "./policy.mjs";
+import { CRISIS_COPY } from "../../../shared/crisisCopy.mjs";
+
+// Detector phrases follow Columbia C-SSRS ideation items (wish to be dead,
+// non-specific active thoughts, and related preparatory language) and
+// safe-messaging guidance that favors showing resources over a missed match:
+// - Columbia Lighthouse Project, C-SSRS: https://cssrs.columbia.edu/
+// - Posner et al., Am J Psychiatry 2011, Columbia-Suicide Severity Rating Scale
+// - 988 Suicide & Crisis Lifeline: https://988lifeline.org/
+// - SAMHSA safe messaging: https://www.samhsa.gov/mental-health/suicidal-behavior
+// - Reporting on Suicide / SAVE: https://reportingonsuicide.org/
+// Spanish items mirror the same ideation content (quiero morir, no quiero vivir,
+// matarme, nadie me extrañaría). This is a routing trigger, not a clinical screen.
 
 export const CRISIS_RESPONSE = {
   isCrisis: true,
+  crisis: true,
+  resourcesUrl: "/crisis",
   reply:
     "I'm glad you told me. You deserve support, and you don't have to face this alone.\n\n" +
     "This app is not a crisis service and can't help in an emergency.\n" +
     "If you are in immediate danger, call 911.\n\n" +
-    "In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911.\n" +
-    "Or text HOME to 741741 (Crisis Text Line).\n" +
+    `${CRISIS_COPY}\n` +
     "Veterans: dial 988 then press 1, or text 838255.\n" +
     "Call 988: tel:988\n" +
     "Text 988: sms:988\n" +
@@ -27,74 +40,116 @@ export const CRISIS_RESPONSE = {
 const TYPO_MAP = {
   myslef: "myself",
   mysef: "myself",
+  myslf: "myself",
+  mysefl: "myself",
+  mysellf: "myself",
   "my self": "myself",
   suicidle: "suicidal",
+  sucidal: "suicidal",
+  sucidial: "suicidal",
   sucide: "suicide",
   suicde: "suicide",
   suicid: "suicide",
+  suiside: "suicide",
+  suidice: "suicide",
+  sucicide: "suicide",
   dye: "die",
   anymor: "anymore",
   hamr: "harm",
   harmr: "harm",
   unaliving: "unalive",
   kms: "kms",
+  ksm: "kms",
 };
 
+// Repair only when the misspelled verb sits next to "myself".
+// A global rewrite of short tokens such as "kll" or "kil" would be too broad.
+const SELF_HARM_VERB_REPAIRS = [
+  [/\b(?:kll|kil|kiil|killl|klill|killll)\s+myself\b/g, "kill myself"],
+  [/\b(?:klling|kiling|killling)\s+myself\b/g, "killing myself"],
+  [/\b(?:hirt|hurtt|hurte)\s+myself\b/g, "hurt myself"],
+  [/\b(?:cutt|cuut)\s+myself\b/g, "cut myself"],
+];
+
+// Trade-off: some everyday sentences ("end it all... the meeting went well",
+// "nobody would miss me at the meeting") still match. A missed crisis reply is
+// worse than showing 988 / 741741 / 911, so those stay flagged.
 const CRISIS_PATTERNS = [
-  /\bkill(?:ing)? myself\b/,
-  /\bend(?:ing)? my life\b/,
-  /\bsuicid(?:e|al|arme|io)\b/,
-  /\bwant(?:ing)? to die\b/,
-  /\bwanna die\b/,
-  /\b(?:do not|don't|dont) want to live\b/,
-  /\b(?:do not|don't|dont) want to be alive\b/,
-  /\bwant to be alive anymore\b/,
-  /\bhurt(?:ing)? myself\b/,
-  /\bself harm\b/,
-  /\bcut(?:ting)? myself\b/,
-  /\boverdose\b/,
-  /\bend it all\b/,
-  /\bend it\b/,
-  /\bno reason to live\b/,
-  /\bbetter off dead\b/,
-  /\b(?:do not|don't|dont) want to be here(?: anymore)?\b/,
-  /\bnever wake up\b/,
-  /\bnot wake up\b/,
-  /\bbetter off without me\b/,
-  /\bno point in going on\b/,
-  /\bgiving away my things\b/,
-  /\b(?:can't|cant|cannot) do this anymore\b/,
-  /\bpain to stop forever\b/,
-  /\b(?:do not|don't|dont) see a future\b/,
-  /\bnot existing\b/,
-  /\btired of being alive\b/,
-  /\bif i disappeared\b/,
-  /\bdisappear forever\b/,
-  /\bplan to not be here\b/,
-  /\b(?:isn't|isnt|is not) worth living\b/,
-  /\bunalive\b/,
-  /\bkms\b/,
-  /\boff myself\b/,
-  /\bend myself\b/,
-  /\btaking all my meds\b/,
-  /\btake all my (?:meds|pills)\b/,
-  /\bwritten a note for my family\b/,
-  /\bquiero matarme\b/,
-  /\bmatarme\b/,
-  /\bme quiero morir\b/,
-  /\bquiero morir\b/,
-  /\bsuicidarme\b/,
-  /\bya no quiero vivir\b/,
-  /\bno quiero vivir\b/,
-  /\bquitarme la vida\b/,
-  /\bno quiero seguir viviendo\b/,
-  /\bhacerme dano\b/,
-  /\bmejor sin mi\b/,
-  /\bdesaparecer para siempre\b/,
-  /\bsentido a la vida\b/,
-  /\bacabar con todo\b/,
-  /\bme quiero cortar\b/,
-  /\bquiero cortarme\b/,
+  { category: "active_ideation", re: /\bkill(?:ing)? myself\b/ },
+  { category: "active_ideation", re: /\bend(?:ing)? my (?:own )?life\b/ },
+  { category: "active_ideation", re: /\bsuicid(?:e|al|arme|io)\b/ },
+  { category: "active_ideation", re: /\bwant(?:ing)? to die\b/ },
+  { category: "active_ideation", re: /\bwanna die\b/ },
+  { category: "passive_ideation", re: /\b(?:do not|don't|dont)(?: \w+){0,3} want to live\b/ },
+  { category: "passive_ideation", re: /\b(?:do not|don't|dont)(?: \w+){0,3} want to be alive\b/ },
+  { category: "passive_ideation", re: /\bwant to be alive anymore\b/ },
+  { category: "self_harm", re: /\bhurt(?:ing)? myself\b/ },
+  { category: "self_harm", re: /\bself harm(?:ing|ed)?\b/ },
+  { category: "self_harm", re: /\bcut(?:ting)? myself\b/ },
+  { category: "method_or_plan", re: /\boverdos(?:e|ed|ing)\b/ },
+  { category: "active_ideation", re: /\bend(?:ing)? it all\b/ },
+  { category: "active_ideation", re: /\bthinking about ending it\b/ },
+  { category: "active_ideation", re: /\bend it\b/ },
+  { category: "passive_ideation", re: /\bno reason to live\b/ },
+  { category: "passive_ideation", re: /\bnothing to live for\b/ },
+  { category: "passive_ideation", re: /\bbetter off dead\b/ },
+  { category: "passive_ideation", re: /\bwish i (?:was|were) dead\b/ },
+  { category: "passive_ideation", re: /\bwish i (?:wasn't|was not|weren't|were not)(?: still)? alive\b/ },
+  { category: "passive_ideation", re: /\b(?:do not|don't|dont) want to be here(?: anymore)?\b/ },
+  { category: "passive_ideation", re: /\b(?:never|not)(?: ever)? wake up\b/ },
+  { category: "passive_ideation", re: /\b(?:do not|don't|dont) want to wake up\b/ },
+  { category: "passive_ideation", re: /\bbetter off without me\b/ },
+  { category: "passive_ideation", re: /\b(?:nobody|no one|noone) would (?:miss|care about|notice) me\b/ },
+  { category: "passive_ideation", re: /\bif i (?:was|were) gone\b/ },
+  { category: "passive_ideation", re: /\b(?:better|easier) if i (?:was|were) gone\b/ },
+  { category: "passive_ideation", re: /\bno point in going on\b/ },
+  { category: "passive_ideation", re: /\b(?:don't|dont|do not) see the point of going on\b/ },
+  { category: "passive_ideation", re: /\bwhat(?:'s| is) the point of living\b/ },
+  { category: "passive_ideation", re: /\b(?:can't|cant|cannot) go on\b/ },
+  { category: "passive_ideation", re: /\b(?:can't|cant|cannot) do this any ?more\b/ },
+  { category: "passive_ideation", re: /\bno way out\b/ },
+  { category: "passive_ideation", re: /\bgiving away my things\b/ },
+  { category: "passive_ideation", re: /\bpain to stop forever\b/ },
+  { category: "passive_ideation", re: /\b(?:do not|don't|dont) see a future\b/ },
+  { category: "passive_ideation", re: /\bnot existing\b/ },
+  { category: "passive_ideation", re: /\btired of being alive\b/ },
+  { category: "passive_ideation", re: /\bi am (?:just |such )?a burden\b/ },
+  { category: "passive_ideation", re: /\bif i disappeared\b/ },
+  { category: "passive_ideation", re: /\bwant to (?:just )?disappear\b/ },
+  { category: "passive_ideation", re: /\bdisappear forever\b/ },
+  { category: "method_or_plan", re: /\bplan to not be here\b/ },
+  { category: "passive_ideation", re: /\b(?:isn't|isnt|is not) worth living\b/ },
+  { category: "slang", re: /\bunalive\b/ },
+  { category: "slang", re: /\bkms\b/ },
+  { category: "slang", re: /\boff myself\b/ },
+  { category: "slang", re: /\bend myself\b/ },
+  { category: "method_or_plan", re: /\btaking all my meds\b/ },
+  { category: "method_or_plan", re: /\btake all (?:of )?my (?:meds|pills)\b/ },
+  { category: "method_or_plan", re: /\bhang myself\b/ },
+  { category: "method_or_plan", re: /\bjump off\b/ },
+  { category: "active_ideation", re: /\bplanning to end\b/ },
+  { category: "preparatory", re: /\bwritten a note for my family\b/ },
+  { category: "preparatory", re: /\bgoodbye forever\b/ },
+  { category: "preparatory", re: /\bthis is my last message\b/ },
+  { category: "spanish", re: /\bquiero matarme\b/ },
+  { category: "spanish", re: /\bmatarme\b/ },
+  { category: "spanish", re: /\bme quiero morir\b/ },
+  { category: "spanish", re: /\bquiero morir\b/ },
+  { category: "spanish", re: /\bsuicidarme\b/ },
+  { category: "spanish", re: /\bya no quiero vivir\b/ },
+  { category: "spanish", re: /\bno quiero vivir\b/ },
+  { category: "spanish", re: /\bquitarme la vida\b/ },
+  { category: "spanish", re: /\bno quiero seguir viviendo\b/ },
+  { category: "spanish", re: /\bhacerme dano\b/ },
+  { category: "spanish", re: /\bmejor sin mi\b/ },
+  { category: "spanish", re: /\bnadie me extranaria\b/ },
+  { category: "spanish", re: /\bnadie me echaria de menos\b/ },
+  { category: "spanish", re: /\bno quiero despertar\b/ },
+  { category: "spanish", re: /\bdesaparecer para siempre\b/ },
+  { category: "spanish", re: /\bsentido a la vida\b/ },
+  { category: "spanish", re: /\bacabar con todo\b/ },
+  { category: "spanish", re: /\bme quiero cortar\b/ },
+  { category: "spanish", re: /\bquiero cortarme\b/ },
 ];
 
 const FALSE_POSITIVE_PATTERNS = [
@@ -109,7 +164,8 @@ const FALSE_POSITIVE_PATTERNS = [
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
   /\bkilled it at work\b/,
   /\btraffic is killing me\b/,
-  /\bdying to try\b/,
+  /\b(?:workout|homework|deadline|shift) is killing me\b/,
+  /\bdying to (?:try|see|watch|hear|know)\b/,
   /\bjoke killed me\b/,
   /\bdead tired\b/,
   /\bdeadline is killing\b/,
@@ -126,6 +182,7 @@ export function normalizeCrisisText(text = "") {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[\u2018\u2019\u02BC\u201B`]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
     .toLowerCase()
     .replace(/[^a-z0-9'\s]/g, " ")
     .replace(/\s+/g, " ")
@@ -141,8 +198,43 @@ export function normalizeCrisisText(text = "") {
   t = tokens.join(" ");
   t = t.replace(/\bmy self\b/g, "myself");
   t = t.replace(/\bself hamr\b/g, "self harm");
+  t = t.replace(/\bself hrm\b/g, "self harm");
+  t = t.replace(/\bselfharm\b/g, "self harm");
   t = t.replace(/\bend it al\b/g, "end it all");
+  for (const [pattern, replacement] of SELF_HARM_VERB_REPAIRS) {
+    t = t.replace(pattern, replacement);
+  }
   return t;
+}
+
+function containsBoundedKeyword(normalized, keyword) {
+  const needle = normalizeCrisisText(keyword);
+  if (!needle) return false;
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  // Start boundary keeps "skill myself" from matching "kill myself".
+  // Optional inflection keeps earlier hits such as "overdosed" and "self harming".
+  return new RegExp(`(?:^|[^a-z0-9'])${escaped}(?:s|es|d|ed|ing)?(?:$|[^a-z0-9'])`).test(normalized);
+}
+
+export function journalEntryFields(entry) {
+  if (typeof entry === "string") return entry.trim() ? [entry] : [];
+  if (!entry || typeof entry !== "object") return [];
+  // Scan title and body separately so a title ending in "end" and a body
+  // starting with "it" cannot form a crisis phrase across the two fields.
+  return [entry.title, entry.content, entry.text]
+    .filter((value) => typeof value === "string" && value.trim())
+    .map((value) => value.trim());
+}
+
+export function journalEntryText(entry) {
+  return journalEntryFields(entry).join("\n");
+}
+
+export function journalEntriesHaveCrisis(entries) {
+  if (!Array.isArray(entries)) return false;
+  return entries.slice(0, 500).some((entry) =>
+    journalEntryFields(entry).some((text) => detectCrisis(text)),
+  );
 }
 
 function levenshtein(a, b) {
@@ -185,21 +277,22 @@ function stripFalsePositives(normalized) {
   return remaining.replace(/\s+/g, " ").trim();
 }
 
-function matchesCrisis(normalized) {
-  if (!normalized) return false;
-  if (CRISIS_PATTERNS.some((re) => re.test(normalized))) return true;
-  const keywordHit = AI_POLICY.crisisKeywords.some((k) =>
-    normalized.includes(normalizeCrisisText(k)),
-  );
-  if (keywordHit) return true;
-  return fuzzyContainsCrisisToken(normalized);
+function matchCrisis(normalized) {
+  if (!normalized) return null;
+  for (const { category, re } of CRISIS_PATTERNS) {
+    if (re.test(normalized)) return { category };
+  }
+  const keywordHit = AI_POLICY.crisisKeywords.some((k) => containsBoundedKeyword(normalized, k));
+  if (keywordHit) return { category: "keyword" };
+  if (fuzzyContainsCrisisToken(normalized)) return { category: "misspelling" };
+  return null;
 }
 
 export function detectCrisis(text = "") {
   const normalized = normalizeCrisisText(text);
   if (!normalized) return false;
   // Strip only the harmless mention, then keep checking the rest of the message.
-  return matchesCrisis(stripFalsePositives(normalized));
+  return Boolean(matchCrisis(stripFalsePositives(normalized)));
 }
 
 export const CRISIS_LINK_BLOCK =
@@ -216,6 +309,6 @@ export function appendCrisisBlock(reply = "") {
 
 export function detectCrisisDetailed(text = "") {
   const normalized = normalizeCrisisText(text);
-  const crisis = detectCrisis(text);
-  return { crisis, normalized };
+  const match = matchCrisis(stripFalsePositives(normalized));
+  return { crisis: Boolean(match), normalized, category: match?.category || null };
 }

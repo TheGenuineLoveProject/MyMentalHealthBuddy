@@ -238,6 +238,10 @@ export default function Reflection() {
       const res = await apiRequest("POST", "/api/reflection/prompt", {
         recentEntries: recentTexts,
       });
+      if (res?.isCrisis || res?.crisis) {
+        setAiPrompt(res.reply || res.prompt);
+        return;
+      }
       if (res?.prompt) {
         setAiPrompt(res.prompt);
       }
