@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { AI_RATE_LIMIT_MESSAGE } from "../../server/middleware/aiLimiters.mjs";
-import { AI_RATE_LIMIT_CRISIS_LINE, AI_RATE_LIMIT_RESOURCES_URL } from "../../shared/aiRateLimit.mjs";
+import { AI_CHAT_BURST_BODY, AI_RATE_LIMIT_CRISIS_LINE, AI_RATE_LIMIT_RESOURCES_URL } from "../../shared/aiRateLimit.mjs";
 import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 import { CRISIS_FLOOR_PATHS } from "../../server/middleware/crisisFirst.mjs";
 
@@ -259,7 +259,11 @@ test("exhausted AI limiters still return the crisis floor on every floor route",
       } else if (endpoint.path === "/api/ai/chat") {
         // Chat burst denials are deferred so the orchestrator can still run safety checks.
         assert.equal(limited.status, 200, `${endpoint.path} limited safe text ${limited.status} ${limitedText.slice(0, 180)}`);
-        assert.equal(limitedText.includes(CRISIS_COPY), false);
+        const chatLimitBody = JSON.parse(limitedText);
+        assert.match(limitedText, /988/, "chat burst fallback missing 988");
+        assert.equal(chatLimitBody.crisisLine, AI_RATE_LIMIT_CRISIS_LINE);
+        assert.equal(chatLimitBody.resourcesUrl, "/crisis");
+        assert.equal(chatLimitBody.resourcesUrl, AI_CHAT_BURST_BODY.resourcesUrl);
       } else {
         assert.equal(limited.status, 429, `${endpoint.path} expected 429 for normal text, got ${limited.status} ${limitedText.slice(0, 180)}`);
         assert.match(limitedText, /988/, `${endpoint.path} 429 body missing 988`);

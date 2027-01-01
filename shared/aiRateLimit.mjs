@@ -11,3 +11,19 @@ export const AI_RATE_LIMIT_BODY = Object.freeze({
   crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
   resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
 });
+
+export const AI_CHAT_BURST_MESSAGE = "Please wait a moment before sending another message.";
+
+export const AI_CHAT_BURST_BODY = Object.freeze({
+  ok: false,
+  error: "rate_limit",
+  message: AI_CHAT_BURST_MESSAGE,
+  reply: AI_CHAT_BURST_MESSAGE,
+  crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
+  resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
+  response: Object.freeze({
+    reply: AI_CHAT_BURST_MESSAGE,
+    crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
+    resourcesUrl: AI_RATE_LIMIT_RESOURCES_URL,
+  }),
+});

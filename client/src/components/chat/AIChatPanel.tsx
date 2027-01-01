@@ -11,7 +11,7 @@ import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
-import { readAiRateLimit } from "@/lib/aiRateLimit";
+import { readAiChatLimit, readAiRateLimit } from "@/lib/aiRateLimit";
 
 // HX-OS Interaction Governance — chat surface is NOT on
 // HEALING_FLOW_PROTECTION_RULES.protectedHealingFlows; pinned false to preserve
@@ -55,8 +55,13 @@ export default function AIChatPanel() {
 
     try {
       const data = await sendAIMessage(text);
+      const crisis = data?.response?.isCrisis === true || data?.outcome === "crisis";
+      const burstLimit = crisis ? null : readAiChatLimit(200, data);
+      if (burstLimit) {
+        setRateLimit(burstLimit);
+        return;
+      }
 
-      const crisis = data?.response?.isCrisis === true;
       const replyBase =
         data?.response?.reply ||
         data?.reply ||

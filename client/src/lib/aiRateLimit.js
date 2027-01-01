@@ -51,3 +51,30 @@ export function aiRateLimitFromStatus(status, body) {
   if (Number(status) !== 429) return null;
   return readAiRateLimit({ status: 429, body });
 }
+
+function chatLimitBody(body) {
+  if (!body || typeof body !== "object") return null;
+  if (body.outcome === "crisis" || body.isCrisis === true || body.response?.isCrisis === true) return null;
+  const nested = body.response && typeof body.response === "object" ? body.response : null;
+  if (body.error === "rate_limit" || (body.ok === false && body.crisisLine && body.resourcesUrl === AI_RATE_LIMIT_RESOURCES_URL)) {
+    return body;
+  }
+  if (nested && (nested.error === "rate_limit" || (nested.crisisLine && nested.resourcesUrl === AI_RATE_LIMIT_RESOURCES_URL && body.ok === false))) {
+    return { ...body, ...nested };
+  }
+  return null;
+}
+
+export function readAiChatLimit(status, body) {
+  if (Number(status) === 429) return readAiRateLimit({ status: 429, body });
+  const payload = chatLimitBody(body);
+  if (!payload) return null;
+  return readAiRateLimit({
+    status: 429,
+    body: {
+      message: payload.message || payload.reply,
+      crisisLine: payload.crisisLine,
+      resourcesUrl: payload.resourcesUrl,
+    },
+  });
+}

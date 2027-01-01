@@ -13,7 +13,7 @@ import CrisisReplyText from "@/components/CrisisReplyText.jsx";
 import CrisisNotice from "@/components/CrisisNotice.jsx";
 import { CRISIS_COPY } from "@shared/crisisCopy.mjs";
 import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
-import { readAiRateLimit } from "@/lib/aiRateLimit";
+import { readAiChatLimit, readAiRateLimit } from "@/lib/aiRateLimit";
 
 function useQueryClientSafe() {
   try {
@@ -125,6 +125,9 @@ export default function AICompanion({ className = "" }) {
           message,
           context: "emotional_support"
         });
+        const crisis = response?.response?.isCrisis === true || response?.outcome === "crisis" || response?.isCrisis === true;
+        const burstLimit = crisis ? null : readAiChatLimit(200, response);
+        if (burstLimit) return { rateLimit: burstLimit };
         return response?.response?.reply ? response.response : response;
       } catch (err) {
         const limited = readAiRateLimit(err);

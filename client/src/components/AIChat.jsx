@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendAIMessage } from "../lib/aiChat";
 import AiRateLimitNotice from "./AiRateLimitNotice.jsx";
-import { readAiRateLimit } from "../lib/aiRateLimit";
+import { readAiChatLimit, readAiRateLimit } from "../lib/aiRateLimit";
 
 export default function AIChat() {
   const [messages, setMessages] = useState([]);
@@ -20,6 +20,12 @@ export default function AIChat() {
 
     try {
       const data = await sendAIMessage(trimmed);
+      const crisis = data?.response?.isCrisis === true || data?.outcome === "crisis";
+      const burstLimit = crisis ? null : readAiChatLimit(200, data);
+      if (burstLimit) {
+        setRateLimit(burstLimit);
+        return;
+      }
       if (!data?.response?.reply && !data?.reply && !data?.message) throw new Error("Missing chat reply");
 
       const botMsg = {

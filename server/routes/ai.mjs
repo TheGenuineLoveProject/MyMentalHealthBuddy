@@ -13,6 +13,7 @@ import {
 import { chatCompletion, isConfigured as aiConfigured, getOpenAIClient } from "../utils/aiClient.mjs";
 import { orchestrateAIRequest } from "../ai/orchestrator.mjs";
 import { CHAT_FAILURE_REPLY } from "../ai/modelConfig.mjs";
+import { AI_CHAT_BURST_BODY } from "../../shared/aiRateLimit.mjs";
 import { conversationStore, readConversationSnapshot, exportDurableConversation, normalizeConversationUserId } from "../account/conversationStore.mjs";
 // v2.0 Prompt 3.2 gap closure: read-only Layer-1 awareness scan attached to req.
 // Never blocks the response path — purely instrumentation. The detection event
@@ -72,7 +73,7 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
       openai: req.app.locals.openai || getOpenAIClient(),
       userKey: userId,
       beforeChatModel: async () => {
-        if (res.locals.chatBurstLimited) return { ok: false, error: "rate_limit", reply: "Please wait a moment before sending another message." };
+        if (res.locals.chatBurstLimited) return AI_CHAT_BURST_BODY;
         const plan = accountId ? await activeChatPlan(accountId) : "free";
         if (plan === "pro" || plan === "elite") return null;
         metered = plan !== "starter";
@@ -81,6 +82,11 @@ router.post("/chat", optionalAuth, scanLayer1Middleware({ field: "message", atta
       },
       onConversationSnapshot: value => { snapshot = value; }
     });
+
+    const crisisReply = result?.outcome === "crisis" || result?.response?.isCrisis === true;
+    if (!crisisReply && res.locals.chatBurstLimited) {
+      return res.status(200).json(AI_CHAT_BURST_BODY);
+    }
 
     if (result.stage === "usage") return res.status(result.status).json(result.response);
     if (result.stage === "ai" && result.outcome === "failure" && reservedIdentity) {

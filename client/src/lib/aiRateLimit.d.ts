@@ -10,3 +10,4 @@ export type AiRateLimitNoticeData = {
 
 export function readAiRateLimit(input: unknown): AiRateLimitNoticeData | null;
 export function aiRateLimitFromStatus(status: number, body: unknown): AiRateLimitNoticeData | null;
+export function readAiChatLimit(status: number, body: unknown): AiRateLimitNoticeData | null;
