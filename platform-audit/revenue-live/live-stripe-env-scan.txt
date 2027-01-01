@@ -67,6 +67,6 @@ client/src/pages/admin/_adminToolsShared.js:  "webhook-signature-invalid": { sug
 client/src/pages/admin/_adminToolsShared.js:  "stripe-config-invalid": { suggestion: "Stripe integration configuration issue. Canva KB: Verify STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY are valid, webhook secret matches, and product/price IDs exist.", action: "Verify Stripe setup", knowledgeBase: "Canva", autoFixable: true, fixCommand: "verify-stripe" },
 client/src/pages/admin/HealthDashboard.jsx:              <EnvCheckItem name="STRIPE_SECRET_KEY" isSet={envConfig.STRIPE_SECRET_KEY} />
 client/src/pages/Premium.jsx:const STRIPE_PRICING_TABLE_ID = "prctbl_1SanK5RtwDw9mKhaSKDHxmn5";
-client/src/pages/Premium.jsx:const STRIPE_PUBLISHABLE_KEY = "pk_live_51RIV9vRtwDw9mKhaldQnCVBo6Grjc2KXIjwyolZbTClMNgMGySVBrT6LayaZhBebFDUaQI0yoXoxiAjyLXLOl2b800NJXSDcQd";
+client/src/pages/Premium.jsx:const STRIPE_PUBLISHABLE_KEY = "pk_live_REDACTED_PUBLISHABLE_KEY";
 client/src/pages/Premium.jsx:        pricing-table-id={STRIPE_PRICING_TABLE_ID}
 client/src/pages/Premium.jsx:        publishable-key={STRIPE_PUBLISHABLE_KEY}

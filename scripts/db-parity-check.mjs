@@ -3,6 +3,7 @@
 // TARGET is the database that should be brought up to match SOURCE.
 // The script never writes unless --apply is passed, and --apply writes only to TARGET.
 
+import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
@@ -18,11 +19,11 @@ function fail(message) {
   process.exit(1);
 }
 
-const DEFAULT_PROD_DB_HOSTS = [
-  "ep-flat-flower-ae4c1cb7",
-  // Owner-provided production hostname recorded in docs/production-hostname-handoff.md.
-  "ep-flat-flower-ae4clcb7",
-];
+// SHA-256 of known production endpoint IDs. Hostnames stay out of git.
+const PROD_ENDPOINT_ID_HASHES = new Set([
+  "14ef6931320e751a40f013941b50bfe9fd95dc72202837a9bd97bff4ae4710d1",
+  "67343a3e80cb3d6769667d3a83c23a8285aa851a3cf72aca0084ed18cc401b8e",
+]);
 
 function normalizeHost(host) {
   let value = String(host || "").trim().toLowerCase().replace(/\.$/, "");
@@ -67,8 +68,8 @@ function sameDatabase(left, right) {
   return left.host === right.host && left.port === right.port && left.database === right.database;
 }
 
-function productionHostEntries(env) {
-  const entries = [...DEFAULT_PROD_DB_HOSTS];
+function configuredProductionHosts(env) {
+  const entries = [];
   for (const part of String(env.PROD_DB_HOST || "").split(/[,\s]+/)) {
     const value = part.trim();
     if (value) entries.push(value);
@@ -76,11 +77,32 @@ function productionHostEntries(env) {
   return entries;
 }
 
+function normalizeApplyTargetHost(value) {
+  let raw = String(value || "").trim();
+  if (!raw) return "";
+  raw = raw.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0].split("@").pop() || "";
+  if (raw.startsWith("[")) {
+    const end = raw.indexOf("]");
+    raw = end === -1 ? raw : raw.slice(1, end);
+  } else {
+    raw = raw.split(":")[0];
+  }
+  return normalizeHost(raw);
+}
+
+function endpointId(host) {
+  return normalizeHost(host).split(".")[0];
+}
+
+function endpointIdHash(host) {
+  return createHash("sha256").update(endpointId(host)).digest("hex");
+}
+
 function hostMatchesProduction(host, entries) {
   const normalized = normalizeHost(host);
   const label = normalized.split(".")[0];
   return entries.some((entry) => {
-    const needle = normalizeHost(String(entry).replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0].split("@").pop().split(":")[0]);
+    const needle = normalizeApplyTargetHost(entry);
     if (!needle) return false;
     const needleLabel = needle.split(".")[0];
     return normalized === needle || label === needle || label === needleLabel || normalized.startsWith(`${needle}.`);
@@ -94,7 +116,17 @@ function productionWriteRefusal(targetIdentity, env) {
   if (env.NODE_ENV === "production") {
     return "Refusing to write: NODE_ENV=production.";
   }
-  if (hostMatchesProduction(targetIdentity.host, productionHostEntries(env))) {
+  const allowed = normalizeApplyTargetHost(env.APPLY_TARGET_HOST);
+  if (!allowed) {
+    return "Refusing to write: APPLY_TARGET_HOST is required.";
+  }
+  if (normalizeHost(targetIdentity.host) !== allowed) {
+    return "Refusing to write: APPLY_TARGET_HOST does not match TARGET_DATABASE_URL.";
+  }
+  if (hostMatchesProduction(targetIdentity.host, configuredProductionHosts(env))) {
+    return "Refusing to write: TARGET_DATABASE_URL is the production database.";
+  }
+  if (PROD_ENDPOINT_ID_HASHES.has(endpointIdHash(targetIdentity.host))) {
     return "Refusing to write: TARGET_DATABASE_URL is the production database.";
   }
   return "";

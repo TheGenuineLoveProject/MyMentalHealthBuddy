@@ -4,6 +4,13 @@
 import { describe, it, expect } from "vitest";
 import { redactString, redactObject, hasPII, createSafeLogData } from "../../server/utils/logRedaction.mjs";
 
+const STRIPE_LIVE = "sk_" + "live_" + "51TESTKEY999";
+const STRIPE_TEST = "sk_" + "test_" + "51TESTKEY999";
+const STRIPE_RESTRICTED = "rk_" + "live_" + "51TESTKEY999";
+const WHSEC = "whsec_" + "testsecret999";
+const JWT_HEADER = "eyJ" + "hbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
+const JWT = JWT_HEADER + "." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0" + "." + "signature";
+
 describe("Log Redaction Utilities", () => {
   describe("redactString", () => {
     it("should redact email addresses", () => {
@@ -38,6 +45,38 @@ describe("Log Redaction Utilities", () => {
       expect(result).not.toContain("mySecret123");
     });
 
+    it("should redact Stripe keys, webhook secrets, JWTs, URL credentials, and cookies", () => {
+      const input = [
+        STRIPE_LIVE,
+        STRIPE_TEST,
+        STRIPE_RESTRICTED,
+        WHSEC,
+        JWT,
+        "postgresql://u:p@ssword@host/db",
+        "Cookie: connect.sid=s%3Asecretcookie; session=sess_abc123",
+      ].join(" ");
+      const result = redactString(input);
+      expect(result).not.toContain(STRIPE_LIVE);
+      expect(result).not.toContain(WHSEC);
+      expect(result).not.toContain("p@ssword");
+      expect(result).not.toContain("secretcookie");
+      expect(result).not.toContain("sess_abc123");
+      expect(result).not.toContain(JWT_HEADER);
+    });
+
+    it("should leave ordinary cookie mentions intact", () => {
+      const input = "cookie banner failed after login";
+      expect(redactString(input)).toBe(input);
+    });
+
+    it("should redact quoted cookie headers and the app session cookie", () => {
+      const quoted = redactString('{"cookie":"tglp.sid=s%3Aabc123session"}');
+      expect(quoted).not.toContain("abc123session");
+      expect(quoted).not.toContain("tglp.sid=s%3Aabc123session");
+      const bare = redactString("tglp.sid=s%3Aabc123session");
+      expect(bare).not.toContain("abc123session");
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);
@@ -56,6 +95,19 @@ describe("Log Redaction Utilities", () => {
       expect(result.username).toBe("john");
       expect(result.password).toBe("[REDACTED]");
       expect(result.email).toBe("[EMAIL_REDACTED]");
+    });
+
+    it("should not treat sid as a substring of unrelated field names", () => {
+      const result = redactObject({
+        decision: "allow",
+        consideration: "keep",
+        sid: "abc",
+        sessionId: "xyz",
+      });
+      expect(result.decision).toBe("allow");
+      expect(result.consideration).toBe("keep");
+      expect(result.sid).toBe("[REDACTED]");
+      expect(result.sessionId).toBe("[REDACTED]");
     });
 
     it("should handle nested objects", () => {

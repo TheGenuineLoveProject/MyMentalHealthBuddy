@@ -28,12 +28,29 @@ async function admin(sql) {
   }
 }
 
+function applyEnv(env) {
+  if (!env || env.APPLY_TARGET_HOST !== undefined || !env.TARGET_DATABASE_URL) return env;
+  const identity = databaseIdentity(env.TARGET_DATABASE_URL);
+  return { ...env, APPLY_TARGET_HOST: identity?.host || "" };
+}
+
 function runParity(args, env) {
   return spawnSync(process.execPath, ["scripts/db-parity-check.mjs", ...args], {
     cwd: new URL("..", import.meta.url).pathname,
-    env,
+    env: args.includes("--apply") ? applyEnv(env) : env,
     encoding: "utf8",
   });
+}
+
+function historicalProdEndpointIds() {
+  const text = spawnSync("git", ["show", "959f771ba:scripts/db-parity-check.mjs"], {
+    cwd: new URL("..", import.meta.url).pathname,
+    encoding: "utf8",
+  });
+  assert.equal(text.status, 0);
+  const ids = [...text.stdout.matchAll(/"(ep-[a-z0-9-]+)"/g)].map((match) => match[1]);
+  assert.equal(ids.length > 0, true);
+  return ids;
 }
 
 test("parity check runs when launched through a symlink", () => {
@@ -74,12 +91,58 @@ test("parity check refuses a Neon pooler target that is the same database as sou
   assert.doesNotMatch(result.stdout, /APPLIED/);
 });
 
+test("parity check refuses --apply when APPLY_TARGET_HOST is missing", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    APPLY_TARGET_HOST: "",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_source",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_target",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /APPLY_TARGET_HOST is required/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check refuses --apply when APPLY_TARGET_HOST does not match the target", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    APPLY_TARGET_HOST: "127.0.0.1",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_source",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@localhost:5432/mmhb_parity_target",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /APPLY_TARGET_HOST does not match/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
+test("parity check refuses --apply to a hashed production endpoint even when PROD_DB_HOST names another host", () => {
+  for (const endpointId of historicalProdEndpointIds()) {
+    for (const host of [`${endpointId}.neon.tech`, `${endpointId}-pooler.neon.tech`]) {
+      const result = runParity(["--apply"], {
+        ...process.env,
+        NODE_ENV: "test",
+        PROD_DB_HOST: "db.example.neon.tech",
+        APPLY_TARGET_HOST: host,
+        SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
+        TARGET_DATABASE_URL: `postgresql://parity:secret@${host}/neondb`,
+      });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /production database/);
+      assert.doesNotMatch(result.stdout, /APPLIED/);
+      assert.equal(result.stderr.includes(endpointId), false);
+    }
+  }
+});
+
 test("parity check refuses --apply when the target host is the production database", () => {
   const result = runParity(["--apply"], {
     ...process.env,
     NODE_ENV: "test",
+    PROD_DB_HOST: "db.example.neon.tech",
     SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
-    TARGET_DATABASE_URL: "postgresql://parity:secret@ep-flat-flower-ae4c1cb7-pooler.c-2.us-east-2.aws.neon.tech/neondb",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@db.example.neon.tech/neondb",
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /production database/);
@@ -90,8 +153,9 @@ test("parity check uses a host query parameter when refusing a production target
   const result = runParity(["--apply"], {
     ...process.env,
     NODE_ENV: "test",
+    PROD_DB_HOST: "db.example.neon.tech",
     SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
-    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=ep-flat-flower-ae4clcb7.neon.tech",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=db.example.neon.tech",
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /production database/);
@@ -133,7 +197,8 @@ test("parity check refuses --apply when the last host query value is the product
     ...process.env,
     NODE_ENV: "test",
     SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
-    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=127.0.0.1&host=ep-flat-flower-ae4clcb7.neon.tech",
+    PROD_DB_HOST: "db.example.neon.tech",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/neondb?host=127.0.0.1&host=db.example.neon.tech",
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /production database/);
@@ -225,7 +290,7 @@ test("parity check reports additive SQL and applies it only with --apply", async
 
     const applied = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
       cwd: new URL("..", import.meta.url).pathname,
-      env,
+      env: applyEnv(env),
       encoding: "utf8",
     });
     assert.equal(applied.status, 0, applied.stderr);
@@ -245,7 +310,7 @@ test("parity check reports additive SQL and applies it only with --apply", async
     `);
     const ordered = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
       cwd: new URL("..", import.meta.url).pathname,
-      env,
+      env: applyEnv(env),
       encoding: "utf8",
     });
     assert.equal(ordered.status, 0, ordered.stderr || ordered.stdout);
@@ -258,7 +323,7 @@ test("parity check reports additive SQL and applies it only with --apply", async
     await source.query(`ALTER TABLE users ADD COLUMN required_code text NOT NULL`);
     const required = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
       cwd: new URL("..", import.meta.url).pathname,
-      env,
+      env: applyEnv(env),
       encoding: "utf8",
     });
     assert.equal(required.status, 0, required.stderr || required.stdout);
@@ -269,7 +334,7 @@ test("parity check reports additive SQL and applies it only with --apply", async
     await source.query(`ALTER TABLE users ADD CONSTRAINT users_email_key UNIQUE (email)`);
     const unique = spawnSync(process.execPath, ["scripts/db-parity-check.mjs", "--apply"], {
       cwd: new URL("..", import.meta.url).pathname,
-      env,
+      env: applyEnv(env),
       encoding: "utf8",
     });
     assert.equal(unique.status, 0, unique.stderr || unique.stdout);

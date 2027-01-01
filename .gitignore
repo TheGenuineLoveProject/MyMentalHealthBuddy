@@ -332,3 +332,15 @@ tmp/governance/registry-semantic-audit.json
 apply*.sh
 rollback*.sh
 
+# Internal-only files removed from the public tree. Keep local copies private.
+/Social-Media-369-Commands-and-Prompts.md
+/MyMentalHealthBuddy.patch
+/TheGenuineLoveProject.patch
+/application.patch
+/FIX_LEDGER.md
+/Owner-Pilot.md
+/REPORT.md
+/sedxR4hbP
+/server/routes/auth.mjsmbMB
+/docs/production-hostname-handoff.md
+

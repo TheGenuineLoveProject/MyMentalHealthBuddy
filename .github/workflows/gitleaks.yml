@@ -1,0 +1,30 @@
+name: Secret scan
+
+on:
+  push:
+    branches:
+      - mmhb-clean-snapshot
+  pull_request:
+    branches:
+      - "**"
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gitleaks
+        run: |
+          GL_VER="8.30.1"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VER}/gitleaks_${GL_VER}_linux_x64.tar.gz" -o /tmp/gitleaks.tgz
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Scan tracked files for secrets
+        run: gitleaks detect --no-git --source . --redact --verbose --config .gitleaks.toml
+
+      - name: Repo hygiene tests
+        run: node --test tests/repo-hygiene.test.mjs
