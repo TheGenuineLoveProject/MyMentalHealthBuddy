@@ -71,3 +71,25 @@ test("guide PDFs no longer use the Harmony metadata title", () => {
     assert.equal(bytes.includes(Buffer.from("MyMentalHealthBuddy")), true);
   }
 });
+
+test("cookie banner is compact below 400px and keeps its copy and choices", () => {
+  const banner = read("client/src/components/ConsentBanner.jsx");
+  const css = read("client/src/styles/mobile-utility-controls.css");
+  const start = css.indexOf("@media (max-width: 399.98px)");
+  assert.ok(start >= 0, "expected a compact cookie banner rule below 400px");
+  const compact = css.slice(start, css.indexOf("\n}", start));
+  assert.ok(compact.includes("[data-utility-consent] .container"));
+  assert.ok(compact.includes("margin: 0 !important;"));
+  assert.ok(compact.includes("svg.lucide-cookie"));
+  // Compact styling must not shrink the 44px touch targets or hide any choice.
+  assert.ok(!compact.includes("min-height"));
+  assert.equal(compact.split("display: none").length - 1, 1);
+  assert.ok(banner.includes("min-h-[44px]"));
+  assert.ok(banner.includes("We use cookies to improve your experience and analyze site usage"));
+  assert.ok(banner.includes("Learn more about our privacy practices"));
+  for (const id of ["button-cookie-settings", "button-essential-only", "button-accept-all"]) {
+    assert.ok(banner.includes(`data-testid="${id}"`), id);
+  }
+  // The page still reserves the banner's measured height while it is showing.
+  assert.ok(banner.includes("document.body.style.paddingBottom = `${height + 8}px`"));
+});

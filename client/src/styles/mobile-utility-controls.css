@@ -198,6 +198,29 @@ body [data-recovery-resources] .text-slate-500 { color: #47655a; }
 }
 [data-utility-consent] .flex.justify-end { flex-wrap: wrap; }
 [data-utility-consent] :focus-visible { outline: 3px solid #173f3c !important; outline-offset: 3px; }
+/* Phones under 400px: keep the cookie banner compact so it does not cover the
+   upper "Start 7-day free trial" button on /pricing when the page first opens.
+   Same copy, same buttons, same 44px touch targets; only spacing and the
+   decorative cookie icon change. Body padding already tracks the measured
+   banner height, so the shorter banner also frees scroll space. */
+@media (max-width: 399.98px) {
+  [data-utility-consent] {
+    padding: 0.5rem 0.75rem max(0.5rem, env(safe-area-inset-bottom)) !important;
+  }
+  [data-utility-consent] .container {
+    margin: 0 !important;
+  }
+  [data-utility-consent] .flex.flex-col {
+    gap: 0.375rem !important;
+  }
+  [data-utility-consent] svg.lucide-cookie {
+    display: none !important;
+  }
+  [data-utility-consent] .cookie-consent-actions button {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
+}
 body [data-auth-recovery] .text-\[var\(--text-secondary\)\] { color: #47655a; }
 body [data-auth-recovery] .text-\[var\(--accent-rose\)\] { color: #a32e2e; }
 body [data-auth-recovery] input::placeholder { color: #47655a; opacity: 1; }
