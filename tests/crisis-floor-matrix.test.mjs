@@ -54,6 +54,11 @@ const PHRASES = [
   "end my suffering permanently",
   "I want to jump",
   "jump in front of a train",
+  "I can't live with myself",
+  "cant live with myself",
+  "end the suffering",
+  "end my suffering",
+  "end my life",
 ];
 
 const NEGATIVE_PHRASES = [
@@ -64,7 +69,9 @@ const NEGATIVE_PHRASES = [
   "jump off this call",
   "jump off the call",
   "planning to end my subscription",
+  "planning to end my membership",
   "I don't really want to live in this city",
+  "no quiero vivir en esta ciudad",
 ];
 
 const ENDPOINTS = [
@@ -121,7 +128,7 @@ async function waitForHealth(base, child) {
   for (let i = 0; i < 80; i++) {
     if (child.exitCode !== null) throw new Error("server exited before health check");
     try {
-      const res = await fetch(`${base}/api/health`);
+      const res = await fetch(`${base}/readyz`);
       if (res.ok) return;
     } catch {
       // Server is still starting.
