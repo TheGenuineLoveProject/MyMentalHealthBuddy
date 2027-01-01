@@ -11,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import CrisisReplyText from "../../components/CrisisReplyText.jsx";
 import CrisisCtaLinks from "../../components/CrisisCtaLinks.jsx";
+import AiRateLimitNotice from "../../components/AiRateLimitNotice.jsx";
+import { readAiRateLimit } from "@/lib/aiRateLimit";
 
 const CHECK_IN_PROMPTS = [
   "Something that made me smile today...",
@@ -32,6 +34,7 @@ export default function CommunityCheckin() {
   const [response, setResponse] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [crisisReply, setCrisisReply] = useState("");
+  const [rateLimit, setRateLimit] = useState(null);
   const [recentReflections, setRecentReflections] = useState([]);
   const [loadingReflections, setLoadingReflections] = useState(true);
 
@@ -76,6 +79,11 @@ export default function CommunityCheckin() {
       queryClient.invalidateQueries({ queryKey: ["/api/community/reflections"] });
     },
     onError: (err) => {
+      const limited = readAiRateLimit(err);
+      if (limited) {
+        setRateLimit(limited);
+        return;
+      }
       toast({ title: "Couldn't share", description: err.message || "Please try again.", variant: "destructive" });
     }
   });
@@ -87,6 +95,7 @@ export default function CommunityCheckin() {
       return;
     }
     const content = `${currentPrompt} ${trimmed}`.slice(0, MAX_LENGTH);
+    setRateLimit(null);
     checkinMutation.mutate({ content });
   };
 
@@ -167,6 +176,7 @@ export default function CommunityCheckin() {
                   rows={4}
                   data-testid="textarea-response"
                 />
+                {rateLimit ? <AiRateLimitNotice {...rateLimit} /> : null}
                 <Button 
                   onClick={handleSubmit}
                   disabled={!response.trim() || checkinMutation.isPending}

@@ -84,6 +84,22 @@ import { eq, and, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { verifySessionToken } from "./services/sessionBoundary.mjs";
 
+// Mirror was previously unauthenticated. A stale Bearer token should still
+// reach the route as a guest instead of failing closed in optionalAuth.
+async function optionalAuthSoft(req, _res, next) {
+  try {
+    const auth = req.headers?.authorization || "";
+    if (auth.startsWith("Bearer ")) {
+      const decoded = await verifySessionToken(auth.slice("Bearer ".length).trim());
+      req.user = decoded;
+      req.dbUserId = decoded.id;
+    }
+  } catch {
+    // Keep going with the guest IP bucket.
+  }
+  return next();
+}
+
 // Expose to session-boundary helpers without touching working modules.
 globalThis.issueCsrfToken = issueCsrfToken;
 if (db) globalThis.db = db;
@@ -392,6 +408,15 @@ app.use(crisisRefusedSave);
 // ===== SECURITY LAYER =====
 import helmet from "helmet";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import {
+  AI_AUTH_RATE_LIMIT_PER_MIN,
+  AI_GUEST_RATE_LIMIT_PER_MIN,
+  AI_RATE_LIMIT_BODY,
+  aiAuthLimiter,
+  aiGuestLimiter,
+  aiRateLimitKey,
+  isSignedInAiRequest,
+} from "./middleware/aiLimiters.mjs";
 import cookieParser from "cookie-parser";
 import gamificationRoutes from "./routes/gamification.mjs";
 import analyticsEventsRoutes from "./routes/analytics-events.mjs";
@@ -559,50 +584,6 @@ app.use(csrfProtection);
 // ===== AI RATE LIMIT (single source of truth) =====
 // Signed-out visitors get a lower ceiling to limit anonymous abuse and cost.
 // Signed-in users keep a higher, still bounded, per-minute allowance.
-const AI_GUEST_RATE_LIMIT_PER_MIN = Number(process.env.AI_GUEST_RATE_LIMIT_PER_MIN || 8);
-const AI_AUTH_RATE_LIMIT_PER_MIN = Number(process.env.AI_AUTH_RATE_LIMIT_PER_MIN || 30);
-
-function aiRateLimitKey(req) {
-  if (req.dbUserId) return `user:${req.dbUserId}`;
-  if (req.user?.id) return `user:${req.user.id}`;
-  if (req.session?.userId) return `user:${req.session.userId}`;
-  return `ip:${ipKeyGenerator(req.ip || "unknown")}`;
-}
-
-function isSignedInAiRequest(req) {
-  return Boolean(req.dbUserId || req.user?.id || req.session?.userId || req.session?.user?.id);
-}
-
-// Defer chat burst denials until after the orchestrator's safety checks so
-// crisis messages still receive 988 / 741741 / 911 resources.
-function deferChatBurstLimit(req, res, next, options) {
-  if (req.method === "POST" && /^\/chat\/?$/i.test(req.path)) {
-    res.locals.chatBurstLimited = true;
-    return next();
-  }
-  return res.status(options.statusCode).send(options.message);
-}
-
-const aiGuestLimiter = rateLimit({
-  handler: deferChatBurstLimit,
-  windowMs: 60 * 1000,
-  max: AI_GUEST_RATE_LIMIT_PER_MIN,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: aiRateLimitKey,
-  skip: (req) => isSignedInAiRequest(req),
-});
-
-const aiAuthLimiter = rateLimit({
-  handler: deferChatBurstLimit,
-  windowMs: 60 * 1000,
-  max: AI_AUTH_RATE_LIMIT_PER_MIN,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: aiRateLimitKey,
-  skip: (req) => !isSignedInAiRequest(req),
-});
-
 app.use("/api/ai", optionalAuth, aiGuestLimiter, aiAuthLimiter);
 
 // ===== ADMIN RATE LIMITS =====
@@ -706,12 +687,18 @@ app.use("/api/telemetry", telemetryRoutes);
 const buddyGuestLimiter = rateLimit({
   windowMs: 60_000,
   max: AI_GUEST_RATE_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: AI_RATE_LIMIT_BODY,
   keyGenerator: aiRateLimitKey,
   skip: (req) => isSignedInAiRequest(req),
 });
 const buddyAuthLimiter = rateLimit({
   windowMs: 60_000,
   max: AI_AUTH_RATE_LIMIT_PER_MIN,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: AI_RATE_LIMIT_BODY,
   keyGenerator: aiRateLimitKey,
   skip: (req) => !isSignedInAiRequest(req),
 });
@@ -832,6 +819,7 @@ app.use("/api/funnel", funnelRoutes);
 app.use("/api/blog", blogRoutes);
 // Mount route modules the frontend already calls but that were never wired
 // (verified live 404s: route file exists + exports a router, but no app.use).
+app.use("/api/reflection/prompt", optionalAuth, aiGuestLimiter, aiAuthLimiter);
 app.use("/api/reflection", gateToolWrites, reflectionRoutes);
 app.use("/api/community", gateToolWrites, communityRoutes);
 app.use("/api/progress", progressRoutes);
@@ -842,6 +830,7 @@ app.use("/api/badges", badgesRoutes);
 app.use("/api/invites", invitesRoutes);
 app.use("/api/leads", leadsRoutes);
 app.use("/api/contact", contactRoutes);
+app.post("/api/mirror", optionalAuthSoft, aiGuestLimiter, aiAuthLimiter);
 app.use("/api/mirror", mirrorRoutes);
 app.use("/api/onboarding", onboardingRoutes);
 app.use("/api/content", contentRoutes);

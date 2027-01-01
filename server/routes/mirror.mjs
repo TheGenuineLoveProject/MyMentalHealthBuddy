@@ -4,6 +4,7 @@ import { createLazyOpenAI, providerUnavailable } from "../ai/lazyOpenAI.mjs";
 import rateLimit from "express-rate-limit";
 import { logger } from "../utils/logger.mjs";
 import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
+import { AI_RATE_LIMIT_BODY } from "../../shared/aiRateLimit.mjs";
 
 const router = express.Router();
 
@@ -11,7 +12,10 @@ const router = express.Router();
 const mirrorLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 20,
-  message: { ok: false, error: "Too many requests. Please wait a moment before reflecting again." },
+  message: {
+    ...AI_RATE_LIMIT_BODY,
+    error: "Too many requests. Please wait a moment before reflecting again.",
+  },
   standardHeaders: true,
   legacyHeaders: false,
 });
