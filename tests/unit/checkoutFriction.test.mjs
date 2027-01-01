@@ -88,6 +88,8 @@ describe("Pro context on sign-in and sign-up", () => {
   it("uses the live trial length and drops trial wording when no trial is offered", () => {
     expect(proTrialContextHeading(14)).toBe("Start your 14-day Pro trial");
     expect(proTrialContextHeading(0)).toBe("Continue to MMHB Pro");
+    expect(proTrialContextHeading(null)).toBe("MMHB Pro");
+    expect(proTrialContextLine("monthly", null)).toBe(`$${PRO_MONTHLY_PRICE.toFixed(2)}/month, plus any tax. Cancel anytime in Account → Billing.`);
     expect(renderContext("?plan=pro&interval=monthly", { trialDays: 0 })).toContain("Continue to MMHB Pro");
     expect(renderContext("?plan=pro&interval=monthly", { trialDays: 0 })).toContain(`$${PRO_MONTHLY_PRICE.toFixed(2)}/month, plus any tax.`);
     expect(renderContext("?plan=pro&interval=monthly", { trialDays: 0 })).not.toContain("Then $");
@@ -148,7 +150,8 @@ describe("background save banners and leave-page warnings", () => {
     expect(visiblePendingSaves([["lumi:memory", { background: true, body: { operationId: "1" } }]])).toHaveLength(0);
     expect(visiblePendingSaves([["lumi:memory", { body: { operationId: "1" } }]])).toHaveLength(1);
     expect(visiblePendingSaves([["draft:journal", { body: { operationId: "2" } }]])).toHaveLength(1);
-    expect(memoryStore).toContain('{ background: true }');
+    expect(memoryStore).toContain("{ background: unchanged }");
+    expect(memoryStore).toContain("deferredRaw = null");
   });
 
   it("lets a newer memory write replace a stale blocked background record", async () => {
@@ -166,9 +169,43 @@ describe("background save banners and leave-page warnings", () => {
     expect(fixture.client.pending[0][1].background).toBe(true);
 
     fixture.allowWrites();
-    const receipt = await fixture.client.write("lumi:memory", { entries: { note: "later" } }, "PUT", undefined, { background: true });
+    const receipt = await fixture.client.write("lumi:memory", { entries: { note: "later" } }, "PUT", undefined, { background: false });
     expect(receipt.payload.entries.note).toBe("later");
     expect(fixture.client.pending).toHaveLength(0);
+  });
+
+  it("shows a failed user memory save and treats untagged legacy Lumi receipts as background", async () => {
+    const fixture = historyFixture();
+    await fixture.client.initialize();
+    fixture.failWrites(new PrivateHistoryError("offline", "NETWORK"));
+    await expect(fixture.client.write("lumi:memory", { entries: { note: "changed" } }, "PUT", undefined, { background: false }))
+      .rejects.toMatchObject({ code: "NETWORK" });
+    expect(visiblePendingSaves(fixture.client.pending)).toHaveLength(1);
+
+    const shared = new Map();
+    const owner = "a02915fe-d966-47bb-83c2-ae9b64701dca";
+    const operationId = "c02915fe-d966-47bb-83c2-ae9b64701dca";
+    shared.set(`private-history:pending:v1:${owner}:${operationId}`, JSON.stringify({
+      kind: "lumi:memory",
+      method: "PUT",
+      body: { operationId, expectedRevision: 0, payload: { entries: { note: "legacy" } } },
+      createdAt: Date.now(),
+    }));
+    const legacy = createPrivateHistoryClient({
+      owner,
+      generation: 1,
+      currentGeneration: () => 1,
+      request: async () => ({ ok: true, items: [], nextOffset: null, item: null }),
+      storage: {
+        getItem: (key) => shared.get(key) ?? null,
+        setItem: (key, value) => shared.set(key, value),
+        removeItem: (key) => shared.delete(key),
+        listKeys: (prefix) => [...shared.keys()].filter((key) => key.startsWith(prefix)),
+      },
+    });
+    await legacy.initialize();
+    expect(legacy.pending[0][1].background).toBe(true);
+    expect(visiblePendingSaves(legacy.pending)).toHaveLength(0);
   });
 
   it("lets Stripe checkout and sign-out skip the leave-page prompt", () => {
@@ -183,6 +220,19 @@ describe("background save banners and leave-page warnings", () => {
     expect(leave).not.toContain("2000");
     expect(leave).toContain("visibilitychange");
     expect(leave).toContain("pageshow");
+  });
+
+  it("rechecks an unacknowledged notice so another tab can unblock memory writes", async () => {
+    resetEducationalAckCache();
+    let acknowledged = false;
+    const fetcher = async () => ({
+      ok: true,
+      json: async () => ({ acknowledged, noticeVersion: "2026-12-30.1" }),
+    });
+    expect(await hasEducationalAck({ fetcher })).toBe(false);
+    acknowledged = true;
+    expect(await hasEducationalAck({ fetcher })).toBe(true);
+    resetEducationalAckCache();
   });
 
   it("retries a failed educational acknowledgement check instead of caching it", async () => {

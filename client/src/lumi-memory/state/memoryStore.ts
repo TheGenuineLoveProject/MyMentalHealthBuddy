@@ -58,7 +58,13 @@ const accountStorage: StateStorage = {
     // Persist rehydrates on every sign-in and writes the current store back.
     // Skip that background write when the user has not entered memory content,
     // unless this write is clearing a previously saved account document.
-    if (!shouldPersistMemoryPayload(payload, existing)) return;
+    if (!shouldPersistMemoryPayload(payload, existing)) {
+      // A reset can arrive while an earlier content write is still deferred.
+      // Drop that deferred payload so acknowledgement cannot restore it.
+      deferredRaw = null;
+      deferredClient = null;
+      return;
+    }
     if (!(await hasEducationalAck())) {
       if (client !== accountMemory) return;
       deferredRaw = raw;
@@ -68,9 +74,12 @@ const accountStorage: StateStorage = {
     if (client !== accountMemory) return;
     deferredRaw = null;
     deferredClient = null;
+    const unchanged = existing != null && JSON.stringify(existing) === JSON.stringify(payload);
     writeQueue = writeQueue.catch(() => {}).then(async () => {
       if (client !== accountMemory) return;
-      await client.write("lumi:memory", payload, "PUT", undefined, { background: true });
+      // Rehydrate rewrites of an already saved document stay in the background.
+      // A changed memory document is user content and must surface if it fails.
+      await client.write("lumi:memory", payload, "PUT", undefined, { background: unchanged });
     });
     // The account client exposes failed/unconfirmed writes in the global
     // private-history status. Never fall back to the legacy device key.

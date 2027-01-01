@@ -38,7 +38,8 @@ export function resetEducationalAckCache() {
 
 export async function hasEducationalAck({ fetcher = fetch } = {}) {
   if (cacheMatchesSession() && cached === true) return true;
-  if (cacheMatchesSession() && cached === false) return false;
+  // Do not keep a negative cache. Another tab can acknowledge the notice,
+  // and this tab must pick that up on the next memory write.
   if (!pending) {
     const requestFor = sessionKey();
     const request = (async () => {

@@ -21,6 +21,8 @@ export function offersProTrial(trialDays, returning = false) {
 }
 
 export function proTrialContextHeading(trialDays, returning = false) {
+  if (returning) return "Continue to MMHB Pro";
+  if (trialDays == null) return "MMHB Pro";
   if (!offersProTrial(trialDays, returning)) return "Continue to MMHB Pro";
   const days = Number(trialDays);
   if (days % 30 === 0) return `Start your ${formatTrialLength(days)} Pro trial`;
@@ -29,6 +31,9 @@ export function proTrialContextHeading(trialDays, returning = false) {
 
 export function proTrialContextLine(interval, trialDays = 7, returning = false) {
   const price = proIntervalPriceLabel(interval);
+  if (trialDays == null && !returning) {
+    return `${price}, plus any tax. Cancel anytime in Account → Billing.`;
+  }
   if (!offersProTrial(trialDays, returning)) {
     return `${price}, plus any tax. Cancel anytime in Account → Billing.`;
   }

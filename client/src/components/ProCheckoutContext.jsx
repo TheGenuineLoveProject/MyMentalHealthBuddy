@@ -1,5 +1,5 @@
 import { readSessionItem } from "../lib/browserSession";
-import { useProTrialDays } from "../config/promo";
+import { useProTrialOffer } from "../config/promo";
 import {
   isReturningProSubscriber,
   proTrialContextHeading,
@@ -19,9 +19,9 @@ function signedInUser() {
 export default function ProCheckoutContext({ search, trialDays: trialDaysProp, returning: returningProp } = {}) {
   const query = search ?? (typeof window !== "undefined" ? window.location.search : "");
   const pending = readProPlanFromSearch(query);
-  const liveTrialDays = useProTrialDays();
+  const offer = useProTrialOffer();
   if (!pending) return null;
-  const trialDays = Number.isFinite(trialDaysProp) ? trialDaysProp : liveTrialDays;
+  const trialDays = Number.isFinite(trialDaysProp) ? trialDaysProp : (offer.ready ? offer.days : null);
   const returning = typeof returningProp === "boolean" ? returningProp : isReturningProSubscriber(signedInUser());
   return (
     <section

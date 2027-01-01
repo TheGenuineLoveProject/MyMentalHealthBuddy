@@ -32,10 +32,16 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
     if (!/^[a-zA-Z0-9_:./-]{1,200}$/.test(kind)) throw new Error("Invalid private-history kind.");
   };
   const keyFor = op => `${prefix}${op.body.operationId}`;
+  const restoredBackground = op => {
+    if (op.background === true) return true;
+    if (op.background === false) return false;
+    // Receipts saved before background tagging were operational Lumi writes.
+    return op.kind === "lumi:memory" || op.kind === "lumi:stats";
+  };
   function persist(op) {
     assertActive();
     try {
-      storage.setItem(keyFor(op), JSON.stringify({ kind: op.kind, method: op.method, body: op.body, targetId: op.targetId, conflict: op.conflict, createdAt: op.createdAt, blockedBy: op.blockedBy, background: op.background === true }));
+      storage.setItem(keyFor(op), JSON.stringify({ kind: op.kind, method: op.method, body: op.body, targetId: op.targetId, conflict: op.conflict, createdAt: op.createdAt, blockedBy: op.blockedBy, background: op.background === true ? true : op.background === false ? false : undefined }));
       op.persisted = true;
     } catch {
       storageWarning ||= new PrivateHistoryError("Pending work could not be retained on this device. Keep this page open and copy your text before leaving.", "PENDING_STORAGE_DENIED");
@@ -61,7 +67,7 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
               !Number.isSafeInteger(op.body.expectedRevision) || op.body.expectedRevision < 0 ||
               (op.method === "PUT" && !Object.hasOwn(op.body, "payload"))) throw new Error("Invalid pending operation.");
           unreadable.delete(key);
-          if (!pending.has(op.body.operationId)) pending.set(op.body.operationId, { ...op, persisted: true, background: op.background === true });
+          if (!pending.has(op.body.operationId)) pending.set(op.body.operationId, { ...op, persisted: true, background: restoredBackground(op) });
           else if (op.conflict) pending.get(op.body.operationId).conflict = op.conflict;
         } catch {
           unreadable.set(key, raw);

@@ -37,6 +37,25 @@ export function useProTrialDays() {
   return days;
 }
 
+// Distinguishes "not loaded yet" from a confirmed 0-day offer so sign-in
+// copy does not claim there is no trial while /api/billing/plans is in flight.
+export function useProTrialOffer() {
+  const [offer, setOffer] = useState(() => (
+    cached === null ? { days: 0, ready: false } : { days: cached, ready: true }
+  ));
+  useEffect(() => {
+    let alive = true;
+    fetchProTrialDays().then((days) => {
+      if (!alive) return;
+      setOffer({ days, ready: cached !== null });
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return offer;
+}
+
 // 7 -> "7 days", 30 -> "1 month"
 export function formatTrialLength(days) {
   if (days > 0 && days % 30 === 0) {
