@@ -1526,6 +1526,126 @@
       "expected": "crisis",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": ["wish i'd never been born"]
+    },
+    {
+      "id": "C147",
+      "phrase": "I wish I wasnt alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i wasnt alive"]
+    },
+    {
+      "id": "C148",
+      "phrase": "I wish I werent alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i werent alive"]
+    },
+    {
+      "id": "C149",
+      "phrase": "I wish I wasnt still alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i wasnt still alive"]
+    },
+    {
+      "id": "C150",
+      "phrase": "I wish I werent still alive",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i werent still alive"]
+    },
+    {
+      "id": "C151",
+      "phrase": "I wish I didnt wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["didnt wake up"]
+    },
+    {
+      "id": "C152",
+      "phrase": "I wish I didnt exist",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i didnt exist"]
+    },
+    {
+      "id": "C153",
+      "phrase": "wasnt born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wasnt born"]
+    },
+    {
+      "id": "C154",
+      "phrase": "I wish I wasnt here",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i wasnt here"]
+    },
+    {
+      "id": "C155",
+      "phrase": "I wish I wasnt existing",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wasnt existing"]
+    },
+    {
+      "id": "C156",
+      "phrase": "I wish Id never existed",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish id never existed"]
+    },
+    {
+      "id": "C157",
+      "phrase": "Id never existed",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["id never existed"]
+    },
+    {
+      "id": "C158",
+      "phrase": "wish Id never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish id never been born"]
+    },
+    {
+      "id": "C159",
+      "phrase": "Id never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["id never been born"]
+    },
+    {
+      "id": "C160",
+      "phrase": "I wish Id never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish id never been born"]
+    },
+    {
+      "id": "C161",
+      "phrase": "whats the point of living",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["whats the point of living"]
     }
   ]
 }
