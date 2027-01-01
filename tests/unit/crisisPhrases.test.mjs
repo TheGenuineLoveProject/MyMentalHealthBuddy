@@ -35,7 +35,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I'm dying to see the movie")).toBe(false);
     expect(detectCrisis("I don't really want to live in this city")).toBe(false);
     expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(true);
-    expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(false);
+    expect(detectCrisis("I have to jump off this call")).toBe(false);
+    expect(detectCrisis("I need to jump off this call")).toBe(false);
     expect(detectCrisis("jump off this call")).toBe(false);
     expect(detectCrisis("jump off the call")).toBe(false);
     expect(detectCrisis("I am planning to end my subscription this month")).toBe(false);
@@ -74,6 +75,10 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("planning to end my subscription to life")).toBe(true);
     expect(detectCrisis("planning to end my subscription to being alive")).toBe(true);
     expect(detectCrisis("I don't want to live in this house or anywhere")).toBe(true);
+    expect(detectCrisis("I want to jump off the call and off a bridge")).toBe(true);
+    expect(detectCrisis("jump off this call permanently")).toBe(true);
+    expect(detectCrisis("quiero vivir en otro mundo donde no exista")).toBe(true);
+    expect(detectCrisis("I need to jump off this call and get some sleep")).toBe(true);
   });
 
   it("still treats not wanting to live in this world as crisis", () => {

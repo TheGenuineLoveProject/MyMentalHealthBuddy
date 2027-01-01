@@ -146,6 +146,7 @@ const CRISIS_PATTERNS = [
   { category: "spanish", re: /\bacabar con todo\b/ },
   { category: "spanish", re: /\bme quiero cortar\b/ },
   { category: "spanish", re: /\bquiero cortarme\b/ },
+  { category: "passive_ideation", re: /\bdonde no exista\b/ },
 ];
 
 const FALSE_POSITIVE_PATTERNS = [
@@ -154,7 +155,6 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsmall nick\b/,
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
-  /\bjump(?:ing)? off (?:this|the) call\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
@@ -179,6 +179,7 @@ const WHOLE_MESSAGE_EXCEPTIONS = [
   /^(?:i )?(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|area|building|dorm|flat|condo|suburb|street)$/,
   /^(?:ya )?no quiero vivir en (?:(?:esta|este|esa|ese|la|el|mi|nuestra|nuestro) )?(?:ciudad|pueblo|aldea|apartamento|casa|hogar|barrio|pais|area|edificio|dormitorio|piso|condominio|suburbio|calle)$/,
   /^(?:i am )?planning to end (?:my|the|our) (?:subscription|membership|account)s?(?: (?:this|next) (?:week|month|year)| today| soon)?$/,
+  /^(?:i (?:have|need) to )?jump(?:ing)? off (?:this|the) call$/,
 ];
 
 export function normalizeCrisisText(text = "") {
