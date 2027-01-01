@@ -109,7 +109,20 @@ describe("Log Redaction Utilities", () => {
         ["{'session_id':\"abc'def\"}", "{'session_id':\"[REDACTED]\"}"],
         ["{\"connect.sid\":'abc\"def'}", "{\"connect.sid\":'[REDACTED]'}"],
         ["{'tglp.sid':'abc\"def'}", "{'tglp.sid':'[REDACTED]'}"],
+        ["cookies.tglp.sid=abcSECRET", "cookies.tglp.sid=[REDACTED]"],
+        ["cookies.connect.sid=abcSECRET", "cookies.connect.sid=[REDACTED]"],
+        ["req.sessionId=abcSECRET", "req.sessionId=[REDACTED]"],
+        ["req.sid=abcSECRET", "req.sid=[REDACTED]"],
+        ["cookies.tglp.sid: abcSECRET", "cookies.tglp.sid: [REDACTED]"],
+        ["xsid=abcSECRET", "xsid=abcSECRET"],
+        ["mysessionId=abcSECRET", "mysessionId=abcSECRET"],
       ];
+      for (const key of keys) {
+        mixed.push(
+          [`cookies."${key}"='abcSECRET'`, `cookies."${key}"='[REDACTED]'`],
+          [`req.'${key}'="abcSECRET"`, `req.'${key}'="[REDACTED]"`],
+        );
+      }
       for (const [input, expected] of mixed) {
         expect(redactString(input), input).toBe(expected);
       }

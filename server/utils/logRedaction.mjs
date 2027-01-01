@@ -14,7 +14,7 @@ const REDACTION_PATTERNS = [
   { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
   { pattern: /["']?(?:set-)?cookie["']?\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
   {
-    pattern: /(^|[^A-Za-z0-9_.])(["']?)(sessionId|session_id|connect\.sid|tglp\.sid|sid)\2(\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}]+)/gi,
+    pattern: /(^|[^A-Za-z0-9_])(["']?)(sessionId|session_id|connect\.sid|tglp\.sid|sid)\2(\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}]+)/gi,
     replacement: (match, prefix, quote, key, sep) => {
       const value = match.slice(prefix.length + quote.length + key.length + quote.length + sep.length);
       const redacted = value.startsWith("\"") || value.startsWith("'")
