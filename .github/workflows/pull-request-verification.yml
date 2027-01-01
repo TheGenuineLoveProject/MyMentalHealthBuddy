@@ -5,6 +5,7 @@ on:
     branches:
       - W12_DEVELOPMENT
       - integration
+      - mmhb-clean-snapshot
   pull_request:
     branches:
       - "**"
