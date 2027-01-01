@@ -118,6 +118,7 @@ export default function JournalAI({
       <div className={`space-y-3 ${className}`}>
         <AiRateLimitNotice {...rateLimit} />
         <button
+          type="button"
           onClick={analyze}
           disabled={!journalText || journalText.length < 10 || analysisMutation.isPending}
           className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[var(--glp-sage)] to-[var(--glp-teal)] text-white font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -133,6 +134,7 @@ export default function JournalAI({
   if (!analysis && !analysisMutation.isPending) {
     return (
       <button
+        type="button"
         onClick={analyze}
         disabled={!journalText || journalText.length < 10}
         className={`flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[var(--glp-sage)] to-[var(--glp-teal)] text-white font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
