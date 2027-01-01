@@ -32,14 +32,18 @@ export default function CrisisReplyText({ text }) {
   return (
     <p className="text-sm leading-relaxed whitespace-pre-wrap">
       {parts.map((part, index) => {
-        const href = HREF[part];
+        const previous = parts[index - 1] || "";
+        const href = part === "988" && /ayuda/i.test(previous) ? "sms:988" : HREF[part];
+        const label = part === "988" && href === "sms:988"
+          ? "Text AYUDA to 988, Suicide and Crisis Lifeline"
+          : LABEL[part];
         if (!href) return <span key={index}>{part}</span>;
         const external = href.startsWith("http");
         return (
           <a
             key={index}
             href={href}
-            aria-label={LABEL[part]}
+            aria-label={label}
             target={external ? "_blank" : undefined}
             rel={external ? "noopener noreferrer" : undefined}
             style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", minWidth: "44px" }}

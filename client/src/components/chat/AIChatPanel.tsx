@@ -169,7 +169,7 @@ export default function AIChatPanel() {
 
       <div className="mb-4 rounded-xl border p-4 text-sm text-gray-600">
         Not a substitute for professional care.
-        {messages.some((m) => m.role === "assistant" && String(m.content).includes("Call or text 988")) ? null : <CrisisNotice />}
+        <CrisisNotice />
       </div>
 
       <div className="mb-4 min-h-[420px] rounded-xl border p-4">
@@ -217,7 +217,7 @@ export default function AIChatPanel() {
                   {m.role === "user" ? "You" : "Companion"}
                 </div>
                 {m.role === "assistant" ? <CrisisReplyText text={m.content} /> : <div className="whitespace-pre-wrap">{m.content}</div>}
-                {m.role === "assistant" && showsCrisisCtas(m.content) && !String(m.content).includes("Call or text 988") ? <CrisisCtaLinks className="mt-2" /> : null}
+                {m.role === "assistant" && showsCrisisCtas(m.content) ? <CrisisCtaLinks className="mt-2" /> : null}
               </div>
             </div>
           ))}

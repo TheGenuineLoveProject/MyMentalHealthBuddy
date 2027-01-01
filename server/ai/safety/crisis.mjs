@@ -303,6 +303,7 @@ export function detectCrisis(text = "") {
 export function isSpanishCrisisText(text = "") {
   const normalized = stripFalsePositives(normalizeCrisisText(text));
   if (!normalized) return false;
+  if (/\bsuicidio\b/.test(normalized)) return true;
   return CRISIS_PATTERNS.some(({ category, re }) => category === "spanish" && re.test(normalized));
 }
 

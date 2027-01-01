@@ -74,7 +74,7 @@ test("English crisis reply is 988-first, once-only, and resource-only", () => {
 });
 
 test("Spanish crisis input leads with the Spanish line, then the rest once", () => {
-  for (const phrase of ["me quiero matar", "quiero morir", "no quiero vivir"]) {
+  for (const phrase of ["me quiero matar", "quiero morir", "no quiero vivir", "suicidio"]) {
     assert.equal(isSpanishCrisisText(phrase), true, phrase);
     const reply = crisisReplyForText(phrase);
     assert.equal(reply, crisisReplyFor({ spanish: true }), phrase);
