@@ -200,7 +200,6 @@ router.post("/", mirrorLimiter, async (req, res) => {
       const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
       return res.json({
         ok: true,
-        crisis: true,
         isCrisis: true,
         reflection: reply,
         reply,

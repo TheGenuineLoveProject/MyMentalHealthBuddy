@@ -105,10 +105,10 @@ router.post("/entries", authGuard, requireHealthDataConsent, async (req, res) =>
 router.post("/prompt", authGuard, async (req, res) => {
   try {
     const { recentEntries = [] } = req.body || {};
-    const recentText = (Array.isArray(recentEntries) ? recentEntries : [])
+    const recentParts = (Array.isArray(recentEntries) ? recentEntries : [])
       .map((entry) => (typeof entry === "string" ? entry : entry?.text || entry?.content || ""))
-      .join("\n");
-    if (recentText && detectCrisis(recentText)) {
+      .filter((text) => typeof text === "string" && text.trim());
+    if (recentParts.some((text) => detectCrisis(text))) {
       const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
       return res.json({
         ok: true,
@@ -116,7 +116,6 @@ router.post("/prompt", authGuard, async (req, res) => {
         prompt: reply,
         reply,
         isCrisis: true,
-        crisis: true,
         resourcesUrl: "/crisis",
         resources: CRISIS_RESPONSE.resources,
       });

@@ -76,10 +76,24 @@ function collectFreeText(value, out, depth = 0) {
   }
 }
 
-export function freeTextFromBody(body) {
+export function freeTextPartsFromBody(body) {
   const parts = [];
   collectFreeText(body && typeof body === "object" ? body : {}, parts);
-  return parts.join("\n");
+  return parts;
+}
+
+export function freeTextFromBody(body) {
+  return freeTextPartsFromBody(body).join("\n");
+}
+
+function bodyCrisisDetail(body) {
+  // Scan each field on its own. Joining neighbors can form "end it" from
+  // "I want to end" + "it was a long day" after normalization.
+  for (const part of freeTextPartsFromBody(body)) {
+    const detail = detectCrisisDetailed(part);
+    if (detail.crisis) return detail;
+  }
+  return { crisis: false, category: null };
 }
 
 function journalSummaryCrisisDetail(body) {
@@ -102,10 +116,11 @@ function floorReply() {
 }
 
 function crisisFlags(reply) {
+  // isCrisis is the AI-reply flag. Top-level crisis:true is reserved for save
+  // routes, because apiRequest treats that flag as a completed save.
   return {
     ok: true,
     isCrisis: true,
-    crisis: true,
     resourcesUrl: "/crisis",
     resources: CRISIS_RESPONSE.resources,
     reply,
@@ -121,6 +136,7 @@ export function crisisPayload(path) {
       ...flags,
       state: "crisis",
       text: reply,
+      crisis: true,
     };
   }
   if (path === "/api/ai/chat") {
@@ -129,12 +145,10 @@ export function crisisPayload(path) {
       stage: "safety",
       outcome: "crisis",
       mode: "crisis_response",
-      crisis: true,
       isCrisis: true,
       resourcesUrl: "/crisis",
       response: {
         isCrisis: true,
-        crisis: true,
         reply,
         resources: CRISIS_RESPONSE.resources,
         resourcesUrl: "/crisis",
@@ -230,7 +244,7 @@ export function crisisFirst(req, res, next) {
   if (req.method !== "POST" || !CHAT_PATHS.has(path)) return next();
   const detail = path === "/api/ai/journal-summary"
     ? journalSummaryCrisisDetail(req.body)
-    : detectCrisisDetailed(freeTextFromBody(req.body));
+    : bodyCrisisDetail(req.body);
   if (!detail.crisis) return next();
   logFloorFired(path, detail.category);
   res.set("Cache-Control", "no-store");

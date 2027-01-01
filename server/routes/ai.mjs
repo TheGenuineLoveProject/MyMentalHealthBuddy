@@ -166,7 +166,6 @@ router.post("/journal-summary", optionalAuth, async (req, res) => {
         ok: true,
         source: "crisis",
         isCrisis: true,
-        crisis: true,
         resourcesUrl: "/crisis",
         summary: {
           observation: reply,
@@ -401,15 +400,14 @@ router.post("/weekly-reflection", optionalAuth, async (req, res) => {
       req.body?.highlights,
       ...(Array.isArray(req.body?.summary?.entries) ? req.body.summary.entries : []),
       ...(Array.isArray(req.body?.entries) ? req.body.entries : []),
-    ].map((value) => (typeof value === "string" ? value : value?.content || value?.text || "")).join("\n");
-    if (weeklyText && detectCrisis(weeklyText)) {
+    ].map((value) => (typeof value === "string" ? value : value?.content || value?.text || ""));
+    if (weeklyText.some((text) => text && detectCrisis(text))) {
       return res.json({
         ok: true,
         source: "crisis",
         insight: CRISIS_RESPONSE.reply,
         reply: CRISIS_RESPONSE.reply,
         isCrisis: true,
-        crisis: true,
         resourcesUrl: "/crisis",
         resources: CRISIS_RESPONSE.resources,
       });

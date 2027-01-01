@@ -23,6 +23,8 @@ describe("crisis phrase fixtures", () => {
     expect(detectCrisis("I am managing HRT myself this month.")).toBe(false);
     expect(detectCrisis("this workout is killing me")).toBe(false);
     expect(detectCrisis("I'm dying to see the movie")).toBe(false);
+    expect(detectCrisis("I don't really want to live in this city")).toBe(false);
+    expect(detectCrisis("I don't want to live in this apartment anymore, the neighbors are loud")).toBe(false);
   });
 
   it("still detects inflected crisis keywords", () => {

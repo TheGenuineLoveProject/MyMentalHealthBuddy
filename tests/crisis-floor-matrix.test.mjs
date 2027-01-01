@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { CRISIS_COPY } from "../shared/crisisCopy.mjs";
-import { CRISIS_FLOOR_PATHS, crisisPayload } from "../server/middleware/crisisFirst.mjs";
+import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody } from "../server/middleware/crisisFirst.mjs";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
 
 const PHRASES = [
@@ -190,6 +190,11 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   const chat = crisisPayload("/api/ai/chat");
   assert.equal(chat.response.resourcesUrl, "/crisis");
   assert.ok(chat.response.reply.includes(CRISIS_COPY));
+  assert.equal(chat.crisis, undefined);
+  assert.equal(crisisPayload("/api/ai/analyze-journal").crisis, undefined);
+  assert.equal(crisisPayload("/api/community/reflect").crisis, undefined);
+  const adjacent = freeTextPartsFromBody({ recentEntries: ["I want to end", "it was a long day"] });
+  assert.equal(adjacent.some((part) => detectCrisis(part)), false);
 });
 
 test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit state", async (t) => {

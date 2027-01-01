@@ -100,7 +100,6 @@ router.post("/reflect", requireAuth, async (req, res) => {
       return res.json({
         ok: true,
         isCrisis: true,
-        crisis: true,
         reply,
         message: reply,
         resources: CRISIS_RESPONSE.resources,

@@ -158,7 +158,7 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsmall nick\b/,
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
-  /\b(?:do not|don't|dont) want to live in\b/,
+  /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in\b/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,
