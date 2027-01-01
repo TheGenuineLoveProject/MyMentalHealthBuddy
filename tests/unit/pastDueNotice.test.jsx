@@ -118,6 +118,7 @@ describe("PastDueNotice", () => {
     fireEvent.click(screen.getByRole("button", { name: "Update card" }));
     await waitFor(() => {
       expect(apiRequest).toHaveBeenCalledWith("POST", "/api/billing/portal");
+      expect(window.location.href).toBe("https://billing.example.test/portal");
     });
   });
 
