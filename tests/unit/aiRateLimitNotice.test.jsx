@@ -35,6 +35,21 @@ vi.mock("../../client/src/hooks/usePrivateHistory", () => ({
 vi.mock("@/lumi-registry", () => ({
   OfficialLumi: () => null,
 }));
+vi.mock("@/components/avatar/BuddyPanel", () => ({
+  default: ({ children }) => <div>{children}</div>,
+}));
+vi.mock("@/components/FeedbackPrompt", () => ({
+  default: () => null,
+}));
+vi.mock("../../client/src/components/UpsellModal", () => ({
+  default: () => null,
+}));
+vi.mock("@/lib/csrf", () => ({
+  csrfHeaders: async () => ({}),
+}));
+vi.mock("@/lib/api", () => ({
+  getAuthToken: () => null,
+}));
 vi.mock("../../client/src/lib/aiChat", () => ({
   sendAIMessage,
   getAIHistory,
@@ -46,10 +61,14 @@ vi.mock("../../client/src/lib/aiChat.ts", () => ({
   clearAIHistory: vi.fn(),
 }));
 
-import { readAiChatLimit, readAiChatQuotaMessage, readAiChatQuotaReply, readAiRateLimit } from "../../client/src/lib/aiRateLimit.js";
+import { readAiChatLimit, readAiChatQuotaMessage, readAiChatQuotaNotice, readAiChatQuotaReply, readAiRateLimit } from "../../client/src/lib/aiRateLimit.js";
 import AiRateLimitNotice from "../../client/src/components/AiRateLimitNotice.jsx";
 import Reflection from "../../client/src/pages/Reflection.jsx";
 import AIChatPanel from "../../client/src/components/chat/AIChatPanel.tsx";
+import Start from "../../client/src/pages/Start.tsx";
+import AICompanion from "../../client/src/components/AICompanion.jsx";
+import JournalAI from "../../client/src/components/wellness/JournalAI.jsx";
+import { guestLimitDenial } from "../../server/utils/chatQuota.mjs";
 
 function renderWithQuery(ui) {
   const client = new QueryClient({
@@ -59,6 +78,11 @@ function renderWithQuery(ui) {
 }
 
 beforeEach(() => {
+  if (typeof HTMLDialogElement !== "undefined") {
+    HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+    HTMLDialogElement.prototype.close = function close() { this.open = false; };
+  }
+  Element.prototype.scrollIntoView = function scrollIntoView() {};
   apiRequest.mockReset();
   sendAIMessage.mockReset();
   getAIHistory.mockReset();
@@ -93,6 +117,23 @@ describe("AI 429 crisis notice", () => {
     expect(screen.getByTestId("link-ai-rate-limit-crisis").getAttribute("href")).toBe("/crisis");
   });
 
+  it("renders tappable tel and sms links for the crisis numbers", () => {
+    render(
+      <AiRateLimitNotice
+        message={AI_RATE_LIMIT_BODY.message}
+        crisisLine={AI_RATE_LIMIT_BODY.crisisLine}
+        resourcesUrl={AI_RATE_LIMIT_BODY.resourcesUrl}
+      />,
+    );
+    const hrefs = [...screen.getByTestId("ai-rate-limit-notice").querySelectorAll("a")]
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain("tel:988");
+    expect(hrefs).toContain("tel:911");
+    expect(hrefs).toContain("sms:741741?&body=HOME");
+    expect(hrefs).toContain("sms:838255");
+    expect(hrefs).toContain("sms:988?&body=AYUDA");
+  });
+
   it("shows the crisis line on Daily Reflection after a 429", async () => {
     renderWithQuery(<Reflection />);
     fireEvent.click(screen.getByTestId("button-get-ai-prompt"));
@@ -118,7 +159,58 @@ describe("AI 429 crisis notice", () => {
     expect(readAiChatQuotaReply(quota)).not.toContain("minute");
     expect(readAiChatQuotaMessage(quota)).toContain(AI_RATE_LIMIT_CRISIS_LINE);
     expect(readAiChatQuotaMessage(quota)).toContain("/crisis");
+    expect(readAiChatQuotaNotice(guestLimitDenial(3))).toEqual({
+      message: guestLimitDenial(3).reply,
+      crisisLine: AI_RATE_LIMIT_CRISIS_LINE,
+      resourcesUrl: "/crisis",
+    });
     expect(readAiChatLimit(429, AI_RATE_LIMIT_BODY)?.crisisLine).toBe(AI_RATE_LIMIT_CRISIS_LINE);
+  });
+
+  it("shows the quota reply and crisis fields on /start, AICompanion, and wellness JournalAI", async () => {
+    const quota = guestLimitDenial(3);
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).includes("/api/ai/chat")) {
+        return {
+          ok: false,
+          status: 429,
+          json: async () => quota,
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    apiRequest.mockResolvedValue(quota);
+
+    const start = render(<Start />);
+    fireEvent.click(screen.getByTestId("button-tool-calm"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(quota.reply);
+      expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(AI_RATE_LIMIT_CRISIS_LINE);
+    });
+    expect(screen.getByTestId("link-ai-rate-limit-crisis").getAttribute("href")).toBe("/crisis");
+    start.unmount();
+
+    renderWithQuery(<AICompanion />);
+    fireEvent.click(screen.getByTestId("button-open-companion"));
+    fireEvent.change(screen.getByTestId("input-message"), { target: { value: "I had a quiet morning" } });
+    fireEvent.click(screen.getByTestId("button-send"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(quota.reply);
+      expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(AI_RATE_LIMIT_CRISIS_LINE);
+    }, { timeout: 4000 });
+    expect(screen.getByTestId("link-ai-rate-limit-crisis").getAttribute("href")).toBe("/crisis");
+    cleanup();
+
+    renderWithQuery(<JournalAI />);
+    fireEvent.change(screen.getByTestId("ai-input"), { target: { value: "I had a quiet morning" } });
+    fireEvent.click(screen.getByTestId("submit-ai"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(quota.reply);
+      expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(AI_RATE_LIMIT_CRISIS_LINE);
+    });
+    expect(screen.getByTestId("link-ai-rate-limit-crisis").getAttribute("href")).toBe("/crisis");
+    vi.unstubAllGlobals();
   });
 
   it("shows the crisis line on chat after a deferred burst fallback", async () => {

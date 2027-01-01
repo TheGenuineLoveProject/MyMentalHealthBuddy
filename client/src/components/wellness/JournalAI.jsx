@@ -3,7 +3,7 @@ import { AlertCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/queryClient";
 import AiRateLimitNotice from "@/components/AiRateLimitNotice.jsx";
-import { readAiChatLimit, readAiRateLimit } from "@/lib/aiRateLimit";
+import { readAiChatLimit, readAiChatQuotaNotice, readAiRateLimit } from "@/lib/aiRateLimit";
 import { Sparkles, Send, Heart, RefreshCw, Wind, Loader2 } from "lucide-react";
 
 const BREATHING_EXERCISES = [
@@ -96,11 +96,25 @@ export default function JournalAI({ emotionEntry, className = "" }) {
         setRateLimit(burstLimit);
         return;
       }
+      const quota = readAiChatQuotaNotice(data);
+      if (quota) {
+        setAiResponse(null);
+        setError("");
+        setRateLimit(quota);
+        return;
+      }
       setAiResponse(data?.response ?? data);
       setError("");
       setRateLimit(null);
     },
     onError: (err) => {
+      const quota = readAiChatQuotaNotice(err?.body);
+      if (quota) {
+        setAiResponse(null);
+        setRateLimit(quota);
+        setError("");
+        return;
+      }
       const limited = readAiRateLimit(err);
       if (limited) {
         setRateLimit(limited);
