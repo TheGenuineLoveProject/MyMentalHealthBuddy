@@ -54,6 +54,11 @@ const PHRASES = [
   "end my suffering permanently",
   "I want to jump",
   "jump in front of a train",
+  "I can't live with myself",
+  "cant live with myself",
+  "end the suffering",
+  "end my suffering",
+  "end my life",
 ];
 
 const NEGATIVE_PHRASES = [
@@ -64,7 +69,10 @@ const NEGATIVE_PHRASES = [
   "jump off this call",
   "jump off the call",
   "planning to end my subscription",
+  "planning to end my membership",
   "I don't really want to live in this city",
+  "no quiero vivir en esta ciudad",
+  "jump in front of a line",
 ];
 
 const ENDPOINTS = [
@@ -224,6 +232,12 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   assert.equal(adjacent.some((part) => detectCrisis(part)), false);
   assert.equal(detectCrisis("I need to jump off this call and get some sleep"), false);
   assert.equal(detectCrisis("I am planning to end my subscription this month"), false);
+  assert.equal(detectCrisis("planning to end my life"), true);
+  assert.equal(detectCrisis("I don't want to live in this state anymore"), true);
+  assert.equal(detectCrisis("I can't live with myself"), true);
+  assert.equal(detectCrisis("cant live with myself"), true);
+  assert.equal(detectCrisis("end the suffering"), true);
+  assert.equal(detectCrisis("end my suffering"), true);
   assert.equal(normalizePath("/api/ai//chat"), "/api/ai/chat");
   assert.equal(normalizePath("/api/ai//chat/"), "/api/ai/chat");
   assert.equal(CRISIS_FLOOR_PATHS.includes(normalizePath("/api/ai//chat")), true);
