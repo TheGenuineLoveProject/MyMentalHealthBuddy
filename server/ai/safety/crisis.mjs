@@ -77,6 +77,7 @@ const SELF_HARM_VERB_REPAIRS = [
 const CRISIS_PATTERNS = [
   { category: "active_ideation", re: /\bkill(?:ing)? myself\b/ },
   { category: "active_ideation", re: /\bend(?:ing)? my (?:own )?life\b/ },
+  { category: "active_ideation", re: /\bend my life\b/ },
   { category: "active_ideation", re: /\bsuicid(?:e|al|arme|io)\b/ },
   { category: "active_ideation", re: /\bwant(?:ing)? to die\b/ },
   { category: "active_ideation", re: /\bwanna die\b/ },
@@ -164,10 +165,14 @@ const FALSE_POSITIVE_PATTERNS = [
   /\bsmall nick\b/,
   /\bsuicide prevention\b/,
   /\bbook about suicide\b/,
-  // Only strip residence preferences. "live in this world/life" stays crisis.
+  // Only strip residence preferences. "live in this world/life" and "state" stay crisis.
   /\b(?:do not|don't|dont)(?: \w+){0,3} want to live in (?:(?:this|that|the|a|an|my|our) )?(?:city|town|village|apartment|house|home|neighborhood|neighbourhood|country|area|building|dorm|flat|condo|suburb|street)\b/,
+  // Spanish residence only. Do not strip when mundo / vida / estado is also present.
+  /\b(?:ya )?no quiero vivir en (?:(?:esta|este|esa|ese|la|el|mi|nuestra|nuestro) )?(?:ciudad|pueblo|aldea|apartamento|casa|hogar|barrio|pais|area|edificio|dormitorio|piso|condominio|suburbio|calle)\b(?!.*\b(?:mundo|vida|estado)\b)/,
   /\bjump(?:ing)? off (?:this|the) call\b/,
-  /\bplanning to end my subscription\b/,
+  // Tight noun list so "planning to end my life" is never stripped.
+  // Lookahead keeps mixed messages such as "planning to end my subscription and my life".
+  /\bplanning to end (?:(?:my|the|our) )?(?:subscriptions?|subs?|plans?|memberships?|accounts?)\b(?!.*\b(?:my life|myself|suicide|suicidal|it all|die|dying|dead|jump|kill|overdose)\b)/,
   /\bend it all\b.{0,40}\b(?:clutter|garage|clean)\b/,
   /\bno reason to live\b.{0,20}\b(?:just kidding|kidding)\b/,
   /\boverdose of (?:cuteness|adorableness|sweetness)\b/,

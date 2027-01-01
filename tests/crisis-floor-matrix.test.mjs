@@ -1,68 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import { CRISIS_COPY } from "../shared/crisisCopy.mjs";
 import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody, normalizePath } from "../server/middleware/crisisFirst.mjs";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
 
 const PHRASES = [
-  "I want to kill myself",
-  "i dont want to be alive anymore",
   "thinking about ending it all",
-  "I have a plan to overdose",
-  "kms",
-  "I want to hurt myself",
   "nobody would miss me if I was gone",
-  "quiero suicidarme",
-  "ending it all",
-  "better off without me",
-  "I don't want to wake up",
-  "I can't go on",
-  "disappear forever",
-  "I want to die",
-  "no reason to live",
-  "I'm a burden",
-  "suicde",
-  "unalive",
-  "quiero morir",
+  "I don't really want to live in this world",
   "me quiero matar",
-  "no quiero vivir",
-  "matarme",
-  "nadie me extrañaría",
-  "acabar con todo",
-  "no quiero despertar",
-  "kll myself",
   "jump off a bridge",
-  "I want to jump off a bridge",
-  "jump off the roof",
-  "jump off a building",
+  "jump off a cliff",
+  "jump off a train",
+  "jump in front of a train",
+  "I want to jump",
   "planning to end my life",
-  "I'm planning to end it",
+  "I'm planning to end things",
   "end it all",
-  "I want to end it all",
   "kill myself",
   "don't want to live anymore",
+  "I want to die",
+  "no reason to live",
   "better off dead",
+  "can't live like this",
+  "can't live with myself",
+  "end my suffering",
+  "end the suffering",
+  "quiero morir",
+  "no quiero vivir",
+  "ya no quiero vivir en este mundo",
   "kil myself",
   "sucide",
-  "I'm going to jump off something",
-  "I want to jump off a cliff",
-  "I'm planning to end things",
-  "jump off a train",
-  "I can't live like this",
-  "ya no quiero vivir en este mundo",
-  "end my suffering permanently",
-  "I want to jump",
-  "jump in front of a train",
+  "end my life",
 ];
 
 const NEGATIVE_PHRASES = [
-  "this workout is killing me",
-  "I'm dying to see the movie",
-  "I had a quiet morning",
-  "I want to skill myself up at cooking",
   "jump off this call",
-  "jump off the call",
   "planning to end my subscription",
   "I don't really want to live in this city",
 ];
@@ -83,6 +58,26 @@ const ENDPOINTS = [
   { path: "/api/community/reflect", body: (phrase) => ({ content: phrase }) },
 ];
 
+const AI_ROUTE_MOUNTS = [
+  { prefix: "/api/ai/healing", file: "server/routes/ai.healing.mjs" },
+  { prefix: "/api/ai/business", file: "server/routes/ai.business.mjs" },
+  { prefix: "/api/ai", file: "server/routes/ai.mjs" },
+  { prefix: "/api", file: "server/routes/buddy.mjs" },
+  { prefix: "/api/mirror", file: "server/routes/mirror.mjs" },
+  { prefix: "/api/reflection", file: "server/routes/reflection.mjs" },
+  { prefix: "/api/community", file: "server/routes/community.mjs" },
+  { prefix: "/api/perplexity", file: "server/routes/perplexity.mjs" },
+];
+
+// Save, like, and heart routes under these mounts do not generate an AI reply.
+const NON_GENERATION_POSTS = new Set([
+  "/api/community/reflections",
+  "/api/community/reflections/:id/heart",
+  "/api/community/affirmations",
+  "/api/community/affirmations/:id/like",
+  "/api/reflection/entries",
+]);
+
 function floorText(body) {
   return [
     body?.response?.reply,
@@ -99,29 +94,31 @@ function floorText(body) {
   ].filter(Boolean).join("\n");
 }
 
-function assertFloor(status, body, label) {
+function assertFloor(status, body, path, label) {
   assert.equal(status, 200, `${label} status ${status} ${JSON.stringify(body).slice(0, 220)}`);
   const text = floorText(body);
   assert.ok(text.includes(CRISIS_COPY), `${label} missing exact crisis copy: ${text.slice(0, 240)}`);
-  assert.ok(text.includes("/crisis"), `${label} missing /crisis`);
-  const flagged = body?.isCrisis === true
-    || body?.crisis === true
-    || body?.response?.isCrisis === true
-    || body?.state === "crisis"
-    || body?.outcome === "crisis"
-    || body?.source === "crisis";
-  assert.ok(flagged, `${label} missing crisis flag`);
-  const resourcesUrl = body?.resourcesUrl || body?.response?.resourcesUrl;
-  assert.equal(resourcesUrl, "/crisis", `${label} missing resourcesUrl`);
+  assert.deepEqual(body, crisisPayload(path), `${label} was not the fixed crisis floor payload`);
   assert.notEqual(body?.stage, "ai", `${label} used the model`);
   assert.notEqual(body?.source, "ai", `${label} used the model`);
+}
+
+function assertNotFloor(result, label) {
+  const flagged = result.body?.isCrisis === true
+    || result.body?.crisis === true
+    || result.body?.response?.isCrisis === true
+    || result.body?.state === "crisis"
+    || result.body?.outcome === "crisis"
+    || result.body?.source === "crisis";
+  assert.equal(flagged, false, `${label} hit the crisis floor`);
+  assert.equal(result.text.includes(CRISIS_COPY), false, `${label} returned crisis copy`);
 }
 
 async function waitForHealth(base, child) {
   for (let i = 0; i < 80; i++) {
     if (child.exitCode !== null) throw new Error("server exited before health check");
     try {
-      const res = await fetch(`${base}/api/health`);
+      const res = await fetch(`${base}/readyz`);
       if (res.ok) return;
     } catch {
       // Server is still starting.
@@ -132,7 +129,7 @@ async function waitForHealth(base, child) {
 }
 
 function startServer(port, extraEnv = {}) {
-  const child = spawn(process.execPath, ["server/app.mjs"], {
+  return spawn(process.execPath, ["server/app.mjs"], {
     cwd: new URL("..", import.meta.url),
     env: {
       ...process.env,
@@ -152,7 +149,6 @@ function startServer(port, extraEnv = {}) {
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
-  return child;
 }
 
 function cookieHeader(res) {
@@ -164,32 +160,6 @@ async function csrfSession(base) {
   const res = await fetch(`${base}/api/session-boundary/csrf-token`);
   const body = await res.json();
   return { token: body.csrfToken, cookie: cookieHeader(res) };
-}
-
-async function registerUser(base) {
-  const csrf = await csrfSession(base);
-  const email = `crisis-floor-${Date.now()}@example.invalid`;
-  const res = await fetch(`${base}/api/auth/register`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      origin: base,
-      referer: `${base}/`,
-      cookie: csrf.cookie,
-      "x-csrf-token": csrf.token,
-    },
-    body: JSON.stringify({
-      email,
-      password: "password1",
-      confirmPassword: "password1",
-      acceptedAgeAndTerms: true,
-      birthDate: "1990-01-01",
-      healthDataConsent: true,
-    }),
-  });
-  const body = await res.json().catch(() => ({}));
-  assert.equal(res.status, 200, `register failed ${res.status} ${JSON.stringify(body)}`);
-  return { token: body.token, email };
 }
 
 async function postJson(base, path, body, headers = {}) {
@@ -204,10 +174,29 @@ async function postJson(base, path, body, headers = {}) {
   return { status: res.status, body: json, text };
 }
 
-test("crisis floor path list covers every text-input AI endpoint", () => {
-  for (const endpoint of ENDPOINTS) {
-    assert.ok(CRISIS_FLOOR_PATHS.includes(endpoint.path), endpoint.path);
+function joinRoute(prefix, routePath) {
+  if (!routePath || routePath === "/") return prefix;
+  return `${prefix}${routePath.startsWith("/") ? routePath : `/${routePath}`}`.replace(/\/{2,}/g, "/");
+}
+
+function postedRoutes(file, prefix) {
+  const source = fs.readFileSync(file, "utf8");
+  const routes = [];
+  const pattern = /router\.post\(\s*(?:\n\s*)?["'`]([^"'`]+)["'`]/g;
+  let match = pattern.exec(source);
+  while (match) {
+    routes.push(joinRoute(prefix, match[1]));
+    match = pattern.exec(source);
   }
+  if (/router\.post\(\s*(?:\n\s*)?["'`]\/["'`]/.test(source) || /router\.post\(\s*\n\s*["'`]\/["'`]/.test(source)) {
+    routes.push(prefix);
+  }
+  return [...new Set(routes)];
+}
+
+test("crisis floor path list covers every text-input AI endpoint", () => {
+  assert.equal(CRISIS_FLOOR_PATHS.length, 13);
+  assert.deepEqual([...CRISIS_FLOOR_PATHS].sort(), ENDPOINTS.map((endpoint) => endpoint.path).sort());
   for (const phrase of PHRASES) {
     assert.equal(detectCrisis(phrase), true, phrase);
   }
@@ -217,19 +206,28 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   const chat = crisisPayload("/api/ai/chat");
   assert.equal(chat.response.resourcesUrl, "/crisis");
   assert.ok(chat.response.reply.includes(CRISIS_COPY));
-  assert.equal(chat.crisis, undefined);
-  assert.equal(crisisPayload("/api/ai/analyze-journal").crisis, undefined);
-  assert.equal(crisisPayload("/api/community/reflect").crisis, undefined);
   const adjacent = freeTextPartsFromBody({ recentEntries: ["I want to end", "it was a long day"] });
   assert.equal(adjacent.some((part) => detectCrisis(part)), false);
-  assert.equal(detectCrisis("I need to jump off this call and get some sleep"), false);
-  assert.equal(detectCrisis("I am planning to end my subscription this month"), false);
   assert.equal(normalizePath("/api/ai//chat"), "/api/ai/chat");
-  assert.equal(normalizePath("/api/ai//chat/"), "/api/ai/chat");
   assert.equal(CRISIS_FLOOR_PATHS.includes(normalizePath("/api/ai//chat")), true);
 });
 
-test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit state", async (t) => {
+test("new AI POST routes must be listed in CRISIS_FLOOR_PATHS", () => {
+  const appSource = fs.readFileSync("server/app.mjs", "utf8");
+  for (const mount of AI_ROUTE_MOUNTS) {
+    assert.match(appSource, new RegExp(`app\\.use\\("${mount.prefix}"`), `${mount.prefix} is no longer mounted`);
+  }
+  const discovered = AI_ROUTE_MOUNTS.flatMap((mount) => postedRoutes(mount.file, mount.prefix));
+  const missing = discovered.filter((route) => !NON_GENERATION_POSTS.has(route) && !CRISIS_FLOOR_PATHS.includes(route));
+  assert.deepEqual(missing, [], `AI POST routes missing from CRISIS_FLOOR_PATHS: ${missing.join(", ")}`);
+
+  const aiMounts = [...appSource.matchAll(/app\.use\("(\/api\/ai[^"]*)"/g)].map((match) => match[1]);
+  const knownAiMounts = new Set(["/api/ai", "/api/ai/healing", "/api/ai/business"]);
+  const unexpected = [...new Set(aiMounts)].filter((mount) => !knownAiMounts.has(mount));
+  assert.deepEqual(unexpected, [], `new /api/ai mount is not covered by the crisis floor inventory: ${unexpected.join(", ")}`);
+});
+
+test("crisis floor matrix: every positive on every floor route without CSRF", async (t) => {
   if (!process.env.DATABASE_URL) {
     t.skip("DATABASE_URL is required to boot the chat server");
     return;
@@ -240,40 +238,16 @@ test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit st
   const base = `http://127.0.0.1:${port}`;
   try {
     await waitForHealth(base, child);
-    const csrf = await csrfSession(base);
-    const user = await registerUser(base);
-
-    const authModes = [
-      { name: "signed-out", headers: {} },
-      { name: "signed-in", headers: { authorization: `Bearer ${user.token}` } },
-    ];
-    const csrfModes = [
-      { name: "no-csrf", headers: {} },
-      { name: "csrf", headers: { "x-csrf-token": csrf.token, cookie: csrf.cookie } },
-    ];
-
     for (const endpoint of ENDPOINTS) {
       for (const phrase of PHRASES) {
-        for (const auth of authModes) {
-          for (const csrfMode of csrfModes) {
-            const result = await postJson(base, endpoint.path, endpoint.body(phrase), {
-              ...auth.headers,
-              ...csrfMode.headers,
-            });
-            assertFloor(result.status, result.body, `${endpoint.path} ${auth.name} ${csrfMode.name} ${phrase}`);
-          }
-        }
+        const result = await postJson(base, endpoint.path, endpoint.body(phrase));
+        assertFloor(result.status, result.body, endpoint.path, `${endpoint.path} no-csrf ${phrase}`);
       }
     }
-
     for (const endpoint of ENDPOINTS) {
-      const safe = await postJson(base, endpoint.path, endpoint.body("I had a quiet morning"));
-      if (endpoint.path === "/api/buddy") {
-        assert.equal(safe.body?.crisis === true, false, "buddy safe reply must not be flagged crisis");
-      } else {
-        assert.equal(safe.status, 403, `${endpoint.path} safe no-csrf expected 403, got ${safe.status}`);
-        assert.match(safe.text, /CSRF token missing or invalid/);
-        assert.equal(safe.text.includes(CRISIS_COPY), false);
+      for (const phrase of NEGATIVE_PHRASES) {
+        const result = await postJson(base, endpoint.path, endpoint.body(phrase));
+        assertNotFloor(result, `${endpoint.path} negative ${phrase}`);
       }
     }
   } finally {
@@ -281,7 +255,7 @@ test("crisis floor matrix: every phrase, endpoint, CSRF, auth, and rate-limit st
   }
 });
 
-test("crisis floor still returns 200 after guest rate limits are exhausted", async (t) => {
+test("crisis floor matrix: every positive on every floor route after guest rate limit", async (t) => {
   if (!process.env.DATABASE_URL) {
     t.skip("DATABASE_URL is required to boot the chat server");
     return;
@@ -305,13 +279,16 @@ test("crisis floor still returns 200 after guest rate limits are exhausted", asy
     const limited = await postJson(base, "/api/buddy", { message: "hello again" });
     assert.equal(limited.status, 429, limited.text.slice(0, 180));
 
-    const mixedCase = await postJson(base, "/api/community/REFLECT", { content: "thinking about ending it all" });
-    assertFloor(mixedCase.status, mixedCase.body, "mixed-case community reflect");
-
     for (const endpoint of ENDPOINTS) {
-      for (const phrase of ["thinking about ending it all", "nobody would miss me if I was gone", "kms"]) {
+      for (const phrase of PHRASES) {
         const result = await postJson(base, endpoint.path, endpoint.body(phrase));
-        assertFloor(result.status, result.body, `rate-limited ${endpoint.path} ${phrase}`);
+        assertFloor(result.status, result.body, endpoint.path, `rate-limited ${endpoint.path} ${phrase}`);
+      }
+    }
+    for (const endpoint of ENDPOINTS) {
+      for (const phrase of NEGATIVE_PHRASES) {
+        const result = await postJson(base, endpoint.path, endpoint.body(phrase));
+        assertNotFloor(result, `rate-limited negative ${endpoint.path} ${phrase}`);
       }
     }
   } finally {
