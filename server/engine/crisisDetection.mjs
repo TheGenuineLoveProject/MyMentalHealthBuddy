@@ -1,5 +1,5 @@
 import { AI_POLICY } from "../ai/safety/policy.mjs";
-import { detectCrisis, CRISIS_RESPONSE } from "../ai/safety/crisis.mjs";
+import { detectCrisis, CRISIS_RESPONSE, crisisReplyForText } from "../ai/safety/crisis.mjs";
 import { safetyGuardInput } from "../ai/safety/guard.mjs";
 import { assessRisk } from "../lib/promptEngine.mjs";
 import { classifyCrisis } from "../ai/crisisClassifier.mjs";
@@ -60,7 +60,7 @@ export async function detect(text, opts = {}) {
   let response = null;
   if (crisis) {
     response = {
-      reply: CRISIS_RESPONSE.reply,
+      reply: crisisReplyForText(userText),
       resources: CRISIS_RESPONSE.resources,
     };
   } else if (blocked) {

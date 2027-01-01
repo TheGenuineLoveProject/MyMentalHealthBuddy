@@ -11,7 +11,7 @@
 
 import { Router } from "express";
 import { detect as detectCrisisFacade } from "../engine/crisisDetection.mjs";
-import { appendCrisisBlock, detectCrisis } from "../ai/safety/crisis.mjs";
+import { crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
 import { logger } from "../utils/logger.mjs";
 
 const router = Router();
@@ -69,21 +69,6 @@ function buildBuddyBlock(state) {
     expression: v.expression,
     label: v.label,
   };
-}
-
-// Spec-required canonical crisis line. This exact string MUST appear in every
-// crisis-state response (verified at the boundary by ensureCrisisLineInText).
-const CRISIS_LINE =
-  "988 Suicide & Crisis Lifeline by calling or texting 988";
-
-function ensureCrisisLineInText(text) {
-  const t = String(text || "").trim();
-  if (t.includes(CRISIS_LINE)) return t;
-  const opener =
-    "You are not alone, and reaching out matters. If you are in crisis or thinking of harming yourself, you can reach the " +
-    CRISIS_LINE +
-    ". I'm here with you while you take the next small step.";
-  return t ? `${opener}\n\n${t}` : opener;
 }
 
 const REPLY_LIBRARY = {
@@ -177,10 +162,7 @@ router.post("/buddy", async (req, res) => {
       useLLM: process.env.ENABLE_CRISIS_CLASSIFIER === "true",
     });
     if (verdict?.crisis || detectCrisis(message)) {
-      const baseReply = verdict?.response?.reply || pickReply("crisis");
-      // Boundary guarantee: every crisis response includes the spec-required
-      // "988 Suicide & Crisis Lifeline by calling or texting 988" phrase.
-      const reply = appendCrisisBlock(ensureCrisisLineInText(baseReply));
+      const reply = crisisReplyForText(message);
       return res.json({
         ok: true,
         state: "crisis",
@@ -207,9 +189,7 @@ router.post("/buddy", async (req, res) => {
     return res.json({
       ok: true,
       state: "crisis",
-      text: appendCrisisBlock(ensureCrisisLineInText(
-        "I hear you, and I’m genuinely concerned. In crisis or thinking about suicide? Call or text 988 (Suicide & Crisis Lifeline, US). In an emergency, call 911. Or text HOME to 741741 (Crisis Text Line).",
-      )),
+      text: crisisReplyForText(message),
       buddy: buildBuddyBlock("crisis"),
       crisis: true,
       resources: [

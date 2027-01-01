@@ -22,7 +22,8 @@ test("crisis call and text actions use tel and sms links", () => {
   assert.match(links, /aria-label="Text HOME to 741741, Crisis Text Line"/);
   assert.match(links, /href="tel:911"/);
   assert.match(links, /href="\/crisis"/);
-  assert.match(read("client/src/components/CrisisReplyText.jsx"), /tel:988/);
+  assert.match(read("client/src/components/CrisisReplyText.jsx"), /crisis988Href/);
+  assert.match(read("client/src/lib/crisisReplyLinks.mjs"), /sms:988\?&body=AYUDA/);
   assert.match(read("client/src/components/AICompanion.jsx"), /CrisisReplyText/);
 
   const crisis = read("client/src/pages/CrisisResources.jsx");
@@ -32,6 +33,12 @@ test("crisis call and text actions use tel and sms links", () => {
   assert.match(crisis, /Call 988/);
   assert.match(crisis, /Text 988/);
   assert.match(crisis, /Text HOME to 741741/);
+  assert.match(crisis, /CrisisCopyBlock/);
+  const copyBlock = read("client/src/components/CrisisCopyBlock.jsx");
+  assert.match(copyBlock, /CALL_988_HREF|crisis988Href/);
+  assert.match(copyBlock, /TEXT_HOME_HREF/);
+  assert.match(copyBlock, /CHAT_988_HREF/);
+  assert.match(copyBlock, /CRISIS_LINES/);
 
   for (const path of [
     "client/src/pages/Start.tsx",

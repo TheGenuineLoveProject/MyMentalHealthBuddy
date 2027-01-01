@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
-import { CRISIS_COPY } from "../shared/crisisCopy.mjs";
+import { CRISIS_COPY, CRISIS_LINE, CRISIS_LINES, crisisReplyFor } from "../shared/crisisCopy.mjs";
+import { crisisReplyForText } from "../server/ai/safety/crisis.mjs";
 import { CRISIS_FLOOR_PATHS, crisisPayload, freeTextPartsFromBody, normalizePath } from "../server/middleware/crisisFirst.mjs";
 import { detectCrisis } from "../server/ai/safety/crisis.mjs";
 
@@ -100,7 +101,7 @@ const NON_GENERATION_POSTS = new Set([
   "/api/reflection/entries",
 ]);
 
-function floorText(body) {
+function floorReplyText(body) {
   return [
     body?.response?.reply,
     body?.reply,
@@ -112,15 +113,37 @@ function floorText(body) {
     body?.message,
     body?.affirmation,
     body?.summary?.observation,
+  ].find(Boolean) || "";
+}
+
+function floorText(body) {
+  return [
+    floorReplyText(body),
     JSON.stringify(body),
   ].filter(Boolean).join("\n");
 }
 
-function assertFloor(status, body, path, label) {
+function count(haystack, needle) {
+  return String(haystack).split(needle).length - 1;
+}
+
+function assertCrisisCopyOrder(text, phrase, label) {
+  assert.equal(CRISIS_COPY, CRISIS_LINES.join(" "), "shared crisis copy must join the ordered lines");
+  assert.ok(CRISIS_COPY.startsWith(CRISIS_LINE), "988 line must come first");
+  const expected = crisisReplyForText(phrase);
+  assert.equal(text, expected, `${label} missing exact crisis reply: ${text.slice(0, 240)}`);
+  assert.equal(count(text, CRISIS_LINE), 1, `${label} must show the 988 line once`);
+  assert.equal(count(text, "911"), 1, `${label} must mention 911 once`);
+  assert.equal(text.indexOf("988") < text.indexOf("741741"), true, `${label} must keep 988 before 741741`);
+  assert.doesNotMatch(text, /press 3/i, `${label} must not mention press 3`);
+}
+
+function assertFloor(status, body, path, phrase, label) {
   assert.equal(status, 200, `${label} status ${status} ${JSON.stringify(body).slice(0, 220)}`);
-  const text = floorText(body);
-  assert.ok(text.includes(CRISIS_COPY), `${label} missing exact crisis copy: ${text.slice(0, 240)}`);
-  assert.deepEqual(body, crisisPayload(path), `${label} was not the fixed crisis floor payload`);
+  const reply = floorReplyText(body);
+  assertCrisisCopyOrder(reply, phrase, label);
+  assert.deepEqual(body, crisisPayload(path, phrase), `${label} was not the fixed crisis floor payload`);
+  assert.ok(floorText(body).includes("/crisis"), `${label} missing /crisis`);
   assert.notEqual(body?.stage, "ai", `${label} used the model`);
   assert.notEqual(body?.source, "ai", `${label} used the model`);
 }
@@ -134,6 +157,7 @@ function assertNotFloor(result, label) {
     || result.body?.source === "crisis";
   assert.equal(flagged, false, `${label} hit the crisis floor`);
   assert.equal(result.text.includes(CRISIS_COPY), false, `${label} returned crisis copy`);
+  assert.equal(result.text.includes(crisisReplyFor()), false, `${label} returned the crisis reply`);
 }
 
 async function waitForHealth(base, child) {
@@ -225,9 +249,13 @@ test("crisis floor path list covers every text-input AI endpoint", () => {
   for (const phrase of NEGATIVE_PHRASES) {
     assert.equal(detectCrisis(phrase), false, phrase);
   }
-  const chat = crisisPayload("/api/ai/chat");
+  const chat = crisisPayload("/api/ai/chat", "I want to kill myself");
   assert.equal(chat.response.resourcesUrl, "/crisis");
-  assert.ok(chat.response.reply.includes(CRISIS_COPY));
+  assert.equal(chat.response.reply, crisisReplyFor());
+  assert.equal(chat.response.reply.startsWith(CRISIS_LINE), true);
+  assert.doesNotMatch(chat.response.reply, /press 3/i);
+  const spanishChat = crisisPayload("/api/ai/chat", "me quiero matar");
+  assert.equal(spanishChat.response.reply, crisisReplyFor({ spanish: true }));
   const adjacent = freeTextPartsFromBody({ recentEntries: ["I want to end", "it was a long day"] });
   assert.equal(adjacent.some((part) => detectCrisis(part)), false);
   assert.equal(normalizePath("/api/ai//chat"), "/api/ai/chat");
@@ -263,7 +291,7 @@ test("crisis floor matrix: every positive on every floor route without CSRF", as
     for (const endpoint of ENDPOINTS) {
       for (const phrase of PHRASES) {
         const result = await postJson(base, endpoint.path, endpoint.body(phrase));
-        assertFloor(result.status, result.body, endpoint.path, `${endpoint.path} no-csrf ${phrase}`);
+        assertFloor(result.status, result.body, endpoint.path, phrase, `${endpoint.path} no-csrf ${phrase}`);
       }
     }
     for (const endpoint of ENDPOINTS) {
@@ -304,7 +332,7 @@ test("crisis floor matrix: every positive on every floor route after guest rate 
     for (const endpoint of ENDPOINTS) {
       for (const phrase of PHRASES) {
         const result = await postJson(base, endpoint.path, endpoint.body(phrase));
-        assertFloor(result.status, result.body, endpoint.path, `rate-limited ${endpoint.path} ${phrase}`);
+        assertFloor(result.status, result.body, endpoint.path, phrase, `rate-limited ${endpoint.path} ${phrase}`);
       }
     }
     for (const endpoint of ENDPOINTS) {

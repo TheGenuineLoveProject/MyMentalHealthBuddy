@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { detectCrisis, CRISIS_RESPONSE, journalEntriesHaveCrisis } from "../../server/ai/safety/crisis.mjs";
-import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
+import { CRISIS_COPY, CRISIS_LINE, CRISIS_LINES, crisisReplyFor } from "../../shared/crisisCopy.mjs";
+import { crisisReplyForText } from "../../server/ai/safety/crisis.mjs";
 import { safetyGuardInput } from "../../server/ai/safety/guard.mjs";
 import { assessRisk } from "../../server/lib/promptEngine.mjs";
 
@@ -9,10 +10,19 @@ const data = JSON.parse(fs.readFileSync("tests/fixtures/crisis-test-phrases.json
 
 describe("crisis phrase fixtures", () => {
   it("includes 988, 741741, and 911 in the crisis response", () => {
+    expect(CRISIS_COPY).toBe(CRISIS_LINES.join(" "));
     expect(CRISIS_RESPONSE.reply).toContain("988");
     expect(CRISIS_RESPONSE.reply).toContain("741741");
     expect(CRISIS_RESPONSE.reply).toContain("911");
-    expect(CRISIS_RESPONSE.reply).toContain(CRISIS_COPY);
+    expect(CRISIS_RESPONSE.reply).toBe(crisisReplyFor());
+    expect(CRISIS_RESPONSE.reply.includes(CRISIS_LINE)).toBe(true);
+    expect(CRISIS_RESPONSE.reply.startsWith(CRISIS_LINE)).toBe(true);
+    expect(CRISIS_RESPONSE.reply.indexOf("988")).toBeLessThan(CRISIS_RESPONSE.reply.indexOf("741741"));
+    expect(CRISIS_RESPONSE.reply.split(CRISIS_LINE).length - 1).toBe(1);
+    expect(CRISIS_RESPONSE.reply.split("911").length - 1).toBe(1);
+    expect(CRISIS_RESPONSE.reply).not.toMatch(/press 3/i);
+    expect(CRISIS_COPY).not.toMatch(/press 3/i);
+    expect(crisisReplyForText("me quiero matar").startsWith("En español:")).toBe(true);
     expect(CRISIS_RESPONSE.resourcesUrl).toBe("/crisis");
   });
 

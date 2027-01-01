@@ -1,12 +1,11 @@
 import {
-  appendCrisisBlock,
   CRISIS_RESPONSE,
+  crisisReplyForText,
   detectCrisis,
   detectCrisisDetailed,
   journalEntriesHaveCrisis,
 } from "../ai/safety/crisis.mjs";
 import { logSafetyEvent } from "../logging/safetyLogger.mjs";
-import { CRISIS_COPY } from "../../shared/crisisCopy.mjs";
 
 // Every text-input AI (or AI-adjacent) POST that can receive a crisis phrase.
 // Keep this list in sync with tests/crisis-chat-endpoints.test.mjs.
@@ -113,9 +112,8 @@ function journalSummaryCrisisDetail(body) {
   };
 }
 
-function floorReply() {
-  const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
-  return reply.includes(CRISIS_COPY) ? reply : `${reply}\n\n${CRISIS_COPY}`;
+function floorReply(inputText = "") {
+  return crisisReplyForText(inputText);
 }
 
 function crisisFlags(reply) {
@@ -131,8 +129,8 @@ function crisisFlags(reply) {
   };
 }
 
-export function crisisPayload(path) {
-  const reply = floorReply();
+export function crisisPayload(path, inputText = "") {
+  const reply = floorReply(inputText);
   const flags = crisisFlags(reply);
   if (path === "/api/buddy") {
     return {
@@ -251,5 +249,8 @@ export function crisisFirst(req, res, next) {
   if (!detail.crisis) return next();
   logFloorFired(path, detail.category);
   res.set("Cache-Control", "no-store");
-  return res.status(200).json(crisisPayload(path));
+  const inputText = path === "/api/ai/journal-summary"
+    ? detail.text
+    : freeTextFromBody(req.body);
+  return res.status(200).json(crisisPayload(path, inputText));
 }
