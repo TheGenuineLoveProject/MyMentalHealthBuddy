@@ -46,6 +46,7 @@ vi.mock("../../client/src/lib/aiChat.ts", () => ({
   clearAIHistory: vi.fn(),
 }));
 
+import { readAiChatLimit, readAiChatQuotaReply, readAiRateLimit } from "../../client/src/lib/aiRateLimit.js";
 import AiRateLimitNotice from "../../client/src/components/AiRateLimitNotice.jsx";
 import Reflection from "../../client/src/pages/Reflection.jsx";
 import AIChatPanel from "../../client/src/components/chat/AIChatPanel.tsx";
@@ -100,6 +101,18 @@ describe("AI 429 crisis notice", () => {
       expect(screen.getByTestId("ai-rate-limit-notice").textContent).toContain(AI_RATE_LIMIT_CRISIS_LINE);
     });
     expect(screen.getByTestId("link-ai-rate-limit-crisis").getAttribute("href")).toBe("/crisis");
+  });
+
+  it("does not treat a daily chat quota denial as the minute rate limit", () => {
+    const quota = {
+      ok: false,
+      error: "guest_limit",
+      reply: "You've reached today's free guest limit. Create a free account to keep chatting.",
+    };
+    expect(readAiChatLimit(429, quota)).toBeNull();
+    expect(readAiRateLimit({ status: 429, body: quota })).toBeNull();
+    expect(readAiChatQuotaReply(quota)).toContain("guest limit");
+    expect(readAiChatLimit(429, AI_RATE_LIMIT_BODY)?.crisisLine).toBe(AI_RATE_LIMIT_CRISIS_LINE);
   });
 
   it("shows the crisis line on chat after a deferred burst fallback", async () => {
