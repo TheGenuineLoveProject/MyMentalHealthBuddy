@@ -31,10 +31,30 @@ test("tracked files omit private internal paths", () => {
   }
 });
 
-test("gitleaks restart.json allowlist is anchored to the root inventory file", () => {
+test("gitleaks restart.json allowlist is limited to the known source-hash lines", () => {
   const config = readFileSync(".gitleaks.toml", "utf8");
-  assert.match(config, /\^restart\\\.json\$/);
+  assert.doesNotMatch(config, /\^restart\\\.json\$/);
   assert.doesNotMatch(config, /\(\^\|\/\)restart\\\.json\$/);
+  assert.match(config, /"server\/routes\/auth\\\.mjs":\\s\*"\[0-9a-f\]\{64\}"/);
+  assert.match(config, /"server\/services\/refreshTokens\\\.service\\\.mjs":\\s\*"\[0-9a-f\]\{64\}"/);
+  assert.match(config, /regexTarget = "line"/);
+
+  const inventory = JSON.parse(readFileSync("restart.json", "utf8"));
+  const source = inventory?.source || {};
+  assert.deepEqual(Object.keys(source).sort(), [
+    "server/routes/auth.mjs",
+    "server/services/refreshTokens.service.mjs",
+  ]);
+  for (const value of Object.values(source)) {
+    assert.match(String(value), /^[0-9a-f]{64}$/);
+  }
+});
+
+test("a new secret-like line in restart.json is not covered by the source-hash allowlist", () => {
+  const config = readFileSync(".gitleaks.toml", "utf8");
+  const restartBlock = config.split("Root restart.json source-file SHA-256 inventory lines only.")[1] || "";
+  assert.doesNotMatch(restartBlock, /generic-api-key|sk_live|BEGIN PRIVATE KEY/);
+  assert.equal(restartBlock.includes("restart.json"), false);
 });
 
 test("tracked files omit Neon endpoint hosts outside .env.example", () => {
