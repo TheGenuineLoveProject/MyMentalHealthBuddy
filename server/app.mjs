@@ -82,6 +82,22 @@ import { eq, and, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { verifySessionToken } from "./services/sessionBoundary.mjs";
 
+// Mirror was previously unauthenticated. A stale Bearer token should still
+// reach the route as a guest instead of failing closed in optionalAuth.
+async function optionalAuthSoft(req, _res, next) {
+  try {
+    const auth = req.headers?.authorization || "";
+    if (auth.startsWith("Bearer ")) {
+      const decoded = await verifySessionToken(auth.slice("Bearer ".length).trim());
+      req.user = decoded;
+      req.dbUserId = decoded.id;
+    }
+  } catch {
+    // Keep going with the guest IP bucket.
+  }
+  return next();
+}
+
 // Expose to session-boundary helpers without touching working modules.
 globalThis.issueCsrfToken = issueCsrfToken;
 if (db) globalThis.db = db;
@@ -797,7 +813,8 @@ app.use("/api/badges", badgesRoutes);
 app.use("/api/invites", invitesRoutes);
 app.use("/api/leads", leadsRoutes);
 app.use("/api/contact", contactRoutes);
-app.use("/api/mirror", optionalAuth, aiGuestLimiter, aiAuthLimiter, mirrorRoutes);
+app.post("/api/mirror", optionalAuthSoft, aiGuestLimiter, aiAuthLimiter);
+app.use("/api/mirror", mirrorRoutes);
 app.use("/api/onboarding", onboardingRoutes);
 app.use("/api/content", contentRoutes);
 // Batch 2: additional frontend-called routers (verified import-safe + auth-audited).

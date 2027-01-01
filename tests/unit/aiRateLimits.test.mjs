@@ -87,6 +87,24 @@ test("guest reflection prompt limit and crisis route stay independent", async (t
     assert.equal(therapy.status, 404);
     const awareness = await fetch(`${base}/api/awareness/rules`);
     assert.equal(awareness.status, 404);
+
+    for (let i = 0; i < 12; i++) {
+      const health = await fetch(`${base}/api/mirror`);
+      assert.equal(health.status, 200, await health.text());
+      const frameworks = await fetch(`${base}/api/mirror/frameworks`);
+      assert.equal(frameworks.status, 200, await frameworks.text());
+    }
+
+    const staleMirror = await fetch(`${base}/api/mirror`, {
+      method: "POST",
+      headers: {
+        ...guestHeaders,
+        authorization: "Bearer stale-session-token",
+      },
+      body: JSON.stringify({ text: "I am sitting with a quiet feeling today." }),
+    });
+    const staleText = await staleMirror.text();
+    assert.notEqual(staleMirror.status, 401, staleText.slice(0, 180));
   } finally {
     child.kill("SIGTERM");
   }
