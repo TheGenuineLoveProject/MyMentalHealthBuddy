@@ -13,7 +13,7 @@ test("a crisis phrase flags a save and ordinary text does not", () => {
   assert.equal(withCrisisFlag({ ok: true }, "I want to die").crisis, true);
 });
 
-test("non-AI save routes flag crisis after the write and do not add a journal-summary floor", () => {
+test("non-AI save routes flag crisis after the write and journal-summary uses the crisis floor", () => {
   const files = [
     "server/routes/journal.mjs",
     "server/routes/mood.mjs",
@@ -28,7 +28,9 @@ test("non-AI save routes flag crisis after the write and do not add a journal-su
     assert.match(read(file), /withCrisisFlag/, file);
   }
   const crisisFirst = read("server/middleware/crisisFirst.mjs");
-  assert.doesNotMatch(crisisFirst, /journal-summary/);
+  assert.match(crisisFirst, /journal-summary/);
+  assert.match(read("server/routes/ai.mjs"), /journal-summary[\s\S]*journalEntriesHaveCrisis/);
+  assert.match(read("server/middleware/crisisRefusedSave.mjs"), /\/api\/community/);
   const card = read("client/src/components/CrisisSaveCard.jsx");
   for (const href of ["tel:988", "sms:988", "sms:741741?&body=HOME", "tel:911", "/crisis"]) {
     assert.match(card, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -37,6 +39,9 @@ test("non-AI save routes flag crisis after the write and do not add a journal-su
   assert.match(read("client/src/lib/queryClient.js"), /noteCrisisSave\(body, \{ saved: false \}\)/);
   assert.match(read("client/src/App.jsx"), /CrisisSaveCard/);
   assert.match(read("server/app.mjs"), /crisisRefusedSave/);
+  const appSource = read("server/app.mjs");
+  assert.ok(appSource.indexOf("app.use(crisisFirst)") < appSource.indexOf("await setupAuth(app)"));
+  assert.ok(appSource.indexOf("app.use(crisisFirst)") < appSource.indexOf("app.use(csrfProtection)"));
   assert.match(read("server/middleware/crisisRefusedSave.mjs"), /res\.statusCode === 403/);
 });
 

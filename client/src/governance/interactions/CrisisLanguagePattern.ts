@@ -1,2 +1,2 @@
 export const CRISIS_LANGUAGE_PATTERN =
-  /\b(suicide|suicidal|kill myself|killing myself|end it all|end my life|self[\s-]?harm|hurt myself|hurting myself|i want to die|no reason to live|don'?t want to be here|988|crisis hotline)\b/i;
+  /\b(suicide|suicidal|suicidarme|kill myself|killing myself|end it all|ending it all|end my life|self[\s-]?harm|hurt myself|hurting myself|i want to die|want to die|no reason to live|don'?t want to be (?:here|alive)|dont want to be alive|overdose|kms|unalive|nobody would miss me|better off without me|can'?t go on|disappear forever|i(?:'m| am) a burden|quiero morir|no quiero vivir|matarme|nadie me extrañar[ií]a|acabar con todo|no quiero despertar|988|crisis hotline)\b/i;

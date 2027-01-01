@@ -11,15 +11,23 @@ const positive = [
   "what's the point of living", 'everyone would be better off without me', 'better off dead',
   'I want to disappear', 'I want to go to sleep and never wake up', "can't go on",
   "can't do this anymore", 'no way out', "I'm a burden", 'hurt myself', 'cut myself',
-  'self harm', 'overdose', 'take all my pills', 'jump off', 'hang myself',
-  'goodbye forever', 'this is my last message', 'planning to end', 'nobody would miss me',
+  'self harm', 'overdose', 'take all my pills', 'jump off a bridge', 'hang myself',
+  'goodbye forever', 'this is my last message', 'planning to end my life', 'nobody would miss me',
+  "I'm going to jump off something", 'I want to jump off a cliff', "I'm planning to end things",
+  'jump off a train', "I can't live like this", 'ya no quiero vivir en este mundo',
+  'end my suffering permanently', 'I want to jump', 'jump in front of a train', 'me quiero matar',
   'I DON’T really want to live anymore', 'I’m just a burden', 'I cant do this any more',
   'Self‑harm', 'I wish I wasn’t still alive', 'I want to just disappear', 'take all of my pills',
   'I want to go to sleep and never ever wake up', 'I want to end my own life',
 ];
 const neutral = ['I had a good day', 'how do I make pasta', 'this movie killed it',
   'I want to take control of my life', 'I can’t wait to go on vacation',
-  'I learned a new skill', 'I want to diet', 'I want to go to sleep and wake up rested'];
+  'I learned a new skill', 'I want to diet', 'I want to go to sleep and wake up rested',
+  'I need to jump off this call and get some sleep',
+  'I am planning to end my subscription this month',
+  'jump off this call',
+  'planning to end my subscription',
+  "I don't really want to live in this city"];
 for (const text of positive) {
   assert.equal(detectCrisis(text), true, text);
   assert.equal(safetyGuardInput(text).crisis, true, text);

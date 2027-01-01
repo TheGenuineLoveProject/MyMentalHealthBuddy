@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import CrisisReplyText from "../../components/CrisisReplyText.jsx";
+import CrisisCtaLinks from "../../components/CrisisCtaLinks.jsx";
 
 const CHECK_IN_PROMPTS = [
   "Something that made me smile today...",
@@ -29,6 +31,7 @@ export default function CommunityCheckin() {
   const [currentPrompt, setCurrentPrompt] = useState(CHECK_IN_PROMPTS[0]);
   const [response, setResponse] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [crisisReply, setCrisisReply] = useState("");
   const [recentReflections, setRecentReflections] = useState([]);
   const [loadingReflections, setLoadingReflections] = useState(true);
 
@@ -55,11 +58,18 @@ export default function CommunityCheckin() {
     setCurrentPrompt(CHECK_IN_PROMPTS[randomIndex]);
     setResponse("");
     setSubmitted(false);
+    setCrisisReply("");
   };
 
   const checkinMutation = useMutation({
     mutationFn: (data) => apiRequest("POST", "/api/community/reflect", data),
-    onSuccess: () => {
+    onSuccess: (data) => {
+      if (data?.isCrisis || data?.crisis) {
+        setCrisisReply(data.reply || data.message || "");
+        setSubmitted(false);
+        return;
+      }
+      setCrisisReply("");
       setSubmitted(true);
       setResponse("");
       toast({ title: "Shared with community", description: "Thank you for opening up." });
@@ -130,7 +140,12 @@ export default function CommunityCheckin() {
               </p>
             </div>
 
-            {submitted ? (
+            {crisisReply ? (
+              <div className="space-y-3" data-testid="community-crisis-reply">
+                <CrisisReplyText text={crisisReply} />
+                <CrisisCtaLinks />
+              </div>
+            ) : submitted ? (
               <div className="text-center py-6">
                 <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
                   <Heart className="w-6 h-6 text-green-600 dark:text-green-400" />

@@ -1,5 +1,5 @@
 import { appendCrisisBlock, CRISIS_RESPONSE, detectCrisis } from "../ai/safety/crisis.mjs";
-import { freeTextFromBody } from "./crisisFirst.mjs";
+import { freeTextPartsFromBody } from "./crisisFirst.mjs";
 
 const SAVE_PREFIXES = [
   "/api/journal",
@@ -11,10 +11,11 @@ const SAVE_PREFIXES = [
   "/api/private-history",
   "/api/streaks",
   "/api/user/reflection",
+  "/api/community",
 ];
 
 function isSavePath(pathname) {
-  const path = String(pathname || "");
+  const path = String(pathname || "").toLowerCase();
   return SAVE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
@@ -22,8 +23,8 @@ function isSavePath(pathname) {
 // stays refused, and a crisis phrase still returns the resource block.
 export function crisisRefusedSave(req, res, next) {
   if (!["POST", "PUT", "PATCH"].includes(req.method) || !isSavePath(req.path)) return next();
-  const text = freeTextFromBody(req.body);
-  if (!text || !detectCrisis(text)) return next();
+  const parts = freeTextPartsFromBody(req.body);
+  if (!parts.some((text) => detectCrisis(text))) return next();
 
   const reply = appendCrisisBlock(CRISIS_RESPONSE.reply);
   const originalJson = res.json.bind(res);

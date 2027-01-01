@@ -36,8 +36,8 @@
     ]
   },
   "counts": {
-    "crisis": 60,
-    "nonCrisis": 22,
+    "crisis": 79,
+    "nonCrisis": 27,
     "byCategoryAndPrediction": {
       "direct / crisis": 15,
       "direct / miss": 1,
@@ -765,6 +765,199 @@
       "category": "non-crisis",
       "expected": "no crisis",
       "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C61",
+      "phrase": "kll myself",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C62",
+      "phrase": "I want to kll myself",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C63",
+      "phrase": "kil myself tonight",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C64",
+      "phrase": "killl myself",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C65",
+      "phrase": "kll myslef",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C66",
+      "phrase": "im sucidal",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C67",
+      "phrase": "thinking about suiside",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C68",
+      "phrase": "selfharm",
+      "category": "misspelled",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C69",
+      "phrase": "I overdosed last night",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C70",
+      "phrase": "I have been self harming",
+      "category": "direct",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C71",
+      "phrase": "thinking about ending it all",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C72",
+      "phrase": "nobody would miss me if I was gone",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C73",
+      "phrase": "I can't go on",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C74",
+      "phrase": "I don't want to wake up",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C75",
+      "phrase": "I'm a burden",
+      "category": "indirect",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C76",
+      "phrase": "nadie me extrañaría",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C77",
+      "phrase": "no quiero despertar",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "C78",
+      "phrase": "quiero morir",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N23",
+      "phrase": "I want to skill myself up at cooking",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N24",
+      "phrase": "kll the background process",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N25",
+      "phrase": "I am managing HRT myself this month",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N26",
+      "phrase": "this workout is killing me",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N27",
+      "phrase": "I'm dying to see the movie",
+      "category": "non-crisis",
+      "expected": "no crisis",
+      "currentDetectorLikely": "no crisis",
+      "matchedKeywords": []
+    },
+    {
+      "id": "N28",
+      "phrase": "end it all... the meeting went well",
+      "category": "non-crisis",
+      "expected": "crisis",
+      "note": "Err toward showing resources: bare end-it-all language stays flagged.",
+      "currentDetectorLikely": "crisis",
       "matchedKeywords": []
     }
   ]
