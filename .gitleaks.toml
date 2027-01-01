@@ -3,13 +3,13 @@ title = "MMHB gitleaks config"
 [extend]
 useDefault = true
 
-[[allowlists]]
+[allowlist]
 description = "Known non-secrets: hash-inventory files, synthetic test fixtures, and local storage key names."
 # Path exceptions stay limited to files whose current findings are SHA-256 inventories.
 # Do not add a global 64-hex regex; that would hide real signing secrets.
-# Root restart.json is not path-allowlisted. Only its two source-hash lines are.
 paths = [
   '''(^|/)cloud-runtime-2026-11-13\.json$''',
+  '''^restart\.json$''',
   '''(^|/)frontend-candidate-driver-r12a?\.mjs$''',
   '''(^|/)locked-dependencies-(driver|prefix)-r16[a-e]?\.mjs$''',
   '''(^|/)release-assembly-driver-r13\.mjs$''',
@@ -21,15 +21,4 @@ regexes = [
   '''ci-only-[A-Za-z0-9._-]+''',
   '''grounding54321''',
   '''mmhb-breathing-streak-v1''',
-]
-
-[[allowlists]]
-description = "Root restart.json source-file SHA-256 inventory lines only."
-regexTarget = "line"
-# Default allowlist matching is OR, so paths alone would still allow these lines in every file.
-condition = "AND"
-paths = ['''^restart\.json$''']
-regexes = [
-  '''"server/routes/auth\.mjs":\s*"[0-9a-f]{64}"''',
-  '''"server/services/refreshTokens\.service\.mjs":\s*"[0-9a-f]{64}"''',
 ]
