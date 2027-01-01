@@ -16,7 +16,7 @@ const PRIVATE_PATHS = [
   "docs/production-hostname-handoff.md",
 ];
 
-const NEON_ENDPOINT_HOST = /ep-[a-z]+-[a-z]+-[0-9a-f]{8}/i;
+const NEON_ENDPOINT_HOST = /ep-[a-z0-9]+-[a-z0-9]+-[0-9a-z]{8}/i;
 
 function trackedFiles() {
   return execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })

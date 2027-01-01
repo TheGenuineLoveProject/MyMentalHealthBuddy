@@ -66,13 +66,17 @@ function sameDatabase(left, right) {
   return left.host === right.host && left.port === right.port && left.database === right.database;
 }
 
-function productionHostEntries(env) {
-  const entries = [...DEFAULT_PROD_DB_HOSTS];
+function configuredProductionHosts(env) {
+  const entries = [];
   for (const part of String(env.PROD_DB_HOST || "").split(/[,\s]+/)) {
     const value = part.trim();
     if (value) entries.push(value);
   }
   return entries;
+}
+
+function productionHostEntries(env) {
+  return [...DEFAULT_PROD_DB_HOSTS, ...configuredProductionHosts(env)];
 }
 
 function hostMatchesProduction(host, entries) {
@@ -95,6 +99,9 @@ function productionWriteRefusal(targetIdentity, env) {
   }
   if (hostMatchesProduction(targetIdentity.host, productionHostEntries(env))) {
     return "Refusing to write: TARGET_DATABASE_URL is the production database.";
+  }
+  if (!isLoopbackHost(targetIdentity.host) && configuredProductionHosts(env).length === 0) {
+    return "Refusing to write: PROD_DB_HOST is required before --apply to a remote database.";
   }
   return "";
 }

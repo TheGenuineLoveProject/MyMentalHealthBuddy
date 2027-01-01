@@ -74,6 +74,19 @@ test("parity check refuses a Neon pooler target that is the same database as sou
   assert.doesNotMatch(result.stdout, /APPLIED/);
 });
 
+test("parity check refuses --apply to a remote database when PROD_DB_HOST is unset", () => {
+  const result = runParity(["--apply"], {
+    ...process.env,
+    NODE_ENV: "test",
+    PROD_DB_HOST: "",
+    SOURCE_DATABASE_URL: "postgresql://parity:secret@127.0.0.1:5432/mmhb_parity_dev",
+    TARGET_DATABASE_URL: "postgresql://parity:secret@db.example.neon.tech/mmhb_parity_dev",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /PROD_DB_HOST is required/);
+  assert.doesNotMatch(result.stdout, /APPLIED/);
+});
+
 test("parity check refuses --apply when the target host is the production database", () => {
   const result = runParity(["--apply"], {
     ...process.env,
