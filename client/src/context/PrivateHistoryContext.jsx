@@ -1,12 +1,25 @@
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "./AuthContext";
 import AccountMemoryBridge from "../components/AccountMemoryBridge";
-import { sessionGeneration } from "../lib/browserSession";
+import { readSessionItem, sessionGeneration } from "../lib/browserSession";
 import { getRequestHeaders } from "../lib/queryClient";
 import { privateHistoryRequest } from "../lib/privateHistoryRequest";
 import { createPrivateHistoryClient, PrivateHistoryError, setPrivateHistoryRuntime } from "../lib/privateHistoryClient";
 import { historyKindLabel, visibleDraftWarnings, visiblePendingSaves } from "../lib/privateHistoryLabels";
 import { isIntentionalLeave } from "../lib/intentionalLeave";
+
+function bearerOwner(headers) {
+  const raw = headers?.Authorization || headers?.authorization || "";
+  if (!raw.startsWith("Bearer ")) return null;
+  try {
+    const payload = raw.slice(7).split(".")[1];
+    if (!payload) return null;
+    const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof json?.id === "string" ? json.id : null;
+  } catch {
+    return null;
+  }
+}
 
 const Context = createContext(null);
 
@@ -16,7 +29,10 @@ export function PrivateHistoryProvider({ children }) {
   const [failure, setFailure] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const generation = sessionGeneration();
-  const client = useMemo(() => user?.id && !isLoading ? createPrivateHistoryClient({
+  const client = useMemo(() => {
+    if (!(user?.id && !isLoading)) return null;
+    const startedWithBearer = Boolean(readSessionItem("mmhb_token"));
+    return createPrivateHistoryClient({
     owner: user.id,
     generation,
     currentGeneration: sessionGeneration,
@@ -36,12 +52,57 @@ export function PrivateHistoryProvider({ children }) {
     async request(method, url, body) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 30000);
+      const headers = getRequestHeaders(url, method);
+      const tokenOwner = bearerOwner(headers);
+      // Replit OIDC sessions are cookie-only and never store mmhb_token.
+      // A bearer session that loses its token must not fall through to cookies.
+      if (generation !== sessionGeneration()
+          || (startedWithBearer && !headers.Authorization)
+          || (tokenOwner && tokenOwner !== user.id)) {
+        clearTimeout(timer);
+        throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+      }
+      const confirmCookieOwner = async () => {
+        let response;
+        try {
+          response = await fetch("/api/auth/user", { credentials: "include", cache: "no-store", signal: controller.signal });
+        } catch {
+          throw new PrivateHistoryError("Account history could not confirm the signed-in owner. Keep your text and retry.", "ACCOUNT_UNAVAILABLE");
+        }
+        if (response.status === 401 || response.status === 403) {
+          throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+        }
+        if (!response.ok) {
+          throw new PrivateHistoryError("Account history could not confirm the signed-in owner. Keep your text and retry.", "ACCOUNT_UNAVAILABLE");
+        }
+        const data = await response.json().catch(() => null);
+        if (data?.id !== user.id) {
+          throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+        }
+      };
+      // Another tab can replace the OIDC cookie without a storage event.
+      // Recheck immediately before each cookie-only fetch, including after CSRF.
+      if (!headers.Authorization) {
+        try { await confirmCookieOwner(); }
+        catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
       try {
         return await privateHistoryRequest(method, url, body, {
           signal: controller.signal,
-          headers: getRequestHeaders(url, method),
+          headers,
+          fetcher: async (input, init) => {
+            if (!headers.Authorization) await confirmCookieOwner();
+            return fetch(input, init);
+          },
           assertActive: () => {
             if (generation !== sessionGeneration()) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+            const liveHeaders = getRequestHeaders(url, method);
+            const liveOwner = bearerOwner(liveHeaders);
+            if (startedWithBearer && !liveHeaders.Authorization) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
+            if (liveOwner && liveOwner !== user.id) throw new PrivateHistoryError("Session changed; reopen your own account history.", "SESSION_CHANGED");
           },
         });
       } finally { clearTimeout(timer); }
@@ -53,7 +114,8 @@ export function PrivateHistoryProvider({ children }) {
         channel.close();
       }
     },
-  }) : null, [user?.id, isLoading, generation, epoch]);
+    });
+  }, [user?.id, isLoading, generation, epoch]);
 
   useEffect(() => {
     setLoaded(false);

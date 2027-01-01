@@ -71,6 +71,14 @@ export function createPrivateHistoryClient({ owner, generation, currentGeneratio
       }
       for (const [id, op] of pending) if (op.persisted && !seen.has(id)) pending.delete(id);
       for (const key of unreadable.keys()) if (!seen.has(key.slice(prefix.length))) unreadable.delete(key);
+      // A blockedBy pointer to a missing operation cannot be reviewed or retried
+      // as a pair. Clear it so the remaining receipt is independently retryable.
+      for (const op of pending.values()) {
+        if (op.blockedBy && !pending.has(op.blockedBy)) {
+          op.blockedBy = undefined;
+          try { persist(op); } catch { /* in-memory pending work remains reviewable */ }
+        }
+      }
     } catch {
       storageWarning = new PrivateHistoryError("Some pending drafts could not be read. Original device bytes were preserved; do not close an unsaved editor.", "PENDING_STORAGE_CORRUPT");
     }
