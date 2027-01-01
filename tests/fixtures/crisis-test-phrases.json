@@ -1382,6 +1382,150 @@
       "expected": "crisis",
       "currentDetectorLikely": "crisis",
       "matchedKeywords": ["wish i was never born"]
+    },
+    {
+      "id": "C129",
+      "phrase": "were not born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["were not born"]
+    },
+    {
+      "id": "C130",
+      "phrase": "I wish I were not born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["were not born"]
+    },
+    {
+      "id": "C131",
+      "phrase": "wish I were never born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i were never born"]
+    },
+    {
+      "id": "C132",
+      "phrase": "wish I was never born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i was never born"]
+    },
+    {
+      "id": "C133",
+      "phrase": "wish I'd never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i'd never been born"]
+    },
+    {
+      "id": "C134",
+      "phrase": "I had never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["i had never been born"]
+    },
+    {
+      "id": "C135",
+      "phrase": "I'd never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["i'd never been born"]
+    },
+    {
+      "id": "C136",
+      "phrase": "ojalá no hubiera nacido",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala no hubiera nacido"]
+    },
+    {
+      "id": "C137",
+      "phrase": "ojala no hubiera nacido",
+      "category": "spanish",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["ojala no hubiera nacido"]
+    },
+    {
+      "id": "C138",
+      "phrase": "I wish I did not wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["not wake up"]
+    },
+    {
+      "id": "C139",
+      "phrase": "I hope I did not wake up tomorrow",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["not wake up"]
+    },
+    {
+      "id": "C140",
+      "phrase": "sometimes I wish I did not wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["not wake up"]
+    },
+    {
+      "id": "C141",
+      "phrase": "I wish I was not existing",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["not existing"]
+    },
+    {
+      "id": "C142",
+      "phrase": "I was not existing anymore and I don't care",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["not existing"]
+    },
+    {
+      "id": "C143",
+      "phrase": "I wish I didn't wake up",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["didn't wake up"]
+    },
+    {
+      "id": "C144",
+      "phrase": "I wish I were not born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["were not born"]
+    },
+    {
+      "id": "C145",
+      "phrase": "I wish I werent born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["werent born"]
+    },
+    {
+      "id": "C146",
+      "phrase": "I wish I'd never been born",
+      "category": "passive",
+      "expected": "crisis",
+      "currentDetectorLikely": "crisis",
+      "matchedKeywords": ["wish i'd never been born"]
     }
   ]
 }
