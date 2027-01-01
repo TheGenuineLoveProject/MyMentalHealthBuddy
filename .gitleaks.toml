@@ -26,6 +26,9 @@ regexes = [
 [[allowlists]]
 description = "Root restart.json source-file SHA-256 inventory lines only."
 regexTarget = "line"
+# Default allowlist matching is OR, so paths alone would still allow these lines in every file.
+condition = "AND"
+paths = ['''^restart\.json$''']
 regexes = [
   '''"server/routes/auth\.mjs":\s*"[0-9a-f]{64}"''',
   '''"server/services/refreshTokens\.service\.mjs":\s*"[0-9a-f]{64}"''',
