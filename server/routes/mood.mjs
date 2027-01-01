@@ -12,6 +12,8 @@ import { logger } from "../utils/logger.mjs";
 import { increment } from "../utils/metrics.mjs";
 import { withCrisisFlag } from "../safety/crisisSave.mjs";
 import { requireHealthDataConsent } from "../healthConsent.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -35,7 +37,7 @@ router.get("/", requireAuth, async (req, res) => {
 
     return res.json({ ok: true, data: rows });
   } catch (err) {
-    logger.error("Failed to list mood entries", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to list mood entries", { ...safeAiRouteError(err, "MOOD_FAILED_1"), requestId: req.requestId });
     return res.status(500).json({
       ok: false,
       message: "Unexpected error when loading mood entries.",
@@ -89,7 +91,7 @@ router.post("/", requireHealthDataConsent, validateBody(createMoodSchema), async
     increment("mood_log_created", { plan: "unknown" });
     return res.status(200).json(withCrisisFlag({ ok: true, data: row, message: "Mood entry created." }, emotion, content, activities, triggers));
   } catch (err) {
-    logger.error("Failed to create mood entry", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to create mood entry", { ...safeAiRouteError(err, "MOOD_FAILED_2"), requestId: req.requestId });
     return res.status(500).json({
       ok: false,
       message: "Unexpected error when creating mood entry.",
@@ -146,7 +148,7 @@ router.get("/stats", async (req, res) => {
       })),
     }, "Mood stats loaded.");
   } catch (err) {
-    logger.error("Failed to get mood stats", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to get mood stats", { ...safeAiRouteError(err, "MOOD_FAILED_3"), requestId: req.requestId });
     return res.status(500).json({
       ok: false,
       message: "Unexpected error when loading mood stats.",
@@ -191,7 +193,7 @@ router.put("/:id", requireHealthDataConsent, validateBody(updateMoodSchema), asy
 
     return success(res, updated, "Mood entry updated.");
   } catch (err) {
-    logger.error("Failed to update mood entry", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to update mood entry", { ...safeAiRouteError(err, "MOOD_FAILED_4"), requestId: req.requestId });
     return res.status(500).json({
       ok: false,
       message: "Unexpected error when updating mood entry.",
@@ -222,7 +224,7 @@ router.delete("/:id", async (req, res) => {
 
     return success(res, { id }, "Mood entry deleted.");
   } catch (err) {
-    logger.error("Failed to delete mood entry", { error: err.message, requestId: req.requestId });
+    logger.error("Failed to delete mood entry", { ...safeAiRouteError(err, "MOOD_FAILED_5"), requestId: req.requestId });
     return res.status(500).json({
       ok: false,
       message: "Unexpected error when deleting mood entry.",

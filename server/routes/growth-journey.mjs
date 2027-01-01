@@ -21,6 +21,8 @@ import { sql } from "drizzle-orm";
 import db from "../db/client.mjs";
 import { buildJournalSummary } from "../engine/therapyIntelligence.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -72,7 +74,7 @@ async function safeQuery(query, fallback) {
     const result = await db.execute(query);
     return result.rows || [];
   } catch (err) {
-    logger?.warn?.("growth-journey query skipped", { error: err?.message || String(err) });
+    logger?.warn?.("growth-journey query skipped", safeAiRouteError(err, "GROWTH_JOURNEY_FAILED_1"));
     return fallback;
   }
 }
@@ -231,7 +233,7 @@ router.get("/journey", async (req, res) => {
     res.set("Cache-Control", "private, max-age=30");
     return res.json(payload);
   } catch (err) {
-    logger?.error?.("growth-journey unexpected", { error: err?.message || String(err) });
+    logger?.error?.("growth-journey unexpected", safeAiRouteError(err, "GROWTH_JOURNEY_FAILED_2"));
     return res.status(500).json({ ok: false, error: "Failed to build growth journey" });
   }
 });

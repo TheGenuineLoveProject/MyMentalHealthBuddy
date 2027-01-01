@@ -8,6 +8,8 @@ import { Router } from 'express';
 import { logger } from "../utils/logger.mjs";
 import { aiRateLimit } from "../middleware/rateLimit.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 router.use(aiRateLimit);
@@ -98,7 +100,7 @@ router.post('/ask', async (req, res) => {
       citations: response.citations || [],
     });
   } catch (error) {
-    logger.error("Perplexity ask error", { error: error?.message || error });
+    logger.error("Perplexity ask error", { ...safeAiRouteError(error, "PERPLEXITY_FAILED_1") });
     res.status(500).json({ error: 'Failed to get response from Perplexity' });
   }
 });
@@ -137,7 +139,7 @@ Important: This is educational content only - not medical advice. Always encoura
       citations: response.citations || [],
     });
   } catch (error) {
-    logger.error("Perplexity research error", { error: error?.message || error });
+    logger.error("Perplexity research error", { ...safeAiRouteError(error, "PERPLEXITY_FAILED_2") });
     res.status(500).json({ error: 'Failed to research topic' });
   }
 });
@@ -150,7 +152,7 @@ router.get('/health', async (_req, res) => {
     }
     res.json({ status: 'available' });
   } catch (error) {
-    logger.error("Perplexity health check error", { error: error?.message || error });
+    logger.error("Perplexity health check error", { ...safeAiRouteError(error, "PERPLEXITY_FAILED_3") });
     res.status(503).json({ status: 'error', error: 'Health check failed' });
   }
 });

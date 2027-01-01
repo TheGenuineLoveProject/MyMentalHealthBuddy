@@ -5,6 +5,8 @@ import { db } from "../db/client.mjs";
 import { states } from "../../shared/schema.mjs";
 import { eq, desc } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -27,7 +29,7 @@ router.get("/", requireAuth, async (req, res) => {
       .limit(30);
     res.json({ ok: true, data: userStates });
   } catch (err) {
-    logger.error("States fetch error:", { error: err?.message || err });
+    logger.error("States fetch error:", { ...safeAiRouteError(err, "STATES_FAILED_1") });
     res.status(500).json({ ok: false, message: "Failed to fetch states" });
   }
 });
@@ -68,7 +70,7 @@ router.post("/", requireAuth, requireHealthDataConsent, async (req, res) => {
 
     res.json({ ok: true, data: newState });
   } catch (err) {
-    logger.error("State save error:", { error: err?.message || err });
+    logger.error("State save error:", { ...safeAiRouteError(err, "STATES_FAILED_2") });
     res.status(500).json({ ok: false, message: "Failed to save state" });
   }
 });

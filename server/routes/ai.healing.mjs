@@ -20,6 +20,8 @@ import {
 import { chatCompletion, isConfigured } from "../utils/aiClient.mjs";
 import { detectCrisis, crisisReplyForText } from "../ai/safety/crisis.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -48,7 +50,7 @@ function appendAudit(entry) {
     mkdirSync(dirname(AUDIT_LOG_PATH), { recursive: true });
     appendFileSync(AUDIT_LOG_PATH, JSON.stringify(entry) + "\n", "utf-8");
   } catch (err) {
-    logger.error("audit log write failed", { error: err.message });
+    logger.error("audit log write failed", { ...safeAiRouteError(err, "AI_HEALING_FAILED_1") });
   }
 }
 
@@ -152,7 +154,7 @@ router.post(
     try {
       mod = loadPromptModule("healing", promptId);
     } catch (err) {
-      logger.error("healing prompt load failed", { error: err.message, promptId });
+      logger.error("healing prompt load failed", { ...safeAiRouteError(err, "AI_HEALING_FAILED_2"), promptId });
       return res.status(500).json({ error: "prompt_load_failed" });
     }
 

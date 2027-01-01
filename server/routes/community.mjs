@@ -5,6 +5,8 @@ import { anonymousReflections, sharedReflections, moods, journals, gratitudeEntr
 import { desc, eq, gte, and, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -78,7 +80,7 @@ router.get("/reflections", optionalAuth, async (req, res) => {
 
     res.json(filteredReflections);
   } catch (err) {
-    logger.error("Community reflections error:", { error: err?.message || err });
+    logger.error("Community reflections error:", { ...safeAiRouteError(err, "COMMUNITY_FAILED_1") });
     res.json([]);
   }
 });
@@ -119,7 +121,7 @@ router.post("/reflect", requireAuth, async (req, res) => {
       message: "Your reflection has been shared anonymously. Thank you for contributing to the collective space.",
     });
   } catch (err) {
-    logger.error("Community submit error:", { error: err?.message || err });
+    logger.error("Community submit error:", { ...safeAiRouteError(err, "COMMUNITY_FAILED_2") });
     res.status(500).json({ ok: false, message: "Unable to share reflection" });
   }
 });
@@ -147,7 +149,7 @@ router.post("/reflections", requireAuth, async (req, res) => {
 
     res.status(201).json(reflection);
   } catch (error) {
-    logger.error("Error saving shared reflection:", { error: error?.message || error });
+    logger.error("Error saving shared reflection:", { ...safeAiRouteError(error, "COMMUNITY_FAILED_3") });
     res.status(500).json({ error: "Failed to save reflection" });
   }
 });
@@ -170,7 +172,7 @@ router.post("/reflections/:id/heart", async (req, res) => {
 
     res.json(updated);
   } catch (error) {
-    logger.error("Error hearting reflection:", { error: error?.message || error });
+    logger.error("Error hearting reflection:", { ...safeAiRouteError(error, "COMMUNITY_FAILED_4") });
     res.status(500).json({ error: "Failed to heart reflection" });
   }
 });
@@ -238,7 +240,7 @@ router.get("/completion-stats", requireAuth, async (req, res) => {
       eligibleForCelebration
     });
   } catch (error) {
-    logger.error("Error fetching completion stats:", { error: error?.message || error });
+    logger.error("Error fetching completion stats:", { ...safeAiRouteError(error, "COMMUNITY_FAILED_5") });
     res.status(500).json({ error: "Failed to fetch stats" });
   }
 });
@@ -260,7 +262,7 @@ router.get("/affirmations", async (_req, res) => {
 
     res.json(affirmations);
   } catch (err) {
-    logger.error("Affirmations fetch error:", { error: err?.message || err });
+    logger.error("Affirmations fetch error:", { ...safeAiRouteError(err, "COMMUNITY_FAILED_6") });
     res.json([]);
   }
 });
@@ -288,7 +290,7 @@ router.post("/affirmations", optionalAuth, async (req, res) => {
 
     res.json({ ok: true, affirmation });
   } catch (err) {
-    logger.error("Affirmation post error:", { error: err?.message || err });
+    logger.error("Affirmation post error:", { ...safeAiRouteError(err, "COMMUNITY_FAILED_7") });
     res.status(500).json({ ok: false, message: "Unable to share affirmation" });
   }
 });
@@ -309,7 +311,7 @@ router.post("/affirmations/:id/like", async (req, res) => {
 
     res.json({ ok: true, heartCount: updated.heartCount });
   } catch (err) {
-    logger.error("Affirmation like error:", { error: err?.message || err });
+    logger.error("Affirmation like error:", { ...safeAiRouteError(err, "COMMUNITY_FAILED_8") });
     res.status(500).json({ ok: false, message: "Unable to send light" });
   }
 });

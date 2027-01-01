@@ -16,6 +16,10 @@ import express from "express";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.mjs";
 import { tutor, BELT_LADDER, BELT_REQUIREMENTS, DISCLAIMER } from "../awareness/tutor/engine.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+import { logger } from "../utils/logger.mjs";
+
+
 
 const router = express.Router();
 router.use(express.json({ limit: "32kb" }));
@@ -31,7 +35,7 @@ const limiter = rateLimit({
 router.use(limiter);
 
 function fail(res, op, err, code = 500) {
-  try { console.warn(`[discernment/${op}]`, err?.message || err); } catch {}
+  try { logger.warn(`[discernment/${op}]`, safeAiRouteError(err, "DISCERNMENT_FAILED")); } catch {}
   return res.status(code).json({ ok: false, error: `${op} failed` });
 }
 

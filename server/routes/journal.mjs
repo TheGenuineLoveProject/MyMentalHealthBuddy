@@ -18,6 +18,8 @@ import { requireHealthDataConsent } from "../healthConsent.mjs";
 import { logger } from "../utils/logger.mjs";
 import { JWT_SECRET as ACCESS_SECRET } from "../config/secrets.mjs";
 import { communityShareValues, isExactCommunityShare } from "../utils/communityShare.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -92,7 +94,7 @@ router.post("/", requireAuth, requireHealthDataConsent, async (req, res) => {
         if (!isExactCommunityShare(confirmedShare, expectedShare)) throw new Error("Community share identity conflict");
         communityShare = { requested: true, confirmed: true, retryable: false };
       } catch (err) {
-        logger.error("Failed to share with community:", { error: err?.message || err });
+        logger.error("Failed to share with community:", { ...safeAiRouteError(err, "JOURNAL_FAILED_1") });
         communityShare = { requested: true, confirmed: false, retryable: true };
       }
     }
@@ -104,7 +106,7 @@ router.post("/", requireAuth, requireHealthDataConsent, async (req, res) => {
       partial: communityShare.requested && !communityShare.confirmed,
     }, title, content));
   } catch (err) {
-    logger.error("Failed to create journal entry", { error: err?.message || err });
+    logger.error("Failed to create journal entry", { ...safeAiRouteError(err, "JOURNAL_FAILED_2") });
     if (!res.headersSent) {
       return res.status(err.status === 409 ? 409 : 500).json({ ok: false, message: err.status === 409 ? err.message : "Could not confirm saving. Keep your text and retry." });
     }
@@ -120,7 +122,7 @@ router.get("/", requireAuth, async (req, res) => {
     const rows = await getUserJournals({ userId: req.dbUserId });
     return res.status(200).json({ ok: true, data: rows.map(mapJournalEntry) });
   } catch (err) {
-    logger.error("Failed to list journal entries", { error: err?.message || err });
+    logger.error("Failed to list journal entries", { ...safeAiRouteError(err, "JOURNAL_FAILED_3") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }
@@ -147,7 +149,7 @@ router.get("/:id", requireAuth, async (req, res) => {
 
     return res.status(200).json({ ok: true, data: mapJournalEntry(row) });
   } catch (err) {
-    logger.error("Failed to get journal entry", { error: err?.message || err });
+    logger.error("Failed to get journal entry", { ...safeAiRouteError(err, "JOURNAL_FAILED_4") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }
@@ -186,7 +188,7 @@ router.put("/:id", requireAuth, requireHealthDataConsent, async (req, res) => {
 
     return res.status(200).json({ ok: true, data: mapJournalEntry(row) });
   } catch (err) {
-    logger.error("Failed to update journal entry", { error: err?.message || err });
+    logger.error("Failed to update journal entry", { ...safeAiRouteError(err, "JOURNAL_FAILED_5") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }
@@ -213,7 +215,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
 
     return res.status(200).json({ ok: true });
   } catch (err) {
-    logger.error("Failed to delete journal entry", { error: err?.message || err });
+    logger.error("Failed to delete journal entry", { ...safeAiRouteError(err, "JOURNAL_FAILED_6") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }

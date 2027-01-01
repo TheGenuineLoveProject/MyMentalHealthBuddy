@@ -8,6 +8,8 @@ import { userProgress } from "../../shared/schema.mjs";
 import { eq, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { withCrisisFlag } from "../safety/crisisSave.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 import {
   computeUtcDaysAway,
   isPreviousUtcDay,
@@ -48,7 +50,7 @@ router.get("/me", async (req, res) => {
       daysAway: computeUtcDaysAway(row.lastActivityDate, new Date()),
     });
   } catch (err) {
-    logger.error("streak.me failed", { error: err.message });
+    logger.error("streak.me failed", { ...safeAiRouteError(err, "STREAKS_FAILED_1") });
     res.status(500).json({ error: "internal_error" });
   }
 });
@@ -146,7 +148,7 @@ router.post("/checkin", async (req, res) => {
     return res.json(withCrisisFlag(result, req.body));
   } catch (err) {
     logger.error("streak.checkin failed", {
-      error: err.message,
+      ...safeAiRouteError(err, "STREAKS_FAILED_2"),
       userId,
     });
 

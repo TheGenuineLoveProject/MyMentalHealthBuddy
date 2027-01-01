@@ -1,6 +1,6 @@
 import { failWithCode } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
-import { sanitizeErrorForLog } from "../utils/logRedaction.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
 import { alertUncaught } from "../observability/safetyAlerts.mjs";
 import { trace, SpanStatusCode } from "../observability/otelApi.mjs";
 
@@ -9,9 +9,9 @@ export function notFoundHandler(_req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
-  const safeMessage = sanitizeErrorForLog(err, req);
+  const safeError = safeAiRouteError(err, err?.code || "UNHANDLED_ERROR");
   logger.error("Unhandled error", {
-    error: safeMessage,
+    ...safeError,
     requestId: req.requestId,
   });
 
@@ -30,7 +30,7 @@ export function errorHandler(err, req, res, _next) {
   // Fire-and-forget PagerDuty alert. Deduped by class in alerter.
   void alertUncaught({
     kind: "http-500",
-    error: { name: err?.name || "Error", message: safeMessage },
+    error: { name: safeError.error, code: safeError.code },
   });
 
   if (res.headersSent) return;

@@ -13,6 +13,8 @@ import { db } from "../db/connection.mjs";
 import { journals, moods, aiMessages, therapySessions, dailyQuests, dailyReflections, communityAffirmations } from "../../shared/schema.mjs";
 import { eq, and, gte, desc, count, sql } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -91,7 +93,7 @@ async function calculateStreak(userId) {
     }
     return streak;
   } catch (err) {
-    logger.error("Error calculating streak:", { error: err?.message || err });
+    logger.error("Error calculating streak:", { ...safeAiRouteError(err, "USER_FAILED_1") });
     return 0;
   }
 }
@@ -153,7 +155,7 @@ router.get("/stats", isAuthenticated, async (req, res) => {
       totalActivities
     });
   } catch (error) {
-    logger.error("Error fetching user stats:", { error: error?.message || error });
+    logger.error("Error fetching user stats:", { ...safeAiRouteError(error, "USER_FAILED_2") });
     return res.status(500).json({ message: "Failed to fetch user stats" });
   }
 });
@@ -238,7 +240,7 @@ router.get("/activity", isAuthenticated, async (req, res) => {
 
     return res.json({ activities: topActivities });
   } catch (error) {
-    logger.error("Error fetching user activity:", { error: error?.message || error });
+    logger.error("Error fetching user activity:", { ...safeAiRouteError(error, "USER_FAILED_3") });
     return res.status(500).json({ message: "Failed to fetch activity" });
   }
 });
@@ -318,7 +320,7 @@ router.get("/tasks", isAuthenticated, async (req, res) => {
 
     return res.json({ tasks });
   } catch (error) {
-    logger.error("Error fetching user tasks:", { error: error?.message || error });
+    logger.error("Error fetching user tasks:", { ...safeAiRouteError(error, "USER_FAILED_4") });
     return res.status(500).json({ message: "Failed to fetch tasks" });
   }
 });
@@ -364,7 +366,7 @@ router.post("/tasks/:taskId/complete", isAuthenticated, async (req, res) => {
       }
     });
   } catch (error) {
-    logger.error("Error completing task:", { error: error?.message || error });
+    logger.error("Error completing task:", { ...safeAiRouteError(error, "USER_FAILED_5") });
     return res.status(500).json({ message: "Failed to complete task" });
   }
 });
@@ -394,7 +396,7 @@ router.get("/reflection/today", isAuthenticated, async (req, res) => {
 
     res.json({ reflection: reflection || null, hasReflectedToday: !!reflection });
   } catch (error) {
-    logger.error("Error fetching today's reflection:", { error: error?.message || error });
+    logger.error("Error fetching today's reflection:", { ...safeAiRouteError(error, "USER_FAILED_6") });
     res.status(500).json({ message: "Failed to fetch reflection" });
   }
 });
@@ -415,7 +417,7 @@ router.get("/reflections", isAuthenticated, async (req, res) => {
 
     res.json({ reflections });
   } catch (error) {
-    logger.error("Error fetching reflections:", { error: error?.message || error });
+    logger.error("Error fetching reflections:", { ...safeAiRouteError(error, "USER_FAILED_7") });
     res.status(500).json({ message: "Failed to fetch reflections" });
   }
 });
@@ -485,13 +487,13 @@ router.post("/reflection", isAuthenticated, requireEducationalAck, async (req, r
           isAnonymous: true,
         });
       } catch (shareErr) {
-        logger.error("Auto-share to community failed (non-blocking):", { error: shareErr?.message || shareErr });
+        logger.error("Auto-share to community failed (non-blocking):", { ...safeAiRouteError(shareErr, "USER_SHARE_FAILED") });
       }
     }
 
     res.json(withCrisisFlag({ ok: true, reflection, created: true }, content, mood, gratitude, intention));
   } catch (error) {
-    logger.error("Error saving reflection:", { error: error?.message || error });
+    logger.error("Error saving reflection:", { ...safeAiRouteError(error, "USER_FAILED_8") });
     res.status(500).json({ ok: false, message: "Failed to save reflection" });
   }
 });
@@ -516,7 +518,7 @@ router.get("/visit-count", isAuthenticated, async (req, res) => {
     );
     return res.json({ ok: true, count: visitCountFromPayload(rows[0]?.payload) });
   } catch (error) {
-    logger.warn("Visit count read unavailable", { error: error?.message || error });
+    logger.warn("Visit count read unavailable", { ...safeAiRouteError(error, "USER_FAILED_9") });
     return res.json({ ok: true, count: 0, persisted: false });
   }
 });
@@ -554,7 +556,7 @@ router.post("/visit-count", isAuthenticated, async (req, res) => {
       client.release();
     }
   } catch (error) {
-    logger.warn("Visit count save unavailable", { error: error?.message || error });
+    logger.warn("Visit count save unavailable", { ...safeAiRouteError(error, "USER_FAILED_10") });
     return res.status(503).json({ ok: false, error: "Visit count unavailable", persisted: false });
   }
 });

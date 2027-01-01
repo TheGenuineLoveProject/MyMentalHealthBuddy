@@ -77,6 +77,75 @@ describe("Log Redaction Utilities", () => {
       expect(bare).not.toContain("abc123session");
     });
 
+    it("should redact JSON tglp.sid values", () => {
+      const result = redactString('{"tglp.sid":"s%3Ajsonsessionvalue"}');
+      expect(result).not.toContain("jsonsessionvalue");
+      expect(result).toContain("tglp.sid");
+    });
+
+    it("should redact session identifiers with one exact input-to-output table", () => {
+      const keys = ["sessionId", "session_id", "sid", "connect.sid", "tglp.sid"];
+      const separators = ["=", " = ", ":", ": ", " : "];
+      const keyQuotes = ["", "\"", "'"];
+      const valueQuotes = ["", "\"", "'"];
+      const value = "sessLiveValue999";
+      for (const key of keys) {
+        for (const separator of separators) {
+          for (const keyQuote of keyQuotes) {
+            for (const valueQuote of valueQuotes) {
+              const input = `${keyQuote}${key}${keyQuote}${separator}${valueQuote}${value}${valueQuote}`;
+              const expected = `${keyQuote}${key}${keyQuote}${separator}${valueQuote}[REDACTED]${valueQuote}`;
+              expect(redactString(input), input).toBe(expected);
+            }
+          }
+        }
+      }
+
+      const mixed = [
+        ["sessionId=\"abc'defSUFFIX\"", "sessionId=\"[REDACTED]\""],
+        ["sid=\"abc'defSUFFIX\"", "sid=\"[REDACTED]\""],
+        ["session_id='abc\"defSUFFIX'", "session_id='[REDACTED]'"],
+        ["{\"sessionId\":\"abc'def\"}", "{\"sessionId\":\"[REDACTED]\"}"],
+        ["{'session_id':\"abc'def\"}", "{'session_id':\"[REDACTED]\"}"],
+        ["{\"connect.sid\":'abc\"def'}", "{\"connect.sid\":'[REDACTED]'}"],
+        ["{'tglp.sid':'abc\"def'}", "{'tglp.sid':'[REDACTED]'}"],
+        ["cookies.tglp.sid=synthetic-session-value", "cookies.tglp.sid=[REDACTED]"],
+        ["cookies.connect.sid=synthetic-session-value", "cookies.connect.sid=[REDACTED]"],
+        ["req.sessionId=synthetic-session-value", "req.sessionId=[REDACTED]"],
+        ["req.sid=synthetic-session-value", "req.sid=[REDACTED]"],
+        ["cookies.tglp.sid: synthetic-session-value", "cookies.tglp.sid: [REDACTED]"],
+        ["xsid=synthetic-session-value", "xsid=synthetic-session-value"],
+        ["mysessionId=synthetic-session-value", "mysessionId=synthetic-session-value"],
+      ];
+      for (const key of keys) {
+        mixed.push(
+          [`cookies."${key}"='synthetic-session-value'`, `cookies."${key}"='[REDACTED]'`],
+          [`req.'${key}'="synthetic-session-value"`, `req.'${key}'="[REDACTED]"`],
+        );
+      }
+      for (const [input, expected] of mixed) {
+        expect(redactString(input), input).toBe(expected);
+      }
+    });
+
+    it("should redact Set-Cookie JSON, connect.sid=, and header objects", () => {
+      const setCookie = redactString('{"Set-Cookie":"tglp.sid=s%3Asetcookievalue; Path=/"}');
+      expect(setCookie).not.toContain("setcookievalue");
+      const connect = redactString("connect.sid=s%3Aconnectsidvalue");
+      expect(connect).not.toContain("connectsidvalue");
+      const headers = redactObject({
+        headers: {
+          cookie: "tglp.sid=s%3Aheadersession",
+          "set-cookie": "tglp.sid=s%3Asetcookieheader",
+          "tglp.sid": "s%3Aheaderkeyvalue",
+        },
+      });
+      const dumped = JSON.stringify(headers);
+      expect(dumped).not.toContain("headersession");
+      expect(dumped).not.toContain("setcookieheader");
+      expect(dumped).not.toContain("headerkeyvalue");
+    });
+
     it("should handle non-string input", () => {
       expect(redactString(123)).toBe(123);
       expect(redactString(null)).toBe(null);

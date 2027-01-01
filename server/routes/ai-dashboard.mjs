@@ -8,6 +8,8 @@ import { eq, desc, gte, and, count } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth.mjs";
 import { success, serverError } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -132,7 +134,7 @@ router.get("/", async (req, res) => {
       insights
     });
   } catch (err) {
-    logger.error("AI Dashboard error", { error: err.message, userId: req.dbUserId });
+    logger.error("AI Dashboard error", { ...safeAiRouteError(err, "AI_DASHBOARD_FAILED_1"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -159,7 +161,7 @@ router.get("/mood-chart", async (req, res) => {
 
     return success(res, { data: moodData, period: days });
   } catch (err) {
-    logger.error("Mood chart error", { error: err.message });
+    logger.error("Mood chart error", { ...safeAiRouteError(err, "AI_DASHBOARD_FAILED_2") });
     return serverError(res, err);
   }
 });
@@ -215,7 +217,7 @@ router.get("/wellness-score", async (req, res) => {
       period: "7 days"
     });
   } catch (err) {
-    logger.error("Wellness score error", { error: err.message });
+    logger.error("Wellness score error", { ...safeAiRouteError(err, "AI_DASHBOARD_FAILED_3") });
     return serverError(res, err);
   }
 });

@@ -8,6 +8,8 @@ import { reflections } from "../../shared/schema.mjs";
 import { eq, desc, and } from "drizzle-orm";
 import { withCrisisFlag } from "../safety/crisisSave.mjs";
 import { CRISIS_RESPONSE, crisisReplyForText, detectCrisis } from "../ai/safety/crisis.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 
@@ -48,7 +50,7 @@ router.get("/entries", authGuard, async (req, res) => {
 
     return res.json({ ok: true, entries });
   } catch (err) {
-    logger.error("Failed to fetch reflection entries", { error: err.message });
+    logger.error("Failed to fetch reflection entries", { ...safeAiRouteError(err, "REFLECTION_FAILED_1") });
     return res.status(500).json({ ok: false, message: "Could not load reflections." });
   }
 });
@@ -97,7 +99,7 @@ router.post("/entries", authGuard, requireHealthDataConsent, async (req, res) =>
       },
     }, trimmed));
   } catch (err) {
-    logger.error("Failed to save reflection entry", { error: err.message });
+    logger.error("Failed to save reflection entry", { ...safeAiRouteError(err, "REFLECTION_FAILED_2") });
     return res.status(500).json({ ok: false, message: "Could not save reflection." });
   }
 });
@@ -174,7 +176,7 @@ Rules:
 
     return res.json({ ok: true, prompt: pickFallback(), source: "fallback" });
   } catch (err) {
-    logger.error("Reflection prompt generation failed", { error: err.message });
+    logger.error("Reflection prompt generation failed", { ...safeAiRouteError(err, "REFLECTION_FAILED_3") });
     return res.json({ ok: true, prompt: pickFallback(), source: "fallback" });
   }
 });

@@ -16,6 +16,8 @@ import { eq } from 'drizzle-orm';
 import { db } from '../db/connection.mjs';
 import { userPreferences } from '../../shared/schema.mjs';
 import { readUnsubscribeToken } from '../services/emailUnsubscribe.mjs';
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -30,7 +32,7 @@ async function previewUnsubscribe(req, res) {
     if (!userId) return res.status(400).json({ error: "Invalid unsubscribe link." });
     return res.redirect(302, `/email-unsubscribe?token=${encodeURIComponent(token)}`);
   } catch (error) {
-    logger.error("Email unsubscribe preview failed", { error: error?.message || error });
+    logger.error("Email unsubscribe preview failed", { ...safeAiRouteError(error, "EMAIL_FAILED_1") });
     return unsubscribeUnavailable(res);
   }
 }
@@ -54,7 +56,7 @@ async function unsubscribeOptionalEmail(req, res) {
     }
     return res.json({ ok: true, unsubscribed: true });
   } catch (error) {
-    logger.error("Email unsubscribe failed", { error: error?.message || error });
+    logger.error("Email unsubscribe failed", { ...safeAiRouteError(error, "EMAIL_FAILED_2") });
     if (/signing secret is not configured/i.test(error?.message || "")) return unsubscribeUnavailable(res);
     return res.status(500).json({ error: "Could not update email preferences." });
   }
@@ -73,7 +75,7 @@ router.get('/health', async (req, res) => {
       error: status.error || null
     });
   } catch (error) {
-    logger.error("Email health check failed", { error: error?.message || error });
+    logger.error("Email health check failed", { ...safeAiRouteError(error, "EMAIL_FAILED_3") });
     res.status(500).json({
       service: 'email',
       status: 'error',
@@ -98,7 +100,7 @@ router.post('/welcome', requireAuth, requireAdmin, async (req, res) => {
       res.status(500).json({ error: result.error });
     }
   } catch (error) {
-    logger.error("Welcome email failed", { error: error?.message || error });
+    logger.error("Welcome email failed", { ...safeAiRouteError(error, "EMAIL_FAILED_5") });
     res.status(500).json({ error: "Failed to send welcome email" });
   }
 });
@@ -121,7 +123,7 @@ router.post('/challenge-reminder', requireAuth, requireAdmin, async (req, res) =
       res.status(500).json({ error: result.error });
     }
   } catch (error) {
-    logger.error("Challenge reminder email failed", { error: error?.message || error });
+    logger.error("Challenge reminder email failed", { ...safeAiRouteError(error, "EMAIL_FAILED_6") });
     res.status(500).json({ error: "Failed to send challenge reminder" });
   }
 });
@@ -144,7 +146,7 @@ router.post('/milestone', requireAuth, requireAdmin, async (req, res) => {
       res.status(500).json({ error: result.error });
     }
   } catch (error) {
-    logger.error("Milestone email failed", { error: error?.message || error });
+    logger.error("Milestone email failed", { ...safeAiRouteError(error, "EMAIL_FAILED_7") });
     res.status(500).json({ error: "Failed to send milestone email" });
   }
 });

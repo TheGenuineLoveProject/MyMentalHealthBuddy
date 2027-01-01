@@ -4,6 +4,8 @@ import { requireAuth, requireAdmin } from "../middleware/auth.mjs";
 import db from "../db/client.mjs";
 import { success, serverError } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -43,7 +45,7 @@ router.get("/summary", async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
-    logger.error("Revenue summary error", { error: err.message });
+    logger.error("Revenue summary error", { ...safeAiRouteError(err, "REVENUE_FAILED_1") });
     return serverError(res, err);
   }
 });
@@ -83,7 +85,7 @@ router.get("/intelligence", async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
-    logger.error("Revenue intelligence error", { error: err.message });
+    logger.error("Revenue intelligence error", { ...safeAiRouteError(err, "REVENUE_FAILED_2") });
     return serverError(res, err);
   }
 });
@@ -133,7 +135,7 @@ router.get("/recommendations", async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
-    logger.error("Revenue recommendations error", { error: err.message });
+    logger.error("Revenue recommendations error", { ...safeAiRouteError(err, "REVENUE_FAILED_3") });
     return serverError(res, err);
   }
 });

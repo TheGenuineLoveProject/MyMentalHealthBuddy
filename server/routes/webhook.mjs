@@ -16,6 +16,8 @@ import {
   diagnosePlanResolution,
 } from "../utils/planMapping.mjs";
 import { getStripe } from "../lib/stripeClient.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = Router();
 const stripe = getStripe();
@@ -39,7 +41,7 @@ async function isProcessed(eventId) {
       .where(eq(webhookEvents.id, eventId));
     return rows.some((row) => row.status === "processed");
   } catch (err) {
-    logger.error("Idempotency check failed", { error: err.message, eventId });
+    logger.error("Idempotency check failed", { ...safeAiRouteError(err, "WEBHOOK_FAILED_1"), eventId });
     throw err;
   }
 }
@@ -378,7 +380,7 @@ router.post(
         process.env.STRIPE_WEBHOOK_SECRET
       );
     } catch (err) {
-      logger.error("Stripe webhook signature verification failed", { error: err.message });
+      logger.error("Stripe webhook signature verification failed", { ...safeAiRouteError(err, "WEBHOOK_FAILED_2") });
       void alertWebhookSignatureFailure({
         provider: "stripe",
         error: err,
@@ -422,7 +424,7 @@ router.post(
             });
           } catch (expandErr) {
             logger.error("checkout.session.completed: line_items retrieve FAILED — refusing entitlement, deferring to Stripe retry", {
-              error: expandErr.message,
+              ...safeAiRouteError(expandErr, "WEBHOOK_LINE_ITEMS_FAILED"),
               sessionId: session.id,
             });
             increment("subscription_mapping_unknown", { source: "checkout_retrieve_failed" });
@@ -498,7 +500,7 @@ router.post(
               }
             } catch (retrieveErr) {
               logger.warn("checkout.session.completed: subscription retrieve failed", {
-                error: retrieveErr.message,
+                ...safeAiRouteError(retrieveErr, "WEBHOOK_SUBSCRIPTION_RETRIEVE_FAILED"),
                 sessionId: session.id,
               });
               throw retrieveErr;
@@ -535,7 +537,7 @@ router.post(
                 logger.error("Failed to send upgrade email", { errorCode: result?.errorCode || "EMAIL_SEND_FAILED" });
               }
             }).catch(err => {
-              logger.error("Failed to send upgrade email", { errorCode: err?.code || "EMAIL_SEND_FAILED", error: err.message });
+              logger.error("Failed to send upgrade email", { errorCode: err?.code || "EMAIL_SEND_FAILED", ...safeAiRouteError(err, "WEBHOOK_FAILED_3") });
             });
           }
           if (checkoutPlan === "elite") {
@@ -543,7 +545,7 @@ router.post(
               buyerEmail: outcome.linked.email,
               buyerName: outcome.linked.name || "",
             }).catch(err => {
-              logger.warn("Failed to send Elite onboarding notice", { error: err.message });
+              logger.warn("Failed to send Elite onboarding notice", { ...safeAiRouteError(err, "WEBHOOK_FAILED_4") });
             });
           }
           return res.json({ received: true });
@@ -757,7 +759,7 @@ router.post(
               outcome.linked.name || "",
               subscriptionPeriodEnd(subscription)
             ).catch(err => {
-              logger.warn("Failed to send cancellation email", { error: err.message });
+              logger.warn("Failed to send cancellation email", { ...safeAiRouteError(err, "WEBHOOK_FAILED_5") });
             });
           }
           return res.json({ received: true });
@@ -919,7 +921,7 @@ router.post(
                   VALUES ('refund_unresolved', 'stripe_charge', ${charge.id}, ${JSON.stringify({ customer: customerId, tag: "REFUND_UNRESOLVED" })})
                 `);
               } catch (auditErr) {
-                logger.error("REFUND_UNRESOLVED audit record failed", { error: auditErr?.message || auditErr });
+                logger.error("REFUND_UNRESOLVED audit record failed", { ...safeAiRouteError(auditErr, "WEBHOOK_REFUND_AUDIT_FAILED") });
               }
               return res.json({ received: true });
             }
@@ -1067,7 +1069,7 @@ router.post(
       }).onConflictDoNothing();
       return res.json({ received: true });
     } catch (e) {
-      logger.error("Webhook handler failed", { error: e.message, eventType: event.type });
+      logger.error("Webhook handler failed", { ...safeAiRouteError(e, "WEBHOOK_FAILED_6"), eventType: event.type });
       return res.status(500).json({ error: "Webhook handler failed" });
     }
   }

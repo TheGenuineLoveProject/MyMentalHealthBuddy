@@ -23,6 +23,8 @@ import { consumeMfaRecoveryLogin } from "../services/mfaRecoveryLogin.service.mj
 import { consumeMfaTotpLogin } from "../services/mfaTotpLogin.service.mjs";
 import { sendWelcomeEmail } from "../services/email.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -103,7 +105,7 @@ async function ensureUsersTable() {
 
     _usersTableEnsured = true;
   } catch (err) {
-    console.warn("ensureUsersTable bootstrap warning:", err?.message || err);
+    logger.warn("ensureUsersTable bootstrap warning", safeAiRouteError(err, "AUTH_USERS_TABLE_BOOTSTRAP_FAILED"));
   }
 }
 
@@ -339,7 +341,7 @@ router.post("/login", loginRateLimit, loginAccountRateLimit, async (req, res) =>
       user: toPublicUser(user)
     });
   } catch (err) {
-    console.error("login error:", err);
+    logger.error("login error", safeAiRouteError(err, "AUTH_LOGIN_FAILED"));
     return res.status(500).json({ error: "Login failed" });
   }
 });
@@ -548,7 +550,7 @@ router.get("/me", requireAuth, async (req, res) => {
       user: toPublicUser(user),
     });
   } catch (err) {
-    console.error("auth me error:", err);
+    logger.error("auth me error", safeAiRouteError(err, "AUTH_ME_FAILED"));
     return res.status(500).json({ error: "Unable to load user profile" });
   }
 });
@@ -564,7 +566,7 @@ router.get("/user", requireAuth, async (req, res) => {
 
     return res.json(toPublicUser(user));
   } catch (err) {
-    console.error("auth user error:", err);
+    logger.error("auth user error", safeAiRouteError(err, "AUTH_USER_FAILED"));
     return res.status(500).json({ error: "Unable to load user profile" });
   }
 });

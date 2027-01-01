@@ -3,6 +3,10 @@ import { sql } from "drizzle-orm";
 import { db } from "../db/client.mjs";
 import { analyticsEnabled, analyticsRequestAllowed, parseFunnelEvent, FUNNEL_EVENTS } from "../funnelEvents.mjs";
 import { administratorNamespaceGuard } from "../middleware/adminAccess.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+import { logger } from "../utils/logger.mjs";
+
+
 
 const router = Router();
 
@@ -21,7 +25,7 @@ router.post("/event", async (req, res) => {
     `);
     return res.json({ ok: true });
   } catch (err) {
-    console.error("Funnel event error:", err.message);
+    logger.error("Funnel event error", safeAiRouteError(err, "FUNNEL_EVENT_FAILED"));
     return res.status(500).json({ error: "Failed to record event" });
   }
 });
@@ -41,7 +45,7 @@ router.get("/admin", administratorNamespaceGuard, async (_req, res) => {
     }
     return res.json({ enabled: analyticsEnabled(), counts });
   } catch (err) {
-    console.error("Funnel summary error:", err.message);
+    logger.error("Funnel summary error", safeAiRouteError(err, "FUNNEL_SUMMARY_FAILED"));
     return res.status(500).json({ error: "Failed to load funnel counts" });
   }
 });

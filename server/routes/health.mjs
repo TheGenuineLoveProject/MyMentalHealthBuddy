@@ -4,6 +4,8 @@ import { sql } from "drizzle-orm";
 import express from "express";
 import { isConfigured } from "../utils/aiClient.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 const startTime = Date.now();
@@ -39,7 +41,7 @@ router.get("/", async (_req, res) => {
         await db.execute(sql`SELECT 1`);
         dbConnected = true;
       } catch (dbErr) {
-        logger.warn("Health check DB probe failed", { error: dbErr?.message || dbErr });
+        logger.warn("Health check DB probe failed", { ...safeAiRouteError(dbErr, "HEALTH_DB_FAILED") });
         dbConnected = false;
       }
     }
@@ -80,7 +82,7 @@ router.get("/", async (_req, res) => {
       node: process.version,
     });
   } catch (error) {
-    logger.error("Health check error", { error: error?.message || error });
+    logger.error("Health check error", { ...safeAiRouteError(error, "HEALTH_FAILED_1") });
     res.status(500).json({ status: "unhealthy", error: "Health probe failed" });
   }
 });
@@ -138,7 +140,7 @@ router.get("/ready", async (req, res) => {
       ? req.requestId : undefined;
     try {
       logger.warn("Readiness check failed", {
-        error: readyErr?.message || readyErr,
+        ...safeAiRouteError(readyErr, "HEALTH_READY_FAILED"),
         ...(requestId ? { requestId } : {}),
         readiness: diagnostics,
       });
@@ -167,7 +169,7 @@ router.get("/detailed", async (_req, res) => {
       checks.db.ok = true;
       checks.db.latencyMs = Date.now() - dbStart;
     } catch (dbErr) {
-      logger.warn("Detailed health DB check failed", { error: dbErr?.message || dbErr });
+      logger.warn("Detailed health DB check failed", { ...safeAiRouteError(dbErr, "HEALTH_DB_FAILED") });
       checks.db.ok = false;
     }
   }
@@ -215,7 +217,7 @@ router.get("/metrics", async (_req, res) => {
         dbStats.users = usersResult.rows?.[0]?.count || 0;
         dbStats.messages = messagesResult.rows?.[0]?.count || 0;
       } catch (metricsErr) {
-        logger.warn("Metrics DB query fallback", { error: metricsErr?.message || metricsErr });
+        logger.warn("Metrics DB query fallback", { ...safeAiRouteError(metricsErr, "HEALTH_METRICS_DB_FAILED") });
       }
     }
 
@@ -243,7 +245,7 @@ router.get("/metrics", async (_req, res) => {
       },
     });
   } catch (error) {
-    logger.error("Metrics error", { error: error?.message || error });
+    logger.error("Metrics error", { ...safeAiRouteError(error, "HEALTH_FAILED_2") });
     res.status(500).json({ error: "Failed to gather metrics" });
   }
 });
@@ -721,7 +723,7 @@ router.post("/repair", requireAdminForRepair, async (req, res) => {
     logger.info("Repair command executed", { command, success: results.success });
     res.json(results);
   } catch (error) {
-    logger.error("Repair command failed", { error: error?.message || error });
+    logger.error("Repair command failed", { ...safeAiRouteError(error, "HEALTH_FAILED_3") });
     res.status(500).json({ success: false, error: "Repair execution failed", message: error?.message });
   }
 });
@@ -746,7 +748,7 @@ router.get("/git-status", requireAdminForRepair, async (_req, res) => {
     const healthy = checks.branch !== "unknown" && checks.commitCount > 0;
     res.json({ status: healthy ? "healthy" : "degraded", checks });
   } catch (error) {
-    logger.error("Git status check failed", { error: error?.message || error });
+    logger.error("Git status check failed", { ...safeAiRouteError(error, "HEALTH_FAILED_4") });
     res.status(500).json({ status: "error", error: error?.message });
   }
 });
@@ -800,7 +802,7 @@ router.get("/platform-integrity", requireAdminForRepair, async (_req, res) => {
     
     res.json({ status: integrity.score >= 70 ? "healthy" : integrity.score >= 40 ? "degraded" : "critical", integrity });
   } catch (error) {
-    logger.error("Platform integrity check failed", { error: error?.message || error });
+    logger.error("Platform integrity check failed", { ...safeAiRouteError(error, "HEALTH_FAILED_6") });
     res.status(500).json({ status: "error", error: error?.message });
   }
 });

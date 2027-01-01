@@ -4,6 +4,8 @@ import { userFavorites } from "../../shared/schema.mjs";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../utils/logger.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 router.use(requireAuth);
@@ -36,7 +38,7 @@ router.get("/", async (req, res) => {
     const favorites = await query;
     res.json(favorites);
   } catch (error) {
-    logger.error("Error fetching favorites:", { error: error?.message || error });
+    logger.error("Error fetching favorites:", { ...safeAiRouteError(error, "FAVORITES_FAILED_1") });
     res.status(500).json({ error: "Failed to fetch favorites" });
   }
 });
@@ -79,7 +81,7 @@ router.post("/", async (req, res) => {
 
     res.status(201).json(favorite);
   } catch (error) {
-    logger.error("Error saving favorite:", { error: error?.message || error });
+    logger.error("Error saving favorite:", { ...safeAiRouteError(error, "FAVORITES_FAILED_2") });
     res.status(500).json({ error: "Failed to save favorite" });
   }
 });
@@ -108,7 +110,7 @@ router.delete("/:id", async (req, res) => {
 
     res.json({ message: "Favorite removed" });
   } catch (error) {
-    logger.error("Error removing favorite:", { error: error?.message || error });
+    logger.error("Error removing favorite:", { ...safeAiRouteError(error, "FAVORITES_FAILED_3") });
     res.status(500).json({ error: "Failed to remove favorite" });
   }
 });

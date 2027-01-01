@@ -7,6 +7,8 @@ import { logger } from "../utils/logger.mjs";
 import { success, badRequest, serverError } from "../utils/response.mjs";
 import jwt from "jsonwebtoken";
 import { JwksClient } from "jwks-rsa";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 const CANVA_FETCH_TIMEOUT_MS = 10000;
@@ -130,7 +132,7 @@ router.post("/verify-token", async (req, res) => {
     });
   } catch (verifyErr) {
     logger.warn("Canva token verification failed", {
-      error: verifyErr?.message || String(verifyErr),
+      ...safeAiRouteError(verifyErr, "CANVA_TOKEN_VERIFY_FAILED"),
     });
 
     return badRequest(res, "Invalid Canva token.");
@@ -161,7 +163,7 @@ router.post("/webhook", async (req, res) => {
 
     return success(res, { received: true });
   } catch (err) {
-    logger.error("Canva webhook error", { error: err.message });
+    logger.error("Canva webhook error", { ...safeAiRouteError(err, "CANVA_OAUTH_FAILED_1") });
     return serverError(res, err);
   }
 });

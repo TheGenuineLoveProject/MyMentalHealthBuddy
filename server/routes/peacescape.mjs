@@ -20,6 +20,7 @@ import express from "express";
 import { sql } from "drizzle-orm";
 import db from "../db/client.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
 
 const router = express.Router();
 
@@ -53,7 +54,7 @@ async function safeQuery(label, fn, fallback) {
   try {
     return await fn();
   } catch (err) {
-    logger.warn(`[peacescape] ${label} failed: ${err?.message || err}`);
+    logger.warn(`[peacescape] ${label} failed`, safeAiRouteError(err, "PEACESCAPE_QUERY_FAILED"));
     return fallback;
   }
 }
@@ -144,7 +145,7 @@ router.patch("/state", async (req, res) => {
       saved: { palette, accessory, theme },
     });
   } catch (err) {
-    logger.warn(`[peacescape] PATCH /state failed: ${err?.message || err}`);
+    logger.warn("[peacescape] PATCH /state failed", safeAiRouteError(err, "PEACESCAPE_SAVE_FAILED"));
     return res.status(500).json({ ok: false, error: "save_failed",
       message: "Couldn't save your sanctuary right now. Please try again in a moment." });
   }

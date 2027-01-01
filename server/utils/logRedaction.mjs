@@ -13,7 +13,16 @@ const REDACTION_PATTERNS = [
   { pattern: /\bsk-[A-Za-z0-9_-]+/g, replacement: "[redacted]" },
   { pattern: /\bBearer\s+\S+/gi, replacement: "Bearer [redacted]" },
   { pattern: /["']?(?:set-)?cookie["']?\s*[:=]\s*[^\n]*/gi, replacement: "cookie:[REDACTED]" },
-  { pattern: /(?:connect|tglp)\.sid=[^;\s"']+/gi, replacement: "sid=[REDACTED]" },
+  {
+    pattern: /(^|[^A-Za-z0-9_])(["']?)(sessionId|session_id|connect\.sid|tglp\.sid|sid)\2(\s*[:=]\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}]+)/gi,
+    replacement: (match, prefix, quote, key, sep) => {
+      const value = match.slice(prefix.length + quote.length + key.length + quote.length + sep.length);
+      const redacted = value.startsWith("\"") || value.startsWith("'")
+        ? `${value[0]}[REDACTED]${value[0]}`
+        : "[REDACTED]";
+      return `${prefix}${quote}${key}${quote}${sep}${redacted}`;
+    },
+  },
   { pattern: /\bsession=[^;\s]+/gi, replacement: "session=[REDACTED]" },
   { pattern: /password['":\s]*['"]?[^'",\s}]+/gi, replacement: "password:[REDACTED]" },
   { pattern: /token['":\s]*['"]?[^'",\s}]+/gi, replacement: "token:[REDACTED]" },
@@ -62,6 +71,9 @@ export function redactObject(obj, depth = 0) {
     if (
       lowerKey === "sid" ||
       lowerKey === "connect.sid" ||
+      lowerKey === "tglp.sid" ||
+      lowerKey === "sessionid" ||
+      lowerKey === "set-cookie" ||
       SENSITIVE_FIELDS.some((field) => lowerKey.includes(field.toLowerCase()))
     ) {
       result[key] = "[REDACTED]";

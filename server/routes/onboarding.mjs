@@ -4,6 +4,8 @@ import db from "../db/client.mjs";
 import { requireAuth } from "../middleware/auth.mjs";
 import { success, badRequest, serverError } from "../utils/response.mjs";
 import { logger } from "../utils/logger.mjs";
+import { safeAiRouteError } from "../utils/logRedaction.mjs";
+
 
 const router = express.Router();
 
@@ -48,7 +50,7 @@ router.get("/status", async (req, res) => {
       disclaimerAccepted: false,
     });
   } catch (err) {
-    logger.error("Onboarding status error", { error: err.message, userId: req.dbUserId });
+    logger.error("Onboarding status error", { ...safeAiRouteError(err, "ONBOARDING_FAILED_1"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -84,7 +86,7 @@ router.get("/preferences", async (req, res) => {
       notifications: true,
     });
   } catch (err) {
-    logger.error("Get preferences error", { error: err.message });
+    logger.error("Get preferences error", { ...safeAiRouteError(err, "ONBOARDING_FAILED_2") });
     return serverError(res, err);
   }
 });
@@ -146,7 +148,7 @@ router.post("/complete", async (req, res) => {
       message: "Welcome to your wellness journey!",
     });
   } catch (err) {
-    logger.error("Onboarding complete error", { error: err.message, userId: req.dbUserId });
+    logger.error("Onboarding complete error", { ...safeAiRouteError(err, "ONBOARDING_FAILED_3"), userId: req.dbUserId });
     return serverError(res, err);
   }
 });
@@ -196,7 +198,7 @@ router.patch("/preferences", async (req, res) => {
 
     return success(res, { updated: updates });
   } catch (err) {
-    logger.error("Update preferences error", { error: err.message });
+    logger.error("Update preferences error", { ...safeAiRouteError(err, "ONBOARDING_FAILED_4") });
     return serverError(res, err);
   }
 });
@@ -215,7 +217,7 @@ router.get("/goals-options", async (_req, res) => {
       })),
     });
   } catch (err) {
-    logger.error("Goals options error", { error: err.message });
+    logger.error("Goals options error", { ...safeAiRouteError(err, "ONBOARDING_FAILED_5") });
     if (!res.headersSent) {
       return res.status(500).json({ ok: false, message: "Something went wrong" });
     }

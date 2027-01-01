@@ -12,6 +12,7 @@
 
 import { createHash } from "node:crypto";
 import { sendAlert } from "./alerter.mjs";
+import { redactString } from "../utils/logRedaction.mjs";
 
 // Privacy helper: short irreversible hash of a sensitive identifier so we can
 // correlate per-user incidents in PagerDuty without sending raw user/session
@@ -166,10 +167,20 @@ export function alertSchemaFailure({ stage, error }) {
  * SEVERITY: error — the process-level handlers in app.mjs already log;
  * this gives PagerDuty visibility for the same event class.
  */
+export function formatAlertError(error) {
+  if (error == null) return "unknown";
+  if (typeof error === "string") return "Error";
+  const name = typeof error.name === "string" ? error.name : "";
+  const code = error.code == null ? "" : String(error.code);
+  if (name || code) return redactString([name, code].filter(Boolean).join(" "));
+  return "Error";
+}
+
 export function alertUncaught({ kind, error }) {
+  const formatted = formatAlertError(error);
   return sendAlert({
     severity: "error",
-    summary: `Uncaught ${kind}: ${error?.message || error}`,
+    summary: `Uncaught ${kind}: ${formatted}`,
     source: "mmhb-process",
     dedupKey: `uncaught:${kind}`,
     component: "process",
@@ -177,8 +188,7 @@ export function alertUncaught({ kind, error }) {
     class: kind,
     custom_details: {
       kind,
-      error: error?.message || String(error),
-      stack: error?.stack?.split("\n").slice(0, 8).join("\n"),
+      error: formatted,
     },
   });
 }
